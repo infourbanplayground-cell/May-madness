@@ -1031,6 +1031,7 @@ html.mhw-on, html.mhw-on body { overflow: hidden !important; background: var(--m
 .mhw-label { font-family: var(--mn-font-mono); font-weight: 800; font-size: calc(var(--u)*1.25*var(--t)); letter-spacing: .3em; text-transform: uppercase; color: var(--mn-peach); display: flex; align-items: center; gap: calc(var(--u)*.6); flex: none; }
 .mhw-label[data-gold] { color: var(--mn-gold); }
 .mhw-wait { margin: auto; font-size: calc(var(--u)*3); color: var(--mn-mist); text-align: center; }
+.mhw-waitsub { margin-top: calc(var(--u)*1.2); font: 700 calc(var(--u)*1.4) var(--mn-font-ui); letter-spacing: .04em; text-transform: none; color: var(--mn-peach, #FFC9A3); }
 .mhw-key { margin-left: auto; margin-right: calc(var(--u)*4.5); font-family: var(--mn-font-ui); font-weight: 600; letter-spacing: 0; text-transform: none; font-size: calc(var(--u)*1.05*var(--t)); color: var(--mn-dim); display: inline-flex; align-items: center; gap: calc(var(--u)*.6); white-space: nowrap; }
 .mhw-key i { width: calc(var(--u)*.45); height: calc(var(--u)*1.2); border-radius: 2px; background: var(--mn-coral); }
 .mhw-dots { position: absolute; right: calc(var(--u)*1.6); top: calc(var(--u)*1.7); display: flex; gap: calc(var(--u)*.5); }

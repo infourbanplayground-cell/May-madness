@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "19783f853acd";
+  var V = "8fde042bc808";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -1880,6 +1880,7 @@ html.mhw-on, html.mhw-on body { overflow: hidden !important; background: var(--m
 .mhw-label { font-family: var(--mn-font-mono); font-weight: 800; font-size: calc(var(--u)*1.25*var(--t)); letter-spacing: .3em; text-transform: uppercase; color: var(--mn-peach); display: flex; align-items: center; gap: calc(var(--u)*.6); flex: none; }
 .mhw-label[data-gold] { color: var(--mn-gold); }
 .mhw-wait { margin: auto; font-size: calc(var(--u)*3); color: var(--mn-mist); text-align: center; }
+.mhw-waitsub { margin-top: calc(var(--u)*1.2); font: 700 calc(var(--u)*1.4) var(--mn-font-ui); letter-spacing: .04em; text-transform: none; color: var(--mn-peach, #FFC9A3); }
 .mhw-key { margin-left: auto; margin-right: calc(var(--u)*4.5); font-family: var(--mn-font-ui); font-weight: 600; letter-spacing: 0; text-transform: none; font-size: calc(var(--u)*1.05*var(--t)); color: var(--mn-dim); display: inline-flex; align-items: center; gap: calc(var(--u)*.6); white-space: nowrap; }
 .mhw-key i { width: calc(var(--u)*.45); height: calc(var(--u)*1.2); border-radius: 2px; background: var(--mn-coral); }
 .mhw-dots { position: absolute; right: calc(var(--u)*1.6); top: calc(var(--u)*1.7); display: flex; gap: calc(var(--u)*.5); }
@@ -17742,6 +17743,7 @@ function MhWall({
     today = [t0.getFullYear(), String(t0.getMonth() + 1).padStart(2, "0"), String(t0.getDate()).padStart(2, "0")].join("-");
   const sv = pin && D.sessions.find(x => x.sid === pin) || D.sessions.find(x => x.date === today) || D.sessions.find(x => x.state === "live") || D.sessions.find(x => x.state === "soon" && x.date >= today) || D.sessions.find(x => x.state === "soon") || D.sessions[D.sessions.length - 1];
   const N = sv && D.nights[sv.no] || {};
+  const daysTo = sv && sv.date ? Math.round((new Date(sv.date + "T12:00:00") - new Date(today + "T12:00:00")) / 864e5) : 0;
   const groups = Object.entries(N.groups || {});
   const K = N.knockout;
   const decided = sv ? mhwDecided(N) : [];
@@ -17768,14 +17770,14 @@ function MhWall({
     return () => clearTimeout(t);
   }, [flash]);
   const panels = [];
-  if (sv && sv.state === "soon") panels.push("draw");
+  if (sv && sv.state === "soon" && (N.teams || []).length) panels.push("draw");
   if (groups.length && N.started) panels.push("tables");
   if (K) panels.push("bracket");
   if (N.started) panels.push("points");
-  if (!panels.length) panels.push("draw");
-  if (!D.preseason && D.players.length) panels.push("rankings");
+  if (D.players.length) panels.push("rankings");
   const crew = D.players.filter(mhwIsPortrait);
   if (crew.length >= 4) panels.push("crew");
+  if (!panels.length) panels.push("draw");
   React.useEffect(() => {
     const step = () => setPanel(p => p + 1);
     const t = setInterval(step, MHW_ROTATE * 1000);
@@ -17785,7 +17787,7 @@ function MhWall({
       removeEventListener("mh-wall-next", step);
     };
   }, []);
-  const which = want && panels.includes(want) ? want : panels[panel % panels.length];
+  const which = want ? panels.includes(want) ? want : "notyet" : panels[panel % panels.length];
   if (!sv) return React.createElement("div", {
     className: "mhw"
   }, React.createElement("div", {
@@ -17807,7 +17809,7 @@ function MhWall({
   const played = all.filter(m => m.winner).length;
   const total = Math.max(all.length, played) || 1;
   const stageWord = {
-    soon: "Tonight",
+    soon: daysTo > 1 ? `In ${daysTo} days` : daysTo === 1 ? "Tomorrow" : "Tonight",
     groups: "Group stage",
     ko: K && K.final && K.final.ta && K.final.tb ? "The final" : K && K.sf.some(m => m.ta) ? "Semi-finals" : "Knockouts",
     done: "Full time"
@@ -17870,7 +17872,8 @@ function MhWall({
     sv: sv
   }) : stage === "soon" ? React.createElement(MhwSoon, {
     sv: sv,
-    N: N
+    N: N,
+    daysTo: daysTo
   }) : React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mhw-label"
   }, stage === "ko" ? "On court · knockouts" : "On court now"), React.createElement("div", {
@@ -17903,7 +17906,11 @@ function MhWall({
   }), which === "draw" && React.createElement(MhwDraw, {
     N: N
   }), which === "rankings" && React.createElement(MhwRankings, {
-    players: D.players.slice(0, 10)
+    players: D.players.slice(0, 10),
+    allTime: D.preseason
+  }), which === "notyet" && React.createElement(MhwNotYet, {
+    want: want,
+    sv: sv
   }), which === "crew" && React.createElement(MhwCrew, {
     crew: crew,
     turn: panel
@@ -18065,15 +18072,43 @@ function MhwBracket({
     className: "mhw-kr"
   }, "The final"), row(K.final, 0))));
 }
-function MhwRankings({
-  players
+function MhwNotYet({
+  want,
+  sv
 }) {
+  const say = {
+    tables: ["The tables", "the group tables fill in from the first result"],
+    bracket: ["The knockout", "the bracket is drawn when the groups are played"],
+    points: ["Tonight's points", "points land here from the first result"],
+    rankings: ["Most wanted", "the table opens after night one"],
+    crew: ["The crew", "portraits are on the way"],
+    draw: ["The draw", "the pairs appear as they sign up"]
+  }[want] || ["", ""];
   return React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mhw-label"
-  }, "Most wanted \xB7 the season"), React.createElement("div", {
+  }, say[0]), React.createElement("div", {
+    className: "mhw-wait mn-display"
+  }, say[1], React.createElement("div", {
+    className: "mhw-waitsub"
+  }, sv.code, " ", sv.title, " \xB7 ", mhDay(sv.date), " \xB7 ", MH.time || "17:30")));
+}
+function MhwRankings({
+  players,
+  allTime
+}) {
+  const list = allTime ? players.slice().sort((a, b) => (b.allTime || 0) - (a.allTime || 0)).map((p, i) => ({
+    ...p,
+    rank: i + 1,
+    points: p.allTime || 0
+  })) : players;
+  return React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "mhw-label"
+  }, allTime ? "Most wanted · all-time" : "Most wanted · the season", allTime && React.createElement("span", {
+    className: "mhw-key"
+  }, "every volume since June \xB7 the season starts at zero")), React.createElement("div", {
     className: "mhw-points",
     "data-rank": ""
-  }, players.map(p => React.createElement("div", {
+  }, list.map(p => React.createElement("div", {
     className: "mhw-prow",
     key: p.id,
     "data-top": p.rank <= 3 ? "" : undefined
@@ -18148,8 +18183,19 @@ function MhwDraw({
 }
 function MhwSoon({
   sv,
-  N
+  N,
+  daysTo = 0
 }) {
+  const n = (N.teams || []).length;
+  if (daysTo > 0) return React.createElement("div", {
+    className: "mhw-soon"
+  }, React.createElement("div", {
+    className: "mhw-label"
+  }, sv.no === 1 ? "Night one" : "The next job"), React.createElement("div", {
+    className: "mn-display mhw-soonword mhw-fit"
+  }, daysTo === 1 ? "tomorrow" : `${daysTo} days`), React.createElement("div", {
+    className: "mhw-soonsub"
+  }, mhDay(sv.date), " \xB7 first serve ", MH.time || "17:30", n ? ` · ${n} pairs signed up` : "", sv.doublePoints ? " · every point counts double" : ""));
   return React.createElement("div", {
     className: "mhw-soon"
   }, React.createElement("div", {
@@ -18158,7 +18204,7 @@ function MhwSoon({
     className: "mn-display mhw-soonword mhw-fit"
   }, MH.time || "17:30"), React.createElement("div", {
     className: "mhw-soonsub"
-  }, "first serve \xB7 ", (N.teams || []).length, " pairs signed in", sv.doublePoints ? " · every point counts double" : ""));
+  }, "first serve \xB7 ", n, " pairs signed in", sv.doublePoints ? " · every point counts double" : ""));
 }
 function MhwChampions({
   c,

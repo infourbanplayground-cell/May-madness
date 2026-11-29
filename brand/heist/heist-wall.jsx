@@ -136,6 +136,8 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
     || D.sessions.find(x => x.state === "live") || D.sessions.find(x => x.state === "soon" && x.date >= today)
     || D.sessions.find(x => x.state === "soon") || D.sessions[D.sessions.length - 1];
   const N = (sv && D.nights[sv.no]) || {};
+  // how far off the night is: "TONIGHT" three days early was the wall lying (29 Nov)
+  const daysTo = sv && sv.date ? Math.round((new Date(sv.date + "T12:00:00") - new Date(today + "T12:00:00")) / 864e5) : 0;
   const groups = Object.entries(N.groups || {});
   const K = N.knockout;
   const decided = sv ? mhwDecided(N) : [];
@@ -156,24 +158,30 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
   }, [flash]);
 
   // the panels this night has, rotated
+  // Before a night the draw is only worth showing once somebody has signed up;
+  // an empty "sign-ups open" box was most of what the kiosk showed before
+  // night one (owner, 29 Nov: "kiosk mode shows an empty screen").
   const panels = [];
-  if (sv && sv.state === "soon") panels.push("draw");
+  if (sv && sv.state === "soon" && (N.teams || []).length) panels.push("draw");
   if (groups.length && N.started) panels.push("tables");
   if (K) panels.push("bracket");
   if (N.started) panels.push("points");
-  if (!panels.length) panels.push("draw");
-  // the season table, with faces: the one thing everybody at the club asks
-  if (!D.preseason && D.players.length) panels.push("rankings");
+  // the season table, with faces: the one thing everybody at the club asks.
+  // Before night one nobody has a season point, so it is the ALL-TIME table.
+  if (D.players.length) panels.push("rankings");
   // the owner's portraits: one face at a time, big, with the rest as a wall
   const crew = D.players.filter(mhwIsPortrait);
   if (crew.length >= 4) panels.push("crew");
+  if (!panels.length) panels.push("draw");
   React.useEffect(() => {
     const step = () => setPanel(p => p + 1);
     const t = setInterval(step, MHW_ROTATE * 1000);
     addEventListener("mh-wall-next", step);   // the harness turns the panel without waiting it out
     return () => { clearInterval(t); removeEventListener("mh-wall-next", step); };
   }, []);
-  const which = want && panels.includes(want) ? want : panels[panel % panels.length];
+  // a kiosk tab for a panel this night does not have yet says WHY, instead of
+  // the tap doing nothing
+  const which = want ? (panels.includes(want) ? want : "notyet") : panels[panel % panels.length];
 
   if (!sv) return <div className="mhw"><div className="mhw-empty mn-display">no night scheduled</div></div>;
 
@@ -187,7 +195,7 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
   const all = [...groups.flatMap(([, G]) => G.matches), ...(K ? [...K.qf, ...K.sf, K.final].filter(Boolean) : [])];
   const played = all.filter(m => m.winner).length;
   const total = Math.max(all.length, played) || 1;
-  const stageWord = { soon: "Tonight", groups: "Group stage", ko: K && K.final && K.final.ta && K.final.tb ? "The final" : K && K.sf.some(m => m.ta) ? "Semi-finals" : "Knockouts", done: "Full time" }[stage];
+  const stageWord = { soon: daysTo > 1 ? `In ${daysTo} days` : daysTo === 1 ? "Tomorrow" : "Tonight", groups: "Group stage", ko: K && K.final && K.final.ta && K.final.tb ? "The final" : K && K.sf.some(m => m.ta) ? "Semi-finals" : "Knockouts", done: "Full time" }[stage];
   const clock = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
   const ticker = decided.slice().reverse().slice(0, 10);
 
@@ -218,7 +226,7 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
       <div className="mhw-main">
         <div className="mhw-now">
           {stage === "done" && N.champion ? <MhwChampions c={N.champion} sv={sv} />
-          : stage === "soon" ? <MhwSoon sv={sv} N={N} />
+          : stage === "soon" ? <MhwSoon sv={sv} N={N} daysTo={daysTo} />
           : <>
               <div className="mhw-label">{stage === "ko" ? "On court · knockouts" : "On court now"}</div>
               <div className="mhw-courts" data-n={stage === "ko" ? Math.min(koOpen.length, 4) : groupOpen.length}>
@@ -236,7 +244,8 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
           {which === "bracket" && <MhwBracket K={K} />}
           {which === "points" && <MhwPoints list={N.tonight ? N.tonight().slice(0, 10) : []} double={sv.doublePoints} />}
           {which === "draw" && <MhwDraw N={N} />}
-          {which === "rankings" && <MhwRankings players={D.players.slice(0, 10)} />}
+          {which === "rankings" && <MhwRankings players={D.players.slice(0, 10)} allTime={D.preseason} />}
+          {which === "notyet" && <MhwNotYet want={want} sv={sv} />}
           {which === "crew" && <MhwCrew crew={crew} turn={panel} />}
           {panels.length > 1 && <div className="mhw-dots">{panels.map((p, i) => <i key={p} data-on={p === which ? "" : undefined} />)}</div>}
         </div>
@@ -328,12 +337,30 @@ function MhwBracket({ K }) {
   );
 }
 
-function MhwRankings({ players }) {
+function MhwNotYet({ want, sv }) {
+  const say = {
+    tables: ["The tables", "the group tables fill in from the first result"],
+    bracket: ["The knockout", "the bracket is drawn when the groups are played"],
+    points: ["Tonight's points", "points land here from the first result"],
+    rankings: ["Most wanted", "the table opens after night one"],
+    crew: ["The crew", "portraits are on the way"],
+    draw: ["The draw", "the pairs appear as they sign up"],
+  }[want] || ["", ""];
   return (
     <>
-      <div className="mhw-label">Most wanted · the season</div>
+      <div className="mhw-label">{say[0]}</div>
+      <div className="mhw-wait mn-display">{say[1]}<div className="mhw-waitsub">{sv.code} {sv.title} · {mhDay(sv.date)} · {MH.time || "17:30"}</div></div>
+    </>
+  );
+}
+
+function MhwRankings({ players, allTime }) {
+  const list = allTime ? players.slice().sort((a, b) => (b.allTime || 0) - (a.allTime || 0)).map((p, i) => ({ ...p, rank: i + 1, points: p.allTime || 0 })) : players;
+  return (
+    <>
+      <div className="mhw-label">{allTime ? "Most wanted · all-time" : "Most wanted · the season"}{allTime && <span className="mhw-key">every volume since June · the season starts at zero</span>}</div>
       <div className="mhw-points" data-rank="">
-        {players.map(p => (
+        {list.map(p => (
           <div className="mhw-prow" key={p.id} data-top={p.rank <= 3 ? "" : undefined}>
             <span className="mhw-gpos">{p.rank}</span>
             <MhwFace p={p} size="var(--rf)" />
@@ -388,12 +415,20 @@ function MhwDraw({ N }) {
   );
 }
 
-function MhwSoon({ sv, N }) {
+function MhwSoon({ sv, N, daysTo = 0 }) {
+  const n = (N.teams || []).length;
+  if (daysTo > 0) return (
+    <div className="mhw-soon">
+      <div className="mhw-label">{sv.no === 1 ? "Night one" : "The next job"}</div>
+      <div className="mn-display mhw-soonword mhw-fit">{daysTo === 1 ? "tomorrow" : `${daysTo} days`}</div>
+      <div className="mhw-soonsub">{mhDay(sv.date)} · first serve {MH.time || "17:30"}{n ? ` · ${n} pairs signed up` : ""}{sv.doublePoints ? " · every point counts double" : ""}</div>
+    </div>
+  );
   return (
     <div className="mhw-soon">
       <div className="mhw-label">Tonight's job</div>
       <div className="mn-display mhw-soonword mhw-fit">{(MH.time || "17:30")}</div>
-      <div className="mhw-soonsub">first serve · {(N.teams || []).length} pairs signed in{sv.doublePoints ? " · every point counts double" : ""}</div>
+      <div className="mhw-soonsub">first serve · {n} pairs signed in{sv.doublePoints ? " · every point counts double" : ""}</div>
     </div>
   );
 }

@@ -1257,6 +1257,14 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   - Portrait packs four courts, the tables and the dock into 1920px, so a NEXT
     line with long names wraps to two lines: the faces are `--cf: 3.7` there
     to leave it room rather than cutting the names.
+- **BEFORE A NIGHT THE KIOSK WAS AN EMPTY SCREEN (owner, 29 Nov).** The
+  Tables / Bracket / Tonight / Rankings tabs did nothing (those panels do not
+  exist until a night starts), the panel was an empty "sign-ups open" box and
+  the bar said TONIGHT three days early. Now: the bar and the left panel count
+  down (`In 3 days` / `3 DAYS`, `Tomorrow`, then `Tonight` + 17:30); the draw
+  panel only appears once a pair has signed up; Rankings shows the ALL-TIME
+  top ten before night one (labelled so); and a tab with nothing yet says what
+  will appear and when (`MhwNotYet`) instead of ignoring the tap.
 - **THE WALL CARRIES THE OWNER'S PICTURES (owner, 29 Nov: "more animation &
   imagery from the photos we uploaded")** — wall and kiosk alike:
   - the background is no longer one painting: the night's own, then the
