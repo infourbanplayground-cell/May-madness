@@ -76,14 +76,14 @@
     "Session champions get a {voucher} OMR voucher each."
   ],
   "stories": {
-    "_note": "PLACEHOLDER ART until the owner sends the real artwork. The poster's hero panel is EP.01's scene; the two shards and the faded crew scene are chosen here. The billing names come from the table (top five), with 'starring' as the fallback list before a night is played.",
+    "_note": "The owner's own paintings (29 Nov 2026: the poster still carried the handoff's stand-in stock art). The hero panel is EP.01's scene; the two shards and the faded scene below are chosen here. The billing names are the table's top five (all-time order before night one; 'starring' overrides them then).",
     "poster": {
       "hero": {"episode": 1, "pos": "34% 18%"},
       "shards": [
-        {"art": "art-smash.jpg", "pos": "center 22%", "tag": "THE SMASH"},
-        {"art": "art-rivals.jpg", "pos": "78% 22%", "tag": "THE RIVALS"}
+        {"art": "art-ep05-smash.jpg", "pos": "30% 22%", "tag": "THE SMASH"},
+        {"art": "art-ep08-crew.jpg", "pos": "center 48%", "tag": "THE CREW"}
       ],
-      "below": {"art": "art-carpark.jpg", "pos": "center 22%"}
+      "below": {"art": "art-ep06-trio.jpg", "pos": "center 26%"}
     },
     "contenders": {"art": "art-club.jpg", "pos": "center 40%"},
     "starring": [],

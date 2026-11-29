@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "a7696217f202";
+  var V = "a4ad7dc0aefd";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -1330,6 +1330,20 @@ button.mn-glass[data-accent="coral"] { border-color: var(--mn-coral); }
 .mh-contender { position: relative; overflow: hidden; clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); }
 .mh-contfade { position: absolute; inset: 0; background: var(--mn-story-panel); }
 .mh-contname { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; letter-spacing: .12em; line-height: 1; }
+/* wider than the frame, so the 4:5 portrait is cropped ABOVE its foot: the
+   owner's portraits carry the player's name painted on a banner there, and it
+   showed through the fade behind I'M IN */
+.mh-wanted-photo { position: absolute; left: -12%; right: -12%; top: 0; height: 70%; overflow: hidden; }
+.mh-wanted-photo .mn-art, .mh-wanted-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mh-wanted-fade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,27,43,.55) 0%, rgba(15,27,43,0) 16%, rgba(15,27,43,0) 40%, rgba(15,27,43,.92) 58%, var(--mn-navy) 68%); }
+.mh-wanted-body { position: absolute; left: 22px; right: 22px; bottom: 22px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+.mh-wanted-kick { font-family: var(--mn-font-mono); font-weight: 700; font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--mn-peach); }
+.mh-wanted-word { font-size: 64px; line-height: 1; color: var(--mn-coral); text-shadow: 0 3px 0 var(--mh-loot-ink, #07040D); }
+.mh-wanted-name { width: 100%; font-size: 30px; line-height: 1.1; color: var(--mn-sand); }
+.mh-wanted-name .mh-fitline { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mh-wanted-pts { font-size: 13px; font-weight: 600; color: var(--mn-mist); }
+.mh-wanted-pts b { color: var(--mn-gold); font-weight: 800; font-size: 15px; }
+.mh-wanted-when { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
 .mh-mycard { position: absolute; left: 0; right: 0; top: 76px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .mh-story .mn-grain { z-index: 5; }
 /* the share sheet shows the frame itself, scaled to the phone */
@@ -11882,24 +11896,24 @@ window.MH_SEASON = {
   },
   "tips": ["A tiebreak loss still earns 2 points. Never give up a set.", "Passing your rival on the table unlocks a share card. {rival} is {gap} points ahead of you.", "You're {n} points from {nextRep}.", "The Big Score on {finaleDay} is double points.", "Session champions get a {voucher} OMR voucher each."],
   "stories": {
-    "_note": "PLACEHOLDER ART until the owner sends the real artwork. The poster's hero panel is EP.01's scene; the two shards and the faded crew scene are chosen here. The billing names come from the table (top five), with 'starring' as the fallback list before a night is played.",
+    "_note": "The owner's own paintings (29 Nov 2026: the poster still carried the handoff's stand-in stock art). The hero panel is EP.01's scene; the two shards and the faded scene below are chosen here. The billing names are the table's top five (all-time order before night one; 'starring' overrides them then).",
     "poster": {
       "hero": {
         "episode": 1,
         "pos": "34% 18%"
       },
       "shards": [{
-        "art": "art-smash.jpg",
-        "pos": "center 22%",
+        "art": "art-ep05-smash.jpg",
+        "pos": "30% 22%",
         "tag": "THE SMASH"
       }, {
-        "art": "art-rivals.jpg",
-        "pos": "78% 22%",
-        "tag": "THE RIVALS"
+        "art": "art-ep08-crew.jpg",
+        "pos": "center 48%",
+        "tag": "THE CREW"
       }],
       "below": {
-        "art": "art-carpark.jpg",
-        "pos": "center 22%"
+        "art": "art-ep06-trio.jpg",
+        "pos": "center 26%"
       }
     },
     "contenders": {
@@ -15280,8 +15294,8 @@ function MhStoryBilling({
 }) {
   const S = MH.stories || {};
   const played = X.players.some(p => p.points > 0);
-  const five = played ? X.players.slice(0, 5).map(p => p.name) : (S.starring || []).slice(0, 5);
-  const more = Math.max(0, (D.rosterSize || X.players.length) - five.length);
+  const five = (!played && (S.starring || []).length ? S.starring : X.players.map(p => p.name)).slice(0, 5);
+  const more = played ? Math.max(0, X.players.filter(p => p.points > 0).length - five.length) : 0;
   return React.createElement(MhBilling, {
     parts: ["Urban Playground", {
       link: "presents a"
@@ -15289,7 +15303,7 @@ function MhStoryBilling({
       link: "starring"
     }, React.createElement("br", {
       key: "b1"
-    }), five.join(" · "), React.createElement("br", {
+    }), five.map(n => n.replace(/ /g, "\u00a0")).join(" · "), React.createElement("br", {
       key: "b2"
     })] : [React.createElement("br", {
       key: "b3"
@@ -15561,6 +15575,76 @@ function MhStoryCard({
     }
   }));
 }
+function MhStoryWanted({
+  D,
+  id
+}) {
+  const all = [...(D.players || []), ...(D.roster || [])];
+  const p = all.find(x => x.id === id) || all.find(x => x.id === D.meId);
+  if (!p) return React.createElement(MhStoryFrame, {
+    label: "I'm in"
+  }, React.createElement("div", null));
+  const ep = (MH.episodes || [])[0] || {},
+    first = (MH.nights || [])[0];
+  const handle = (MH.instagram || "").trim();
+  return React.createElement(MhStoryFrame, {
+    label: `${p.name} is in for ${MH.name}`
+  }, React.createElement("div", {
+    className: "mh-wanted-photo"
+  }, React.createElement(MhArt, {
+    src: p.photo,
+    name: p.name,
+    pos: "center 0%",
+    sizes: "420px",
+    eager: true
+  })), React.createElement("div", {
+    className: "mh-wanted-fade",
+    "aria-hidden": "true"
+  }), React.createElement("div", {
+    style: {
+      position: "absolute",
+      left: 18,
+      top: 56
+    }
+  }, React.createElement(MhSceneTag, null, ep.code, " \xB7 ", ep.title)), React.createElement("img", {
+    className: "mh-storylogo",
+    src: D.logo || "up-logo-tight.png",
+    alt: "Urban Playground",
+    style: {
+      right: 18,
+      top: 16,
+      height: 26
+    }
+  }), React.createElement("div", {
+    className: "mh-wanted-body"
+  }, React.createElement("div", {
+    className: "mh-wanted-kick"
+  }, "Wanted for ", MH.name), React.createElement("div", {
+    className: "mn-display mh-wanted-word"
+  }, "I'm in"), React.createElement("div", {
+    className: "mn-display mh-wanted-name"
+  }, React.createElement("span", {
+    className: "mh-fitline"
+  }, p.name)), React.createElement("div", {
+    className: "mh-wanted-pts"
+  }, p.allTime ? React.createElement(React.Fragment, null, React.createElement("b", null, p.allTime), " all-time points \xB7 the season starts at zero") : "First season on the books"), React.createElement("div", {
+    className: "mh-wanted-when"
+  }, React.createElement(MhLabel, {
+    tone: "peach"
+  }, "Night one \xB7 ", first ? mhDay(first) : "", " \xB7 ", MH.time), React.createElement(MhLabel, {
+    tone: "sand"
+  }, MH.venue)), React.createElement("div", {
+    style: {
+      marginTop: 6
+    }
+  }, React.createElement(MhTitleLockup, {
+    size: 46,
+    center: true,
+    meta: false
+  })), React.createElement(MhLabel, {
+    tone: "sand"
+  }, handle ? `${handle} · ` : "", (MH.stories || {}).url || MH.host)));
+}
 const MH_H2I = "https://unpkg.com/html-to-image@1.11.11/dist/html-to-image.js";
 function mhLoadH2I() {
   if (window.htmlToImage) return Promise.resolve(window.htmlToImage);
@@ -15595,21 +15679,25 @@ function MhShareSheet({
   id
 }) {
   const isRank = what === "loot" && /\.r-/.test(String(id || ""));
-  const shares = what === "loot" ? [["loot", isRank ? "Rank card" : "Knockout card"], ...MH_SHARES] : MH_SHARES;
+  const pre = !!D.preseason;
+  const base = pre ? [["card", "I'm in"], ...MH_SHARES.slice(1)] : MH_SHARES;
+  const shares = what === "loot" ? [["loot", isRank ? "Rank card" : "Knockout card"], ...base] : base;
   const [k, setK] = React.useState(shares.some(s => s[0] === what) ? what : "card");
   const [busy, setBusy] = React.useState(false),
     [err, setErr] = React.useState("");
   const ref = React.useRef(null);
   const name = {
     loot: isRank ? "rank-card" : "knockout-card",
-    card: "my-card",
+    card: pre ? "im-in" : "my-card",
     poster: "campaign-poster",
     contenders: "contenders"
   }[k];
-  const me = D.players && D.players.find(p => p.id === (id ? String(id).split(".")[0] : D.meId));
+  const me = [...(D.players || []), ...(D.roster || [])].find(p => p.id === (id ? String(id).split(".")[0] : D.meId));
+  const handle = (MH.instagram || "").trim(),
+    first = (MH.nights || [])[0];
   const caption = {
     loot: `My ${MH.name || "Muscat Heist"} ${isRank ? "rank" : "knockout"} card.`,
-    card: me ? `${me.name} · #${me.rank} on Most Wanted · ${me.points} pts.` : `${MH.name || "Muscat Heist"}.`,
+    card: pre ? `I'm in for ${MH.name || "Muscat Heist"} — night one ${first ? mhDay(first) : ""}, ${MH.venue || "Al Hail North"}.${handle ? " " + handle : ""} ${(MH.stories || {}).url || MH.host || ""}`.trim() : me ? `${me.name} · #${me.rank} on Most Wanted · ${me.points} pts.${handle ? " " + handle : ""}` : `${MH.name || "Muscat Heist"}.`,
     poster: `${MH.name || "Muscat Heist"} — nine nights at ${MH.venue || "Al Hail North"}.`,
     contenders: `${MH.name || "Muscat Heist"} — the contenders.`
   }[k];
@@ -15659,7 +15747,10 @@ function MhShareSheet({
   }, k === "loot" ? React.createElement(MhStoryLoot, {
     D: D,
     id: id
-  }) : k === "card" ? React.createElement(MhStoryCard, {
+  }) : k === "card" ? pre ? React.createElement(MhStoryWanted, {
+    D: D,
+    id: id ? id.split(".")[0] : D.meId
+  }) : React.createElement(MhStoryCard, {
     D: D,
     id: id && id.split(".")[0]
   }) : k === "poster" ? React.createElement(MhStoryPoster, {
@@ -18646,6 +18737,7 @@ function heistData(state, o) {
     played: (r.stats || {}).sessionsPlayed || 0
   }));
   const season = now.filter(r => r.played > 0 || r.pts > 0);
+  const lifetime = Object.fromEntries((o.leaderboard || []).map(r => [r.player.id, r.lifetimePts || 0]));
   const preseason = season.length === 0;
   const ordered = preseason ? (o.leaderboard || []).slice().sort((a, b) => (b.lifetimePts || 0) - (a.lifetimePts || 0)).filter(r => (r.lifetimePts || 0) > 0).slice(0, 60).map(r => ({
     id: r.player.id,
@@ -18667,6 +18759,7 @@ function heistData(state, o) {
       rank: i + 1,
       movement: mv,
       nights: r.played,
+      allTime: lifetime[r.id] || 0,
       repId: rep && rep.id,
       stats: mhCardStats(r.id, sessions),
       photo: heist || p.photo || p.photoUrl || null,
@@ -19078,6 +19171,7 @@ function heistData(state, o) {
     name: p.name || "?",
     points: 0,
     nights: 0,
+    allTime: lifetime[p.id] || 0,
     photo: photoOf(p.id),
     pos: (o.portraits || {})[p.id] ? "center 0%" : "center 25%"
   })).sort((a, b) => a.name.localeCompare(b.name))];

@@ -35,12 +35,17 @@ function MhStoryFrame({ children, label }) {
 function MhStoryBilling({ D, X }) {
   const S = MH.stories || {};
   const played = X.players.some(p => p.points > 0);
-  const five = played ? X.players.slice(0, 5).map(p => p.name) : (S.starring || []).slice(0, 5);
-  const more = Math.max(0, (D.rosterSize || X.players.length) - five.length);
+  // Before night one the table is the carried roster in ALL-TIME order, so its top
+  // five are the honest "starring"; `starring` in the JSON can override them.
+  // "with N more" counts people who have PLAYED this season — it used to count
+  // the whole carried roster (354), which is everybody who ever signed up.
+  const five = (!played && (S.starring || []).length ? S.starring : X.players.map(p => p.name)).slice(0, 5);
+  const more = played ? Math.max(0, X.players.filter(p => p.points > 0).length - five.length) : 0;
   return (
     <MhBilling parts={[
       "Urban Playground", { link: "presents a" }, "Social Padel League",
-      ...(five.length ? [{ link: "starring" }, <br key="b1" />, five.join(" · "), <br key="b2" />] : [<br key="b3" />]),
+      // a name never breaks across lines ("FAISAL AL / HARTHI"): the wrap falls between names
+      ...(five.length ? [{ link: "starring" }, <br key="b1" />, five.map(n => n.replace(/ /g, "\u00a0")).join(" · "), <br key="b2" />] : [<br key="b3" />]),
       ...(more ? [{ link: "with" }, `${more} more of Muscat’s finest ·`] : []),
       { link: "prize pool" }, `${mhPool(D)} OMR ·`, { link: "courts" }, MH.venue,
     ]} />
@@ -140,6 +145,43 @@ function MhStoryCard({ D, id }) {
   );
 }
 
+// ── I'M IN — the pre-season card (owner, 29 Nov 2026: "we need a pre season
+// photo, because everyone has 0 points"). Until night one is played the crew
+// card is a Rookie on 0 with four dashes, which is nothing to post; this is the
+// portrait full-bleed, I'M IN, the night-one call, and the player's ALL-TIME
+// points — the one number that is not zero yet. Once a night is played the
+// share sheet goes back to the crew card on its own.
+// The player is looked up in the table AND the whole roster: before night one
+// the table is only the all-time top 60, and the crew card's fallback (the
+// signed-in player) would have shared somebody else's face.
+function MhStoryWanted({ D, id }) {
+  const all = [...(D.players || []), ...(D.roster || [])];
+  const p = all.find(x => x.id === id) || all.find(x => x.id === D.meId);
+  if (!p) return <MhStoryFrame label="I'm in"><div /></MhStoryFrame>;
+  const ep = (MH.episodes || [])[0] || {}, first = (MH.nights || [])[0];
+  const handle = (MH.instagram || "").trim();
+  return (
+    <MhStoryFrame label={`${p.name} is in for ${MH.name}`}>
+      <div className="mh-wanted-photo"><MhArt src={p.photo} name={p.name} pos="center 0%" sizes="420px" eager /></div>
+      <div className="mh-wanted-fade" aria-hidden="true" />
+      <div style={{ position: "absolute", left: 18, top: 56 }}><MhSceneTag>{ep.code} · {ep.title}</MhSceneTag></div>
+      <img className="mh-storylogo" src={D.logo || "up-logo-tight.png"} alt="Urban Playground" style={{ right: 18, top: 16, height: 26 }} />
+      <div className="mh-wanted-body">
+        <div className="mh-wanted-kick">Wanted for {MH.name}</div>
+        <div className="mn-display mh-wanted-word">I'm in</div>
+        <div className="mn-display mh-wanted-name"><span className="mh-fitline">{p.name}</span></div>
+        <div className="mh-wanted-pts">{p.allTime ? <><b>{p.allTime}</b> all-time points · the season starts at zero</> : "First season on the books"}</div>
+        <div className="mh-wanted-when">
+          <MhLabel tone="peach">Night one · {first ? mhDay(first) : ""} · {MH.time}</MhLabel>
+          <MhLabel tone="sand">{MH.venue}</MhLabel>
+        </div>
+        <div style={{ marginTop: 6 }}><MhTitleLockup size={46} center meta={false} /></div>
+        <MhLabel tone="sand">{handle ? `${handle} · ` : ""}{(MH.stories || {}).url || MH.host}</MhLabel>
+      </div>
+    </MhStoryFrame>
+  );
+}
+
 // ── the export ────────────────────────────────────────────────────────────
 // html-to-image is loaded only when somebody exports: no screen pays for it.
 // Pinned to an exact version, like every script this club loads.
@@ -172,13 +214,18 @@ async function mhExportStory(node) {
 const MH_SHARES = [["card", "My card"], ["poster", "Campaign poster"], ["contenders", "Contenders"]];
 function MhShareSheet({ D, go, what = "card", id }) {
   const isRank = what === "loot" && /\.r-/.test(String(id || ""));
-  const shares = what === "loot" ? [["loot", isRank ? "Rank card" : "Knockout card"], ...MH_SHARES] : MH_SHARES;
+  // before night one, "My card" is the I'M IN card: the crew card is all zeros then
+  const pre = !!D.preseason;
+  const base = pre ? [["card", "I'm in"], ...MH_SHARES.slice(1)] : MH_SHARES;
+  const shares = what === "loot" ? [["loot", isRank ? "Rank card" : "Knockout card"], ...base] : base;
   const [k, setK] = React.useState(shares.some(s => s[0] === what) ? what : "card");
   const [busy, setBusy] = React.useState(false), [err, setErr] = React.useState("");
   const ref = React.useRef(null);
-  const name = { loot: isRank ? "rank-card" : "knockout-card", card: "my-card", poster: "campaign-poster", contenders: "contenders" }[k];
-  const me = D.players && D.players.find(p => p.id === (id ? String(id).split(".")[0] : D.meId));
-  const caption = { loot: `My ${MH.name || "Muscat Heist"} ${isRank ? "rank" : "knockout"} card.`, card: me ? `${me.name} · #${me.rank} on Most Wanted · ${me.points} pts.` : `${MH.name || "Muscat Heist"}.`,
+  const name = { loot: isRank ? "rank-card" : "knockout-card", card: pre ? "im-in" : "my-card", poster: "campaign-poster", contenders: "contenders" }[k];
+  const me = [...(D.players || []), ...(D.roster || [])].find(p => p.id === (id ? String(id).split(".")[0] : D.meId));
+  const handle = (MH.instagram || "").trim(), first = (MH.nights || [])[0];
+  const caption = { loot: `My ${MH.name || "Muscat Heist"} ${isRank ? "rank" : "knockout"} card.`, card: pre ? `I'm in for ${MH.name || "Muscat Heist"} — night one ${first ? mhDay(first) : ""}, ${MH.venue || "Al Hail North"}.${handle ? " " + handle : ""} ${(MH.stories || {}).url || MH.host || ""}`.trim()
+      : me ? `${me.name} · #${me.rank} on Most Wanted · ${me.points} pts.${handle ? " " + handle : ""}` : `${MH.name || "Muscat Heist"}.`,
     poster: `${MH.name || "Muscat Heist"} — nine nights at ${MH.venue || "Al Hail North"}.`, contenders: `${MH.name || "Muscat Heist"} — the contenders.` }[k];
   const run = async () => {
     setBusy(true); setErr("");
@@ -199,7 +246,7 @@ function MhShareSheet({ D, go, what = "card", id }) {
         <div style={{ marginTop: 10 }}><MhPills label="What to share" items={shares} value={k} onChange={setK} /></div>
         <div className="mh-sharepreview">
           <div ref={ref} className="mh-sharescale">
-            {k === "loot" ? <MhStoryLoot D={D} id={id} /> : k === "card" ? <MhStoryCard D={D} id={id && id.split(".")[0]} /> : k === "poster" ? <MhStoryPoster D={D} /> : <MhStoryContenders D={D} />}
+            {k === "loot" ? <MhStoryLoot D={D} id={id} /> : k === "card" ? (pre ? <MhStoryWanted D={D} id={id ? id.split(".")[0] : D.meId} /> : <MhStoryCard D={D} id={id && id.split(".")[0]} />) : k === "poster" ? <MhStoryPoster D={D} /> : <MhStoryContenders D={D} />}
           </div>
         </div>
         <MhLabel style={{ textAlign: "center" }}>1080 × 1920 · Instagram story</MhLabel>

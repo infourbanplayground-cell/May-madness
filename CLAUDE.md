@@ -996,6 +996,38 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     under the first line; `SABOTAGE=rank` deals every card a night late and
     goes red on every player. Its knockout checks are scoped to
     `.mh-album-grid:not([data-ranks])`.
+- **I'M IN — the pre-season share card (owner, 29 Nov 2026: "we need a pre
+  season photo, because everyone has 0 points")** — `MhStoryWanted` in
+  heist-stories.jsx. While `D.preseason`, the share sheet's first tab is
+  "I'm in" instead of "My card": the portrait full-bleed, WANTED FOR MUSCAT
+  HEIST / I'M IN / the name, the player's ALL-TIME points (`allTime`, from the
+  leaderboard's `lifetimePts`, on every table and roster entry), night one's
+  date, time and venue, and the lockup. Once a night is played it goes back to
+  the crew card by itself. Caption "I'm in for Muscat Heist — night one ...".
+  - **The club's Instagram handle is `instagram` in heist-season.json**,
+    printed on the card and in both captions when set. Not set yet: the owner
+    has not given it, and a guessed handle tags the wrong account.
+  - The photo box is 124% of the frame's width, so a 4:5 portrait is cropped
+    ABOVE its foot: the owner's portraits carry the name painted on a banner
+    there, and it showed through the fade behind I'M IN.
+  - The player is looked up in the table AND `D.roster`. Before night one the
+    table is only the all-time top 60, and the crew card's fallback (the
+    signed-in player) would have shared somebody else's face.
+  - Every player's own link opens it ready to post:
+    `https://heist.urbanpadel.om/#share/card/<player id>`.
+  - `ops/shoot-heist-share.mjs` shoots the share images off the BUILT app on
+    the LIVE Heist state (`ME=`, `SHOTS=card,poster,contenders`, `EXPORT=1`
+    drives the real Share button and fails unless the file is 1080x1920).
+- **THE CAMPAIGN POSTER (29 Nov, "still wrong")**: its two shards and the
+  faded panel were the handoff's stand-in stock art (art-smash / art-rivals /
+  art-carpark); they are the owner's paintings now (EP.05 smash "THE SMASH",
+  EP.08 crew "THE CREW", EP.06 trio below — not a loading poster, which
+  carries its own "PADEL CLUB" lettering behind the logo). The billing said
+  "with 354 more of Muscat's finest" — the whole carried roster, everybody who
+  ever signed up — under no names at all. Before night one it now names the
+  all-time top five and counts nobody; after, "N more" is players who have
+  PLAYED. Names are joined with no-break spaces so "FAISAL AL / HARTHI" cannot
+  happen.
 - **THE JSX IS COMPILED AT BUILD TIME, NOT ON THE PHONE** (26 Nov 2026).
   `build-heist-app.py` pipes the page through `ops/precompile-jsx.js`, which runs
   the same Babel (`ops/vendor/babel-standalone-7.29.12.min.js`) with the same

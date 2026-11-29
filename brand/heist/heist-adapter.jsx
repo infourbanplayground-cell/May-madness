@@ -88,6 +88,8 @@ function heistData(state, o) {
   const ptsAfter = (pid, i) => { for (let k = i; k >= 0; k--) if (after[k]) { const r = after[k].rows.find(x => x.id === pid); return r ? r.pts : 0; } return 0; };
   const now = (o.leaderboard || []).map(r => ({ id: r.player.id, pts: r.totalPts, played: (r.stats || {}).sessionsPlayed || 0 }));
   const season = now.filter(r => r.played > 0 || r.pts > 0);
+  // all-time points (every volume since the first), for the pre-season "I'm in" card
+  const lifetime = Object.fromEntries((o.leaderboard || []).map(r => [r.player.id, r.lifetimePts || 0]));
   // before night one nobody has a point: the crew is the carried roster, ranked all-time
   const preseason = season.length === 0;
   const ordered = preseason
@@ -103,7 +105,7 @@ function heistData(state, o) {
     const was = before && before.rank[r.id];
     const mv = !before || !was ? "—" : was > i + 1 ? "▲" + (was - i - 1) : was < i + 1 ? "▼" + (i + 1 - was) : "—";
     const heist = (o.portraits || {})[r.id];
-    return { id: r.id, name: p.name || "?", points: r.pts, rank: i + 1, movement: mv, nights: r.played,
+    return { id: r.id, name: p.name || "?", points: r.pts, rank: i + 1, movement: mv, nights: r.played, allTime: lifetime[r.id] || 0,
       repId: rep && rep.id, stats: mhCardStats(r.id, sessions),
       photo: heist || p.photo || p.photoUrl || null, // A Heist portrait is made with the face in the top third, so the card shows its
       // TOP edge: at 20% the face rose into the corners and the tier tag and rank
@@ -321,7 +323,7 @@ function heistData(state, o) {
   // the whole roster, for "who are you?": table order first, then everyone else by name
   const inP = new Set(P.map(p => p.id));
   const roster = [...P.filter(p => !preseason), ...players.filter(p => preseason || !inP.has(p.id))
-    .map(p => ({ id: p.id, name: p.name || "?", points: 0, nights: 0, photo: photoOf(p.id), pos: (o.portraits || {})[p.id] ? "center 0%" : "center 25%" }))
+    .map(p => ({ id: p.id, name: p.name || "?", points: 0, nights: 0, allTime: lifetime[p.id] || 0, photo: photoOf(p.id), pos: (o.portraits || {})[p.id] ? "center 0%" : "center 25%" }))
     .sort((a, b) => a.name.localeCompare(b.name))];
 
   return {

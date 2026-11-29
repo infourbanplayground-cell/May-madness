@@ -481,6 +481,20 @@ button.mn-glass[data-accent="coral"] { border-color: var(--mn-coral); }
 .mh-contender { position: relative; overflow: hidden; clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); }
 .mh-contfade { position: absolute; inset: 0; background: var(--mn-story-panel); }
 .mh-contname { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; letter-spacing: .12em; line-height: 1; }
+/* wider than the frame, so the 4:5 portrait is cropped ABOVE its foot: the
+   owner's portraits carry the player's name painted on a banner there, and it
+   showed through the fade behind I'M IN */
+.mh-wanted-photo { position: absolute; left: -12%; right: -12%; top: 0; height: 70%; overflow: hidden; }
+.mh-wanted-photo .mn-art, .mh-wanted-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mh-wanted-fade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,27,43,.55) 0%, rgba(15,27,43,0) 16%, rgba(15,27,43,0) 40%, rgba(15,27,43,.92) 58%, var(--mn-navy) 68%); }
+.mh-wanted-body { position: absolute; left: 22px; right: 22px; bottom: 22px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+.mh-wanted-kick { font-family: var(--mn-font-mono); font-weight: 700; font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--mn-peach); }
+.mh-wanted-word { font-size: 64px; line-height: 1; color: var(--mn-coral); text-shadow: 0 3px 0 var(--mh-loot-ink, #07040D); }
+.mh-wanted-name { width: 100%; font-size: 30px; line-height: 1.1; color: var(--mn-sand); }
+.mh-wanted-name .mh-fitline { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mh-wanted-pts { font-size: 13px; font-weight: 600; color: var(--mn-mist); }
+.mh-wanted-pts b { color: var(--mn-gold); font-weight: 800; font-size: 15px; }
+.mh-wanted-when { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
 .mh-mycard { position: absolute; left: 0; right: 0; top: 76px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .mh-story .mn-grain { z-index: 5; }
 /* the share sheet shows the frame itself, scaled to the phone */

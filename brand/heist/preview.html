@@ -488,6 +488,20 @@ button.mn-glass[data-accent="coral"] { border-color: var(--mn-coral); }
 .mh-contender { position: relative; overflow: hidden; clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); }
 .mh-contfade { position: absolute; inset: 0; background: var(--mn-story-panel); }
 .mh-contname { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; letter-spacing: .12em; line-height: 1; }
+/* wider than the frame, so the 4:5 portrait is cropped ABOVE its foot: the
+   owner's portraits carry the player's name painted on a banner there, and it
+   showed through the fade behind I'M IN */
+.mh-wanted-photo { position: absolute; left: -12%; right: -12%; top: 0; height: 70%; overflow: hidden; }
+.mh-wanted-photo .mn-art, .mh-wanted-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mh-wanted-fade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,27,43,.55) 0%, rgba(15,27,43,0) 16%, rgba(15,27,43,0) 40%, rgba(15,27,43,.92) 58%, var(--mn-navy) 68%); }
+.mh-wanted-body { position: absolute; left: 22px; right: 22px; bottom: 22px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+.mh-wanted-kick { font-family: var(--mn-font-mono); font-weight: 700; font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--mn-peach); }
+.mh-wanted-word { font-size: 64px; line-height: 1; color: var(--mn-coral); text-shadow: 0 3px 0 var(--mh-loot-ink, #07040D); }
+.mh-wanted-name { width: 100%; font-size: 30px; line-height: 1.1; color: var(--mn-sand); }
+.mh-wanted-name .mh-fitline { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mh-wanted-pts { font-size: 13px; font-weight: 600; color: var(--mn-mist); }
+.mh-wanted-pts b { color: var(--mn-gold); font-weight: 800; font-size: 15px; }
+.mh-wanted-when { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
 .mh-mycard { position: absolute; left: 0; right: 0; top: 76px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .mh-story .mn-grain { z-index: 5; }
 /* the share sheet shows the frame itself, scaled to the phone */
@@ -804,6 +818,40 @@ html:not(#mh) .mn-avatar { border-radius: 50% !important; }
 .mh-lootbtn:focus-visible { outline: 2px solid var(--mn-coral); outline-offset: 3px; }
 .mh-album-grid { display: grid; grid-template-columns: repeat(3, 104px); justify-content: space-between; row-gap: 12px; }
 .mh-album-tally { display: flex; flex-wrap: wrap; gap: 6px; }
+/* RANK CARDS — season-points milestones, their own colour ladder (steel to
+   black-and-gold), so the row never reads as more knockout cards */
+:root {
+  --mh-rank-1: linear-gradient(150deg, #C9D6E4, #8FA3BA 55%, #D9E3EE);
+  --mh-rank-2: linear-gradient(150deg, #8FE3FF, #3FA9D9 55%, #2C6FA8);
+  --mh-rank-3: linear-gradient(150deg, #C9A6FF, #8A5CF0 55%, #5B33B8);
+  --mh-rank-4: linear-gradient(150deg, #FF9BE7, #E04FC8 45%, #8A3FD1 75%, #FFB3EE);
+  --mh-rank-5: linear-gradient(150deg, #FFE7A3, #FFC24A 30%, #1A1208 62%, #FFC24A);
+}
+.mh-loot[data-tier="rank"][data-level="1"] { background: var(--mh-rank-1); }
+.mh-loot[data-tier="rank"][data-level="2"] { background: var(--mh-rank-2); box-shadow: var(--mn-shadow-card), 0 0 1.4em rgba(63,169,217,.35); }
+.mh-loot[data-tier="rank"][data-level="3"] { background: var(--mh-rank-3); box-shadow: var(--mn-shadow-card), 0 0 1.6em rgba(138,92,240,.4); }
+.mh-loot[data-tier="rank"][data-level="4"] { background: var(--mh-rank-4); box-shadow: var(--mn-shadow-card), 0 0 1.8em rgba(224,79,200,.45); }
+.mh-loot[data-tier="rank"][data-level="5"] { background: var(--mh-rank-5); box-shadow: var(--mn-shadow-card), 0 0 2.4em rgba(255,194,74,.6); }
+.mh-loot[data-tier="rank"][data-level="1"] > .mh-loot-face { color: #C9D6E4; }
+.mh-loot[data-tier="rank"][data-level="2"] > .mh-loot-face { color: #8FE3FF; }
+.mh-loot[data-tier="rank"][data-level="3"] > .mh-loot-face { color: #C9A6FF; }
+.mh-loot[data-tier="rank"][data-level="4"] > .mh-loot-face { color: #FF9BE7; }
+.mh-loot[data-tier="rank"][data-level="5"] > .mh-loot-face { color: var(--mn-gold); }
+.mh-loot[data-tier="rank"][data-level="1"] .mh-loot-tier { color: #E4ECF4; }
+.mh-loot[data-tier="rank"][data-level="2"] .mh-loot-tier { color: #8FE3FF; }
+.mh-loot[data-tier="rank"][data-level="3"] .mh-loot-tier { color: #D9C2FF; }
+.mh-loot[data-tier="rank"][data-level="4"] .mh-loot-tier { color: #FFB3EE; }
+.mh-loot[data-tier="rank"][data-level="5"] .mh-loot-tier { color: var(--mn-gold); }
+.mh-loot[data-tier="rank"][data-level="5"] > .mh-loot-foil { background-image: linear-gradient(115deg, transparent 20%, rgba(255,255,255,.55) 40%, rgba(255,231,163,.45) 48%, transparent 64%); }
+.mh-loot-lv { font-family: var(--mn-font-mono); font-weight: 700; font-size: max(11px, .78em); letter-spacing: .08em;
+  padding: .15em .5em; border-radius: .4em; background: var(--mh-loot-ink); color: var(--mn-sand); }
+.mh-loot-empty .mh-loot-top { justify-content: flex-start; }
+.mh-rank-lock { position: absolute; z-index: 5; left: .6em; right: .6em; bottom: .7em; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.mh-rank-name { font-family: var(--mn-font-display); font-variation-settings: var(--mn-display-axes); text-transform: uppercase; font-size: 13px; line-height: 1.1;
+  color: var(--mn-mist); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.mh-rank-bar { width: 100%; height: 4px; border-radius: 99px; background: rgba(255,244,232,.16); overflow: hidden; }
+.mh-rank-bar i { display: block; height: 100%; border-radius: 99px; background: var(--mn-grad-nights); }
+.mh-rank-need { font-family: var(--mn-font-mono); font-size: 11px; letter-spacing: .06em; color: var(--mn-sand); }
 .mh-chip[data-loot="job"] { background: rgba(246,234,211,.14); color: var(--mn-sand); }
 .mh-chip[data-loot="inside"] { background: rgba(255,122,61,.18); color: var(--mn-peach); }
 .mh-chip[data-loot="getaway"] { background: rgba(255,45,120,.2); color: var(--mn-teal); }
@@ -937,12 +985,20 @@ html.mhw-on, html.mhw-on body { overflow: hidden !important; background: var(--m
 .mhw * { box-sizing: border-box; }
 .mhw-bg { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
 .mhw-kb { position: absolute; inset: 0; animation: mhwKB 44s ease-in-out infinite alternate; transform-origin: 50% 40%; }
+/* the scenes crossfade; each pushes a different way so a cut never repeats the last move */
+.mhw-scene { position: absolute; inset: 0; }
+.mhw-scene[data-new] { animation: mhwSceneIn 2.6s ease-in-out backwards; }
+@keyframes mhwSceneIn { from { opacity: 0; } }
+.mhw-kb[data-dir="1"] { animation-name: mhwKB1; transform-origin: 30% 50%; }
+.mhw-kb[data-dir="2"] { animation-name: mhwKB2; transform-origin: 70% 30%; }
+@keyframes mhwKB1 { from { transform: scale(1.16) translate3d(-2%,0,0); } to { transform: scale(1.05) translate3d(2%,1%,0); } }
+@keyframes mhwKB2 { from { transform: scale(1.06) translate3d(1.5%,1.5%,0); } to { transform: scale(1.2) translate3d(-1%,-2%,0); } }
 .mhw-kb .mn-art, .mhw-kb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: var(--mn-art-filter); }
 @keyframes mhwKB { from { transform: scale(1.04) translate3d(0,0,0); } to { transform: scale(1.18) translate3d(-2%,-1.5%,0); } }
 .mhw-shade { position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(10,16,28,.88) 0%, rgba(10,16,28,.55) 22%, rgba(10,16,28,.62) 55%, rgba(7,4,13,.94) 100%),
               radial-gradient(120% 60% at 50% 0%, rgba(255,45,120,.20), transparent 60%); }
-.mhw > div:not(.mhw-bg):not(.mhw-shade):not(.mhw-flash) { position: relative; z-index: 1; }
+.mhw > div:not(.mhw-bg):not(.mhw-shade):not(.mhw-flash):not(.mhk-flow) { position: relative; z-index: 1; }
 .mhw-empty { margin: auto; font-size: calc(var(--u) * 5); }
 
 /* head */
@@ -1075,6 +1131,65 @@ html.mhw-on, html.mhw-on body { overflow: hidden !important; background: var(--m
 .mhw-champfaces .mhw-face { animation: mhwRise .9s cubic-bezier(.2,.9,.3,1.2) backwards; }
 .mhw-champfaces .mhw-face + .mhw-face { animation-delay: .12s; }
 @keyframes mhwRise { from { transform: scale(.6); opacity: 0; } }
+/* rows land one after another when a panel comes up (all done inside .7s) */
+.mhw-panel .mhw-grow, .mhw-panel .mhw-prow, .mhw-panel .mhw-kmatch { animation: mhwRow .45s cubic-bezier(.2,.8,.2,1) backwards; }
+.mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch):nth-child(2) { animation-delay: 0.025s; }
+.mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch):nth-child(3) { animation-delay: 0.050s; }
+.mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch):nth-child(4) { animation-delay: 0.075s; }
+.mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch):nth-child(5) { animation-delay: 0.100s; }
+.mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch):nth-child(6) { animation-delay: 0.125s; }
+.mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch):nth-child(7) { animation-delay: 0.150s; }
+.mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch):nth-child(8) { animation-delay: 0.175s; }
+.mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch):nth-child(9) { animation-delay: 0.200s; }
+.mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch):nth-child(10) { animation-delay: 0.225s; }
+.mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch):nth-child(11) { animation-delay: 0.250s; }
+@keyframes mhwRow { from { opacity: 0; transform: translateX(calc(var(--u)*-1.6)); } }
+/* a court in play breathes */
+.mhw-court:not([data-done]) { animation: mhwCourt 3.2s ease-in-out infinite; }
+@keyframes mhwCourt { 50% { border-color: rgba(255,45,120,.55); box-shadow: 0 0 calc(var(--u)*1.6) rgba(255,45,120,.22); } }
+
+/* THE CREW: one portrait big, the rest a wall of faces */
+.mhw-crew { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--gap); }
+.mhw-spot { position: relative; min-height: 0; border-radius: calc(var(--u)*1.4); overflow: hidden; border: 2px solid rgba(255,194,74,.55);
+  box-shadow: 0 calc(var(--u)*.8) calc(var(--u)*3) rgba(0,0,0,.45); animation: mhwSpot .9s cubic-bezier(.2,.8,.2,1) backwards; }
+/* a wipe, not a scale: the name inside is fitted on arrival, and a scaled
+   ancestor makes the fitter measure it small and under-shrink it */
+@keyframes mhwSpot { from { opacity: 0; clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+.mhw-spotimg { position: absolute; inset: 0; animation: mhwSpotPush 6s ease-out both; }
+.mhw-spotimg .mn-art, .mhw-spotimg img, .mhw-tile .mn-art, .mhw-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+@keyframes mhwSpotPush { from { transform: scale(1.12); } to { transform: scale(1); } }
+.mhw-spot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,4,13,0) 45%, rgba(7,4,13,.92)); }
+.mhw-spot::before { content: ""; position: absolute; inset: -40% -60%; z-index: 1; background: linear-gradient(105deg, transparent 42%, rgba(255,244,232,.28) 50%, transparent 58%);
+  animation: mhwSheen 1.4s .5s ease-out both; pointer-events: none; }
+@keyframes mhwSheen { from { transform: translateX(-60%); } to { transform: translateX(60%); } }
+.mhw-spotcap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: calc(var(--u)*1.2); display: flex; flex-direction: column; gap: calc(var(--u)*.3); }
+.mhw-spotrank { font-family: var(--mn-font-mono); font-weight: 800; font-size: calc(var(--u)*1.05*var(--t)); letter-spacing: .22em; text-transform: uppercase; color: var(--mn-gold); }
+.mhw-spotname { font-size: calc(var(--u)*3.2*var(--t)); line-height: 1.1; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mhw-spotstats { font-size: calc(var(--u)*1.3*var(--t)); font-weight: 700; color: var(--mn-mist); }
+.mhw-spotstats b { color: var(--mn-sand); font-size: 1.25em; }
+.mhw-mosaic { min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(0, 1fr); gap: calc(var(--u)*.6); }
+.mhw-tile { position: relative; min-height: 0; border-radius: calc(var(--u)*.8); overflow: hidden; border: 1px solid rgba(255,244,232,.14);
+  animation: mhwTile .6s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: calc(var(--j) * 40ms); }
+.mhw-tile:first-child { border-color: rgba(255,194,74,.6); }
+@keyframes mhwTile { from { opacity: 0; transform: scale(.8); } }
+@media (min-aspect-ratio: 1/1) { .mhw-crew { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+/* the winners' own portraits, large and quiet, behind the takeover */
+.mhw-fslabs { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 95%); mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 95%); }
+/* the two overlap and fade into each other: side by side they met in a hard seam */
+.mhw-fslab { position: absolute; top: 0; bottom: 0; left: 0; width: 60%; overflow: hidden; opacity: .34; animation: mhwSlabL 1.1s cubic-bezier(.2,.8,.2,1) backwards;
+  -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent); mask-image: linear-gradient(90deg, #000 62%, transparent); }
+.mhw-fslab[data-side="r"] { left: auto; right: 0; -webkit-mask-image: linear-gradient(270deg, #000 62%, transparent); mask-image: linear-gradient(270deg, #000 62%, transparent); }
+html:not(#mh) .mhw-fslab, html:not(#mh) .mhw-fslab img { border-radius: 0 !important; }
+.mhw-fslab[data-side="r"] { animation-name: mhwSlabR; }
+.mhw-fslab .mn-art, .mhw-fslab img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.15); }
+.mhw-fslab img { animation: mhwSpotPush 9s ease-out both; }
+@keyframes mhwSlabL { from { transform: translateX(-18%); opacity: 0; } }
+@keyframes mhwSlabR { from { transform: translateX(18%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .mhw-scene, .mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch), .mhw-court, .mhw-spot, .mhw-spot::before, .mhw-spotimg, .mhw-tile, .mhw-fslab, .mhw-fslab img { animation: none !important; }
+}
 .mhw-champname { flex: none; line-height: 1.15; font-size: calc(var(--u)*4.8); color: var(--mn-gold); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 .1em .12em; }
 .mhw-champscore { font-size: calc(var(--u)*1.6); font-weight: 600; color: var(--mn-mist); }
 .mhw-champscore b { font-family: var(--mn-font-display); font-variation-settings: var(--mn-display-axes); font-weight: 400; color: var(--mn-sand); font-size: 1.3em; margin-right: .3em; }
@@ -1120,10 +1235,92 @@ html.mhw-on, html.mhw-on body { overflow: hidden !important; background: var(--m
 .mhw-flose { display: flex; align-items: center; gap: calc(var(--u)*1); font-size: calc(var(--u)*1.6); font-weight: 700; color: var(--mn-mist); text-transform: uppercase; animation: mhwDrop .5s .9s ease-out backwards; }
 .mhw-f2x { font-family: var(--mn-font-mono); font-weight: 800; font-size: calc(var(--u)*1.3); letter-spacing: .2em; text-transform: uppercase; color: var(--mn-gold); }
 @media (prefers-reduced-motion: reduce) { .mhw-kb, .mhw-tickrun, .mhw-shards { animation: none !important; } .mhw-shards { display: none; } }
+
+/* ═══ THE KIOSK (?kiosk) — heist-kiosk.jsx ═════════════════════════════════
+   The wall plus a touch bar and a score-entry overlay, on the wall's own unit.
+   Everything a finger touches is at least 6u (~65px on a 1080-tall TV, ~115px
+   on a 1920-tall panel): this is a screen people use standing, one-handed,
+   between points. */
+.mhw[data-kiosk] { --kf: 5.2; --ks: 10; --kc: 13; }
+@media (min-aspect-ratio: 1/1) { .mhw[data-kiosk] { --kf: 6.4; --ks: 15; --kc: 15; } }
+.mhk-hidden { display: none !important; }
+.mhk-dock { position: relative; z-index: 2; flex: none; display: flex; align-items: stretch; gap: var(--gap); min-height: calc(var(--u)*7); }
+.mhw .mhk-dock button { font-family: var(--mn-font-ui); cursor: pointer; border: 0; -webkit-tap-highlight-color: transparent; transition: transform .12s ease; }
+.mhw .mhk-dock button:active, .mhw .mhk-flow button:active { transform: scale(.97); }
+.mhk-go { flex: 1.25; display: flex !important; align-items: center; justify-content: center; gap: calc(var(--u)*1.2); border-radius: calc(var(--u)*1.4);
+  background: var(--mn-grad-primary); color: var(--mn-ink); font-weight: 800 !important; font-size: calc(var(--u)*2.3*var(--t)) !important;
+  letter-spacing: .02em; text-transform: uppercase; box-shadow: 0 calc(var(--u)*.6) calc(var(--u)*2.4) rgba(255,45,120,.45); animation: mhkBreathe 2.6s ease-in-out infinite; }
+.mhk-go[data-off] { background: rgba(15,27,43,.85); color: var(--mn-sand); border: 2px dashed rgba(255,244,232,.4) !important; box-shadow: none; animation: none; font-size: calc(var(--u)*1.6*var(--t)) !important; }
+.mhk-goicon { color: #fff; font-size: .7em; animation: mhwPulse 1.6s ease-out infinite; border-radius: 50%; }
+@keyframes mhkBreathe { 50% { box-shadow: 0 calc(var(--u)*.6) calc(var(--u)*3.6) rgba(255,122,61,.7); } }
+.mhk-tabs { flex: 2.3; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(var(--u)*.8); }
+.mhk-tab { border-radius: calc(var(--u)*1.2); background: rgba(12,20,34,.78) !important; color: var(--mn-sand) !important; border: 1px solid rgba(255,244,232,.18) !important;
+  font-weight: 800 !important; font-size: calc(var(--u)*1.4*var(--t)) !important; text-transform: uppercase; letter-spacing: .06em; }
+.mhk-tab[data-on] { background: var(--mn-sand) !important; color: var(--mn-navy) !important; }
+.mhk-undo { flex: none; padding: 0 calc(var(--u)*1.6); border-radius: calc(var(--u)*1.2); background: var(--mn-gold) !important; color: var(--mn-navy) !important;
+  font-weight: 800 !important; font-size: calc(var(--u)*1.5*var(--t)) !important; text-transform: uppercase; }
+.mhk-undo small { font-weight: 700; opacity: .7; margin-left: .4em; }
+/* the bar takes the ticker's place: the results it scrolled are on the
+   takeover and in the tables, and an upright panel has no room for both */
+.mhw[data-kiosk] .mhw-foot { display: none; }
+@media (max-aspect-ratio: 1/1) {
+  .mhw[data-kiosk] { --cf: 3.7; }
+  .mhk-tab { font-size: calc(var(--u)*1.15*var(--t)) !important; letter-spacing: .02em; }
+  .mhk-go { font-size: calc(var(--u)*1.8*var(--t)) !important; }
+}
+/* under the score screen the wall is hidden, not merely covered */
+.mhw[data-covered] > :not(.mhk-flow):not(.mhw-flash):not(.mhw-bg):not(.mhw-shade) { visibility: hidden; }
+
+/* the overlay: over the wall, under the result takeover */
+.mhk-flow { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; gap: var(--gap); padding: var(--pad);
+  background: linear-gradient(180deg, rgba(10,16,28,.96), rgba(7,4,13,.97)); animation: mhwFlashIn .3s ease-out backwards; overflow: hidden; }
+.mhk-flowhead { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--gap); flex: none; }
+.mhk-h1 { font-size: calc(var(--u)*4.6); line-height: 1.05; margin-top: calc(var(--u)*.6); }
+.mhw .mhk-x { flex: none; width: calc(var(--u)*7); height: calc(var(--u)*7); border-radius: 50%; border: 1px solid rgba(255,244,232,.3); background: rgba(255,244,232,.08); color: var(--mn-sand);
+  font-size: calc(var(--u)*3); cursor: pointer; display: grid; place-items: center; }
+.mhk-picks { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); align-content: start; padding-bottom: var(--gap); }
+@media (min-aspect-ratio: 1/1) { .mhk-picks { grid-template-columns: repeat(3, 1fr); } }
+.mhw .mhk-pick { min-width: 0; text-align: left; cursor: pointer; border-radius: calc(var(--u)*1.4); padding: calc(var(--u)*1.2); color: var(--mn-sand);
+  background: rgba(19,32,47,.9); border: 1px solid rgba(255,244,232,.16); display: flex; flex-direction: column; gap: calc(var(--u)*.8); }
+.mhk-pick[data-oncourt] { background: linear-gradient(160deg, rgba(255,45,120,.24), rgba(255,122,61,.10) 60%, rgba(19,32,47,.9)); border-color: rgba(255,45,120,.55); }
+.mhk-live { color: var(--mn-coral) !important; }
+.mhk-pickvs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: calc(var(--u)*.6); }
+.mhk-pick .mhw-stack span { font-size: calc(var(--u)*1.35*var(--t)); }
+
+.mhk-score { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); }
+.mhk-sides { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--gap); align-items: stretch; }
+.mhk-side { min-width: 0; border-radius: calc(var(--u)*1.6); padding: calc(var(--u)*1.4); background: rgba(19,32,47,.85); border: 2px solid rgba(255,244,232,.12);
+  display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)*1); transition: border-color .2s, background .2s; }
+.mhk-side[data-win] { border-color: var(--mn-gold); background: linear-gradient(180deg, rgba(255,194,74,.16), rgba(19,32,47,.85)); }
+.mhk-side .mhw-stack { align-items: center; text-align: center; max-width: 100%; }
+.mhk-side .mhw-stack span { font-size: calc(var(--u)*2*var(--t)); }
+.mhk-big { font-size: calc(var(--u)*16); line-height: 1; color: var(--mn-sand); margin: auto 0; }
+.mhk-side[data-win] .mhk-big { color: var(--mn-gold); }
+.mhk-vs { align-self: center; }
+.mhk-pad { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u)*.7); margin-top: auto; }
+.mhk-pad[data-n="10"] { grid-template-columns: repeat(5, 1fr); }
+.mhw .mhk-num { min-height: calc(var(--u)*6.4); border-radius: calc(var(--u)*1); border: 1px solid rgba(255,244,232,.22); background: rgba(255,244,232,.07);
+  color: var(--mn-sand); font-family: var(--mn-font-display); font-variation-settings: var(--mn-display-axes); font-size: calc(var(--u)*3.2*var(--t)); cursor: pointer; }
+.mhk-num[data-on] { background: var(--mn-sand) !important; color: var(--mn-navy) !important; border-color: var(--mn-sand); }
+.mhk-scorefoot, .mhk-cbtns { flex: none; display: flex; align-items: center; gap: var(--gap); }
+.mhk-why { flex: 1; text-align: center; font-size: calc(var(--u)*1.5*var(--t)); color: var(--mn-mist); font-weight: 600; }
+.mhw .mhk-yes, .mhw .mhk-no { min-height: calc(var(--u)*7); padding: 0 calc(var(--u)*3); border-radius: calc(var(--u)*1.4); cursor: pointer;
+  font-family: var(--mn-font-ui); font-weight: 800; font-size: calc(var(--u)*2*var(--t)); text-transform: uppercase; letter-spacing: .03em; }
+.mhw .mhk-yes { background: var(--mn-grad-primary); color: var(--mn-ink); border: 0; }
+.mhw .mhk-yes:disabled { background: rgba(255,244,232,.12); color: rgba(246,234,211,.55); cursor: default; }
+.mhw .mhk-no { background: transparent; color: var(--mn-sand); border: 2px solid rgba(255,244,232,.35); }
+.mhk-confirm { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u)*1.6); text-align: center; }
+.mhk-confirm .mhw-pairfaces > * + * { margin-left: calc(var(--u)*-2); }
+.mhk-cscore { font-size: calc(var(--u)*12); line-height: .95; color: var(--mn-gold); display: flex; align-items: center; gap: .08em; }
+.mhk-cscore span { color: var(--mn-sand); font-size: .6em; }
+.mhk-cline { font-size: calc(var(--u)*2.2*var(--t)); color: var(--mn-sand); font-weight: 600; }
+.mhk-cline b { color: #fff; font-weight: 800; }
+.mhk-cnote { font-size: calc(var(--u)*1.4*var(--t)); color: var(--mn-mist); }
+@media (prefers-reduced-motion: reduce) { .mhk-go, .mhk-goicon { animation: none !important; } }
 </style>
 </head><body>
 <div id="root"></div>
-<script>window.MH_SEASON = {"_notes": ["Muscat Heist — Urban Social Series Vol.10, December 2026. Built from the Muscat Nights design handoff in brand/heist/handoff/, renamed by the owner on 22 Nov 2026.", "EVERY figure the app, the posts and the films show comes from this file or from the points engine. The pool is DERIVED (seasonPrizes + voucher x 2 x sessions) and never typed: the handoff said 402 and its own parts add to 407. Third place moved 30 -> 35 (owner, 26 Nov 2026), so the pool is 412.", "No Arabic name — the owner removed it (22 Nov 2026). The session art is the owner's (23 Nov 2026); the episode titles are the owner's option A (26 Nov 2026): a heist from the briefing to the big score."], "name": "Muscat Heist", "nameLine1": "MUSCAT", "nameLine2": "HEIST", "volume": 10, "volumeLabel": "VOL.10", "month": "December", "monthShort": "DEC", "year": 2026, "host": "heist.urbanpadel.om", "presents": "Urban Playground presents", "loadingLabel": "NOW LOADING MUSCAT", "venue": "Al Hail North", "schedule": "Mon & Wed, 5:30 PM", "time": "17:30", "sessions": 9, "nights": ["2026-12-02", "2026-12-07", "2026-12-09", "2026-12-14", "2026-12-16", "2026-12-21", "2026-12-23", "2026-12-28", "2026-12-30"], "doubleNights": ["2026-12-28", "2026-12-30"], "finalsDate": "2026-12-30", "episodes": [{"code": "EP.01", "title": "The Briefing", "art": "art-ep01-lounge.jpg", "artPos": "center 38%"}, {"code": "EP.02", "title": "The Crew", "art": "art-ep02-arrival.jpg", "artPos": "center 48%"}, {"code": "EP.03", "title": "The Recon", "art": "art-ep03-courts.jpg", "artPos": "center 62%"}, {"code": "EP.04", "title": "The Plan", "art": "art-ep04-four.jpg", "artPos": "center 34%"}, {"code": "EP.05", "title": "The Vault", "art": "art-ep05-smash.jpg", "artPos": "30% 22%"}, {"code": "EP.06", "title": "The Double Cross", "art": "art-ep06-trio.jpg", "artPos": "center 26%"}, {"code": "EP.07", "title": "The Heat", "art": "art-ep07-rail.jpg", "artPos": "center 18%"}, {"code": "EP.08", "title": "No Way Back", "art": "art-ep08-crew.jpg", "artPos": "center 48%"}, {"code": "EP.09", "title": "The Big Score", "art": "art-ep09-walkout.jpg", "artPos": "center 50%"}], "loadingArt": [{"art": "art-load-club.jpg", "artPos": "center 30%"}, {"art": "art-load-squad.jpg", "artPos": "center 35%"}, {"art": "art-load-grid.jpg", "artPos": "center 30%"}, {"art": "art-extra-collage.jpg", "artPos": "center 30%"}], "extraArt": [{"art": "art-extra-collage.jpg", "artPos": "center 30%"}], "entry": 7, "voucher": 14, "seasonPrizes": [75, 50, 35], "rep": {"_note": "Owner-approved 22 Nov 2026: thresholds are POINTS PER NIGHT PLAYED in the season, so they rise with it. After 5 nights they are exactly the handoff's 80 / 90 / 100. Rep never goes down: a player's rep is the highest level they reached after any night.", "levels": [{"id": "legend", "label": "Legend", "perNight": 20}, {"id": "known", "label": "Known", "perNight": 18}, {"id": "rising", "label": "Rising", "perNight": 16}, {"id": "rookie", "label": "Rookie", "perNight": 0}]}, "tiers": [{"id": "legend", "label": "LEGEND", "maxRank": 1}, {"id": "elite", "label": "ELITE", "maxRank": 3}, {"id": "pro", "label": "PRO", "maxRank": 8}, {"id": "street", "label": "STREET", "maxRank": 100000}], "cardStats": {"_note": "Approved as the handoff proposed, 22 Nov 2026. Scale 0-99; fewer than 3 matches behind a stat shows a dash.", "minMatches": 3}, "bossKillBonus": {"enabled": false, "points": 3}, "tips": ["A tiebreak loss still earns 2 points. Never give up a set.", "Passing your rival on the table unlocks a share card. {rival} is {gap} points ahead of you.", "You're {n} points from {nextRep}.", "The Big Score on {finaleDay} is double points.", "Session champions get a {voucher} OMR voucher each."], "stories": {"_note": "PLACEHOLDER ART until the owner sends the real artwork. The poster's hero panel is EP.01's scene; the two shards and the faded crew scene are chosen here. The billing names come from the table (top five), with 'starring' as the fallback list before a night is played.", "poster": {"hero": {"episode": 1, "pos": "34% 18%"}, "shards": [{"art": "art-smash.jpg", "pos": "center 22%", "tag": "THE SMASH"}, {"art": "art-rivals.jpg", "pos": "78% 22%", "tag": "THE RIVALS"}], "below": {"art": "art-carpark.jpg", "pos": "center 22%"}}, "contenders": {"art": "art-club.jpg", "pos": "center 40%"}, "starring": [], "url": "heist.urbanpadel.om"}, "previousVolume": "56 National Series"};</script>
+<script>window.MH_SEASON = {"_notes": ["Muscat Heist — Urban Social Series Vol.10, December 2026. Built from the Muscat Nights design handoff in brand/heist/handoff/, renamed by the owner on 22 Nov 2026.", "EVERY figure the app, the posts and the films show comes from this file or from the points engine. The pool is DERIVED (seasonPrizes + voucher x 2 x sessions) and never typed: the handoff said 402 and its own parts add to 407. Third place moved 30 -> 35 (owner, 26 Nov 2026), so the pool is 412.", "No Arabic name — the owner removed it (22 Nov 2026). The session art is the owner's (23 Nov 2026); the episode titles are the owner's option A (26 Nov 2026): a heist from the briefing to the big score."], "name": "Muscat Heist", "nameLine1": "MUSCAT", "nameLine2": "HEIST", "volume": 10, "volumeLabel": "VOL.10", "month": "December", "monthShort": "DEC", "year": 2026, "host": "heist.urbanpadel.om", "presents": "Urban Playground presents", "loadingLabel": "NOW LOADING MUSCAT", "venue": "Al Hail North", "schedule": "Mon & Wed, 5:30 PM", "time": "17:30", "sessions": 9, "nights": ["2026-12-02", "2026-12-07", "2026-12-09", "2026-12-14", "2026-12-16", "2026-12-21", "2026-12-23", "2026-12-28", "2026-12-30"], "doubleNights": ["2026-12-28", "2026-12-30"], "finalsDate": "2026-12-30", "episodes": [{"code": "EP.01", "title": "The Briefing", "art": "art-ep01-lounge.jpg", "artPos": "center 38%"}, {"code": "EP.02", "title": "The Crew", "art": "art-ep02-arrival.jpg", "artPos": "center 48%"}, {"code": "EP.03", "title": "The Recon", "art": "art-ep03-courts.jpg", "artPos": "center 62%"}, {"code": "EP.04", "title": "The Plan", "art": "art-ep04-four.jpg", "artPos": "center 34%"}, {"code": "EP.05", "title": "The Vault", "art": "art-ep05-smash.jpg", "artPos": "30% 22%"}, {"code": "EP.06", "title": "The Double Cross", "art": "art-ep06-trio.jpg", "artPos": "center 26%"}, {"code": "EP.07", "title": "The Heat", "art": "art-ep07-rail.jpg", "artPos": "center 18%"}, {"code": "EP.08", "title": "No Way Back", "art": "art-ep08-crew.jpg", "artPos": "center 48%"}, {"code": "EP.09", "title": "The Big Score", "art": "art-ep09-walkout.jpg", "artPos": "center 50%"}], "loadingArt": [{"art": "art-load-club.jpg", "artPos": "center 30%"}, {"art": "art-load-squad.jpg", "artPos": "center 35%"}, {"art": "art-load-grid.jpg", "artPos": "center 30%"}, {"art": "art-extra-collage.jpg", "artPos": "center 30%"}], "extraArt": [{"art": "art-extra-collage.jpg", "artPos": "center 30%"}], "entry": 7, "voucher": 14, "seasonPrizes": [75, 50, 35], "rep": {"_note": "Owner-approved 22 Nov 2026: thresholds are POINTS PER NIGHT PLAYED in the season, so they rise with it. After 5 nights they are exactly the handoff's 80 / 90 / 100. Rep never goes down: a player's rep is the highest level they reached after any night.", "levels": [{"id": "legend", "label": "Legend", "perNight": 20}, {"id": "known", "label": "Known", "perNight": 18}, {"id": "rising", "label": "Rising", "perNight": 16}, {"id": "rookie", "label": "Rookie", "perNight": 0}]}, "tiers": [{"id": "legend", "label": "LEGEND", "maxRank": 1}, {"id": "elite", "label": "ELITE", "maxRank": 3}, {"id": "pro", "label": "PRO", "maxRank": 8}, {"id": "street", "label": "STREET", "maxRank": 100000}], "cardStats": {"_note": "Approved as the handoff proposed, 22 Nov 2026. Scale 0-99; fewer than 3 matches behind a stat shows a dash.", "minMatches": 3}, "bossKillBonus": {"enabled": false, "points": 3}, "tips": ["A tiebreak loss still earns 2 points. Never give up a set.", "Passing your rival on the table unlocks a share card. {rival} is {gap} points ahead of you.", "You're {n} points from {nextRep}.", "The Big Score on {finaleDay} is double points.", "Session champions get a {voucher} OMR voucher each."], "stories": {"_note": "The owner's own paintings (29 Nov 2026: the poster still carried the handoff's stand-in stock art). The hero panel is EP.01's scene; the two shards and the faded scene below are chosen here. The billing names are the table's top five (all-time order before night one; 'starring' overrides them then).", "poster": {"hero": {"episode": 1, "pos": "34% 18%"}, "shards": [{"art": "art-ep05-smash.jpg", "pos": "30% 22%", "tag": "THE SMASH"}, {"art": "art-ep08-crew.jpg", "pos": "center 48%", "tag": "THE CREW"}], "below": {"art": "art-ep06-trio.jpg", "pos": "center 26%"}}, "contenders": {"art": "art-club.jpg", "pos": "center 40%"}, "starring": [], "url": "heist.urbanpadel.om"}, "previousVolume": "56 National Series", "_milestonesNote": "RANK CARDS (owner, 29 Nov 2026: 'once you reach a level you unlock'). Unlocked by SEASON POINTS alongside the knockout cards, so everyone who keeps coming collects something. Thresholds set from National's real totals after 8 nights: 10 pts reached by 57 of 94 players, 30 by 29, 60 by 14, 100 by 8, 150 by 3. Derived, never stored: changing a number here re-deals every album.", "milestones": [{"id": "lookout", "name": "Lookout", "need": 10}, {"id": "driver", "name": "Driver", "need": 30}, {"id": "safecracker", "name": "Safecracker", "need": 60}, {"id": "brains", "name": "The Brains", "need": 100}, {"id": "kingpin", "name": "Kingpin", "need": 150}]};</script>
 <script>// PREVIEW DATA — the handoff's fixtures, shaped the way the screens read them.
 // The screens never read this file in the real app: there an adapter builds
 // the same shape out of the live state and the points engine. Here it is
@@ -2974,12 +3171,17 @@ function MhStoryFrame({ children, label }) {
 function MhStoryBilling({ D, X }) {
   const S = MH.stories || {};
   const played = X.players.some(p => p.points > 0);
-  const five = played ? X.players.slice(0, 5).map(p => p.name) : (S.starring || []).slice(0, 5);
-  const more = Math.max(0, (D.rosterSize || X.players.length) - five.length);
+  // Before night one the table is the carried roster in ALL-TIME order, so its top
+  // five are the honest "starring"; `starring` in the JSON can override them.
+  // "with N more" counts people who have PLAYED this season — it used to count
+  // the whole carried roster (354), which is everybody who ever signed up.
+  const five = (!played && (S.starring || []).length ? S.starring : X.players.map(p => p.name)).slice(0, 5);
+  const more = played ? Math.max(0, X.players.filter(p => p.points > 0).length - five.length) : 0;
   return (
     <MhBilling parts={[
       "Urban Playground", { link: "presents a" }, "Social Padel League",
-      ...(five.length ? [{ link: "starring" }, <br key="b1" />, five.join(" · "), <br key="b2" />] : [<br key="b3" />]),
+      // a name never breaks across lines ("FAISAL AL / HARTHI"): the wrap falls between names
+      ...(five.length ? [{ link: "starring" }, <br key="b1" />, five.map(n => n.replace(/ /g, "\u00a0")).join(" · "), <br key="b2" />] : [<br key="b3" />]),
       ...(more ? [{ link: "with" }, `${more} more of Muscat’s finest ·`] : []),
       { link: "prize pool" }, `${mhPool(D)} OMR ·`, { link: "courts" }, MH.venue,
     ]} />
@@ -3079,6 +3281,43 @@ function MhStoryCard({ D, id }) {
   );
 }
 
+// ── I'M IN — the pre-season card (owner, 29 Nov 2026: "we need a pre season
+// photo, because everyone has 0 points"). Until night one is played the crew
+// card is a Rookie on 0 with four dashes, which is nothing to post; this is the
+// portrait full-bleed, I'M IN, the night-one call, and the player's ALL-TIME
+// points — the one number that is not zero yet. Once a night is played the
+// share sheet goes back to the crew card on its own.
+// The player is looked up in the table AND the whole roster: before night one
+// the table is only the all-time top 60, and the crew card's fallback (the
+// signed-in player) would have shared somebody else's face.
+function MhStoryWanted({ D, id }) {
+  const all = [...(D.players || []), ...(D.roster || [])];
+  const p = all.find(x => x.id === id) || all.find(x => x.id === D.meId);
+  if (!p) return <MhStoryFrame label="I'm in"><div /></MhStoryFrame>;
+  const ep = (MH.episodes || [])[0] || {}, first = (MH.nights || [])[0];
+  const handle = (MH.instagram || "").trim();
+  return (
+    <MhStoryFrame label={`${p.name} is in for ${MH.name}`}>
+      <div className="mh-wanted-photo"><MhArt src={p.photo} name={p.name} pos="center 0%" sizes="420px" eager /></div>
+      <div className="mh-wanted-fade" aria-hidden="true" />
+      <div style={{ position: "absolute", left: 18, top: 56 }}><MhSceneTag>{ep.code} · {ep.title}</MhSceneTag></div>
+      <img className="mh-storylogo" src={D.logo || "up-logo-tight.png"} alt="Urban Playground" style={{ right: 18, top: 16, height: 26 }} />
+      <div className="mh-wanted-body">
+        <div className="mh-wanted-kick">Wanted for {MH.name}</div>
+        <div className="mn-display mh-wanted-word">I'm in</div>
+        <div className="mn-display mh-wanted-name"><span className="mh-fitline">{p.name}</span></div>
+        <div className="mh-wanted-pts">{p.allTime ? <><b>{p.allTime}</b> all-time points · the season starts at zero</> : "First season on the books"}</div>
+        <div className="mh-wanted-when">
+          <MhLabel tone="peach">Night one · {first ? mhDay(first) : ""} · {MH.time}</MhLabel>
+          <MhLabel tone="sand">{MH.venue}</MhLabel>
+        </div>
+        <div style={{ marginTop: 6 }}><MhTitleLockup size={46} center meta={false} /></div>
+        <MhLabel tone="sand">{handle ? `${handle} · ` : ""}{(MH.stories || {}).url || MH.host}</MhLabel>
+      </div>
+    </MhStoryFrame>
+  );
+}
+
 // ── the export ────────────────────────────────────────────────────────────
 // html-to-image is loaded only when somebody exports: no screen pays for it.
 // Pinned to an exact version, like every script this club loads.
@@ -3110,13 +3349,19 @@ async function mhExportStory(node) {
 // ── the share sheet ───────────────────────────────────────────────────────
 const MH_SHARES = [["card", "My card"], ["poster", "Campaign poster"], ["contenders", "Contenders"]];
 function MhShareSheet({ D, go, what = "card", id }) {
-  const shares = what === "loot" ? [["loot", "Knockout card"], ...MH_SHARES] : MH_SHARES;
+  const isRank = what === "loot" && /\.r-/.test(String(id || ""));
+  // before night one, "My card" is the I'M IN card: the crew card is all zeros then
+  const pre = !!D.preseason;
+  const base = pre ? [["card", "I'm in"], ...MH_SHARES.slice(1)] : MH_SHARES;
+  const shares = what === "loot" ? [["loot", isRank ? "Rank card" : "Knockout card"], ...base] : base;
   const [k, setK] = React.useState(shares.some(s => s[0] === what) ? what : "card");
   const [busy, setBusy] = React.useState(false), [err, setErr] = React.useState("");
   const ref = React.useRef(null);
-  const name = { loot: "knockout-card", card: "my-card", poster: "campaign-poster", contenders: "contenders" }[k];
-  const me = D.players && D.players.find(p => p.id === (id ? String(id).split(".")[0] : D.meId));
-  const caption = { loot: `My ${MH.name || "Muscat Heist"} knockout card.`, card: me ? `${me.name} · #${me.rank} on Most Wanted · ${me.points} pts.` : `${MH.name || "Muscat Heist"}.`,
+  const name = { loot: isRank ? "rank-card" : "knockout-card", card: pre ? "im-in" : "my-card", poster: "campaign-poster", contenders: "contenders" }[k];
+  const me = [...(D.players || []), ...(D.roster || [])].find(p => p.id === (id ? String(id).split(".")[0] : D.meId));
+  const handle = (MH.instagram || "").trim(), first = (MH.nights || [])[0];
+  const caption = { loot: `My ${MH.name || "Muscat Heist"} ${isRank ? "rank" : "knockout"} card.`, card: pre ? `I'm in for ${MH.name || "Muscat Heist"} — night one ${first ? mhDay(first) : ""}, ${MH.venue || "Al Hail North"}.${handle ? " " + handle : ""} ${(MH.stories || {}).url || MH.host || ""}`.trim()
+      : me ? `${me.name} · #${me.rank} on Most Wanted · ${me.points} pts.${handle ? " " + handle : ""}` : `${MH.name || "Muscat Heist"}.`,
     poster: `${MH.name || "Muscat Heist"} — nine nights at ${MH.venue || "Al Hail North"}.`, contenders: `${MH.name || "Muscat Heist"} — the contenders.` }[k];
   const run = async () => {
     setBusy(true); setErr("");
@@ -3137,7 +3382,7 @@ function MhShareSheet({ D, go, what = "card", id }) {
         <div style={{ marginTop: 10 }}><MhPills label="What to share" items={shares} value={k} onChange={setK} /></div>
         <div className="mh-sharepreview">
           <div ref={ref} className="mh-sharescale">
-            {k === "loot" ? <MhStoryLoot D={D} id={id} /> : k === "card" ? <MhStoryCard D={D} id={id && id.split(".")[0]} /> : k === "poster" ? <MhStoryPoster D={D} /> : <MhStoryContenders D={D} />}
+            {k === "loot" ? <MhStoryLoot D={D} id={id} /> : k === "card" ? (pre ? <MhStoryWanted D={D} id={id ? id.split(".")[0] : D.meId} /> : <MhStoryCard D={D} id={id && id.split(".")[0]} />) : k === "poster" ? <MhStoryPoster D={D} /> : <MhStoryContenders D={D} />}
           </div>
         </div>
         <MhLabel style={{ textAlign: "center" }}>1080 × 1920 · Instagram story</MhLabel>
@@ -3249,6 +3494,38 @@ function mhLoot(D) {
   return out;
 }
 const mhFirstName = n => (n || "").split(/\s+/)[0];
+
+// ── RANK CARDS — unlocked by season points (owner, 29 Nov 2026: "once you reach
+// a level you unlock"). A second row beside the knockout cards, so everybody who
+// keeps coming collects something, not only the sixteen who reach a knockout.
+// The lines live in heist-season.json (`milestones`). DERIVED, NEVER STORED:
+// the night a card was unlocked is the first night the player's season total
+// (the engine's own, D.climbOf) stood at or over the line; a line crossed during
+// a night still being played is dealt on that night, IN PLAY until it is done.
+const MH_RANKS = () => ((typeof MH !== "undefined" && MH.milestones) || []).map((r, i) => Object.assign({ level: i + 1 }, r));
+function mhRanks(D, pid) {
+  const key = "__ranks:" + pid;
+  if (D[key]) return D[key];
+  const p = (D.players || []).find(x => x.id === pid) || {};
+  const climb = D.climbOf ? D.climbOf(pid) : [];
+  const ss = D.sessions || [];
+  const holders = r => (D.players || []).filter(x => (x.points || 0) >= r.need).length;
+  const out = MH_RANKS().map(r => {
+    let k = climb.findIndex(v => v != null && v >= r.need);
+    const live = k < 0 && (p.points || 0) >= r.need;
+    if (live) { const L = ss.find(x => x.state === "live"); k = L ? ss.indexOf(L) : ss.length - 1; }
+    const sv = k >= 0 ? ss[k] : null;
+    const card = sv ? {
+      pid, no: "r-" + r.id, rank: r, tier: "rank", name: p.name, first: mhFirstName(p.name), photo: p.photo, partner: null,
+      code: sv.code, title: sv.title, art: sv.art, artPos: sv.artPos, date: sv.date, doubled: false,
+      settled: !live, of: holders(r), serial: null, unlockedNo: sv.no,
+    } : null;
+    return Object.assign({}, r, { points: p.points || 0, card });
+  });
+  try { Object.defineProperty(D, key, { value: out, enumerable: false }); } catch (e) {}
+  return out;
+}
+const mhRankCard = (D, pid, rid) => { const r = mhRanks(D, pid).find(x => x.id === rid); return r ? r.card : null; };
 const mhBadgeNeed = (b, total) => b.need || total;
 function mhLootBadges(cards, total) {
   return MH_LOOT_BADGES.map(b => { const n = b.count(cards), need = mhBadgeNeed(b, total);
@@ -3261,9 +3538,10 @@ const mhLootSerial = c => c.serial ? `${c.serial}/${c.of}` : c.settled ? "" : "i
 // an uploaded picture drops in exactly. size: "S" (album), "M", "L" (screen, story)
 const MH_LOOT_W = { S: 104, M: 168, L: 264 };
 function MhLootCard({ card, size = "L", onClick, still }) {
-  const w = MH_LOOT_W[size] || size, t = mhLootTier(card.tier), small = w < 140;
+  const w = MH_LOOT_W[size] || size, small = w < 140;
+  const t = card.rank ? { name: card.rank.name, round: `${card.rank.need}+ pts` } : mhLootTier(card.tier);
   const body = (
-    <div className="mh-loot" data-tier={card.tier} data-size={small ? "s" : "l"} data-still={still ? "" : undefined}
+    <div className="mh-loot" data-tier={card.tier} data-level={card.rank ? card.rank.level : undefined} data-size={small ? "s" : "l"} data-still={still ? "" : undefined}
       style={{ width: w, height: Math.round(w * 1.25), fontSize: w / 264 * 16 }}>
       {card.custom ? (
         <div className="mh-loot-custom"><MhArt src={card.custom} pos="center 30%" eager={!small} /></div>
@@ -3273,9 +3551,10 @@ function MhLootCard({ card, size = "L", onClick, still }) {
         <div className="mh-loot-face"><MhArt src={card.photo} name={card.name} pos="center 0%" sizes={small ? "120px" : "300px"} /></div>
         <div className="mh-loot-fade" aria-hidden="true" />
       </>}
-      {(card.tier === "getaway" || card.tier === "score") && <div className="mh-loot-foil" aria-hidden="true" />}
+      {(card.tier === "getaway" || card.tier === "score" || (card.rank && card.rank.level >= 4)) && <div className="mh-loot-foil" aria-hidden="true" />}
       <div className="mh-loot-top">
         <span className="mh-loot-code">{card.code}</span>
+        {card.rank && <span className="mh-loot-lv">LV.{card.rank.level}</span>}
         {card.doubled && <span className="mh-loot-2x">2X</span>}
       </div>
       <div className="mh-loot-foot">
@@ -3283,7 +3562,7 @@ function MhLootCard({ card, size = "L", onClick, still }) {
         {!small && <>
           <div className="mh-loot-name"><span className="mh-fitline">{card.name}</span></div>
           {card.partner && <div className="mh-loot-with">with {card.partner.first}</div>}
-          <div className="mh-loot-meta"><span>{t.round}</span><span>{mhLootSerial(card)}</span></div>
+          <div className="mh-loot-meta"><span>{t.round}</span><span>{card.rank ? (card.settled ? `${card.of} hold it` : "in play") : mhLootSerial(card)}</span></div>
         </>}
       </div>
     </div>
@@ -3304,10 +3583,28 @@ function MhLootSlot({ s, label }) {
   );
 }
 
+// a rank not reached yet: a darkened scene, the line, and how far off it is
+function MhRankSlot({ r, D }) {
+  const sc = (D.scenes || [])[(r.level * 2) % Math.max(1, (D.scenes || []).length)] || {};
+  const pct = Math.min(100, Math.round(100 * r.points / r.need));
+  return (
+    <div className="mh-loot mh-loot-empty" data-level={r.level} style={{ width: MH_LOOT_W.S, height: Math.round(MH_LOOT_W.S * 1.25) }}>
+      <div className="mh-loot-scene"><MhArt src={sc.src} pos={sc.pos} sizes="120px" /></div>
+      <div className="mh-loot-top"><span className="mh-loot-lv">LV.{r.level}</span></div>
+      <div className="mh-rank-lock">
+        <div className="mh-rank-name">{r.name}</div>
+        <div className="mh-rank-bar"><i style={{ width: pct + "%" }} /></div>
+        <div className="mh-rank-need">{r.points}/{r.need} pts</div>
+      </div>
+    </div>
+  );
+}
+
 // ── the album ────────────────────────────────────────────────────────────
 function MhAlbum({ D, pid, go, title = "The loot" }) {
   const L = mhLoot(D), cards = L.byPlayer[pid] || [];
   const badges = mhLootBadges(cards, L.total);
+  const ranks = mhRanks(D, pid);
   const count = id => cards.filter(c => c.tier === id).length;
   return (
     <section className="mh-col mh-album" aria-label="Knockout cards" style={{ gap: 10 }}>
@@ -3325,6 +3622,17 @@ function MhAlbum({ D, pid, go, title = "The loot" }) {
       <div className="mh-album-tally">
         {MH_LOOT.map(t => <span key={t.id} className="mh-chip" data-loot={t.id}>{t.name} · {count(t.id)}</span>)}
       </div>
+      {ranks.length > 0 && <>
+        <div className="mh-split" style={{ marginTop: 6 }}>
+          <MhLabel tone="peach">Rank cards</MhLabel>
+          <MhLabel>{ranks.filter(r => r.card).length} of {ranks.length} · {ranks[0].points} pts</MhLabel>
+        </div>
+        <div className="mh-album-grid" data-ranks="">
+          {ranks.map(r => r.card
+            ? <MhLootCard key={r.id} card={r.card} size="S" onClick={() => go("loot", `${pid}.r-${r.id}`)} />
+            : <MhRankSlot key={r.id} r={r} D={D} />)}
+        </div>
+      </>}
       <div className="mh-badges">
         {badges.map(b => (
           <div key={b.id} className="mh-badge" data-earned={b.earned ? "" : undefined}>
@@ -3342,28 +3650,31 @@ function MhAlbum({ D, pid, go, title = "The loot" }) {
 // the preview hand it over the same way) ──
 function MhLootScreen({ D, go, id }) {
   const L = mhLoot(D);
-  const [pid, no] = String(id || "").split("."), card = L.of(pid, no);
-  const fresh = D.meId === pid && D.sessions.filter(s => s.state === "done").slice(-1).some(s => s.no === +no);
+  const [pid, no] = String(id || "").split(".");
+  const isRank = /^r-/.test(no || "");
+  const card = isRank ? mhRankCard(D, pid, no.slice(2)) : L.of(pid, no);
+  const fresh = D.meId === pid && D.sessions.filter(s => s.state === "done").slice(-1).some(s => s.no === (isRank ? card && card.unlockedNo : +no));
   if (!card) {
     return (
       <MhPage D={D} tab="me" onTab={go} nav={false} pad="92px 20px 0">
         <div className="mh-col">
-          <div className="mh-split"><MhLabel>Knockout card</MhLabel>
+          <div className="mh-split"><MhLabel>{isRank ? "Rank card" : "Knockout card"}</MhLabel>
             <button type="button" className="mh-close mn-serif" onClick={() => go("back")}>close ✕</button></div>
-          <MhGlass><MhSerif size={15}>No card for this night.</MhSerif></MhGlass>
+          <MhGlass><MhSerif size={15}>{isRank ? "Not unlocked yet." : "No card for this night."}</MhSerif></MhGlass>
         </div>
       </MhPage>
     );
   }
-  const t = mhLootTier(card.tier);
-  const line = card.tier === "score"
+  const t = isRank ? { name: card.rank.name } : mhLootTier(card.tier);
+  const line = isRank ? `${card.settled ? "Reached" : "Reaching"} ${card.rank.need} season points on ${card.code}`
+    : card.tier === "score"
     ? `Won the final ${card.score || ""}${card.opp ? " against " + card.opp : ""}`
     : card.settled && card.opp ? `${t.reached} · lost ${card.score || ""} to ${card.opp}` : t.reached;
   return (
     <MhPage D={D} tab="me" onTab={go} nav={false} pad="92px 20px 0">
       <div className="mh-col">
         <div className="mh-split">
-          <MhLabel tone={fresh ? "gold" : undefined}>{fresh ? "New knockout card" : "Knockout card"}</MhLabel>
+          <MhLabel tone={fresh ? "gold" : undefined}>{fresh ? (isRank ? "New rank card" : "New knockout card") : (isRank ? "Rank card" : "Knockout card")}</MhLabel>
           <button type="button" className="mh-close mn-serif" onClick={() => go("back")}>close ✕</button>
         </div>
         <div className="mh-loot-stage" data-tier={card.tier} data-fresh={fresh ? "" : undefined}><MhLootCard card={card} size="L" /></div>
@@ -3371,6 +3682,7 @@ function MhLootScreen({ D, go, id }) {
           <MhSerif size={16}>{card.code} · {card.title}</MhSerif>
           <MhLabel style={{ marginTop: 4 }}>{line}</MhLabel>
           {card.serial && <MhLabel tone="peach" style={{ marginTop: 4 }}>One of {card.of} {t.name} cards from this night</MhLabel>}
+          {isRank && card.settled && <MhLabel tone="peach" style={{ marginTop: 4 }}>{card.of === 1 ? "The only one holding it" : `One of ${card.of} holding it`} · level {card.rank.level} of {MH_RANKS().length}</MhLabel>}
         </div>
         <MhButton live onClick={() => go("share", `loot/${pid}.${card.no}`)}>Share to story</MhButton>
         <MhAlbum D={D} pid={pid} go={(to, a) => to === "loot" ? location.replace(`#loot/${a}`) : go(to, a)}
@@ -3383,15 +3695,16 @@ function MhLootScreen({ D, go, id }) {
 // ── the story — the share sheet's "Knockout card" ──────────────────────
 function MhStoryLoot({ D, id }) {
   const [pid, no] = String(id || "").split(".");
-  const card = mhLoot(D).of(pid, no);
-  if (!card) return <MhStoryFrame label="Knockout card"><div /></MhStoryFrame>;
-  const t = mhLootTier(card.tier);
+  const isRank = /^r-/.test(no || "");
+  const card = isRank ? mhRankCard(D, pid, no.slice(2)) : mhLoot(D).of(pid, no);
+  if (!card) return <MhStoryFrame label={isRank ? "Rank card" : "Knockout card"}><div /></MhStoryFrame>;
+  const t = isRank ? { name: card.rank.name } : mhLootTier(card.tier);
   return (
     <MhStoryFrame label={`${card.name}: ${t.name}, ${card.code}`}>
       <MhMomentBack src={card.custom || card.art} pos={card.custom ? "center 30%" : card.artPos} dim={.55}
-        glow={card.tier === "score" ? "gold" : "coral"} at="50% 42%" />
+        glow={card.tier === "score" || (card.rank && card.rank.level === 5) ? "gold" : "coral"} at="50% 42%" />
       <div className="mh-lootstory">
-        <MhLabel tone="peach">Knockout card · {card.code}</MhLabel>
+        <MhLabel tone="peach">{isRank ? `Rank card · ${card.rank.need}+ season pts` : `Knockout card · ${card.code}`}</MhLabel>
         <MhLootCard card={card} size={300} still />
         <MhLabel tone="sand" style={{ marginTop: 6 }}>{card.title ? card.title + " · " : ""}{mhDay(card.date)}</MhLabel>
         <div style={{ marginTop: 6 }}><MhTitleLockup size={50} center meta={false} /></div>
