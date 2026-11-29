@@ -1102,6 +1102,13 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     Liberation Serif ties its digits. It now measures a detached copy against the
     stack minus its first face (what really draws if the face is missing) at
     0.1px; `SABOTAGE=nofont` still goes red.
+- **29 Nov fixes found by re-running everything**: a Heist DOUBLE night in the
+  organiser's editor (`?classic`) wore National's green-night skin turned light
+  teal by the colour map — ivory type at 2.2:1 — and now keeps the navy ground
+  with a gold 2X (`heist-classic.css`); Home could open on the collage the
+  loading screen had just shown (it is in both `loadingArt` and the scenes), so
+  `mhSceneIndex` skips every loading poster for other pages. Both only showed
+  once National's live data grew an 8th night / on certain days.
 - **THE BIG SCREEN (`?tv=`) IS THE HEIST'S OWN — `brand/heist/heist-wall.jsx`**
   (owner, 26 Nov: "everyone sees the session on the big screen, I don't want it
   to be bland"). Blackout's `WallPage` stays in the page unreferenced; the route,
@@ -1438,6 +1445,19 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   Already run — **338 players, 270 holding all-time points, 40 photos.**
 - Build + deploy: `python3 build-national-app.py && bash ops/deploy-national.sh`
 
+- **THE SIGN-UP POST AND "+ NEW SESSION" TAKE THE DATE FROM THE SCHEDULE**
+  (`national_signup.py`, 29 Nov 2026; owner: "why is the list so bland — no
+  double points or final round"). The draft post defaulted to TOMORROW: drafted
+  on Sat 28 for the Mon 30 double final it printed Sun 29, and since 2X is keyed
+  to the date it lost the 2X too. "+ New session" defaulted to today in UTC with
+  a session-number 2X threshold. Both now open on the next scheduled night
+  (the draft: the first not yet PLAYED, which is right for Heist's pre-seeded
+  nights too) and take 2X from `DOUBLE_NIGHTS`. The post says FINAL ROUND on the
+  last night, NIGHT n OF 9, the season prizes and the gaps — never what 2X is
+  worth. `node ops/check-national-signup.mjs` mounts the real modals, taps
+  create and reads what is saved; the old build fails it (saves Sun 29).
+  Heist inherits it; Heist's stored `seasonSubtitle` said VOL. 9 and was fixed
+  by `ops/fix-heist-subtitle.js`.
 #### The re-skin
 The handoff is in `brand/national/handoff/`. Red ground, ivory arches, ink type,
 khanjar tile, masar band, no square blocks, no drop shadows.

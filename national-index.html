@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "5b5ca125b102";
+  var V = "9fcda0b24ceb";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -7975,6 +7975,13 @@ function DraftReminderModal({ onClose, state, leaderboard }) {
   const nextNum = (state.sessions || []).length + 1;
   const [name, setName] = useState(`Session ${nextNum}`);
   const [date, setDate] = useState(() => {
+    // the next night ON THE SCHEDULE, not tomorrow: drafted on Sat 28 for the
+    // Mon 30 final, "tomorrow" printed Sun 29 and lost the night's 2X with it
+    // the first scheduled night not yet PLAYED: a volume whose nights were
+    // created ahead (Heist seeds all nine) has no "next session to add"
+    const played = new Set((state.sessions || []).filter(x => x.completed).map(x => x.date));
+    const due = SEASON_NIGHTS.find(x => !played.has(x));
+    if (due) return due;
     const d = new Date(); d.setDate(d.getDate() + 1);
     return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
   });
@@ -8126,7 +8133,7 @@ const NATIONAL_DAY_LABEL = 'Wed 18 Nov';
 const NATIONAL_DAY_DATE = '2026-11-18';
 const NATIONAL_DAY_TITLE = "NATIONAL DAY NIGHT";
 const NATIONAL_DAY_TITLE_AR = "العيد الوطني";
-const NA_HISTORY_V = "0bd2ce0fc8";
+const NA_HISTORY_V = "7cdeb7f024";
 const NA_VOLUME_NAME = "56 National Series";
 const NA_HIGHLIGHTS_URL = "https://savemyplay.com/facility/192-UZgnrJWB-urban-playground-muscat/highlights";
 const NA_CLIPS_API = "https://api.savemyplay.com/v1/facilities/slug/192-UZgnrJWB-urban-playground-muscat/highlights?view=all&limit=60";
@@ -10128,8 +10135,18 @@ function SessionsView({ state, update, setOpenSessionId, isAdmin, leaderboard, s
 function CreateSessionModal({ onClose, onCreate, count }) {
   const sessionNo = count + 1;
   const [n, setN] = useState(`Session ${sessionNo}`);
-  const [d, setD] = useState(new Date().toISOString().slice(0, 10));
-  const [doublePoints, setDoublePoints] = useState(sessionNo >= DOUBLE_FROM_SESSION);
+  // the scheduled night for this session number; today (LOCAL, not UTC) only
+  // past the end of the schedule. 2X follows the date from DOUBLE_NIGHTS until
+  // the organiser touches the toggle.
+  const [d, setD] = useState(() => {
+    if (SEASON_NIGHTS[count]) return SEASON_NIGHTS[count];
+    const t = new Date();
+    return [t.getFullYear(), String(t.getMonth()+1).padStart(2,"0"), String(t.getDate()).padStart(2,"0")].join("-");
+  });
+  const [doublePoints, setDoublePoints0] = useState(() => DOUBLE_NIGHTS.includes(SEASON_NIGHTS[count] || ""));
+  const touched2x = React.useRef(false);
+  const setDoublePoints = v => { touched2x.current = true; setDoublePoints0(v); };
+  React.useEffect(() => { if (!touched2x.current) setDoublePoints0(DOUBLE_NIGHTS.includes(d)); }, [d]);
   const [groupCount, setGroupCount] = useState(4);
   const [qualifyCount, setQualifyCount] = useState(2);
   const [thirdPlaceMode, setThirdPlaceMode] = useState("best2");
@@ -10316,31 +10333,51 @@ function generateReminderText(session, state, leaderboard) {
     : "";
   const seriesName = state.seasonName || "56 NATIONAL SERIES";
   const vol = state.seasonSubtitle?.match(/VOL\.\s*\d+/i)?.[0] || "Vol. 9";
-  const sessionsTotal = (state.sessions || []).length;
-  const sessionsLeft = Math.max(0, SESSIONS_TOTAL - sessionsTotal);
+  // which night THIS is: its place on the schedule by date; failing that,
+  // its place among the saved nights, or the next one for an unsaved draft
+  const all = state.sessions || [];
+  const onSched = SEASON_NIGHTS.indexOf(session.date);
+  const at = session.id ? all.findIndex(x => x.id === session.id) : -1;
+  const no = onSched >= 0 ? onSched + 1 : at >= 0 ? at + 1 : all.length + 1;
+  const isFinal = session.date === FINALS_DATE || no >= SESSIONS_TOTAL;
+  const isDouble = !!session.doublePoints || DOUBLE_NIGHTS.includes(session.date);
+  const after = Math.max(0, SESSIONS_TOTAL - no);
   const top5 = [...(leaderboard || [])].filter(e => e.stats.groupPlayed > 0 || e.stats.qfReached > 0).slice(0, 5);
   const rankEmoji = ["🥇","🥈","🥉","4️⃣","5️⃣"];
 
-  let text = `🔥 *${seriesName} · ${session.name}* 🔥\n`;
+  let text = "";
+  if (isFinal) {
+    text += `🏁🏁 *FINAL ROUND* 🏁🏁\n`;
+    text += `*${seriesName} · Night ${no} of ${SESSIONS_TOTAL}*\n`;
+  } else {
+    text += `🔥 *${seriesName} · Night ${no} of ${SESSIONS_TOTAL}* 🔥\n`;
+  }
   text += `_Urban Social Series · ${vol}_\n\n`;
-  if (session.doublePoints) {
-    text += `*⚡ DOUBLE POINTS ⚡ DOUBLE POINTS ⚡ DOUBLE POINTS*\n\n`;
-  }
+  if (isDouble) text += `⚡⚡ *DOUBLE POINTS NIGHT* ⚡⚡\n\n`;
+  text += `🗓️ ${dateStr ? dateStr + " · " : ""}5:30 PM\n`;
   text += `📍 Urban Playground\n`;
-  if (dateStr) text += `🗓️ ${dateStr} · 5:30 PM\n`;
   text += `💸 7 OMR\n\n`;
-  text += `🏆 Win = 14 OMR voucher per player\n`;
-  if (session.doublePoints) {
-    text += `🔥🔥 *EVERY POINT COUNTS TWICE — leaderboard about to FLIP* 🔥🔥\n`;
+  text += `🏆 Win the night = 14 OMR voucher each\n`;
+  if (isFinal) {
+    text += `💰 Season prizes on the line: *${SEASON_PRIZES.join(" / ")} OMR*\n`;
+    text += `👑 The champion is crowned *on the night*\n`;
+  } else {
+    const dl = SEASON_NIGHTS.slice(no).filter(x => DOUBLE_NIGHTS.includes(x)).length;
+    text += `📊 ${after} night${after !== 1 ? "s" : ""} left after this one${dl ? ` · ${dl} of them double` : ""}\n`;
   }
-  if (sessionsLeft > 0) text += `📊 ${sessionsLeft} session${sessionsLeft !== 1 ? "s" : ""} left · this is where champions are made\n`;
   if (top5.length > 0) {
-    text += `\n*📈 Current Standings:*\n`;
-    top5.forEach((e, i) => { text += `${rankEmoji[i]} ${e.player.name} — ${e.totalPts} pts\n`; });
+    text += `\n*📈 ${isFinal ? "Going into the final" : "The table right now"}:*\n`;
+    top5.forEach((e, i) => {
+      const gap = i === 0 ? "" : `  _(−${top5[0].totalPts - e.totalPts})_`;
+      text += `${rankEmoji[i]} ${e.player.name} — ${e.totalPts} pts${gap}\n`;
+    });
+    if (top5.length > 1) {
+      const g = top5[0].totalPts - top5[1].totalPts;
+      text += isDouble
+        ? `\n🔥 ${g} point${g !== 1 ? "s" : ""} at the top — and the night pays double\n`
+        : `\n🔥 ${g} point${g !== 1 ? "s" : ""} between 1st and 2nd\n`;
+    }
   }
-  // The four other generated posts all carry the link; the signup post was the
-  // only one without it, and it is the post players actually act on. Sits under
-  // the standings because that is the tease the link pays off.
   text += `\n🎾 Full table & your own rank: https://national.urbanpadel.om\n`;
   text += `\nDrop name + partner below 👇\n\n`;
   slots.forEach((s, i) => { text += `${i + 1}- ${s}\n`; });

@@ -2151,6 +2151,8 @@ def main():
     s = plain(s, LATE_MOTIFS, report, "late motifs")
     s = set_announcement(s, report)
     s = double_by_date(s, report)
+    from national_signup import signup_fixes
+    s = signup_fixes(s, report)
     s = sweep(s, COLOURS, report, "colours")
     s = sweep(s, RGBS, report, "rgb triples")
     s = round_inline(s, report)

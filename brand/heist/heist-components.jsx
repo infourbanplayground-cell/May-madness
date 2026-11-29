@@ -127,9 +127,15 @@ function MhBottomNav({ tab, onTab }) {
 // more scenes than slots). Session pages keep their own episode's art.
 const MH_SLOTS = ["loading", "home", "take", "wanted", "jobs", "me", "crew"];
 function mhSceneIndex(D, slot) {
-  const n = (D && D.scenes || []).length; if (!n) return 0;
+  const sc = (D && D.scenes) || [], n = sc.length; if (!n) return 0;
   const k = MH_SLOTS.indexOf(slot);
-  return (Math.floor(Date.now() / 864e5) + (k < 0 ? 0 : k) * 3) % n;
+  let i = (Math.floor(Date.now() / 864e5) + (k < 0 ? 0 : k) * 3) % n;
+  // Now Loading cycles through the owner's posters (loadingArt), and the
+  // collage is in BOTH lists: on 29 Nov Loading turned to the collage and Home
+  // opened on it seconds later. Every other page steps past ANY loading poster.
+  const posters = new Set(slot === "loading" ? [] : ((D && D.loadingArt) || []).map(x => x.src));
+  for (let t = 0; t < n && sc[i] && posters.has(sc[i].src); t++) i = (i + 1) % n;
+  return i;
 }
 function mhScene(D, slot) { return (D && D.scenes || [])[mhSceneIndex(D, slot)] || {}; }
 const mhStill = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;

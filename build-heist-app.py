@@ -182,6 +182,9 @@ Drop your name + partner below to lock your spot 👇
     sub("the 56 National Series", f"{name}", "series in captions")
     sub('"56 National Series"', f'"{name}"', "share titles")
     sub("One flag. One court.", tag, "tagline")
+    # the default state the page boots with still named Vol.9; the live he_ state
+    # carried the same and was fixed by ops/fix-heist-subtitle.js (29 Nov)
+    sub('seasonSubtitle: "URBAN SOCIAL SERIES · VOL. 9"', f'seasonSubtitle: "URBAN SOCIAL SERIES · VOL. {S["volume"]}"', "default subtitle", 1)
     sub("ALL NOVEMBER", f"ALL {month.upper()}", "hero schedule")
     sub("ONE FLAG. <span", "NOW LOADING <span", "hero tagline")
     sub('<span style={{color:"#FFF4E8"}}>ONE COURT.</span>', '<span style={{color:"#FFF4E8"}}>MUSCAT.</span>', "hero tagline 2")

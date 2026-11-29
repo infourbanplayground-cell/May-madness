@@ -90,7 +90,7 @@ const results = [];
     await b.click(); await pg.waitForTimeout(800);
     await pg.waitForSelector('.mh-sharescale .mh-story', { timeout: 15000 }).catch(() => {});
     const h = await pg.evaluate(() => location.hash + ' ' + !!document.querySelector('.mh-sharescale .mh-story'));
-    results.push(`classic ${chip} -> ${h}` + (h.includes('nightshare/7/' + want) && h.endsWith('true') ? '  ok' : '  FAIL'));
+    results.push(`classic ${chip} -> ${h}` + (h.includes(`nightshare/${st.sessions.length}/` + want) && h.endsWith('true') ? '  ok' : '  FAIL'));   // the LAST night: the editor opens .jh-mock-sess.last(), and National's live state grew an 8th night
     await pg.goto(ORIGIN + '/?classic'); await pg.waitForTimeout(1500);
     await pg.locator('nav button', { hasText: 'SESSIONS' }).first().click(); await pg.waitForTimeout(600);
     await pg.locator('.jh-mock-sess').last().click(); await pg.waitForTimeout(800);

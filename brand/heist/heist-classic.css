@@ -57,3 +57,23 @@ html:not(#mh) header.sticky { padding-top: 8px !important; }
 html:not(#mh) header.sticky::before { display: none !important; }
 /* a team row is a row inside a plate, not a plate of its own: a hairline, not a ring */
 html:not(#mh) .na-trow { background: rgba(255, 244, 232, .04) !important; border: 1px solid rgba(255, 244, 232, .10) !important; }
+
+/* DOUBLE NIGHTS IN THE ORGANISER'S EDITOR (29 Nov 2026). National painted a
+   2X night's pane the flag's green; this volume's colour map turned that green
+   into a light teal, and the editor's ivory type sat on it at 2.2:1 — every
+   tab, the date and the 2X chip. Found by check-heist-classic once National's
+   live data grew an 8th night (Mon 28 Dec here, a double). A Heist double
+   night keeps the navy ground; the occasion is carried by the gold 2X. */
+html:not(#mh) .fixed.inset-0[data-double="1"] {
+  --bg: #0F1B2B; --deep: #13202F; --surface: #13202F; --paper: #0F1B2B;
+  --panel: rgba(19,32,47,.82); --plate: rgba(19,32,47,.94);
+  --surge-base: #0F1B2B; --surge-void: #13202F; --ember: #07040D; --blue-deep: #13202F;
+  --rose: #D8DEE8; --rose-txt: #F6EAD3; --muted: #C9D1DE; --tick: #C9D1DE; --blue-soft: #C9D1DE;
+  --inactive: #C9D1DE;
+  background-color: #0F1B2B !important;
+}
+html:not(#mh) .fixed.inset-0[data-double="1"] .sticky.top-0 .font-display.shrink-0 {
+  background: #FFC24A !important; color: #0F1B2B !important;
+}
+html:not(#mh) body .na-dblbanner .na-dbl-k.na-dbl-k.na-dbl-k { color: #9A4A12 !important; }
+html:not(#mh) .na-dblbanner .na-dbl-x:not([data-a]):not([data-b]):not([data-c]) { background: #FFC24A !important; color: #0F1B2B !important; }
