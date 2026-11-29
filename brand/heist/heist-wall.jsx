@@ -23,6 +23,12 @@
 const MHW_POLL = 10;          // seconds between pulls of /state
 const MHW_ROTATE = 16;        // seconds a panel stays up
 const MHW_FLASH = 8;          // seconds a result holds the wall
+const MHW_SCENE = 24;         // seconds a painting holds the background
+const MHW_SPOT = 5.4;         // seconds one face holds the crew spotlight
+
+// a Heist PORTRAIT (made on /photos/, 4:5, face in the top third) — not a
+// volume's snapshot, which is a full-body action shot and crops badly large
+const mhwIsPortrait = p => !!(p && p.photo && /\/players\//.test(p.photo));
 
 const mhwRound = { qf: "Quarter-final", sf: "Semi-final", final: "The final" };
 const mhwPair = t => t ? t.players.map(p => p.first || mhFirstOf(p.name)).join(" & ") : "—";
@@ -150,6 +156,9 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
   if (!panels.length) panels.push("draw");
   // the season table, with faces: the one thing everybody at the club asks
   if (!D.preseason && D.players.length) panels.push("rankings");
+  // the owner's portraits: one face at a time, big, with the rest as a wall
+  const crew = D.players.filter(mhwIsPortrait);
+  if (crew.length >= 4) panels.push("crew");
   React.useEffect(() => {
     const step = () => setPanel(p => p + 1);
     const t = setInterval(step, MHW_ROTATE * 1000);
@@ -176,7 +185,7 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
 
   return (
     <div className="mhw" data-stage={stage} data-flash={flash ? "" : undefined} data-kiosk={dock ? "" : undefined} data-covered={covered ? "" : undefined}>
-      <div className="mhw-bg" aria-hidden="true"><div className="mhw-kb"><MhArt src={sv.art} pos={sv.artPos || "center"} eager /></div></div>
+      <MhwBg sv={sv} D={D} />
       <div className="mhw-shade" aria-hidden="true" />
 
       <div className="mhw-head">
@@ -220,6 +229,7 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
           {which === "points" && <MhwPoints list={N.tonight ? N.tonight().slice(0, 10) : []} double={sv.doublePoints} />}
           {which === "draw" && <MhwDraw N={N} />}
           {which === "rankings" && <MhwRankings players={D.players.slice(0, 10)} />}
+          {which === "crew" && <MhwCrew crew={crew} turn={panel} />}
           {panels.length > 1 && <div className="mhw-dots">{panels.map((p, i) => <i key={p} data-on={p === which ? "" : undefined} />)}</div>}
         </div>
       </div>
@@ -391,6 +401,66 @@ function MhwChampions({ c, sv }) {
   );
 }
 
+// The background is the night's own painting first, then the owner's posters
+// and the other episodes' scenes, crossfading every MHW_SCENE seconds, each
+// pushing in a different direction. Two layers at most are in the DOM.
+function MhwBg({ sv, D }) {
+  const list = React.useMemo(() => {
+    const seen = new Set();
+    return [{ src: sv.art, pos: sv.artPos || "center" }, ...(D.loadingArt || []), ...(D.scenes || [])]
+      .filter(x => x && x.src && !seen.has(x.src) && seen.add(x.src));
+  }, [sv.art, (D.scenes || []).length, (D.loadingArt || []).length]);
+  const [i, setI] = React.useState(0);
+  React.useEffect(() => {
+    if (list.length < 2 || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    const step = () => setI(x => x + 1);
+    const t = setInterval(step, MHW_SCENE * 1000);
+    addEventListener("mh-wall-scene", step);
+    return () => { clearInterval(t); removeEventListener("mh-wall-scene", step); };
+  }, [list.length]);
+  React.useEffect(() => setI(0), [sv.art]);
+  return (
+    <div className="mhw-bg" aria-hidden="true" data-scene={i % (list.length || 1)}>
+      {(i ? [i - 1, i] : [0]).map(k => {
+        const x = list[k % list.length] || {};
+        return <div key={k} className="mhw-scene" data-new={k === i && i ? "" : undefined}>
+          <div className="mhw-kb" data-dir={k % 3}><MhArt src={x.src} pos={x.pos || "center"} eager /></div>
+        </div>;
+      })}
+    </div>
+  );
+}
+
+// THE CREW: the uploaded portraits, one big at a time with the season beside
+// it, the rest as a wall of faces. Three faces a panel, a new three each time
+// the panel comes round, so a night shows the whole crew.
+function MhwCrew({ crew, turn }) {
+  const [k, setK] = React.useState(0);
+  React.useEffect(() => { const t = setInterval(() => setK(x => x + 1), MHW_SPOT * 1000); return () => clearInterval(t); }, []);
+  React.useLayoutEffect(mhwFit, [k, turn]);   // a new face is a new name to fit
+  const at = (turn * 3 + k) % crew.length;
+  const p = crew[at];
+  const wall = Array.from({ length: Math.min(12, crew.length - 1) }, (_, j) => crew[(at + 1 + j) % crew.length]);
+  return (
+    <>
+      <div className="mhw-label">The crew<span className="mhw-key">{crew.length} faces on the wanted list</span></div>
+      <div className="mhw-crew">
+        <div className="mhw-spot" key={p.id}>
+          <div className="mhw-spotimg"><MhArt src={p.photo} pos="center 0%" name={p.name} eager /></div>
+          <div className="mhw-spotcap">
+            {p.rank && p.points ? <span className="mhw-spotrank">#{p.rank} · most wanted</span> : <span className="mhw-spotrank">wanted</span>}
+            <div className="mn-display mhw-spotname mhw-fit">{p.name}</div>
+            {p.points ? <div className="mhw-spotstats"><b>{p.points}</b> pts · {p.nights} night{p.nights === 1 ? "" : "s"}</div> : null}
+          </div>
+        </div>
+        <div className="mhw-mosaic">
+          {wall.map((q, j) => <div className="mhw-tile" key={q.id + ":" + j} style={{ "--j": j }}><MhArt src={q.photo} pos="center 0%" name={q.name} eager /></div>)}
+        </div>
+      </div>
+    </>
+  );
+}
+
 // the takeover the room sees the moment a score is locked
 function MhwFlash({ r, N, sv }) {
   React.useLayoutEffect(mhwFit, []);
@@ -401,6 +471,9 @@ function MhwFlash({ r, N, sv }) {
   return (
     <div className="mhw-flash" data-final={final ? "" : undefined} role="status" aria-live="assertive">
       <div className="mhw-flashbg" aria-hidden="true" />
+      {(w ? w.players : []).some(mhwIsPortrait) && <div className="mhw-fslabs" aria-hidden="true">
+        {w.players.map((p, i) => <div className="mhw-fslab" key={i} data-side={i ? "r" : "l"}>{mhwIsPortrait(p) && <MhArt src={p.photo} pos="center 0%" eager />}</div>)}
+      </div>}
       <div className="mhw-shards" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ "--a": (i * 20) + "deg", "--d": (i % 3) * .08 + "s" }} />)}</div>
       <div className="mhw-fkick">{final ? (sv.finale ? "The big score" : "Champions") : "Result · " + r.label}</div>
       <div className="mhw-fwin"><MhwPairFaces t={w} size={final ? 19 : 15} ring="gold" /></div>

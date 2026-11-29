@@ -930,6 +930,14 @@ html.mhw-on, html.mhw-on body { overflow: hidden !important; background: var(--m
 .mhw * { box-sizing: border-box; }
 .mhw-bg { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
 .mhw-kb { position: absolute; inset: 0; animation: mhwKB 44s ease-in-out infinite alternate; transform-origin: 50% 40%; }
+/* the scenes crossfade; each pushes a different way so a cut never repeats the last move */
+.mhw-scene { position: absolute; inset: 0; }
+.mhw-scene[data-new] { animation: mhwSceneIn 2.6s ease-in-out backwards; }
+@keyframes mhwSceneIn { from { opacity: 0; } }
+.mhw-kb[data-dir="1"] { animation-name: mhwKB1; transform-origin: 30% 50%; }
+.mhw-kb[data-dir="2"] { animation-name: mhwKB2; transform-origin: 70% 30%; }
+@keyframes mhwKB1 { from { transform: scale(1.16) translate3d(-2%,0,0); } to { transform: scale(1.05) translate3d(2%,1%,0); } }
+@keyframes mhwKB2 { from { transform: scale(1.06) translate3d(1.5%,1.5%,0); } to { transform: scale(1.2) translate3d(-1%,-2%,0); } }
 .mhw-kb .mn-art, .mhw-kb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: var(--mn-art-filter); }
 @keyframes mhwKB { from { transform: scale(1.04) translate3d(0,0,0); } to { transform: scale(1.18) translate3d(-2%,-1.5%,0); } }
 .mhw-shade { position: absolute; inset: 0; z-index: 0; pointer-events: none;
@@ -1068,6 +1076,65 @@ html.mhw-on, html.mhw-on body { overflow: hidden !important; background: var(--m
 .mhw-champfaces .mhw-face { animation: mhwRise .9s cubic-bezier(.2,.9,.3,1.2) backwards; }
 .mhw-champfaces .mhw-face + .mhw-face { animation-delay: .12s; }
 @keyframes mhwRise { from { transform: scale(.6); opacity: 0; } }
+/* rows land one after another when a panel comes up (all done inside .7s) */
+.mhw-panel .mhw-grow, .mhw-panel .mhw-prow, .mhw-panel .mhw-kmatch { animation: mhwRow .45s cubic-bezier(.2,.8,.2,1) backwards; }
+.mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch):nth-child(2) { animation-delay: 0.025s; }
+.mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch):nth-child(3) { animation-delay: 0.050s; }
+.mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch):nth-child(4) { animation-delay: 0.075s; }
+.mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch):nth-child(5) { animation-delay: 0.100s; }
+.mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch):nth-child(6) { animation-delay: 0.125s; }
+.mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch):nth-child(7) { animation-delay: 0.150s; }
+.mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch):nth-child(8) { animation-delay: 0.175s; }
+.mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch):nth-child(9) { animation-delay: 0.200s; }
+.mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch):nth-child(10) { animation-delay: 0.225s; }
+.mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch):nth-child(11) { animation-delay: 0.250s; }
+@keyframes mhwRow { from { opacity: 0; transform: translateX(calc(var(--u)*-1.6)); } }
+/* a court in play breathes */
+.mhw-court:not([data-done]) { animation: mhwCourt 3.2s ease-in-out infinite; }
+@keyframes mhwCourt { 50% { border-color: rgba(255,45,120,.55); box-shadow: 0 0 calc(var(--u)*1.6) rgba(255,45,120,.22); } }
+
+/* THE CREW: one portrait big, the rest a wall of faces */
+.mhw-crew { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--gap); }
+.mhw-spot { position: relative; min-height: 0; border-radius: calc(var(--u)*1.4); overflow: hidden; border: 2px solid rgba(255,194,74,.55);
+  box-shadow: 0 calc(var(--u)*.8) calc(var(--u)*3) rgba(0,0,0,.45); animation: mhwSpot .9s cubic-bezier(.2,.8,.2,1) backwards; }
+/* a wipe, not a scale: the name inside is fitted on arrival, and a scaled
+   ancestor makes the fitter measure it small and under-shrink it */
+@keyframes mhwSpot { from { opacity: 0; clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+.mhw-spotimg { position: absolute; inset: 0; animation: mhwSpotPush 6s ease-out both; }
+.mhw-spotimg .mn-art, .mhw-spotimg img, .mhw-tile .mn-art, .mhw-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+@keyframes mhwSpotPush { from { transform: scale(1.12); } to { transform: scale(1); } }
+.mhw-spot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,4,13,0) 45%, rgba(7,4,13,.92)); }
+.mhw-spot::before { content: ""; position: absolute; inset: -40% -60%; z-index: 1; background: linear-gradient(105deg, transparent 42%, rgba(255,244,232,.28) 50%, transparent 58%);
+  animation: mhwSheen 1.4s .5s ease-out both; pointer-events: none; }
+@keyframes mhwSheen { from { transform: translateX(-60%); } to { transform: translateX(60%); } }
+.mhw-spotcap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: calc(var(--u)*1.2); display: flex; flex-direction: column; gap: calc(var(--u)*.3); }
+.mhw-spotrank { font-family: var(--mn-font-mono); font-weight: 800; font-size: calc(var(--u)*1.05*var(--t)); letter-spacing: .22em; text-transform: uppercase; color: var(--mn-gold); }
+.mhw-spotname { font-size: calc(var(--u)*3.2*var(--t)); line-height: 1.1; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mhw-spotstats { font-size: calc(var(--u)*1.3*var(--t)); font-weight: 700; color: var(--mn-mist); }
+.mhw-spotstats b { color: var(--mn-sand); font-size: 1.25em; }
+.mhw-mosaic { min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(0, 1fr); gap: calc(var(--u)*.6); }
+.mhw-tile { position: relative; min-height: 0; border-radius: calc(var(--u)*.8); overflow: hidden; border: 1px solid rgba(255,244,232,.14);
+  animation: mhwTile .6s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: calc(var(--j) * 40ms); }
+.mhw-tile:first-child { border-color: rgba(255,194,74,.6); }
+@keyframes mhwTile { from { opacity: 0; transform: scale(.8); } }
+@media (min-aspect-ratio: 1/1) { .mhw-crew { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+/* the winners' own portraits, large and quiet, behind the takeover */
+.mhw-fslabs { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 95%); mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 95%); }
+/* the two overlap and fade into each other: side by side they met in a hard seam */
+.mhw-fslab { position: absolute; top: 0; bottom: 0; left: 0; width: 60%; overflow: hidden; opacity: .34; animation: mhwSlabL 1.1s cubic-bezier(.2,.8,.2,1) backwards;
+  -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent); mask-image: linear-gradient(90deg, #000 62%, transparent); }
+.mhw-fslab[data-side="r"] { left: auto; right: 0; -webkit-mask-image: linear-gradient(270deg, #000 62%, transparent); mask-image: linear-gradient(270deg, #000 62%, transparent); }
+html:not(#mh) .mhw-fslab, html:not(#mh) .mhw-fslab img { border-radius: 0 !important; }
+.mhw-fslab[data-side="r"] { animation-name: mhwSlabR; }
+.mhw-fslab .mn-art, .mhw-fslab img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.15); }
+.mhw-fslab img { animation: mhwSpotPush 9s ease-out both; }
+@keyframes mhwSlabL { from { transform: translateX(-18%); opacity: 0; } }
+@keyframes mhwSlabR { from { transform: translateX(18%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .mhw-scene, .mhw-panel :is(.mhw-grow,.mhw-prow,.mhw-kmatch), .mhw-court, .mhw-spot, .mhw-spot::before, .mhw-spotimg, .mhw-tile, .mhw-fslab, .mhw-fslab img { animation: none !important; }
+}
 .mhw-champname { flex: none; line-height: 1.15; font-size: calc(var(--u)*4.8); color: var(--mn-gold); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 .1em .12em; }
 .mhw-champscore { font-size: calc(var(--u)*1.6); font-weight: 600; color: var(--mn-mist); }
 .mhw-champscore b { font-family: var(--mn-font-display); font-variation-settings: var(--mn-display-axes); font-weight: 400; color: var(--mn-sand); font-size: 1.3em; margin-right: .3em; }
@@ -1131,7 +1198,7 @@ html.mhw-on, html.mhw-on body { overflow: hidden !important; background: var(--m
 .mhk-go[data-off] { background: rgba(15,27,43,.85); color: var(--mn-sand); border: 2px dashed rgba(255,244,232,.4) !important; box-shadow: none; animation: none; font-size: calc(var(--u)*1.6*var(--t)) !important; }
 .mhk-goicon { color: #fff; font-size: .7em; animation: mhwPulse 1.6s ease-out infinite; border-radius: 50%; }
 @keyframes mhkBreathe { 50% { box-shadow: 0 calc(var(--u)*.6) calc(var(--u)*3.6) rgba(255,122,61,.7); } }
-.mhk-tabs { flex: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u)*.8); }
+.mhk-tabs { flex: 2.3; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(var(--u)*.8); }
 .mhk-tab { border-radius: calc(var(--u)*1.2); background: rgba(12,20,34,.78) !important; color: var(--mn-sand) !important; border: 1px solid rgba(255,244,232,.18) !important;
   font-weight: 800 !important; font-size: calc(var(--u)*1.4*var(--t)) !important; text-transform: uppercase; letter-spacing: .06em; }
 .mhk-tab[data-on] { background: var(--mn-sand) !important; color: var(--mn-navy) !important; }

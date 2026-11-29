@@ -106,7 +106,7 @@ function MhKiosk({ state, leaderboard, refreshNow, updateSession, canScore, open
             <span className="mhk-goicon" aria-hidden="true">●</span>Enter a score</button>
         : <button type="button" className="mhk-go" data-off="" onClick={() => openLogin()}>Scorer sign-in needed · tap</button>}
       <div className="mhk-tabs">
-        {[["tables", "Tables"], ["bracket", "Bracket"], ["points", "Tonight"], ["rankings", "Rankings"]].map(([k, l]) => (
+        {[["tables", "Tables"], ["bracket", "Bracket"], ["points", "Tonight"], ["rankings", "Rankings"], ["crew", "Crew"]].map(([k, l]) => (
           <button type="button" key={k} className="mhk-tab" data-on={want === k ? "" : undefined}
             onClick={() => setWant(w => (w === k ? null : k))}>{l}</button>
         ))}

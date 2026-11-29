@@ -17,6 +17,7 @@ import path from 'path';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SC = '/tmp/claude-0/-home-user-May-madness/0e44f0ad-a683-5f0d-9de6-9459ae328963/scratchpad';
+const PORTRAITS = process.env.PORTRAITS ?? (fs.existsSync(SC + '/portraits') ? SC + '/portraits' : '');
 const SEASON = JSON.parse(fs.readFileSync(path.join(ROOT, 'heist-season.json'), 'utf8'));
 const NAT = JSON.parse(fs.readFileSync(path.join(SC, 'roster', 'state-3011.json'), 'utf8')).state;
 const PHOTOS = fs.readFileSync(path.join(SC, 'roster', 'photos-3011.json'), 'utf8');
@@ -50,7 +51,10 @@ const srv = http.createServer((q, r) => {
   if (u === '/save') { let b = ''; q.on('data', c => b += c); q.on('end', () => { try { const j = JSON.parse(b); saves.push(j); if (j.state) cur = j.state; } catch (e) {} json({ ok: true, version: 2 }); }); return; }
   if (u === '/photos') return json(PHOTOS);
   if (u === '/session-photos') return json({ ok: true, photos: {} });
-  if (u === '/api/roster') return json({ ok: true, players: [] });
+  // the owner's real portraits (PORTRAITS=<dir of <id>.jpg>, default <scratch>/portraits): the
+  // crew panel and the takeover's portraits render nothing without them and would pass unseen
+  if (u === '/api/roster') return json({ ok: true, players: PORTRAITS ? fs.readdirSync(PORTRAITS).filter(f => f.endsWith('.jpg')).map(f => ({ id: f.slice(0, -4), heist: '/players/' + f })) : [] });
+  if (PORTRAITS && u.startsWith('/players/')) { const f = path.join(PORTRAITS, path.basename(u)); if (fs.existsSync(f)) { r.writeHead(200, { 'Content-Type': 'image/jpeg' }); return r.end(fs.readFileSync(f)); } }
   for (const [a, b] of map) if (u.startsWith(a)) {
     const f = path.join(ROOT, b + u.slice(a.length));
     if (fs.existsSync(f) && !fs.statSync(f).isDirectory()) { r.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'x' }); return r.end(fs.readFileSync(f)); }
@@ -114,7 +118,8 @@ const audit = pg => pg.evaluate(() => {
   const probe = (fam, fb) => { const s = document.createElement('span'); s.textContent = 'muscat heist 0123'; s.style.cssText = `position:absolute;font:40px ${fam},${fb};white-space:nowrap`; document.body.append(s); const w = s.offsetWidth; s.style.fontFamily = fb; const w2 = s.offsetWidth; s.remove(); return w !== w2; };
   return { bad: [...new Set(bad)], scroll: document.documentElement.scrollHeight - innerHeight + (document.documentElement.scrollWidth - innerWidth),
     bowlby: probe("'Archivo'", 'serif'), manrope: probe("'Barlow'", 'serif'),
-    faces: document.querySelectorAll('.mhw-face').length, art: !!document.querySelector('.mhw-kb img') && document.querySelector('.mhw-kb img').naturalWidth > 0,
+    faces: document.querySelectorAll('.mhw-face').length + [...document.querySelectorAll('.mhw-spotimg img, .mhw-tile img')].filter(i => i.naturalWidth > 0).length,   // a portrait tile counts only once its picture has really loaded
+    art: !!document.querySelector('.mhw-kb img') && document.querySelector('.mhw-kb img').naturalWidth > 0,
     logo: (document.querySelector('.mhw-logo') || {}).naturalWidth > 0, stage: document.querySelector('.mhw').dataset.stage,
     panel: (document.querySelector('.mhw-panel .mhw-label') || {}).textContent, text: document.querySelector('.mhw').innerText };
 });

@@ -1164,6 +1164,26 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   - Portrait packs four courts, the tables and the dock into 1920px, so a NEXT
     line with long names wraps to two lines: the faces are `--cf: 3.7` there
     to leave it room rather than cutting the names.
+- **THE WALL CARRIES THE OWNER'S PICTURES (owner, 29 Nov: "more animation &
+  imagery from the photos we uploaded")** — wall and kiosk alike:
+  - the background is no longer one painting: the night's own, then the
+    loading posters and the other episodes' scenes, crossfading every 24s,
+    each pushing in a different direction (`MhwBg`, two layers in the DOM);
+  - **THE CREW** panel (and a CREW tab on the kiosk): one uploaded portrait
+    big with rank and points, the next twelve as a wall of tiles; three faces
+    a panel, a new three each time round. Only `/players/` portraits count —
+    a volume's action snapshot crops badly that large;
+  - the takeover lays the winners' own portraits behind the score, overlapped
+    and faded into each other (side by side they met in a hard seam);
+  - rows land in sequence when a panel comes up, and a court in play breathes.
+  - **The spotlight is revealed with a WIPE, not a scale**: its name is fitted
+    on arrival and `mhwFit` compares a transformed Range against an
+    untransformed `clientWidth`, so a scaled ancestor made it under-shrink —
+    "Mohammed Siyabi" cut by 13px.
+  - The wall and kiosk harnesses serve the real portraits from
+    `<scratch>/portraits` (`PORTRAITS=`); without them the crew panel never
+    renders and passes having shown nothing. A portrait tile counts as a face
+    only once its image has really loaded.
 - **BODY COPY IS MANROPE, NOT THE BRUSH (owner, 26 Nov: "the font isn't
   readable").** `.mn-serif` sentences were Kaushan Script in hot pink; they are
   Manrope 500 in mist now. The brush stays only on short tags (top-bar line,
