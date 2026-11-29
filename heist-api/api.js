@@ -304,4 +304,19 @@ app.delete("/api/loot/:no/:id", (req, res) => {
   res.json({ ok: true });
 });
 
+// ── what a big screen saw: the wall and the kiosk report errors and two probes
+// here, so a screen that goes black on a device we cannot run (an iPhone: no
+// WebKit in the build container) says why. Small, rate-limited, append-only.
+const CLIENT_LOG = path.join(__dirname, "client.log");
+const clientHits = new Map();
+app.post("/api/client-log", (req, res) => {
+  const ip = req.headers["cf-connecting-ip"] || req.ip;
+  const n = (clientHits.get(ip) || []).filter(t => Date.now() - t < 10 * 60000);
+  if (n.length >= 40) return res.status(429).end();
+  n.push(Date.now()); clientHits.set(ip, n);
+  const line = JSON.stringify(req.body || {}).slice(0, 6000).replace(/\s+/g, " ");
+  try { if (!fs.existsSync(CLIENT_LOG) || fs.statSync(CLIENT_LOG).size < 5e6) fs.appendFileSync(CLIENT_LOG, `${new Date().toISOString()}\t${line}\n`); } catch (e) {}
+  res.status(204).end();
+});
+
 app.listen(PORT, "127.0.0.1", () => console.log(`Muscat Heist API :${PORT}`));

@@ -1265,6 +1265,16 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   panel only appears once a pair has signed up; Rankings shows the ALL-TIME
   top ten before night one (labelled so); and a tab with nothing yet says what
   will appear and when (`MhwNotYet`) instead of ignoring the tap.
+- **A BLACK BIG SCREEN REPORTS ITSELF.** On 29 Nov the kiosk went black after
+  the loading screen on the owner's iPhone (Safari AND Chrome — both WebKit,
+  which this container cannot run; Chromium with an iPhone UA renders fine).
+  `mhwWatch` (top of heist-wall.jsx, `?tv`/`?kiosk` only) posts every script
+  error and two probes (4s, 12s: is `.mhw` on the page, its size, its text)
+  to `POST /api/client-log` on heist-api, appended to
+  `/opt/heist-api/client.log`; if the wall has left the page it draws the
+  error over the black and reloads in 30s. Read it with
+  `ssh urbanpadel 'tail -20 /opt/heist-api/client.log'` — a probe with
+  `mhw:true` from a phone showing black means drawing (GPU), not the script.
 - **THE WALL CARRIES THE OWNER'S PICTURES (owner, 29 Nov: "more animation &
   imagery from the photos we uploaded")** — wall and kiosk alike:
   - the background is no longer one painting: the night's own, then the

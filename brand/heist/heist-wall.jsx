@@ -20,6 +20,45 @@
 // Sizes are one unit, --u = min(1vh, 1.78vw): one page serves a 1080x1920
 // panel, a 4K portrait display and a landscape TV, which gets two columns.
 // ═════════════════════════════════════════════════════════════════════════
+// ── a big screen that goes BLACK must say why (owner, 29 Nov: "after the
+// loading screen it just goes black" on an iPhone, Safari and Chrome — both
+// WebKit, which the build container cannot run). Any script error, and two
+// probes of what is on screen, go to /api/client-log; if the wall has gone
+// from the page the error is drawn over the black, and it reloads itself.
+(function mhwWatch() {
+  if (!/[?&](tv|kiosk)\b/.test(location.search)) return;
+  const send = o => { try { fetch("/api/client-log", { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
+    body: JSON.stringify(Object.assign({ page: location.search, ua: navigator.userAgent, w: innerWidth, h: innerHeight, dpr: devicePixelRatio,
+      build: typeof V === "string" ? V : "" }, o)) }); } catch (e) {} };
+  let shown = false;
+  const show = (msg, stack) => {
+    if (shown || document.querySelector(".mhw")) return;
+    shown = true;
+    const d = document.createElement("div");
+    d.setAttribute("role", "alert");
+    d.style.cssText = "position:fixed;inset:0;z-index:99999;background:#0F1B2B;color:#FFF4E8;padding:24px;font:15px/1.5 system-ui,sans-serif;overflow:auto";
+    d.innerHTML = '<b style="font-size:22px;display:block;margin-bottom:8px">The big screen hit an error</b>' +
+      '<div style="color:#FFC9A3;margin-bottom:12px">It has been reported. Reloading in 30 seconds.</div>';
+    const pre = document.createElement("pre"); pre.style.cssText = "white-space:pre-wrap;font:12px/1.45 ui-monospace,monospace;color:#B9C6D3";
+    pre.textContent = String(msg || "") + "\n\n" + String(stack || "").slice(0, 1500); d.appendChild(pre);
+    document.body.appendChild(d);
+    setTimeout(() => location.reload(), 30000);
+  };
+  const fail = (msg, stack) => { send({ kind: "error", msg: String(msg || "").slice(0, 500), stack: String(stack || "").slice(0, 2500) }); setTimeout(() => show(msg, stack), 400); };
+  addEventListener("error", e => { if (e.message) fail(e.message + (e.filename ? ` @${e.lineno}:${e.colno}` : ""), e.error && e.error.stack); });
+  addEventListener("unhandledrejection", e => fail("unhandled promise: " + ((e.reason && e.reason.message) || e.reason), e.reason && e.reason.stack));
+  // what is ACTUALLY on the page: if .mhw is there and the phone shows black,
+  // the fault is drawing (the GPU), not the script
+  const probe = at => setTimeout(() => {
+    const m = document.querySelector(".mhw"), r = m && m.getBoundingClientRect();
+    send({ kind: "probe", at, mhw: !!m, box: r ? [Math.round(r.width), Math.round(r.height)] : null,
+      rootLen: (document.getElementById("root") || {}).innerHTML ? document.getElementById("root").innerHTML.length : 0,
+      text: m ? m.innerText.replace(/\s+/g, " ").slice(0, 160) : document.body.innerText.replace(/\s+/g, " ").slice(0, 160) });
+    if (!m && at >= 8) show("The wall is not on the page (" + at + "s after load) and no script error was reported.", "");
+  }, at * 1000);
+  probe(4); probe(12);
+})();
+
 const MHW_POLL = 10;          // seconds between pulls of /state
 const MHW_ROTATE = 16;        // seconds a panel stays up
 const MHW_FLASH = 8;          // seconds a result holds the wall
