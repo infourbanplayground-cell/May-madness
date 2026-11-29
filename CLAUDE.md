@@ -1018,6 +1018,25 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   - `ops/shoot-heist-share.mjs` shoots the share images off the BUILT app on
     the LIVE Heist state (`ME=`, `SHOTS=card,poster,contenders`, `EXPORT=1`
     drives the real Share button and fails unless the file is 1080x1920).
+- **THE SHARED PICTURE CAME OUT EMPTY ON PHONES (29 Nov 2026)**, and two things
+  in the share path did it. Fixed in `mhExportStory` / `MhShareReady`
+  (heist-stories.jsx), used by the share sheet and the night posts alike:
+  - **WebKit (every iPhone browser) paints html-to-image's SVG before its
+    inlined pictures are decoded**, so type and backgrounds arrive and the
+    photographs do not. Every `<img>` in the card is decoded first; the result
+    is CHECKED (`mhLooksDrawn`: a 12x12 luminance sample of the top 60%, flat =
+    a picture that did not draw) and drawn again — up to four passes on WebKit,
+    where the first is never trusted. `window.__mhExportDrawn` reports it.
+  - **An iPhone only opens the share menu straight after a tap**, and building
+    the picture takes seconds, so the old one-tap share was refused or went
+    out without its file. It is TWO taps now: "Share image" builds it and
+    shows the real file ("Ready to post"), "Post it" opens the share menu in
+    its own tap, "Save image" downloads it. A blank file is seen before it is
+    posted.
+  - There is no WebKit in this container, so the iPhone path is run in
+    Chromium with an iPhone user agent (`UA=iphone` on
+    `ops/shoot-heist-share.mjs`, `EXPORT=1`), which exercises the retries but
+    not Safari's painting. `render-heist-stories.mjs` now taps "Post it" too.
 - **THE CAMPAIGN POSTER (29 Nov, "still wrong")**: its two shards and the
   faded panel were the handoff's stand-in stock art (art-smash / art-rivals /
   art-carpark); they are the owner's paintings now (EP.05 smash "THE SMASH",

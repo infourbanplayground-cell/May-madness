@@ -426,6 +426,9 @@ button.mn-glass[data-accent="coral"] { border-color: var(--mn-coral); }
 .mh-moment main > *:not(.mh-mback):not(.mh-mglow) { position: relative; }
 .mh-mback, .mh-mglow { position: absolute; inset: 0; overflow: hidden; }
 .mh-mback .mn-art img { filter: blur(6px) brightness(var(--mh-dim)); transform: scale(1.1); }
+.mh-shareready { position: fixed; inset: 0; z-index: 200; background: var(--mn-navy); display: flex; flex-direction: column; gap: 10px;
+  padding: 56px 20px 0; max-width: 480px; margin: 0 auto; }
+.mh-shareready-img { flex: 1; min-height: 0; width: 100%; object-fit: contain; border-radius: 12px; }
 .mh-momentfoot { margin-top: auto; padding: 16px 20px 26px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 .mh-mtitle, .mh-shout { margin: 0; }
 .mh-shout { line-height: .84; text-shadow: var(--mn-shout-shadow); }
@@ -3334,16 +3337,83 @@ function mhLoadH2I() {
 // 9:16. At 1080/416 it would be 1080 x 1921.2; the canvas is set to exactly
 // 1080x1920 and the frame is drawn into it, a 0.06% vertical squeeze that no
 // eye can see and that keeps the file to Instagram's own size.
+// THE SHARED PICTURE CAME OUT EMPTY ON PHONES (owner, 29 Nov 2026). html-to-image
+// draws the card as an SVG whose pictures are inlined data URLs; Chromium decodes
+// them before it paints, but WebKit — every browser on an iPhone — often paints
+// the FIRST pass before they are decoded, so the type and the backgrounds arrive
+// and the photographs do not. So: every picture in the card is decoded first,
+// the result is checked (a photo region that is one flat colour is a picture
+// that did not draw), and it is drawn again — up to four times on WebKit, where
+// the second pass reuses the inlined pictures and is the one that lands.
+const mhIsWebKit = () => /iPhone|iPad|iPod/.test(navigator.userAgent)
+  || (/AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Android|Edg/.test(navigator.userAgent));
+function mhLooksDrawn(canvas) {
+  // the top 60% is the picture on every story: sample a 12x12 grid of it
+  try {
+    const c = canvas.getContext("2d"), w = canvas.width, h = Math.floor(canvas.height * .6);
+    const d = c.getImageData(0, 0, w, h).data, L = [];
+    for (let y = 1; y < 12; y++) for (let x = 1; x < 12; x++) {
+      const i = (Math.floor(h * y / 12) * w + Math.floor(w * x / 12)) * 4;
+      L.push(.2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]);
+    }
+    const m = L.reduce((a, b) => a + b, 0) / L.length;
+    return Math.sqrt(L.reduce((a, b) => a + (b - m) * (b - m), 0) / L.length) > 14;
+  } catch (e) { return true; }        // a canvas we cannot read is not evidence of a blank one
+}
 async function mhExportStory(node) {
   const h = await mhLoadH2I();
   await document.fonts.ready;
+  await Promise.all([...node.querySelectorAll("img")].map(i => {
+    if (i.loading === "lazy") i.loading = "eager";
+    return (i.complete ? Promise.resolve() : new Promise(r => { i.addEventListener("load", r, { once: true }); i.addEventListener("error", r, { once: true }); }))
+      .then(() => i.decode ? i.decode().catch(() => {}) : null);
+  }));
   const k = MH_STORY.outW / MH_STORY.w;
-  const canvas = await h.toCanvas(node, { width: MH_STORY.w, height: MH_STORY.h, pixelRatio: k,
+  const opts = { width: MH_STORY.w, height: MH_STORY.h, pixelRatio: k,
     canvasWidth: MH_STORY.outW / k, canvasHeight: MH_STORY.outH / k, cacheBust: false,
     // one image that fails to load must not lose the whole card: html-to-image
     // rejects outright, and the line-up came back with NOTHING when the logo 404'd
-    imagePlaceholder: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" });
+    imagePlaceholder: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" };
+  const tries = mhIsWebKit() ? 4 : 2;
+  let canvas = null;
+  for (let t = 0; t < tries; t++) {
+    canvas = await h.toCanvas(node, opts);
+    // WebKit: never trust the first pass, whatever it looks like
+    if ((t > 0 || !mhIsWebKit()) && mhLooksDrawn(canvas)) break;
+    await new Promise(r => setTimeout(r, 250));
+  }
+  window.__mhExportDrawn = mhLooksDrawn(canvas);
   return new Promise(r => canvas.toBlob(r, "image/png"));
+}
+
+// TWO TAPS, NOT ONE. Building the picture takes seconds on a phone, and an
+// iPhone only lets a page open the share menu straight after a tap — by the
+// time the image was ready the tap had expired and the share was refused or
+// sent without its file. The first tap builds the picture and SHOWS it (so a
+// blank one is seen before it is posted); "Post it" opens the share menu at
+// once, inside its own tap. "Save image" downloads it for posting from Photos.
+function MhShareReady({ ready, onClose }) {
+  const [msg, setMsg] = React.useState("");
+  if (!ready) return null;
+  const post = () => {
+    setMsg("");
+    mhShareOut(ready.blob, ready.filename, ready.text)
+      .then(r => { if (r === "saved") setMsg("Saved — post it from your photos."); })
+      .catch(e => { if (!e || e.name !== "AbortError") setMsg("Sharing was blocked — tap Save image and post it from your photos."); });
+  };
+  const save = () => { const a = document.createElement("a"); a.href = ready.url; a.download = ready.filename; a.click(); setMsg("Saved — post it from your photos."); };
+  return (
+    <div className="mh-shareready" role="dialog" aria-label="Your image is ready">
+      <div className="mh-split"><MhLabel tone="peach">Ready to post</MhLabel>
+        <button type="button" className="mh-close mn-serif" onClick={onClose}>back</button></div>
+      <img className="mh-shareready-img" src={ready.url} alt="The image that will be posted" />
+      {msg && <MhSerif size={14} style={{ textAlign: "center" }}>{msg}</MhSerif>}
+      <div className="mh-momentfoot" style={{ padding: "4px 0 18px" }}>
+        <MhButton live onClick={post}>Post it</MhButton>
+        <button type="button" className="mn-btn mn-btn-ghost" onClick={save}>Save image</button>
+      </div>
+    </div>
+  );
 }
 
 // ── the share sheet ───────────────────────────────────────────────────────
@@ -3363,13 +3433,14 @@ function MhShareSheet({ D, go, what = "card", id }) {
   const caption = { loot: `My ${MH.name || "Muscat Heist"} ${isRank ? "rank" : "knockout"} card.`, card: pre ? `I'm in for ${MH.name || "Muscat Heist"} — night one ${first ? mhDay(first) : ""}, ${MH.venue || "Al Hail North"}.${handle ? " " + handle : ""} ${(MH.stories || {}).url || MH.host || ""}`.trim()
       : me ? `${me.name} · #${me.rank} on Most Wanted · ${me.points} pts.${handle ? " " + handle : ""}` : `${MH.name || "Muscat Heist"}.`,
     poster: `${MH.name || "Muscat Heist"} — nine nights at ${MH.venue || "Al Hail North"}.`, contenders: `${MH.name || "Muscat Heist"} — the contenders.` }[k];
+  const [ready, setReady] = React.useState(null);
   const run = async () => {
     setBusy(true); setErr("");
     try {
       const blob = await mhExportStory(ref.current.firstChild);
       window.__mhLastExport = blob;                       // for the harness
-      await mhShareOut(blob, `muscat-heist-${name}.png`, caption);
-    } catch (e) { if (e && e.name !== "AbortError") setErr("Couldn't make the image. Try again."); }
+      setReady({ blob, url: URL.createObjectURL(blob), filename: `muscat-heist-${name}.png`, text: caption });
+    } catch (e) { setErr("Couldn't make the image. Try again."); }
     setBusy(false);
   };
   return (
@@ -3391,6 +3462,7 @@ function MhShareSheet({ D, go, what = "card", id }) {
           <MhButton live onClick={run} disabled={busy}>{busy ? "Making the image…" : "Share image"}</MhButton>
           {typeof MhWhatsApp === "function" && <MhWhatsApp text={caption} label="Send the link on WhatsApp" />}
         </div>
+        <MhShareReady ready={ready} onClose={() => setReady(null)} />
       </main>
     </div>
   );

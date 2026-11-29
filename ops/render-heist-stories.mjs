@@ -159,6 +159,9 @@ for (const [what, file] of [['poster', 'campaign-poster'], ['contenders', 'conte
   const { ctx, pg, errs } = await open(`share/${what}`, { width: 375, height: 812 }, 2);
   const dl = pg.waitForEvent('download', { timeout: 30000 }).catch(() => null);
   await pg.click('text=Share image');
+  // two taps since 29 Nov: the first builds the picture and shows it, "Post it"
+  // hands it over (an iPhone refuses a share that is not straight after a tap)
+  await pg.click('.mh-shareready >> text=Post it', { timeout: 30000 }).catch(() => {});
   const d = await dl;
   const tag = `export ${file}`;
   if (!d) { fails.push(`${tag}: no file came out` + (errs.length ? ` (${errs[0]})` : '')); await ctx.close(); continue; }

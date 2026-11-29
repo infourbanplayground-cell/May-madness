@@ -419,6 +419,9 @@ button.mn-glass[data-accent="coral"] { border-color: var(--mn-coral); }
 .mh-moment main > *:not(.mh-mback):not(.mh-mglow) { position: relative; }
 .mh-mback, .mh-mglow { position: absolute; inset: 0; overflow: hidden; }
 .mh-mback .mn-art img { filter: blur(6px) brightness(var(--mh-dim)); transform: scale(1.1); }
+.mh-shareready { position: fixed; inset: 0; z-index: 200; background: var(--mn-navy); display: flex; flex-direction: column; gap: 10px;
+  padding: 56px 20px 0; max-width: 480px; margin: 0 auto; }
+.mh-shareready-img { flex: 1; min-height: 0; width: 100%; object-fit: contain; border-radius: 12px; }
 .mh-momentfoot { margin-top: auto; padding: 16px 20px 26px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 .mh-mtitle, .mh-shout { margin: 0; }
 .mh-shout { line-height: .84; text-shadow: var(--mn-shout-shadow); }

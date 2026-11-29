@@ -46,7 +46,9 @@ const srv = http.createServer((q, r) => {
 const O = `http://127.0.0.1:${srv.address().port}`;
 const ME = process.env.ME || '';
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2,
+  // UA=iphone takes the WebKit path (more passes, never trust the first) in this Chromium
+  ...(process.env.UA === 'iphone' ? { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1' } : {}) });
 await ctx.addInitScript(id => { try { localStorage.setItem('aa-me', id); localStorage.setItem('mh-once-loaded', 'never');
   localStorage.setItem('mh-howto-seen', '1'); localStorage.setItem('mh-who-asked', '1'); } catch (e) {} }, ME);
 const pg = await ctx.newPage();
@@ -74,7 +76,11 @@ for (const k of (process.env.SHOTS || 'card').split(',')) {
     await pg.locator('.mh-momentfoot button').first().click();
     const d = await pg.waitForFunction(() => window.__mhLastExport, null, { timeout: 30000 }).then(() => pg.evaluate(async () => {
       const b = await createImageBitmap(window.__mhLastExport); return [b.width, b.height, window.__mhLastExport.size]; })).catch(() => null);
-    console.log(`  export ${d ? d.join(' x ') : 'NOTHING'}`);
+    const rd = await pg.waitForSelector('.mh-shareready-img', { timeout: 5000 }).then(() => pg.evaluate(() => {
+      const i = document.querySelector('.mh-shareready-img'); return { w: i.naturalWidth, h: i.naturalHeight, drawn: window.__mhExportDrawn }; })).catch(() => null);
+    console.log(`  export ${d ? d.join(' x ') : 'NOTHING'} · ready screen ${rd ? rd.w + 'x' + rd.h : 'MISSING'} · pictures drawn ${rd && rd.drawn}`);
+    if (!rd || !rd.drawn || rd.w !== 1080) bad++;
+    if (process.env.SHOTS_READY) await pg.screenshot({ path: path.join(SC, `share-${k}-ready.png`) });
     if (!d || d[0] !== 1080 || d[1] !== 1920) bad++;
   }
 }

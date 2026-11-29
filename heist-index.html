@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "a4ad7dc0aefd";
+  var V = "19783f853acd";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -1268,6 +1268,9 @@ button.mn-glass[data-accent="coral"] { border-color: var(--mn-coral); }
 .mh-moment main > *:not(.mh-mback):not(.mh-mglow) { position: relative; }
 .mh-mback, .mh-mglow { position: absolute; inset: 0; overflow: hidden; }
 .mh-mback .mn-art img { filter: blur(6px) brightness(var(--mh-dim)); transform: scale(1.1); }
+.mh-shareready { position: fixed; inset: 0; z-index: 200; background: var(--mn-navy); display: flex; flex-direction: column; gap: 10px;
+  padding: 56px 20px 0; max-width: 480px; margin: 0 auto; }
+.mh-shareready-img { flex: 1; min-height: 0; width: 100%; object-fit: contain; border-radius: 12px; }
 .mh-momentfoot { margin-top: auto; padding: 16px 20px 26px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 .mh-mtitle, .mh-shout { margin: 0; }
 .mh-shout { line-height: .84; text-shadow: var(--mn-shout-shadow); }
@@ -15656,11 +15659,40 @@ function mhLoadH2I() {
     document.head.appendChild(s);
   });
 }
+const mhIsWebKit = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Android|Edg/.test(navigator.userAgent);
+function mhLooksDrawn(canvas) {
+  try {
+    const c = canvas.getContext("2d"),
+      w = canvas.width,
+      h = Math.floor(canvas.height * .6);
+    const d = c.getImageData(0, 0, w, h).data,
+      L = [];
+    for (let y = 1; y < 12; y++) for (let x = 1; x < 12; x++) {
+      const i = (Math.floor(h * y / 12) * w + Math.floor(w * x / 12)) * 4;
+      L.push(.2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]);
+    }
+    const m = L.reduce((a, b) => a + b, 0) / L.length;
+    return Math.sqrt(L.reduce((a, b) => a + (b - m) * (b - m), 0) / L.length) > 14;
+  } catch (e) {
+    return true;
+  }
+}
 async function mhExportStory(node) {
   const h = await mhLoadH2I();
   await document.fonts.ready;
+  await Promise.all([...node.querySelectorAll("img")].map(i => {
+    if (i.loading === "lazy") i.loading = "eager";
+    return (i.complete ? Promise.resolve() : new Promise(r => {
+      i.addEventListener("load", r, {
+        once: true
+      });
+      i.addEventListener("error", r, {
+        once: true
+      });
+    })).then(() => i.decode ? i.decode().catch(() => {}) : null);
+  }));
   const k = MH_STORY.outW / MH_STORY.w;
-  const canvas = await h.toCanvas(node, {
+  const opts = {
     width: MH_STORY.w,
     height: MH_STORY.h,
     pixelRatio: k,
@@ -15668,8 +15700,72 @@ async function mhExportStory(node) {
     canvasHeight: MH_STORY.outH / k,
     cacheBust: false,
     imagePlaceholder: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
-  });
+  };
+  const tries = mhIsWebKit() ? 4 : 2;
+  let canvas = null;
+  for (let t = 0; t < tries; t++) {
+    canvas = await h.toCanvas(node, opts);
+    if ((t > 0 || !mhIsWebKit()) && mhLooksDrawn(canvas)) break;
+    await new Promise(r => setTimeout(r, 250));
+  }
+  window.__mhExportDrawn = mhLooksDrawn(canvas);
   return new Promise(r => canvas.toBlob(r, "image/png"));
+}
+function MhShareReady({
+  ready,
+  onClose
+}) {
+  const [msg, setMsg] = React.useState("");
+  if (!ready) return null;
+  const post = () => {
+    setMsg("");
+    mhShareOut(ready.blob, ready.filename, ready.text).then(r => {
+      if (r === "saved") setMsg("Saved — post it from your photos.");
+    }).catch(e => {
+      if (!e || e.name !== "AbortError") setMsg("Sharing was blocked — tap Save image and post it from your photos.");
+    });
+  };
+  const save = () => {
+    const a = document.createElement("a");
+    a.href = ready.url;
+    a.download = ready.filename;
+    a.click();
+    setMsg("Saved — post it from your photos.");
+  };
+  return React.createElement("div", {
+    className: "mh-shareready",
+    role: "dialog",
+    "aria-label": "Your image is ready"
+  }, React.createElement("div", {
+    className: "mh-split"
+  }, React.createElement(MhLabel, {
+    tone: "peach"
+  }, "Ready to post"), React.createElement("button", {
+    type: "button",
+    className: "mh-close mn-serif",
+    onClick: onClose
+  }, "back")), React.createElement("img", {
+    className: "mh-shareready-img",
+    src: ready.url,
+    alt: "The image that will be posted"
+  }), msg && React.createElement(MhSerif, {
+    size: 14,
+    style: {
+      textAlign: "center"
+    }
+  }, msg), React.createElement("div", {
+    className: "mh-momentfoot",
+    style: {
+      padding: "4px 0 18px"
+    }
+  }, React.createElement(MhButton, {
+    live: true,
+    onClick: post
+  }, "Post it"), React.createElement("button", {
+    type: "button",
+    className: "mn-btn mn-btn-ghost",
+    onClick: save
+  }, "Save image")));
 }
 const MH_SHARES = [["card", "My card"], ["poster", "Campaign poster"], ["contenders", "Contenders"]];
 function MhShareSheet({
@@ -15701,15 +15797,21 @@ function MhShareSheet({
     poster: `${MH.name || "Muscat Heist"} — nine nights at ${MH.venue || "Al Hail North"}.`,
     contenders: `${MH.name || "Muscat Heist"} — the contenders.`
   }[k];
+  const [ready, setReady] = React.useState(null);
   const run = async () => {
     setBusy(true);
     setErr("");
     try {
       const blob = await mhExportStory(ref.current.firstChild);
       window.__mhLastExport = blob;
-      await mhShareOut(blob, `muscat-heist-${name}.png`, caption);
+      setReady({
+        blob,
+        url: URL.createObjectURL(blob),
+        filename: `muscat-heist-${name}.png`,
+        text: caption
+      });
     } catch (e) {
-      if (e && e.name !== "AbortError") setErr("Couldn't make the image. Try again.");
+      setErr("Couldn't make the image. Try again.");
     }
     setBusy(false);
   };
@@ -15779,7 +15881,10 @@ function MhShareSheet({
   }, busy ? "Making the image…" : "Share image"), typeof MhWhatsApp === "function" && React.createElement(MhWhatsApp, {
     text: caption,
     label: "Send the link on WhatsApp"
-  }))));
+  })), React.createElement(MhShareReady, {
+    ready: ready,
+    onClose: () => setReady(null)
+  })));
 }
 const MH_LOOT = [{
   id: "job",
@@ -16821,6 +16926,7 @@ function MhNightShare({
     [err, setErr] = React.useState("");
   const ref = React.useRef(null);
   const m = L[Math.min(li, L.length - 1)];
+  const [ready, setReady] = React.useState(null);
   const run = async () => {
     setBusy(true);
     setErr("");
@@ -16828,9 +16934,14 @@ function MhNightShare({
       const blob = await mhExportStory(ref.current.firstChild);
       const tag = k === "lineup" && m ? m.round ? m.round + (m.round !== "final" ? m.n : "") : `g${m.group}${m.n}` : k;
       window.__mhLastExport = blob;
-      await mhShareOut(blob, `muscat-heist-${s.code.replace(/\W/g, "").toLowerCase()}-${tag}.png`, `${MH.name || "Muscat Heist"} · ${s.code} ${s.title}`);
+      setReady({
+        blob,
+        url: URL.createObjectURL(blob),
+        filename: `muscat-heist-${s.code.replace(/\W/g, "").toLowerCase()}-${tag}.png`,
+        text: `${MH.name || "Muscat Heist"} · ${s.code} ${s.title}`
+      });
     } catch (e) {
-      if (e && e.name !== "AbortError") setErr("Couldn't make the image. Try again.");
+      setErr("Couldn't make the image. Try again.");
     }
     setBusy(false);
   };
@@ -16934,7 +17045,10 @@ function MhNightShare({
   }, busy ? "Making the image…" : "Share image"), typeof MhWhatsApp === "function" && React.createElement(MhWhatsApp, {
     text: `${MH.name || "Muscat Heist"} · ${s.code} ${s.title}`,
     label: "Send the link on WhatsApp"
-  }))) : React.createElement(MhGlass, {
+  })), React.createElement(MhShareReady, {
+    ready: ready,
+    onClose: () => setReady(null)
+  })) : React.createElement(MhGlass, {
     style: {
       marginTop: 14
     }

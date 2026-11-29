@@ -245,14 +245,16 @@ function MhNightShare({ D, go, no, kind }) {
   const [busy, setBusy] = React.useState(false), [err, setErr] = React.useState("");
   const ref = React.useRef(null);
   const m = L[Math.min(li, L.length - 1)];
+  const [ready, setReady] = React.useState(null);      // two taps: see heist-stories.jsx, MhShareReady
   const run = async () => {
     setBusy(true); setErr("");
     try {
       const blob = await mhExportStory(ref.current.firstChild);
       const tag = k === "lineup" && m ? (m.round ? m.round + (m.round !== "final" ? m.n : "") : `g${m.group}${m.n}`) : k;
       window.__mhLastExport = blob;                       // for the harness
-      await mhShareOut(blob, `muscat-heist-${s.code.replace(/\W/g, "").toLowerCase()}-${tag}.png`, `${MH.name || "Muscat Heist"} · ${s.code} ${s.title}`);
-    } catch (e) { if (e && e.name !== "AbortError") setErr("Couldn't make the image. Try again."); }
+      setReady({ blob, url: URL.createObjectURL(blob), filename: `muscat-heist-${s.code.replace(/\W/g, "").toLowerCase()}-${tag}.png`,
+        text: `${MH.name || "Muscat Heist"} · ${s.code} ${s.title}` });
+    } catch (e) { setErr("Couldn't make the image. Try again."); }
     setBusy(false);
   };
   const body = !k ? null : k === "lineup" ? <MhNightLineup D={D} s={s} m={m} /> : k === "draw" ? <MhNightDraw D={D} s={s} N={N} />
@@ -285,6 +287,7 @@ function MhNightShare({ D, go, no, kind }) {
             <MhButton live onClick={run} disabled={busy}>{busy ? "Making the image…" : "Share image"}</MhButton>
             {typeof MhWhatsApp === "function" && <MhWhatsApp text={`${MH.name || "Muscat Heist"} · ${s.code} ${s.title}`} label="Send the link on WhatsApp" />}
           </div>
+          <MhShareReady ready={ready} onClose={() => setReady(null)} />
         </> : <MhGlass style={{ marginTop: 14 }}><MhSerif size={15}>Nothing to post yet — the draw is made on the night.</MhSerif></MhGlass>}
       </main>
     </div>
