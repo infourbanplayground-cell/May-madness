@@ -129,6 +129,9 @@ function heistData(state, o) {
   });
   const live = S2.find(s => s.state === "live");
   const next = S2.find(s => s.state === "soon");
+  // a player's season points after each night, in night order (null for a
+  // night not yet completed) — the rank cards read the night they crossed a line
+  const climbOf = pid => S2.map(sv => { const i = sv.sid ? sessions.findIndex(x => x.id === sv.sid) : -1; return i >= 0 && after[i] ? ptsAfter(pid, i) : null; });
 
   // ── one night, for the session screen ──
   // One night, for the session screen and its share cards. Every figure is the
@@ -305,6 +308,10 @@ function heistData(state, o) {
     const inKo = [...(B.qf || []), ...(B.sf || []), B.final].filter(Boolean).some(m => {
       const t = getPlayerTeam(sessions[lastDoneIdx], o.meId); return t && (m.team1Id === t.id || m.team2Id === t.id); });
     if (no > 0 && inKo) moments.push({ type: "loot", playerId: o.meId, session: no });
+    // a rank card crossed on last night (heist-loot.jsx, MH_RANKS): shown once each
+    const prevIdx = done.length > 1 ? done[done.length - 2][1] : -1;
+    const was = prevIdx >= 0 ? ptsAfter(o.meId, prevIdx) : 0, nowPts = ptsAfter(o.meId, lastDoneIdx);
+    (S.milestones || []).forEach(r => { if (was < r.need && nowPts >= r.need) moments.push({ type: "rank", playerId: o.meId, session: "r-" + r.id }); });
   }
 
   const n8 = sessions.findIndex(s => s.date === nights[nights.length - 2]);
@@ -324,7 +331,7 @@ function heistData(state, o) {
     live: null, finale: { leadAtStart },
     paidOMR: done.length * (S.voucher || 0) * 2,
     rosterSize: preseason ? players.length : P.length,
-    artBase: o.artBase || "", logo: o.logo, lootArt: o.lootArt || {},
+    artBase: o.artBase || "", logo: o.logo, lootArt: o.lootArt || {}, climbOf,
     // every scene the owner has sent: the nine episodes, then the spares. Pages
     // draw from this through mhScene() so no two pages open on the same picture.
     scenes: [...(S.episodes || []).map(e => ({ src: (o.artBase || "") + e.art, pos: e.artPos, code: e.code, title: e.title })),
@@ -493,7 +500,8 @@ function mhNextMoment(D) {
     const key = { tierUp: ["card", `${m.playerId}/${m.session}`, `cardpull/${m.session}`],
                   repUp: ["rep", `${m.playerId}/${m.to}`, `repup/${m.playerId}`],
                   scoreSettled: ["settled", `${m.playerId}/${m.session}`, "settled"],
-                  loot: ["loot", `${m.playerId}/${m.session}`, `loot/${m.playerId}.${m.session}`] }[m.type];
+                  loot: ["loot", `${m.playerId}/${m.session}`, `loot/${m.playerId}.${m.session}`],
+                  rank: ["rank", `${m.playerId}/${m.session}`, `loot/${m.playerId}.${m.session}`] }[m.type];
     if (key && mhOnce(key[0], key[1]).due()) { mhOnce(key[0], key[1]).seen(); return key[2]; }
   }
   return null;

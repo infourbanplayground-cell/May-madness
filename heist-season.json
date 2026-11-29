@@ -89,5 +89,13 @@
     "starring": [],
     "url": "heist.urbanpadel.om"
   },
-  "previousVolume": "56 National Series"
+  "previousVolume": "56 National Series",
+  "_milestonesNote": "RANK CARDS (owner, 29 Nov 2026: 'once you reach a level you unlock'). Unlocked by SEASON POINTS alongside the knockout cards, so everyone who keeps coming collects something. Thresholds set from National's real totals after 8 nights: 10 pts reached by 57 of 94 players, 30 by 29, 60 by 14, 100 by 8, 150 by 3. Derived, never stored: changing a number here re-deals every album.",
+  "milestones": [
+    { "id": "lookout", "name": "Lookout", "need": 10 },
+    { "id": "driver", "name": "Driver", "need": 30 },
+    { "id": "safecracker", "name": "Safecracker", "need": 60 },
+    { "id": "brains", "name": "The Brains", "need": 100 },
+    { "id": "kingpin", "name": "Kingpin", "need": 150 }
+  ]
 }

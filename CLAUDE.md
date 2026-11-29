@@ -975,6 +975,27 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   - `node ops/check-heist-loot.mjs` (expected cards worked out in Node from the
     stored brackets, serials, fit, custom art, export; `SABOTAGE=tier` goes red)
     and `node ops/check-heist-loot-art.mjs` (the upload end to end, real API).
+- **RANK CARDS — unlocked by SEASON POINTS (owner, 29 Nov 2026: "once you
+  reach a level you unlock")**, a second row in every album beside the knockout
+  cards: Lookout 10, Driver 30, Safecracker 60, The Brains 100, Kingpin 150
+  (`milestones` in heist-season.json — change a number there and every album
+  re-deals). Why both: on National's 8 nights ~12 of ~28 players a night left
+  with no knockout card and 38 of 96 never got one; points-only would just
+  repeat the leaderboard. The lines were set from National's real totals
+  (57 / 29 / 14 / 8 / 3 players of 94 would hold them).
+  - Derived, never stored: `mhRanks(D, pid)` takes the first night whose
+    season total (`D.climbOf`, the engine's `rankAt` after each completed
+    night) is at or over the line; a line crossed during a night in play is
+    dealt on that night, IN PLAY. "N hold it" counts players at or over it.
+  - Own colour ladder (steel, sky, violet, magenta foil, black-and-gold) and a
+    LV badge, so the row never reads as more knockout cards. Same card screen
+    (`#loot/<pid>.r-<id>`), share sheet ("Rank card") and a once-only "New
+    rank card" moment (`rank` in the adapter's moments).
+  - `check-heist-loot.mjs` re-derives the expected cards from `rankAt` over
+    /state — not through the adapter — for six players from the top to one
+    under the first line; `SABOTAGE=rank` deals every card a night late and
+    goes red on every player. Its knockout checks are scoped to
+    `.mh-album-grid:not([data-ranks])`.
 - **THE JSX IS COMPILED AT BUILD TIME, NOT ON THE PHONE** (26 Nov 2026).
   `build-heist-app.py` pipes the page through `ops/precompile-jsx.js`, which runs
   the same Babel (`ops/vendor/babel-standalone-7.29.12.min.js`) with the same

@@ -96,6 +96,38 @@ function mhLoot(D) {
   return out;
 }
 const mhFirstName = n => (n || "").split(/\s+/)[0];
+
+// ── RANK CARDS — unlocked by season points (owner, 29 Nov 2026: "once you reach
+// a level you unlock"). A second row beside the knockout cards, so everybody who
+// keeps coming collects something, not only the sixteen who reach a knockout.
+// The lines live in heist-season.json (`milestones`). DERIVED, NEVER STORED:
+// the night a card was unlocked is the first night the player's season total
+// (the engine's own, D.climbOf) stood at or over the line; a line crossed during
+// a night still being played is dealt on that night, IN PLAY until it is done.
+const MH_RANKS = () => ((typeof MH !== "undefined" && MH.milestones) || []).map((r, i) => Object.assign({ level: i + 1 }, r));
+function mhRanks(D, pid) {
+  const key = "__ranks:" + pid;
+  if (D[key]) return D[key];
+  const p = (D.players || []).find(x => x.id === pid) || {};
+  const climb = D.climbOf ? D.climbOf(pid) : [];
+  const ss = D.sessions || [];
+  const holders = r => (D.players || []).filter(x => (x.points || 0) >= r.need).length;
+  const out = MH_RANKS().map(r => {
+    let k = climb.findIndex(v => v != null && v >= r.need);
+    const live = k < 0 && (p.points || 0) >= r.need;
+    if (live) { const L = ss.find(x => x.state === "live"); k = L ? ss.indexOf(L) : ss.length - 1; }
+    const sv = k >= 0 ? ss[k] : null;
+    const card = sv ? {
+      pid, no: "r-" + r.id, rank: r, tier: "rank", name: p.name, first: mhFirstName(p.name), photo: p.photo, partner: null,
+      code: sv.code, title: sv.title, art: sv.art, artPos: sv.artPos, date: sv.date, doubled: false,
+      settled: !live, of: holders(r), serial: null, unlockedNo: sv.no,
+    } : null;
+    return Object.assign({}, r, { points: p.points || 0, card });
+  });
+  try { Object.defineProperty(D, key, { value: out, enumerable: false }); } catch (e) {}
+  return out;
+}
+const mhRankCard = (D, pid, rid) => { const r = mhRanks(D, pid).find(x => x.id === rid); return r ? r.card : null; };
 const mhBadgeNeed = (b, total) => b.need || total;
 function mhLootBadges(cards, total) {
   return MH_LOOT_BADGES.map(b => { const n = b.count(cards), need = mhBadgeNeed(b, total);
@@ -108,9 +140,10 @@ const mhLootSerial = c => c.serial ? `${c.serial}/${c.of}` : c.settled ? "" : "i
 // an uploaded picture drops in exactly. size: "S" (album), "M", "L" (screen, story)
 const MH_LOOT_W = { S: 104, M: 168, L: 264 };
 function MhLootCard({ card, size = "L", onClick, still }) {
-  const w = MH_LOOT_W[size] || size, t = mhLootTier(card.tier), small = w < 140;
+  const w = MH_LOOT_W[size] || size, small = w < 140;
+  const t = card.rank ? { name: card.rank.name, round: `${card.rank.need}+ pts` } : mhLootTier(card.tier);
   const body = (
-    <div className="mh-loot" data-tier={card.tier} data-size={small ? "s" : "l"} data-still={still ? "" : undefined}
+    <div className="mh-loot" data-tier={card.tier} data-level={card.rank ? card.rank.level : undefined} data-size={small ? "s" : "l"} data-still={still ? "" : undefined}
       style={{ width: w, height: Math.round(w * 1.25), fontSize: w / 264 * 16 }}>
       {card.custom ? (
         <div className="mh-loot-custom"><MhArt src={card.custom} pos="center 30%" eager={!small} /></div>
@@ -120,9 +153,10 @@ function MhLootCard({ card, size = "L", onClick, still }) {
         <div className="mh-loot-face"><MhArt src={card.photo} name={card.name} pos="center 0%" sizes={small ? "120px" : "300px"} /></div>
         <div className="mh-loot-fade" aria-hidden="true" />
       </>}
-      {(card.tier === "getaway" || card.tier === "score") && <div className="mh-loot-foil" aria-hidden="true" />}
+      {(card.tier === "getaway" || card.tier === "score" || (card.rank && card.rank.level >= 4)) && <div className="mh-loot-foil" aria-hidden="true" />}
       <div className="mh-loot-top">
         <span className="mh-loot-code">{card.code}</span>
+        {card.rank && <span className="mh-loot-lv">LV.{card.rank.level}</span>}
         {card.doubled && <span className="mh-loot-2x">2X</span>}
       </div>
       <div className="mh-loot-foot">
@@ -130,7 +164,7 @@ function MhLootCard({ card, size = "L", onClick, still }) {
         {!small && <>
           <div className="mh-loot-name"><span className="mh-fitline">{card.name}</span></div>
           {card.partner && <div className="mh-loot-with">with {card.partner.first}</div>}
-          <div className="mh-loot-meta"><span>{t.round}</span><span>{mhLootSerial(card)}</span></div>
+          <div className="mh-loot-meta"><span>{t.round}</span><span>{card.rank ? (card.settled ? `${card.of} hold it` : "in play") : mhLootSerial(card)}</span></div>
         </>}
       </div>
     </div>
@@ -151,10 +185,28 @@ function MhLootSlot({ s, label }) {
   );
 }
 
+// a rank not reached yet: a darkened scene, the line, and how far off it is
+function MhRankSlot({ r, D }) {
+  const sc = (D.scenes || [])[(r.level * 2) % Math.max(1, (D.scenes || []).length)] || {};
+  const pct = Math.min(100, Math.round(100 * r.points / r.need));
+  return (
+    <div className="mh-loot mh-loot-empty" data-level={r.level} style={{ width: MH_LOOT_W.S, height: Math.round(MH_LOOT_W.S * 1.25) }}>
+      <div className="mh-loot-scene"><MhArt src={sc.src} pos={sc.pos} sizes="120px" /></div>
+      <div className="mh-loot-top"><span className="mh-loot-lv">LV.{r.level}</span></div>
+      <div className="mh-rank-lock">
+        <div className="mh-rank-name">{r.name}</div>
+        <div className="mh-rank-bar"><i style={{ width: pct + "%" }} /></div>
+        <div className="mh-rank-need">{r.points}/{r.need} pts</div>
+      </div>
+    </div>
+  );
+}
+
 // ── the album ────────────────────────────────────────────────────────────
 function MhAlbum({ D, pid, go, title = "The loot" }) {
   const L = mhLoot(D), cards = L.byPlayer[pid] || [];
   const badges = mhLootBadges(cards, L.total);
+  const ranks = mhRanks(D, pid);
   const count = id => cards.filter(c => c.tier === id).length;
   return (
     <section className="mh-col mh-album" aria-label="Knockout cards" style={{ gap: 10 }}>
@@ -172,6 +224,17 @@ function MhAlbum({ D, pid, go, title = "The loot" }) {
       <div className="mh-album-tally">
         {MH_LOOT.map(t => <span key={t.id} className="mh-chip" data-loot={t.id}>{t.name} · {count(t.id)}</span>)}
       </div>
+      {ranks.length > 0 && <>
+        <div className="mh-split" style={{ marginTop: 6 }}>
+          <MhLabel tone="peach">Rank cards</MhLabel>
+          <MhLabel>{ranks.filter(r => r.card).length} of {ranks.length} · {ranks[0].points} pts</MhLabel>
+        </div>
+        <div className="mh-album-grid" data-ranks="">
+          {ranks.map(r => r.card
+            ? <MhLootCard key={r.id} card={r.card} size="S" onClick={() => go("loot", `${pid}.r-${r.id}`)} />
+            : <MhRankSlot key={r.id} r={r} D={D} />)}
+        </div>
+      </>}
       <div className="mh-badges">
         {badges.map(b => (
           <div key={b.id} className="mh-badge" data-earned={b.earned ? "" : undefined}>
@@ -189,28 +252,31 @@ function MhAlbum({ D, pid, go, title = "The loot" }) {
 // the preview hand it over the same way) ──
 function MhLootScreen({ D, go, id }) {
   const L = mhLoot(D);
-  const [pid, no] = String(id || "").split("."), card = L.of(pid, no);
-  const fresh = D.meId === pid && D.sessions.filter(s => s.state === "done").slice(-1).some(s => s.no === +no);
+  const [pid, no] = String(id || "").split(".");
+  const isRank = /^r-/.test(no || "");
+  const card = isRank ? mhRankCard(D, pid, no.slice(2)) : L.of(pid, no);
+  const fresh = D.meId === pid && D.sessions.filter(s => s.state === "done").slice(-1).some(s => s.no === (isRank ? card && card.unlockedNo : +no));
   if (!card) {
     return (
       <MhPage D={D} tab="me" onTab={go} nav={false} pad="92px 20px 0">
         <div className="mh-col">
-          <div className="mh-split"><MhLabel>Knockout card</MhLabel>
+          <div className="mh-split"><MhLabel>{isRank ? "Rank card" : "Knockout card"}</MhLabel>
             <button type="button" className="mh-close mn-serif" onClick={() => go("back")}>close ✕</button></div>
-          <MhGlass><MhSerif size={15}>No card for this night.</MhSerif></MhGlass>
+          <MhGlass><MhSerif size={15}>{isRank ? "Not unlocked yet." : "No card for this night."}</MhSerif></MhGlass>
         </div>
       </MhPage>
     );
   }
-  const t = mhLootTier(card.tier);
-  const line = card.tier === "score"
+  const t = isRank ? { name: card.rank.name } : mhLootTier(card.tier);
+  const line = isRank ? `${card.settled ? "Reached" : "Reaching"} ${card.rank.need} season points on ${card.code}`
+    : card.tier === "score"
     ? `Won the final ${card.score || ""}${card.opp ? " against " + card.opp : ""}`
     : card.settled && card.opp ? `${t.reached} · lost ${card.score || ""} to ${card.opp}` : t.reached;
   return (
     <MhPage D={D} tab="me" onTab={go} nav={false} pad="92px 20px 0">
       <div className="mh-col">
         <div className="mh-split">
-          <MhLabel tone={fresh ? "gold" : undefined}>{fresh ? "New knockout card" : "Knockout card"}</MhLabel>
+          <MhLabel tone={fresh ? "gold" : undefined}>{fresh ? (isRank ? "New rank card" : "New knockout card") : (isRank ? "Rank card" : "Knockout card")}</MhLabel>
           <button type="button" className="mh-close mn-serif" onClick={() => go("back")}>close ✕</button>
         </div>
         <div className="mh-loot-stage" data-tier={card.tier} data-fresh={fresh ? "" : undefined}><MhLootCard card={card} size="L" /></div>
@@ -218,6 +284,7 @@ function MhLootScreen({ D, go, id }) {
           <MhSerif size={16}>{card.code} · {card.title}</MhSerif>
           <MhLabel style={{ marginTop: 4 }}>{line}</MhLabel>
           {card.serial && <MhLabel tone="peach" style={{ marginTop: 4 }}>One of {card.of} {t.name} cards from this night</MhLabel>}
+          {isRank && card.settled && <MhLabel tone="peach" style={{ marginTop: 4 }}>{card.of === 1 ? "The only one holding it" : `One of ${card.of} holding it`} · level {card.rank.level} of {MH_RANKS().length}</MhLabel>}
         </div>
         <MhButton live onClick={() => go("share", `loot/${pid}.${card.no}`)}>Share to story</MhButton>
         <MhAlbum D={D} pid={pid} go={(to, a) => to === "loot" ? location.replace(`#loot/${a}`) : go(to, a)}
@@ -230,15 +297,16 @@ function MhLootScreen({ D, go, id }) {
 // ── the story — the share sheet's "Knockout card" ──────────────────────
 function MhStoryLoot({ D, id }) {
   const [pid, no] = String(id || "").split(".");
-  const card = mhLoot(D).of(pid, no);
-  if (!card) return <MhStoryFrame label="Knockout card"><div /></MhStoryFrame>;
-  const t = mhLootTier(card.tier);
+  const isRank = /^r-/.test(no || "");
+  const card = isRank ? mhRankCard(D, pid, no.slice(2)) : mhLoot(D).of(pid, no);
+  if (!card) return <MhStoryFrame label={isRank ? "Rank card" : "Knockout card"}><div /></MhStoryFrame>;
+  const t = isRank ? { name: card.rank.name } : mhLootTier(card.tier);
   return (
     <MhStoryFrame label={`${card.name}: ${t.name}, ${card.code}`}>
       <MhMomentBack src={card.custom || card.art} pos={card.custom ? "center 30%" : card.artPos} dim={.55}
-        glow={card.tier === "score" ? "gold" : "coral"} at="50% 42%" />
+        glow={card.tier === "score" || (card.rank && card.rank.level === 5) ? "gold" : "coral"} at="50% 42%" />
       <div className="mh-lootstory">
-        <MhLabel tone="peach">Knockout card · {card.code}</MhLabel>
+        <MhLabel tone="peach">{isRank ? `Rank card · ${card.rank.need}+ season pts` : `Knockout card · ${card.code}`}</MhLabel>
         <MhLootCard card={card} size={300} still />
         <MhLabel tone="sand" style={{ marginTop: 6 }}>{card.title ? card.title + " · " : ""}{mhDay(card.date)}</MhLabel>
         <div style={{ marginTop: 6 }}><MhTitleLockup size={50} center meta={false} /></div>

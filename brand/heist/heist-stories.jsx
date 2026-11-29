@@ -171,13 +171,14 @@ async function mhExportStory(node) {
 // ── the share sheet ───────────────────────────────────────────────────────
 const MH_SHARES = [["card", "My card"], ["poster", "Campaign poster"], ["contenders", "Contenders"]];
 function MhShareSheet({ D, go, what = "card", id }) {
-  const shares = what === "loot" ? [["loot", "Knockout card"], ...MH_SHARES] : MH_SHARES;
+  const isRank = what === "loot" && /\.r-/.test(String(id || ""));
+  const shares = what === "loot" ? [["loot", isRank ? "Rank card" : "Knockout card"], ...MH_SHARES] : MH_SHARES;
   const [k, setK] = React.useState(shares.some(s => s[0] === what) ? what : "card");
   const [busy, setBusy] = React.useState(false), [err, setErr] = React.useState("");
   const ref = React.useRef(null);
-  const name = { loot: "knockout-card", card: "my-card", poster: "campaign-poster", contenders: "contenders" }[k];
+  const name = { loot: isRank ? "rank-card" : "knockout-card", card: "my-card", poster: "campaign-poster", contenders: "contenders" }[k];
   const me = D.players && D.players.find(p => p.id === (id ? String(id).split(".")[0] : D.meId));
-  const caption = { loot: `My ${MH.name || "Muscat Heist"} knockout card.`, card: me ? `${me.name} · #${me.rank} on Most Wanted · ${me.points} pts.` : `${MH.name || "Muscat Heist"}.`,
+  const caption = { loot: `My ${MH.name || "Muscat Heist"} ${isRank ? "rank" : "knockout"} card.`, card: me ? `${me.name} · #${me.rank} on Most Wanted · ${me.points} pts.` : `${MH.name || "Muscat Heist"}.`,
     poster: `${MH.name || "Muscat Heist"} — nine nights at ${MH.venue || "Al Hail North"}.`, contenders: `${MH.name || "Muscat Heist"} — the contenders.` }[k];
   const run = async () => {
     setBusy(true); setErr("");

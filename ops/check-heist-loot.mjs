@@ -35,6 +35,13 @@ if (process.env.SABOTAGE === 'tier') {
   HTML = HTML.replace(a, '').replace('const rounds = [["job", K.qf || []], ["inside", K.sf || []], ["getaway", K.final ? [K.final] : []]];',
     'const rounds = [["job", [...(K.qf || []), ...(K.sf || []), ...(K.final ? [K.final] : [])]]];');
 }
+// SABOTAGE=rank deals every rank card one night LATE — the off-by-one a
+// cumulative-points unlock invites — and the rank section must go red
+if (process.env.SABOTAGE === 'rank') {
+  const a = 'let k = climb.findIndex(v => v != null && v >= r.need);';
+  if (!HTML.includes(a)) throw new Error('rank sabotage anchor missing');
+  HTML = HTML.replace(a, 'let k = climb.findIndex(v => v != null && v >= r.need); if (k >= 0 && k + 1 < climb.length && climb[k + 1] != null) k++;');
+}
 
 const st = JSON.parse(JSON.stringify(NAT));
 st.sessions.forEach((s, i) => { s.date = SEASON.nights[i]; s.doublePoints = SEASON.doubleNights.includes(s.date); });
@@ -138,8 +145,8 @@ const cut = () => pg.evaluate(() => {
 const people = [...new Set([ME, ...SEASON.nights.map((_, i) => champOf(i + 1)).filter(Boolean), ...['job', 'inside', 'getaway'].map(t => (someTier(t) || [])[0]).filter(Boolean)])];
 for (const pid of people) {
   await go('card/' + pid);
-  const got = await pg.$$eval('.mh-album-grid .mh-lootbtn', e => e.map(x => x.getAttribute('aria-label')));
-  const slots = await pg.$$eval('.mh-album-grid > *', e => e.length);
+  const got = await pg.$$eval('.mh-album-grid:not([data-ranks]) .mh-lootbtn', e => e.map(x => x.getAttribute('aria-label')));
+  const slots = await pg.$$eval('.mh-album-grid:not([data-ranks]) > *', e => e.length);
   const exp = Object.entries(want[pid] || {}).map(([no, t]) => `${SEASON.episodes[no - 1].code} ${NAMES[t]}`);
   const gotKeys = got.map(l => l.split(',')[0].toLowerCase()).sort(), expKeys = exp.map(x => x.toLowerCase()).sort();
   ok(JSON.stringify(gotKeys) === JSON.stringify(expKeys), `${byId[pid].name}: album ${gotKeys.join(' | ')} — brackets say ${expKeys.join(' | ')}`);
@@ -148,7 +155,7 @@ for (const pid of people) {
 }
 if (nobody) {
   await go('card/' + nobody.id);
-  const n = await pg.$$eval('.mh-album-grid .mh-lootbtn', e => e.length);
+  const n = await pg.$$eval('.mh-album-grid:not([data-ranks]) .mh-lootbtn', e => e.length);
   ok(n === 0 && !want[nobody.id], `${nobody.name} never reached a knockout and holds ${n} cards`);
 }
 await go('me'); await shot('me-album');
@@ -190,7 +197,56 @@ if (dims) {
   const b64 = await pg.evaluate(async () => { const r = new FileReader(); return await new Promise(ok => { r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(window.__mhLastExport); }); });
   fs.writeFileSync(path.join(OUT, 'story-loot.png'), Buffer.from(b64, 'base64'));
 }
+// 5 — RANK CARDS: unlocked by season points. Re-derived here from the ENGINE's
+// own table after each completed night (rankAt over /state), not from the
+// adapter's climbOf, so the two paths have to agree on the night each line was
+// crossed — and a player who never reached a line must not hold its card.
+const MS = SEASON.milestones || [];
+ok(MS.length === 5, `heist-season.json has ${MS.length} milestones`);
+const table = await pg.evaluate(async nights => {
+  const s0 = (await (await fetch('/state')).json()).state;
+  return s0.sessions.map((s, i) => [s, i]).filter(([s]) => s.completed)
+    .map(([s, i]) => ({ no: nights.indexOf(s.date) + 1, pts: Object.fromEntries(rankAt(s0, i).rows.map(r => [r.id, r.pts])) }))
+    .sort((a, b) => a.no - b.no);
+}, SEASON.nights);
+const expRanks = pid => MS.map(m => { const hit = table.find(t => (t.pts[pid] || 0) >= m.need);
+  return hit ? `${SEASON.episodes[hit.no - 1].code} ${m.name}`.toLowerCase() : null; }).filter(Boolean);
+const finalPts = pid => (table[table.length - 1] || { pts: {} }).pts[pid] || 0;
+const ranked = Object.keys(table[table.length - 1].pts).sort((a, b) => finalPts(b) - finalPts(a));
+const low = ranked.find(p => finalPts(p) > 0 && finalPts(p) < MS[0].need);
+const rp = [...new Set([ME, ranked[0], ranked[3], ranked[8], ranked[20], low].filter(Boolean))];
+let lvTotal = 0;
+for (const pid of rp) {
+  await go('card/' + pid);
+  const got = (await pg.$$eval('.mh-album-grid[data-ranks] .mh-lootbtn', e => e.map(x => x.getAttribute('aria-label').split(',')[0].toLowerCase()))).sort();
+  const locked = await pg.$$eval('.mh-album-grid[data-ranks] .mh-loot-empty', e => e.length);
+  const exp = expRanks(pid).sort(); lvTotal += exp.length;
+  ok(JSON.stringify(got) === JSON.stringify(exp), `${byId[pid].name} (${finalPts(pid)} pts): rank cards ${got.join(' | ') || 'none'} — the table says ${exp.join(' | ') || 'none'}`);
+  ok(got.length + locked === MS.length, `${byId[pid].name}: ${got.length} rank cards + ${locked} locked is not ${MS.length}`);
+  const c = await cut(); ok(!c.length, `${byId[pid].name} rank row: ${c.slice(0, 3).join(', ')}`);
+}
+ok(lvTotal > 0, 'no rank card was expected for any player checked — the check saw nothing');
+// the top player's highest card, big, and its story
+const top = ranked[0], topMs = MS.filter(m => finalPts(top) >= m.need).pop();
+if (topMs) {
+  await go(`loot/${top}.r-${topMs.id}`);
+  const txt = await pg.evaluate(() => document.querySelector('.mh-body').innerText);
+  const holders = ranked.filter(p => finalPts(p) >= topMs.need).length;
+  ok(new RegExp(`reached ${topMs.need} season points`, 'i').test(txt), `${topMs.name}: no "reached ${topMs.need} season points" line`);
+  ok(holders === 1 ? /the only one holding it/i.test(txt) : new RegExp(`one of ${holders} holding it`, 'i').test(txt), `${topMs.name}: holder count is not ${holders}`);
+  ok(await pg.locator('.mh-loot-stage .mh-loot[data-tier="rank"]').count() === 1, 'the big rank card is not drawn');
+  const c = await cut(); ok(!c.length, `rank card: ${c.slice(0, 3).join(', ')}`);
+  await pg.evaluate(() => scrollTo(0, 0)); await pg.waitForTimeout(150);
+  if (process.env.SHOTS) await pg.screenshot({ path: path.join(OUT, 'card-rank.png') });
+  await go(`share/loot/${top}.r-${topMs.id}`);
+  ok(/rank card/i.test(await pg.evaluate(() => document.body.innerText)), 'share sheet does not call it a rank card');
+  ok(await pg.locator('.mh-sharescale .mh-loot[data-tier="rank"]').count() === 1, 'share sheet does not show the rank card');
+}
+await go('card/' + ME); await pg.evaluate(() => { const g = document.querySelector('.mh-album-grid[data-ranks]'); g && g.scrollIntoView({ block: 'center' }); }); await pg.waitForTimeout(300);
+if (process.env.SHOTS) await pg.screenshot({ path: path.join(OUT, 'rank-row.png') });
+
 ok(!errs.length, 'page errors: ' + errs.slice(0, 2).join(' | '));
+console.log(`  ranks: ${rp.length} players checked, ${lvTotal} rank cards expected`);
 console.log(`  phone: ${byId[ME].name} (champion of night ${lastDone}) · ${people.length} albums checked · export ${dims ? dims.join('x') : '-'}`);
 await browser.close(); srv.close();
 console.log(fails.length ? `FAIL ${fails.length}` : 'ok — the loot');

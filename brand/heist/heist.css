@@ -797,6 +797,40 @@ html:not(#mh) .mn-avatar { border-radius: 50% !important; }
 .mh-lootbtn:focus-visible { outline: 2px solid var(--mn-coral); outline-offset: 3px; }
 .mh-album-grid { display: grid; grid-template-columns: repeat(3, 104px); justify-content: space-between; row-gap: 12px; }
 .mh-album-tally { display: flex; flex-wrap: wrap; gap: 6px; }
+/* RANK CARDS — season-points milestones, their own colour ladder (steel to
+   black-and-gold), so the row never reads as more knockout cards */
+:root {
+  --mh-rank-1: linear-gradient(150deg, #C9D6E4, #8FA3BA 55%, #D9E3EE);
+  --mh-rank-2: linear-gradient(150deg, #8FE3FF, #3FA9D9 55%, #2C6FA8);
+  --mh-rank-3: linear-gradient(150deg, #C9A6FF, #8A5CF0 55%, #5B33B8);
+  --mh-rank-4: linear-gradient(150deg, #FF9BE7, #E04FC8 45%, #8A3FD1 75%, #FFB3EE);
+  --mh-rank-5: linear-gradient(150deg, #FFE7A3, #FFC24A 30%, #1A1208 62%, #FFC24A);
+}
+.mh-loot[data-tier="rank"][data-level="1"] { background: var(--mh-rank-1); }
+.mh-loot[data-tier="rank"][data-level="2"] { background: var(--mh-rank-2); box-shadow: var(--mn-shadow-card), 0 0 1.4em rgba(63,169,217,.35); }
+.mh-loot[data-tier="rank"][data-level="3"] { background: var(--mh-rank-3); box-shadow: var(--mn-shadow-card), 0 0 1.6em rgba(138,92,240,.4); }
+.mh-loot[data-tier="rank"][data-level="4"] { background: var(--mh-rank-4); box-shadow: var(--mn-shadow-card), 0 0 1.8em rgba(224,79,200,.45); }
+.mh-loot[data-tier="rank"][data-level="5"] { background: var(--mh-rank-5); box-shadow: var(--mn-shadow-card), 0 0 2.4em rgba(255,194,74,.6); }
+.mh-loot[data-tier="rank"][data-level="1"] > .mh-loot-face { color: #C9D6E4; }
+.mh-loot[data-tier="rank"][data-level="2"] > .mh-loot-face { color: #8FE3FF; }
+.mh-loot[data-tier="rank"][data-level="3"] > .mh-loot-face { color: #C9A6FF; }
+.mh-loot[data-tier="rank"][data-level="4"] > .mh-loot-face { color: #FF9BE7; }
+.mh-loot[data-tier="rank"][data-level="5"] > .mh-loot-face { color: var(--mn-gold); }
+.mh-loot[data-tier="rank"][data-level="1"] .mh-loot-tier { color: #E4ECF4; }
+.mh-loot[data-tier="rank"][data-level="2"] .mh-loot-tier { color: #8FE3FF; }
+.mh-loot[data-tier="rank"][data-level="3"] .mh-loot-tier { color: #D9C2FF; }
+.mh-loot[data-tier="rank"][data-level="4"] .mh-loot-tier { color: #FFB3EE; }
+.mh-loot[data-tier="rank"][data-level="5"] .mh-loot-tier { color: var(--mn-gold); }
+.mh-loot[data-tier="rank"][data-level="5"] > .mh-loot-foil { background-image: linear-gradient(115deg, transparent 20%, rgba(255,255,255,.55) 40%, rgba(255,231,163,.45) 48%, transparent 64%); }
+.mh-loot-lv { font-family: var(--mn-font-mono); font-weight: 700; font-size: max(11px, .78em); letter-spacing: .08em;
+  padding: .15em .5em; border-radius: .4em; background: var(--mh-loot-ink); color: var(--mn-sand); }
+.mh-loot-empty .mh-loot-top { justify-content: flex-start; }
+.mh-rank-lock { position: absolute; z-index: 5; left: .6em; right: .6em; bottom: .7em; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.mh-rank-name { font-family: var(--mn-font-display); font-variation-settings: var(--mn-display-axes); text-transform: uppercase; font-size: 13px; line-height: 1.1;
+  color: var(--mn-mist); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.mh-rank-bar { width: 100%; height: 4px; border-radius: 99px; background: rgba(255,244,232,.16); overflow: hidden; }
+.mh-rank-bar i { display: block; height: 100%; border-radius: 99px; background: var(--mn-grad-nights); }
+.mh-rank-need { font-family: var(--mn-font-mono); font-size: 11px; letter-spacing: .06em; color: var(--mn-sand); }
 .mh-chip[data-loot="job"] { background: rgba(246,234,211,.14); color: var(--mn-sand); }
 .mh-chip[data-loot="inside"] { background: rgba(255,122,61,.18); color: var(--mn-peach); }
 .mh-chip[data-loot="getaway"] { background: rgba(255,45,120,.2); color: var(--mn-teal); }

@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "56af198316b7";
+  var V = "a7696217f202";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -1646,6 +1646,40 @@ html:not(#mh) .mn-avatar { border-radius: 50% !important; }
 .mh-lootbtn:focus-visible { outline: 2px solid var(--mn-coral); outline-offset: 3px; }
 .mh-album-grid { display: grid; grid-template-columns: repeat(3, 104px); justify-content: space-between; row-gap: 12px; }
 .mh-album-tally { display: flex; flex-wrap: wrap; gap: 6px; }
+/* RANK CARDS — season-points milestones, their own colour ladder (steel to
+   black-and-gold), so the row never reads as more knockout cards */
+:root {
+  --mh-rank-1: linear-gradient(150deg, #C9D6E4, #8FA3BA 55%, #D9E3EE);
+  --mh-rank-2: linear-gradient(150deg, #8FE3FF, #3FA9D9 55%, #2C6FA8);
+  --mh-rank-3: linear-gradient(150deg, #C9A6FF, #8A5CF0 55%, #5B33B8);
+  --mh-rank-4: linear-gradient(150deg, #FF9BE7, #E04FC8 45%, #8A3FD1 75%, #FFB3EE);
+  --mh-rank-5: linear-gradient(150deg, #FFE7A3, #FFC24A 30%, #1A1208 62%, #FFC24A);
+}
+.mh-loot[data-tier="rank"][data-level="1"] { background: var(--mh-rank-1); }
+.mh-loot[data-tier="rank"][data-level="2"] { background: var(--mh-rank-2); box-shadow: var(--mn-shadow-card), 0 0 1.4em rgba(63,169,217,.35); }
+.mh-loot[data-tier="rank"][data-level="3"] { background: var(--mh-rank-3); box-shadow: var(--mn-shadow-card), 0 0 1.6em rgba(138,92,240,.4); }
+.mh-loot[data-tier="rank"][data-level="4"] { background: var(--mh-rank-4); box-shadow: var(--mn-shadow-card), 0 0 1.8em rgba(224,79,200,.45); }
+.mh-loot[data-tier="rank"][data-level="5"] { background: var(--mh-rank-5); box-shadow: var(--mn-shadow-card), 0 0 2.4em rgba(255,194,74,.6); }
+.mh-loot[data-tier="rank"][data-level="1"] > .mh-loot-face { color: #C9D6E4; }
+.mh-loot[data-tier="rank"][data-level="2"] > .mh-loot-face { color: #8FE3FF; }
+.mh-loot[data-tier="rank"][data-level="3"] > .mh-loot-face { color: #C9A6FF; }
+.mh-loot[data-tier="rank"][data-level="4"] > .mh-loot-face { color: #FF9BE7; }
+.mh-loot[data-tier="rank"][data-level="5"] > .mh-loot-face { color: var(--mn-gold); }
+.mh-loot[data-tier="rank"][data-level="1"] .mh-loot-tier { color: #E4ECF4; }
+.mh-loot[data-tier="rank"][data-level="2"] .mh-loot-tier { color: #8FE3FF; }
+.mh-loot[data-tier="rank"][data-level="3"] .mh-loot-tier { color: #D9C2FF; }
+.mh-loot[data-tier="rank"][data-level="4"] .mh-loot-tier { color: #FFB3EE; }
+.mh-loot[data-tier="rank"][data-level="5"] .mh-loot-tier { color: var(--mn-gold); }
+.mh-loot[data-tier="rank"][data-level="5"] > .mh-loot-foil { background-image: linear-gradient(115deg, transparent 20%, rgba(255,255,255,.55) 40%, rgba(255,231,163,.45) 48%, transparent 64%); }
+.mh-loot-lv { font-family: var(--mn-font-mono); font-weight: 700; font-size: max(11px, .78em); letter-spacing: .08em;
+  padding: .15em .5em; border-radius: .4em; background: var(--mh-loot-ink); color: var(--mn-sand); }
+.mh-loot-empty .mh-loot-top { justify-content: flex-start; }
+.mh-rank-lock { position: absolute; z-index: 5; left: .6em; right: .6em; bottom: .7em; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.mh-rank-name { font-family: var(--mn-font-display); font-variation-settings: var(--mn-display-axes); text-transform: uppercase; font-size: 13px; line-height: 1.1;
+  color: var(--mn-mist); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.mh-rank-bar { width: 100%; height: 4px; border-radius: 99px; background: rgba(255,244,232,.16); overflow: hidden; }
+.mh-rank-bar i { display: block; height: 100%; border-radius: 99px; background: var(--mn-grad-nights); }
+.mh-rank-need { font-family: var(--mn-font-mono); font-size: 11px; letter-spacing: .06em; color: var(--mn-sand); }
 .mh-chip[data-loot="job"] { background: rgba(246,234,211,.14); color: var(--mn-sand); }
 .mh-chip[data-loot="inside"] { background: rgba(255,122,61,.18); color: var(--mn-peach); }
 .mh-chip[data-loot="getaway"] { background: rgba(255,45,120,.2); color: var(--mn-teal); }
@@ -11875,7 +11909,29 @@ window.MH_SEASON = {
     "starring": [],
     "url": "heist.urbanpadel.om"
   },
-  "previousVolume": "Muscat Heist"
+  "previousVolume": "Muscat Heist",
+  "_milestonesNote": "RANK CARDS (owner, 29 Nov 2026: 'once you reach a level you unlock'). Unlocked by SEASON POINTS alongside the knockout cards, so everyone who keeps coming collects something. Thresholds set from National's real totals after 8 nights: 10 pts reached by 57 of 94 players, 30 by 29, 60 by 14, 100 by 8, 150 by 3. Derived, never stored: changing a number here re-deals every album.",
+  "milestones": [{
+    "id": "lookout",
+    "name": "Lookout",
+    "need": 10
+  }, {
+    "id": "driver",
+    "name": "Driver",
+    "need": 30
+  }, {
+    "id": "safecracker",
+    "name": "Safecracker",
+    "need": 60
+  }, {
+    "id": "brains",
+    "name": "The Brains",
+    "need": 100
+  }, {
+    "id": "kingpin",
+    "name": "Kingpin",
+    "need": 150
+  }]
 };
 const MH = window.MH_SEASON || {};
 const MH_REPS = MH.rep && MH.rep.levels || [];
@@ -15538,20 +15594,21 @@ function MhShareSheet({
   what = "card",
   id
 }) {
-  const shares = what === "loot" ? [["loot", "Knockout card"], ...MH_SHARES] : MH_SHARES;
+  const isRank = what === "loot" && /\.r-/.test(String(id || ""));
+  const shares = what === "loot" ? [["loot", isRank ? "Rank card" : "Knockout card"], ...MH_SHARES] : MH_SHARES;
   const [k, setK] = React.useState(shares.some(s => s[0] === what) ? what : "card");
   const [busy, setBusy] = React.useState(false),
     [err, setErr] = React.useState("");
   const ref = React.useRef(null);
   const name = {
-    loot: "knockout-card",
+    loot: isRank ? "rank-card" : "knockout-card",
     card: "my-card",
     poster: "campaign-poster",
     contenders: "contenders"
   }[k];
   const me = D.players && D.players.find(p => p.id === (id ? String(id).split(".")[0] : D.meId));
   const caption = {
-    loot: `My ${MH.name || "Muscat Heist"} knockout card.`,
+    loot: `My ${MH.name || "Muscat Heist"} ${isRank ? "rank" : "knockout"} card.`,
     card: me ? `${me.name} · #${me.rank} on Most Wanted · ${me.points} pts.` : `${MH.name || "Muscat Heist"}.`,
     poster: `${MH.name || "Muscat Heist"} — nine nights at ${MH.venue || "Al Hail North"}.`,
     contenders: `${MH.name || "Muscat Heist"} — the contenders.`
@@ -15782,6 +15839,61 @@ function mhLoot(D) {
   return out;
 }
 const mhFirstName = n => (n || "").split(/\s+/)[0];
+const MH_RANKS = () => (typeof MH !== "undefined" && MH.milestones || []).map((r, i) => Object.assign({
+  level: i + 1
+}, r));
+function mhRanks(D, pid) {
+  const key = "__ranks:" + pid;
+  if (D[key]) return D[key];
+  const p = (D.players || []).find(x => x.id === pid) || {};
+  const climb = D.climbOf ? D.climbOf(pid) : [];
+  const ss = D.sessions || [];
+  const holders = r => (D.players || []).filter(x => (x.points || 0) >= r.need).length;
+  const out = MH_RANKS().map(r => {
+    let k = climb.findIndex(v => v != null && v >= r.need);
+    const live = k < 0 && (p.points || 0) >= r.need;
+    if (live) {
+      const L = ss.find(x => x.state === "live");
+      k = L ? ss.indexOf(L) : ss.length - 1;
+    }
+    const sv = k >= 0 ? ss[k] : null;
+    const card = sv ? {
+      pid,
+      no: "r-" + r.id,
+      rank: r,
+      tier: "rank",
+      name: p.name,
+      first: mhFirstName(p.name),
+      photo: p.photo,
+      partner: null,
+      code: sv.code,
+      title: sv.title,
+      art: sv.art,
+      artPos: sv.artPos,
+      date: sv.date,
+      doubled: false,
+      settled: !live,
+      of: holders(r),
+      serial: null,
+      unlockedNo: sv.no
+    } : null;
+    return Object.assign({}, r, {
+      points: p.points || 0,
+      card
+    });
+  });
+  try {
+    Object.defineProperty(D, key, {
+      value: out,
+      enumerable: false
+    });
+  } catch (e) {}
+  return out;
+}
+const mhRankCard = (D, pid, rid) => {
+  const r = mhRanks(D, pid).find(x => x.id === rid);
+  return r ? r.card : null;
+};
 const mhBadgeNeed = (b, total) => b.need || total;
 function mhLootBadges(cards, total) {
   return MH_LOOT_BADGES.map(b => {
@@ -15807,11 +15919,15 @@ function MhLootCard({
   still
 }) {
   const w = MH_LOOT_W[size] || size,
-    t = mhLootTier(card.tier),
     small = w < 140;
+  const t = card.rank ? {
+    name: card.rank.name,
+    round: `${card.rank.need}+ pts`
+  } : mhLootTier(card.tier);
   const body = React.createElement("div", {
     className: "mh-loot",
     "data-tier": card.tier,
+    "data-level": card.rank ? card.rank.level : undefined,
     "data-size": small ? "s" : "l",
     "data-still": still ? "" : undefined,
     style: {
@@ -15844,14 +15960,16 @@ function MhLootCard({
   })), React.createElement("div", {
     className: "mh-loot-fade",
     "aria-hidden": "true"
-  })), (card.tier === "getaway" || card.tier === "score") && React.createElement("div", {
+  })), (card.tier === "getaway" || card.tier === "score" || card.rank && card.rank.level >= 4) && React.createElement("div", {
     className: "mh-loot-foil",
     "aria-hidden": "true"
   }), React.createElement("div", {
     className: "mh-loot-top"
   }, React.createElement("span", {
     className: "mh-loot-code"
-  }, card.code), card.doubled && React.createElement("span", {
+  }, card.code), card.rank && React.createElement("span", {
+    className: "mh-loot-lv"
+  }, "LV.", card.rank.level), card.doubled && React.createElement("span", {
     className: "mh-loot-2x"
   }, "2X")), React.createElement("div", {
     className: "mh-loot-foot"
@@ -15867,7 +15985,7 @@ function MhLootCard({
     className: "mh-loot-with"
   }, "with ", card.partner.first), React.createElement("div", {
     className: "mh-loot-meta"
-  }, React.createElement("span", null, t.round), React.createElement("span", null, mhLootSerial(card))))));
+  }, React.createElement("span", null, t.round), React.createElement("span", null, card.rank ? card.settled ? `${card.of} hold it` : "in play" : mhLootSerial(card))))));
   return onClick ? React.createElement("button", {
     type: "button",
     className: "mh-lootbtn",
@@ -15899,6 +16017,43 @@ function MhLootSlot({
     className: "mh-loot-lock"
   }, label));
 }
+function MhRankSlot({
+  r,
+  D
+}) {
+  const sc = (D.scenes || [])[r.level * 2 % Math.max(1, (D.scenes || []).length)] || {};
+  const pct = Math.min(100, Math.round(100 * r.points / r.need));
+  return React.createElement("div", {
+    className: "mh-loot mh-loot-empty",
+    "data-level": r.level,
+    style: {
+      width: MH_LOOT_W.S,
+      height: Math.round(MH_LOOT_W.S * 1.25)
+    }
+  }, React.createElement("div", {
+    className: "mh-loot-scene"
+  }, React.createElement(MhArt, {
+    src: sc.src,
+    pos: sc.pos,
+    sizes: "120px"
+  })), React.createElement("div", {
+    className: "mh-loot-top"
+  }, React.createElement("span", {
+    className: "mh-loot-lv"
+  }, "LV.", r.level)), React.createElement("div", {
+    className: "mh-rank-lock"
+  }, React.createElement("div", {
+    className: "mh-rank-name"
+  }, r.name), React.createElement("div", {
+    className: "mh-rank-bar"
+  }, React.createElement("i", {
+    style: {
+      width: pct + "%"
+    }
+  })), React.createElement("div", {
+    className: "mh-rank-need"
+  }, r.points, "/", r.need, " pts")));
+}
 function MhAlbum({
   D,
   pid,
@@ -15908,6 +16063,7 @@ function MhAlbum({
   const L = mhLoot(D),
     cards = L.byPlayer[pid] || [];
   const badges = mhLootBadges(cards, L.total);
+  const ranks = mhRanks(D, pid);
   const count = id => cards.filter(c => c.tier === id).length;
   return React.createElement("section", {
     className: "mh-col mh-album",
@@ -15940,7 +16096,26 @@ function MhAlbum({
     key: t.id,
     className: "mh-chip",
     "data-loot": t.id
-  }, t.name, " \xB7 ", count(t.id)))), React.createElement("div", {
+  }, t.name, " \xB7 ", count(t.id)))), ranks.length > 0 && React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "mh-split",
+    style: {
+      marginTop: 6
+    }
+  }, React.createElement(MhLabel, {
+    tone: "peach"
+  }, "Rank cards"), React.createElement(MhLabel, null, ranks.filter(r => r.card).length, " of ", ranks.length, " \xB7 ", ranks[0].points, " pts")), React.createElement("div", {
+    className: "mh-album-grid",
+    "data-ranks": ""
+  }, ranks.map(r => r.card ? React.createElement(MhLootCard, {
+    key: r.id,
+    card: r.card,
+    size: "S",
+    onClick: () => go("loot", `${pid}.r-${r.id}`)
+  }) : React.createElement(MhRankSlot, {
+    key: r.id,
+    r: r,
+    D: D
+  })))), React.createElement("div", {
     className: "mh-badges"
   }, badges.map(b => React.createElement("div", {
     key: b.id,
@@ -15960,9 +16135,10 @@ function MhLootScreen({
   id
 }) {
   const L = mhLoot(D);
-  const [pid, no] = String(id || "").split("."),
-    card = L.of(pid, no);
-  const fresh = D.meId === pid && D.sessions.filter(s => s.state === "done").slice(-1).some(s => s.no === +no);
+  const [pid, no] = String(id || "").split(".");
+  const isRank = /^r-/.test(no || "");
+  const card = isRank ? mhRankCard(D, pid, no.slice(2)) : L.of(pid, no);
+  const fresh = D.meId === pid && D.sessions.filter(s => s.state === "done").slice(-1).some(s => s.no === (isRank ? card && card.unlockedNo : +no));
   if (!card) {
     return React.createElement(MhPage, {
       D: D,
@@ -15974,16 +16150,18 @@ function MhLootScreen({
       className: "mh-col"
     }, React.createElement("div", {
       className: "mh-split"
-    }, React.createElement(MhLabel, null, "Knockout card"), React.createElement("button", {
+    }, React.createElement(MhLabel, null, isRank ? "Rank card" : "Knockout card"), React.createElement("button", {
       type: "button",
       className: "mh-close mn-serif",
       onClick: () => go("back")
     }, "close \u2715")), React.createElement(MhGlass, null, React.createElement(MhSerif, {
       size: 15
-    }, "No card for this night."))));
+    }, isRank ? "Not unlocked yet." : "No card for this night."))));
   }
-  const t = mhLootTier(card.tier);
-  const line = card.tier === "score" ? `Won the final ${card.score || ""}${card.opp ? " against " + card.opp : ""}` : card.settled && card.opp ? `${t.reached} · lost ${card.score || ""} to ${card.opp}` : t.reached;
+  const t = isRank ? {
+    name: card.rank.name
+  } : mhLootTier(card.tier);
+  const line = isRank ? `${card.settled ? "Reached" : "Reaching"} ${card.rank.need} season points on ${card.code}` : card.tier === "score" ? `Won the final ${card.score || ""}${card.opp ? " against " + card.opp : ""}` : card.settled && card.opp ? `${t.reached} · lost ${card.score || ""} to ${card.opp}` : t.reached;
   return React.createElement(MhPage, {
     D: D,
     tab: "me",
@@ -15996,7 +16174,7 @@ function MhLootScreen({
     className: "mh-split"
   }, React.createElement(MhLabel, {
     tone: fresh ? "gold" : undefined
-  }, fresh ? "New knockout card" : "Knockout card"), React.createElement("button", {
+  }, fresh ? isRank ? "New rank card" : "New knockout card" : isRank ? "Rank card" : "Knockout card"), React.createElement("button", {
     type: "button",
     className: "mh-close mn-serif",
     onClick: () => go("back")
@@ -16022,7 +16200,12 @@ function MhLootScreen({
     style: {
       marginTop: 4
     }
-  }, "One of ", card.of, " ", t.name, " cards from this night")), React.createElement(MhButton, {
+  }, "One of ", card.of, " ", t.name, " cards from this night"), isRank && card.settled && React.createElement(MhLabel, {
+    tone: "peach",
+    style: {
+      marginTop: 4
+    }
+  }, card.of === 1 ? "The only one holding it" : `One of ${card.of} holding it`, " \xB7 level ", card.rank.level, " of ", MH_RANKS().length)), React.createElement(MhButton, {
     live: true,
     onClick: () => go("share", `loot/${pid}.${card.no}`)
   }, "Share to story"), React.createElement(MhAlbum, {
@@ -16037,24 +16220,27 @@ function MhStoryLoot({
   id
 }) {
   const [pid, no] = String(id || "").split(".");
-  const card = mhLoot(D).of(pid, no);
+  const isRank = /^r-/.test(no || "");
+  const card = isRank ? mhRankCard(D, pid, no.slice(2)) : mhLoot(D).of(pid, no);
   if (!card) return React.createElement(MhStoryFrame, {
-    label: "Knockout card"
+    label: isRank ? "Rank card" : "Knockout card"
   }, React.createElement("div", null));
-  const t = mhLootTier(card.tier);
+  const t = isRank ? {
+    name: card.rank.name
+  } : mhLootTier(card.tier);
   return React.createElement(MhStoryFrame, {
     label: `${card.name}: ${t.name}, ${card.code}`
   }, React.createElement(MhMomentBack, {
     src: card.custom || card.art,
     pos: card.custom ? "center 30%" : card.artPos,
     dim: .55,
-    glow: card.tier === "score" ? "gold" : "coral",
+    glow: card.tier === "score" || card.rank && card.rank.level === 5 ? "gold" : "coral",
     at: "50% 42%"
   }), React.createElement("div", {
     className: "mh-lootstory"
   }, React.createElement(MhLabel, {
     tone: "peach"
-  }, "Knockout card \xB7 ", card.code), React.createElement(MhLootCard, {
+  }, isRank ? `Rank card · ${card.rank.need}+ season pts` : `Knockout card · ${card.code}`), React.createElement(MhLootCard, {
     card: card,
     size: 300,
     still: true
@@ -18527,6 +18713,10 @@ function heistData(state, o) {
   });
   const live = S2.find(s => s.state === "live");
   const next = S2.find(s => s.state === "soon");
+  const climbOf = pid => S2.map(sv => {
+    const i = sv.sid ? sessions.findIndex(x => x.id === sv.sid) : -1;
+    return i >= 0 && after[i] ? ptsAfter(pid, i) : null;
+  });
   const photoOf = id => (o.portraits || {})[id] || (byId[id] || {}).photo || (byId[id] || {}).photoUrl || null;
   const nightOf = sv => {
     const s = sessions.find(x => x.id === sv.sid);
@@ -18865,6 +19055,16 @@ function heistData(state, o) {
       playerId: o.meId,
       session: no
     });
+    const prevIdx = done.length > 1 ? done[done.length - 2][1] : -1;
+    const was = prevIdx >= 0 ? ptsAfter(o.meId, prevIdx) : 0,
+      nowPts = ptsAfter(o.meId, lastDoneIdx);
+    (S.milestones || []).forEach(r => {
+      if (was < r.need && nowPts >= r.need) moments.push({
+        type: "rank",
+        playerId: o.meId,
+        session: "r-" + r.id
+      });
+    });
   }
   const n8 = sessions.findIndex(s => s.date === nights[nights.length - 2]);
   let leadAtStart = null;
@@ -18904,6 +19104,7 @@ function heistData(state, o) {
     artBase: o.artBase || "",
     logo: o.logo,
     lootArt: o.lootArt || {},
+    climbOf,
     scenes: [...(S.episodes || []).map(e => ({
       src: (o.artBase || "") + e.art,
       pos: e.artPos,
@@ -19224,7 +19425,8 @@ function mhNextMoment(D) {
       tierUp: ["card", `${m.playerId}/${m.session}`, `cardpull/${m.session}`],
       repUp: ["rep", `${m.playerId}/${m.to}`, `repup/${m.playerId}`],
       scoreSettled: ["settled", `${m.playerId}/${m.session}`, "settled"],
-      loot: ["loot", `${m.playerId}/${m.session}`, `loot/${m.playerId}.${m.session}`]
+      loot: ["loot", `${m.playerId}/${m.session}`, `loot/${m.playerId}.${m.session}`],
+      rank: ["rank", `${m.playerId}/${m.session}`, `loot/${m.playerId}.${m.session}`]
     }[m.type];
     if (key && mhOnce(key[0], key[1]).due()) {
       mhOnce(key[0], key[1]).seen();
