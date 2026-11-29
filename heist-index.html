@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "7aaa969a5523";
+  var V = "b5241d0737d9";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2175,6 +2175,12 @@ html.mhw-lite .mhw-kb img, html.mhw-lite .mhw-kb .mn-art, html.mhw-lite .mhw-log
 html.mhw-lite .mhw-scene:not(:last-child) { display: none; }
 html.mhw-lite .mhw-now, html.mhw-lite .mhw-panel { background: rgba(12,20,34,.9) !important; }
 html.mhw-lite .mhw-tick { overflow-x: auto; }
+
+/* ── the root must have a SIZE. On the wall and kiosk every child is
+   position:fixed, so #root (relative, z-index:1 — a stacking context) collapsed
+   to 0px tall. Chromium paints fixed children outside it; iOS WebKit clips the
+   layer to its 0px parent and drew nothing but the page's navy (29 Nov). */
+html.mhw-on #root { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important; min-height: 100vh; overflow: hidden; }
 
 </style>
 <style id="heist-classic">
@@ -17650,7 +17656,17 @@ function MhCheckIn({
       mhw: !!m,
       box: r ? [Math.round(r.width), Math.round(r.height)] : null,
       rootLen: (document.getElementById("root") || {}).innerHTML ? document.getElementById("root").innerHTML.length : 0,
-      text: m ? m.innerText.replace(/\s+/g, " ").slice(0, 160) : document.body.innerText.replace(/\s+/g, " ").slice(0, 160)
+      text: m ? m.innerText.replace(/\s+/g, " ").slice(0, 160) : document.body.innerText.replace(/\s+/g, " ").slice(0, 160),
+      root: (() => {
+        const r = document.getElementById("root");
+        if (!r) return null;
+        const b = r.getBoundingClientRect();
+        return [Math.round(b.top), Math.round(b.width), Math.round(b.height)];
+      })(),
+      at: [.25, .5, .75].map(y => {
+        const e = document.elementFromPoint(innerWidth / 2, innerHeight * y);
+        return e ? e.tagName + "." + String(e.className || "").slice(0, 30) : null;
+      })
     });
     if (!m && at >= 8) show("The wall is not on the page (" + at + "s after load) and no script error was reported.", "");
   }, at * 1000);

@@ -1281,6 +1281,12 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     no animation, no backdrop blur, no masks, no image filters, one still
     background scene, solid panels. `&lite=0` forces the full wall,
     `&lite=1` forces lite anywhere; the probe reports `lite`.
+  - **Lite did not fix it, and was not the cause.** Every child of the wall
+    is `position:fixed`, so `#root` (relative, `z-index:1`, a stacking
+    context) collapsed to **0px tall**. Chromium paints fixed children
+    outside it; iOS WebKit clips the layer to that 0px parent. `html.mhw-on
+    #root` is now fixed and full-screen. The probe reports `root`
+    [top,width,height] and `at` (elementFromPoint at 25/50/75%).
 - **THE WALL CARRIES THE OWNER'S PICTURES (owner, 29 Nov: "more animation &
   imagery from the photos we uploaded")** — wall and kiosk alike:
   - the background is no longer one painting: the night's own, then the

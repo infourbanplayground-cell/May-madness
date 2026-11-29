@@ -61,7 +61,9 @@
     const m = document.querySelector(".mhw"), r = m && m.getBoundingClientRect();
     send({ kind: "probe", at, mhw: !!m, box: r ? [Math.round(r.width), Math.round(r.height)] : null,
       rootLen: (document.getElementById("root") || {}).innerHTML ? document.getElementById("root").innerHTML.length : 0,
-      text: m ? m.innerText.replace(/\s+/g, " ").slice(0, 160) : document.body.innerText.replace(/\s+/g, " ").slice(0, 160) });
+      text: m ? m.innerText.replace(/\s+/g, " ").slice(0, 160) : document.body.innerText.replace(/\s+/g, " ").slice(0, 160),
+      root: (() => { const r = document.getElementById("root"); if (!r) return null; const b = r.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.width), Math.round(b.height)]; })(),
+      at: [.25, .5, .75].map(y => { const e = document.elementFromPoint(innerWidth / 2, innerHeight * y); return e ? (e.tagName + "." + String(e.className || "").slice(0, 30)) : null; }) });
     if (!m && at >= 8) show("The wall is not on the page (" + at + "s after load) and no script error was reported.", "");
   }, at * 1000);
   probe(4); probe(12);

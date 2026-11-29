@@ -1326,3 +1326,9 @@ html.mhw-lite .mhw-kb img, html.mhw-lite .mhw-kb .mn-art, html.mhw-lite .mhw-log
 html.mhw-lite .mhw-scene:not(:last-child) { display: none; }
 html.mhw-lite .mhw-now, html.mhw-lite .mhw-panel { background: rgba(12,20,34,.9) !important; }
 html.mhw-lite .mhw-tick { overflow-x: auto; }
+
+/* ── the root must have a SIZE. On the wall and kiosk every child is
+   position:fixed, so #root (relative, z-index:1 — a stacking context) collapsed
+   to 0px tall. Chromium paints fixed children outside it; iOS WebKit clips the
+   layer to its 0px parent and drew nothing but the page's navy (29 Nov). */
+html.mhw-on #root { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important; min-height: 100vh; overflow: hidden; }
