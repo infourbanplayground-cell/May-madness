@@ -1507,6 +1507,34 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   create and reads what is saved; the old build fails it (saves Sun 29).
   Heist inherits it; Heist's stored `seasonSubtitle` said VOL. 9 and was fixed
   by `ops/fix-heist-subtitle.js`.
+- **PRIZE-GIVING: `build-national-certificates.py` (top 5) and
+  `build-national-medals.py` (top 3)**, each with `render-national-*.mjs` and
+  `pack-national-*-pdfs.py` (python3.13; `img2pdf` had to be pip-installed
+  there). Output in `brand/certificates-national/` (A4 landscape, 300 DPI, plus
+  `na-certificates-1-to-5.pdf`) and `brand/medals-national/` (50mm and 25mm,
+  `-disc.png` cut-outs, `-bleed.png` with 3mm bleed, `PROOF.png` on four
+  grounds). The BLANK set: names go on by hand after Mon 30 Nov.
+  - The volume's language, not Blackout's: an ivory Omani ARCH holding the
+    content (ink on ivory, so a pen reads on the name line), the double-line
+    ring, the khanjar tile, the owner's masar weave inset top and foot, and
+    the finale's landmark medallion on the apex — night 9 cycles to Al Alam
+    Palace, the app's own `landmarkFor` mapping. The "56" and the medal
+    numerals are LIVE TYPE set as the mark is: white, ink keyline, hard green
+    offset. Bilingual: the Arabic words are in `national-season.json`'s
+    `arabic` block (`certificate`, `places`, `champion`) and the Kufi subset
+    was re-cut for them (3 letters were missing); both builders refuse Arabic
+    the subset cannot draw. Only the champion carries green (label, keyline,
+    medal ring).
+  - The certificate renderer fails any run of type that CROSSES THE ARCH's
+    curve (`SABOTAGE=wide`), and measures overlap per LINE box across blocks —
+    the Heist renderer's whole-run box called a wrapped paragraph a collision.
+  - **In SVG, `font-variation-settings` as an ATTRIBUTE is ignored.** The medal
+    numerals drew Archivo's regular cut with every check green; it lives in a
+    CSS rule now and the renderer asserts the computed `wdth 125 / wght 900`.
+    A duplicate `class` attribute hid the rule from the suffix the same way.
+    The renderer also asserts the numeral is centred (<1% of the radius) and
+    that the landmark-numeral-Arabic stack stays inside the inner ring.
+
 #### The re-skin
 The handoff is in `brand/national/handoff/`. Red ground, ivory arches, ink type,
 khanjar tile, masar band, no square blocks, no drop shadows.
