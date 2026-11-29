@@ -2158,6 +2158,8 @@ def main():
     s = round_inline(s, report)
     s = apply_skin(s, report)
     s = app_ground(s, report)
+    from national_heist_tease import heist_tease
+    s = heist_tease(s, report)
 
     # A build id the page carries and version.txt must match: the self-healing
     # update check compares the two, and a mismatch makes every visitor reload

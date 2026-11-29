@@ -1630,6 +1630,25 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   create and reads what is saved; the old build fails it (saves Sun 29).
   Heist inherits it; Heist's stored `seasonSubtitle` said VOL. 9 and was fixed
   by `ops/fix-heist-subtitle.js`.
+- **THE MUSCAT HEIST TEASE (owner, 29 Nov: "a tease in tomorrow's session")
+  is `national_heist_tease.py`, the LAST build step** — spliced into the
+  built page after `app_ground`, so no colour sweep touches it.
+  - The wall (`?tv=`) gains a third slide, NEXT UP · MUSCAT HEIST (the crew
+    painting, the logo, NINE NIGHTS, the dates, time and venue, THE LAST TWO
+    NIGHTS PAY DOUBLE, the pool, and a QR to heist.urbanpadel.om). A night in
+    play rotates groups -> teams -> heist; a COMPLETED night (or none) leads
+    with Heist and alternates with the tables. `?tv=heist` holds it.
+  - Home gets a NEXT UP card above the highlights link, new tab, 44px button
+    in `#C8105A` (white on the Heist pink `#FF2D78` is 3.6:1 at 13px and the
+    skin harness caught it).
+  - Every figure from `heist-season.json`, the pool derived and asserted
+    (412). Pictures are fetched from heist.urbanpadel.om; the QR is the
+    committed `brand/heist/qr-heist.svg` (made with `segno`, not needed to build).
+  - `node ops/check-national-tease.mjs` (`SHOTS=1`): the slide at 1080x1920,
+    2160x3840 and 1920x1080 (no scroll, clipping, overlap or spill; the
+    season's figures present; pictures drawn), the rotation under a fake clock,
+    the completed-night lead, and the home card at 360 and 390.
+  - Remove it once National is archived (the Tue 1 Dec task archives it).
 - **PRIZE-GIVING: `build-national-certificates.py` (top 5) and
   `build-national-medals.py` (top 3)**, each with `render-national-*.mjs` and
   `pack-national-*-pdfs.py` (python3.13; `img2pdf` had to be pip-installed

@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "9fcda0b24ceb";
+  var V = "18254b659d2a";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -6157,7 +6157,7 @@ function tvMode() {
   const q = new URLSearchParams(window.location.search).get("tv");
   if (q === null) return null;
   const v = (q || "1").toLowerCase();
-  return (v === "groups" || v === "teams") ? v : "cycle";
+  return (v === "groups" || v === "teams" || v === "heist") ? v : "cycle";
 }
 
 // Which night the wall is showing. The newest night still in play, because
@@ -6354,9 +6354,53 @@ function WallTeams({ session, state, g, seedOf }) {
   </WallPanel>;
 }
 
+// ── NEXT UP · MUSCAT HEIST ── the tease on the final night (owner, 29 Nov).
+// Every figure is spliced from heist-season.json by national_heist_tease.py.
+function WallHeist() {
+  const [artOk, setArtOk] = useState(true);
+  const t = (sz, extra) => ({ fontFamily: "'Archivo',sans-serif", fontStyle: "italic",
+    fontVariationSettings: "'wdth' 112,'wght' 900", fontSize: wu(sz), lineHeight: 1, ...(extra || {}) });
+  const k = (sz, extra) => ({ fontFamily: "'Archivo',sans-serif", fontWeight: 800, fontSize: wu(sz),
+    letterSpacing: ".22em", ...(extra || {}) });
+  return <div data-heist="1" style={{ flex: 1, minHeight: 0, position: "relative", overflow: "hidden",
+      background: "#0F1B2B", border: "1px solid rgba(255,45,120,.45)", display: "flex",
+      flexDirection: "column", justifyContent: "flex-end", padding: wu(2.4), gap: wu(1.4) }}>
+    {artOk && <img src="https://heist.urbanpadel.om/assets/art/art-ep08-crew-1200.webp" alt="" onError={() => setArtOk(false)}
+      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover",
+               objectPosition: "center 40%" }} />}
+    <div aria-hidden="true" style={{ position: "absolute", inset: 0,
+      background: "linear-gradient(180deg,rgba(15,27,43,.25) 0%,rgba(15,27,43,.55) 38%,rgba(15,27,43,.94) 62%,#0F1B2B 100%)" }} />
+    <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: wu(1.2) }}>
+      <div style={k(1.3, { color: "#FF9F43" })}>NEXT UP &middot; VOL.10</div>
+      <img src="https://heist.urbanpadel.om/assets/heist-logo.webp" alt="Muscat Heist" onError={e => { e.currentTarget.style.display = "none"; }}
+        style={{ width: wu(34), maxWidth: "70%", height: "auto", display: "block",
+                 filter: "drop-shadow(0 6px 14px rgba(0,0,0,.6))" }} />
+      <div style={t(6.4, { color: "#F6EAD3" })}>NINE NIGHTS</div>
+      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontWeight: 700, fontSize: wu(1.9),
+          color: "#FFFFFF" }}>WED 2 DEC → WED 30 DEC</div>
+      <div style={k(1.25, { color: "#F6EAD3" })}>MON & WED · 17:30 · AL HAIL NORTH</div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: wu(1) }}>
+        <span style={t(1.9, { background: "#FF2D78", color: "#FFFFFF", padding: `${wu(0.5)} ${wu(1)}` })}>THE LAST TWO NIGHTS PAY DOUBLE</span>
+        <span style={t(1.9, { background: "#F6EAD3", color: "#0F1B2B", padding: `${wu(0.5)} ${wu(1)}` })}>412 OMR IN PRIZES</span>
+      </div>
+    </div>
+    <div style={{ position: "relative", display: "flex", alignItems: "center", gap: wu(1.6),
+        paddingTop: wu(1.4), borderTop: "1px solid rgba(246,234,211,.25)" }}>
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMzAiIGhlaWdodD0iMzMwIiBjbGFzcz0ic2Vnbm8iPjxnIHRyYW5zZm9ybT0ic2NhbGUoMTApIj48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMCAwaDMzdjMzaC0zM3oiLz48cGF0aCBjbGFzcz0icXJsaW5lIiBzdHJva2U9IiMwZjFiMmIiIGQ9Ik0yIDIuNWg3bTEgMGgxbTIgMGgxbTEgMGgybTIgMGgybTEgMGgxbTEgMGg3bS0yOSAxaDFtNSAwaDFtMSAwaDFtMSAwaDFtMiAwaDFtMSAwaDNtMSAwaDJtMSAwaDFtNSAwaDFtLTI5IDFoMW0xIDBoM20xIDBoMW0xIDBoMW0xIDBoNW0xIDBoMW01IDBoMW0xIDBoM20xIDBoMW0tMjkgMWgxbTEgMGgzbTEgMGgxbTEgMGgybTMgMGgxbTEgMGgybTEgMGgxbTMgMGgxbTEgMGgzbTEgMGgxbS0yOSAxaDFtMSAwaDNtMSAwaDFtMSAwaDFtMiAwaDFtNCAwaDFtMiAwaDFtMiAwaDFtMSAwaDNtMSAwaDFtLTI5IDFoMW01IDBoMW00IDBoMW0xIDBoMW0zIDBoMW0xIDBoMm0xIDBoMW01IDBoMW0tMjkgMWg3bTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGg3bS0yMSAxaDFtMiAwaDNtMiAwaDJtMSAwaDJtLTIwIDFoMm0xIDBoMW0xIDBoMm0yIDBoMm0xIDBoMW0yIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoNW0tMjggMWgxbTIgMGgxbTIgMGgxbTEgMGgxbTEgMGgybTMgMGgybTIgMGgzbTIgMGgxbTIgMGgxbS0yOSAxaDRtMiAwaDFtMSAwaDNtMSAwaDdtNSAwaDVtLTI5IDFoM20yIDBoMW00IDBoNW0yIDBoMm0xIDBoM200IDBoMW0tMjUgMWgxbTIgMGgxbTEgMGgxbTMgMGgxbTEgMGgybTEgMGgxbTEgMGgybTEgMGgybS0yNCAxaDJtMSAwaDNtMSAwaDFtMiAwaDFtMSAwaDVtMSAwaDFtMSAwaDRtMyAwaDJtLTI4IDFoMW00IDBoMW0yIDBoMW0yIDBoMW0yIDBoM20yIDBoNG0yIDBoM20tMjkgMWgybTIgMGgybTEgMGgxbTIgMGgzbTIgMGgybTIgMGgxbTMgMGgxbTMgMGgybS0yOSAxaDFtMSAwaDFtMSAwaDNtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtNCAwaDRtMiAwaDFtMiAwaDFtLTI3IDFoMW0yIDBoMW0yIDBoMm0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0yIDBoM20zIDBoM20tMjkgMWgxbTEgMGg1bTIgMGgybTIgMGgybTUgMGgybTEgMGgybTIgMGgybS0yOCAxaDNtMSAwaDFtMiAwaDFtMiAwaDJtMSAwaDJtMSAwaDFtMiAwaDFtMSAwaDJtNCAwaDFtLTI5IDFoMW0xIDBoNm0xIDBoM20yIDBoMW0yIDBoOW0tMTggMWgxbTEgMGgxbTEgMGgybTIgMGgybTEgMGgybTMgMGgxbTIgMGgybS0yOSAxaDdtMSAwaDFtMSAwaDJtMSAwaDJtMyAwaDNtMSAwaDFtMSAwaDFtMSAwaDNtLTI5IDFoMW01IDBoMW0yIDBoMW0yIDBoMW0xIDBoNW0xIDBoMW0zIDBoMW0yIDBoMm0tMjkgMWgxbTEgMGgzbTEgMGgxbTEgMGgzbTUgMGgxbTEgMGgxbTEgMGg2bTIgMGgxbS0yOSAxaDFtMSAwaDNtMSAwaDFtMiAwaDFtMyAwaDFtMSAwaDJtMSAwaDFtMSAwaDJtMiAwaDJtLTI2IDFoMW0xIDBoM20xIDBoMW0xIDBoM20xIDBoMW0xIDBoNG0xIDBoMW0zIDBoMm0xIDBoMW0xIDBoMW0tMjkgMWgxbTUgMGgxbTEgMGgxbTEgMGgybTEgMGgxbTIgMGgybTEgMGgybTEgMGgybTMgMGgxbS0yOCAxaDdtOCAwaDFtMSAwaDFtMiAwaDFtMSAwaDFtMSAwaDFtMiAwaDIiLz48L2c+PC9zdmc+Cg==" alt="QR code for heist.urbanpadel.om"
+        style={{ width: wu(13), height: wu(13), flex: "0 0 auto", background: "#FFFFFF", display: "block" }} />
+      <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: wu(0.7) }}>
+        <div style={t(3.2, { color: "#FFFFFF" })}>SCAN TO SIGN UP</div>
+        <div style={k(1.1, { color: "#F6EAD3" })}>BRING A PARTNER &middot; NIGHT ONE WED 2 DEC</div>
+        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontWeight: 700, fontSize: wu(1.6),
+            color: "#FF9F43" }}>heist.urbanpadel.om</div>
+      </div>
+    </div>
+  </div>;
+}
+
 function WallPage({ state, refreshNow, lastSync }) {
   const mode = tvMode();
-  const [slide, setSlide] = useState(mode === "teams" ? "teams" : "groups");
+  const [tick, setTick] = useState(0);
   // When this page last had the night in front of it. App only sets lastSync
   // on a REFRESH, so a wall that has just been opened would read "--:--" while
   // showing data seconds old; the mount is a sync too.
@@ -6372,11 +6416,13 @@ function WallPage({ state, refreshNow, lastSync }) {
 
   useEffect(() => {
     if (mode !== "cycle") return;
-    const t = setInterval(() => setSlide(s => (s === "groups" ? "teams" : "groups")), WALL_CYCLE * 1000);
+    const t = setInterval(() => setTick(n => n + 1), WALL_CYCLE * 1000);
     return () => clearInterval(t);
   }, [mode]);
 
   const session = wallSession(state);
+  const seq = !session || session.completed ? ["heist", "groups"] : ["groups", "teams", "heist"];
+  const slide = mode === "cycle" ? seq[tick % seq.length] : mode;
   const groups = session ? getSessionGroups(session) : [];
   const qualIds = useMemo(() => (session ? qualifyingTeamIds(session) : new Set()), [session]);
   const fxAll = session ? sessionFixtures(session) : { total: 0, played: 0 };
@@ -6434,7 +6480,7 @@ function WallPage({ state, refreshNow, lastSync }) {
             letterSpacing: "-.01em" }}>NATIONAL</div>
         <div style={{ fontFamily: "'Archivo',sans-serif", fontWeight: 800, fontSize: wu(1),
             letterSpacing: ".34em", color: "#F7F1E6", marginTop: wu(0.3) }}>
-          VOL.9 &middot; {slide === "groups" ? "GROUP TABLES" : "THE TEAMS"}
+          VOL.9 &middot; {slide === "groups" ? "GROUP TABLES" : slide === "heist" ? "NEXT UP" : "THE TEAMS"}
         </div>
       </div>
       <div style={{ marginLeft: "auto", textAlign: "right", flex: "0 0 auto" }}>
@@ -6457,7 +6503,8 @@ function WallPage({ state, refreshNow, lastSync }) {
     </div>
 
     {/* ── BODY ── */}
-    {!session
+    {slide === "heist" ? <WallHeist />
+      : !session
       ? <div style={{ flex: 1, display: "grid", placeItems: "center", fontFamily: "'Archivo',sans-serif",
             fontWeight: 800, fontSize: wu(2), letterSpacing: ".16em", color: "#F2D0D3" }}>NO SESSION YET</div>
       : <div style={{ flex: 1, minHeight: 0, display: "grid", gap: wu(1),
@@ -6472,11 +6519,11 @@ function WallPage({ state, refreshNow, lastSync }) {
     <div style={{ flex: "0 0 auto", display: "flex", alignItems: "center", gap: wu(1),
         paddingTop: wu(0.7), borderTop: "1px solid rgba(242,208,211,.22)" }}>
       <div style={{ fontFamily: "'Archivo',sans-serif", fontWeight: 800, fontSize: wu(1),
-          letterSpacing: ".26em", color: "#F7F1E6" }}>{slide === "groups" ? qLabel : "56 NATIONAL SERIES"}</div>
+          letterSpacing: ".26em", color: "#F7F1E6" }}>{slide === "groups" ? qLabel : slide === "heist" ? "MUSCAT HEIST \u00b7 VOL.10" : "56 NATIONAL SERIES"}</div>
       {mode === "cycle" && (
         <div style={{ display: "flex", gap: wu(0.4), marginLeft: wu(0.4) }}>
-          {["groups", "teams"].map(s => <span key={s} style={{ width: wu(1.2), height: wu(0.3),
-              background: s === slide ? "#F7F1E6" : "rgba(255,255,255,.18)" }} />)}
+          {seq.map((s, i) => <span key={i} style={{ width: wu(1.2), height: wu(0.3),
+              background: i === tick % seq.length ? "#F7F1E6" : "rgba(255,255,255,.18)" }} />)}
         </div>
       )}
       <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: wu(0.6),
@@ -7452,6 +7499,33 @@ function DashboardView({ state, leaderboard, setTab, setOpenSessionId, isAdmin, 
         <div className="na-natday-2x">2X</div>
       </div>
 
+{/* ── NEXT UP · MUSCAT HEIST ── the tease (owner, 29 Nov 2026). Leaves
+          the app, so a new tab, like the highlights link below it. Figures
+          spliced from heist-season.json by national_heist_tease.py. */}
+      <a href="https://heist.urbanpadel.om" target="_blank" rel="noopener noreferrer" data-heist-tease="1"
+         style={{ display: "block", position: "relative", overflow: "hidden", textDecoration: "none",
+                  background: "#0F1B2B", border: "1px solid rgba(255,45,120,.5)", minHeight: 44 }}>
+        <img src="https://heist.urbanpadel.om/assets/art/art-ep08-crew-1200.webp" alt="" onError={e => { e.currentTarget.style.display = "none"; }}
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover",
+                   objectPosition: "center 35%", opacity: .45 }} />
+        <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 12, padding: "14px 16px",
+                      background: "linear-gradient(90deg,rgba(15,27,43,.96) 0%,rgba(15,27,43,.9) 55%,rgba(15,27,43,.55) 100%)" }}>
+          <div style={{ flex: "1 1 auto", minWidth: 0 }}>
+            <div style={{ fontFamily: "'Archivo',sans-serif", fontWeight: 800, fontSize: 11,
+                          letterSpacing: ".2em", color: "#FFB27A" }}>NEXT UP &middot; VOL.10</div>
+            <img src="https://heist.urbanpadel.om/assets/heist-logo.webp" alt="Muscat Heist" onError={e => { e.currentTarget.style.display = "none"; }}
+              style={{ display: "block", width: 150, height: "auto", margin: "6px 0 4px" }} />
+            <div style={{ fontFamily: "'Archivo',sans-serif", fontWeight: 800, fontSize: 13,
+                          color: "#F6EAD3", lineHeight: 1.3 }}>Nine nights from Wed 2 Dec &middot; the last two double</div>
+            <div style={{ fontFamily: "'Archivo',sans-serif", fontWeight: 700, fontSize: 12,
+                          color: "#F6EAD3", lineHeight: 1.3 }}>412 OMR in prizes &middot; bring a partner</div>
+          </div>
+          <span style={{ flex: "0 0 auto", padding: "10px 14px", minHeight: 44, display: "inline-flex",
+                         alignItems: "center", background: "#C8105A", color: "#FFFFFF", borderRadius: 999,
+                         fontFamily: "'Archivo',sans-serif", fontWeight: 900, fontSize: 13,
+                         letterSpacing: ".06em" }}>SIGN UP &#8599;</span>
+        </div>
+      </a>
       {/* ── YOUR POINTS, ON VIDEO ── the courts record every rally and
           SaveMyPlay cuts the highlights; this is the club's own page there.
           The address lives in national-season.json (highlightsUrl), not
