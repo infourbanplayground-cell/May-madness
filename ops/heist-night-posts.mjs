@@ -126,6 +126,16 @@ const cap = [
 fs.writeFileSync(path.join(OUT, 'CAPTION.txt'), cap + '\n');
 await b.close(); srv.close();
 console.log(`${ep.code} ${ep.title}: ${made.length} images + CAPTION.txt in ${path.relative(ROOT, OUT)}`);
+// the admin's to-do: every champion (this night and any before) still waiting
+// for their THE SCORE art — the photos API's own list, so it cannot disagree
+// with the page. Written beside the posts so it travels with them.
+const owed = (JSON.parse(lootArt).todo || []);
+const todoTxt = owed.length
+  ? [`CHAMPION ART TO MAKE — ${owed.length}`, ...owed.map(c => `- ${c.name} · ${c.code} ${c.title} · won${c.score ? ' ' + c.score : ''} with ${c.partner}${c.heist ? '' : ' · NO PORTRAIT YET'}`),
+     `Upload at https://${S.host}/photos/#loot · ChatGPT brief: https://${S.host}/api/loot/brief`].join('\n')
+  : 'CHAMPION ART: nobody waiting, every champion has their art.';
+fs.writeFileSync(path.join(OUT, 'ART-TODO.txt'), todoTxt + '\n');
+console.log(todoTxt);
 made.forEach(f => console.log('  ' + f));
 if (errs.length) { console.error('page errors:', errs.slice(0, 3)); process.exit(1); }
 if (made.length < 4) { console.error('fewer than the four night posts were made'); process.exit(1); }

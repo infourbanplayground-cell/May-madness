@@ -16,7 +16,7 @@ H=heist.urbanpadel.om
 ssh urbanpadel "mkdir -p /opt/heist-api/history $WEB/photos $WEB/fonts/brand $WEB/fonts/heist $WEB/players $WEB/loot"
 # the nights, for the champion-art routes (/api/loot)
 scp -q heist-api/api.js heist-season.json urbanpadel:/opt/heist-api/
-scp -q heist-photos/index.html heist-photos/style.txt urbanpadel:$WEB/photos/
+scp -q heist-photos/index.html heist-photos/style.txt heist-photos/champion-style.txt urbanpadel:$WEB/photos/
 scp -q brand/fonts/*.woff2 brand/fonts/fonts.css urbanpadel:$WEB/fonts/brand/
 scp -q brand/heist/fonts/*.woff2 brand/heist/fonts/fonts.css urbanpadel:$WEB/fonts/heist/
 

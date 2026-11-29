@@ -58,12 +58,31 @@ input[type=range]{width:100%;accent-color:var(--coral)}
 .champ .ph{position:relative;aspect-ratio:4/5;background:#1B2A3C;display:grid;place-items:center}
 .champ .ph img,.champ .ph canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .champ .cap{padding:8px 10px 10px;display:grid;gap:8px}
+.owed{border-color:rgba(255,208,138,.45);background:linear-gradient(135deg,rgba(255,208,138,.14),rgba(19,32,47,.85));margin:16px 0}
+.owed h2{margin:2px 0 4px;font-size:30px;color:var(--gold)}
+.owed ul{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.owed li{margin:0}.owed a.who{display:flex;gap:10px;align-items:center;min-height:52px;padding:6px 10px;border-radius:12px;background:rgba(0,0,0,.22);color:var(--sand);text-decoration:none}
+.owed a.who img,.owed a.who .ini{width:40px;height:50px;border-radius:8px;object-fit:cover;object-position:center 15%;flex:none;font-size:18px;display:grid;place-items:center;background:#1B2A3C}
+.owed a.who small{display:block;color:var(--mist);font-size:12px}
+.champ.flash{outline:3px solid var(--gold);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body><main>
 <div class="l">Urban Playground · Vol.10 · Dec 2026</div>
 <h1 class="d">Muscat <span class="band"><span>Heist</span></span> photos</h1>
 <div class="k" id="kpi" aria-live="polite"></div>
+
+<!-- who is OWED champion art: every champion of a decided final with no picture yet -->
+<section class="glass owed" id="owed" hidden aria-live="polite">
+  <div class="l" style="color:var(--gold)">To do · champion art</div>
+  <h2 class="d" id="owedHead"></h2>
+  <p class="s" style="margin:0">Each night's two champions are owed a picture for their <b>The Score</b> card. Until it is uploaded they get the automatic card. Tap a name to go to their card.</p>
+  <ul id="owedList"></ul>
+  <div class="row">
+    <a class="btn" href="/api/loot/brief" target="_blank" rel="noopener">Open the champion brief for ChatGPT</a>
+    <button type="button" id="copyChamp">Copy champion prompt</button>
+  </div>
+</section>
 
 <div class="intro">
   <section class="glass">
@@ -101,7 +120,7 @@ input[type=range]{width:100%;accent-color:var(--coral)}
 
 <section id="loot" style="margin-top:40px">
   <h2 class="d" style="margin:0 0 6px;font-size:34px">Knockout cards: champion artwork</h2>
-  <p class="s" style="margin:0 0 12px">Everyone who reaches the knockout gets a card in the app automatically. A night's two champions hold <b>The Score</b>: upload a picture here and it replaces their card. 4:5, cut to 1080×1350 like the photos above. Remove it and the card goes back to automatic.</p>
+  <p class="s" style="margin:0 0 12px">Everyone who reaches the knockout gets a card in the app automatically. A night's two champions hold <b>The Score</b>: upload a picture here and it replaces their card. 4:5, cut to 1080×1350 like the photos above. Remove it and the card goes back to automatic. <b>Save portrait</b> under a name gives you their Heist portrait: hand it to ChatGPT with the champion prompt (at the top of the page).</p>
   <div id="lootList"></div>
 </section>
 </main>
@@ -286,16 +305,33 @@ $("#batch").onchange = async e => {
 };
 
 // ── champion artwork (THE SCORE cards) ─────────────────────────────────
-let lootData = { art: {}, nights: [] };
+let lootData = { art: {}, nights: [], todo: [] }, CHAMP = "";
+fetch("champion-style.txt", { cache: "no-cache" }).then(r => r.ok ? r.text() : "").then(t => { CHAMP = t.trim(); });
+$("#copyChamp").onclick = e => copy(CHAMP, e.currentTarget);
+function drawOwed() {
+  const todo = lootData.todo || [], box = $("#owed");
+  box.hidden = !todo.length;
+  if (!todo.length) return;
+  $("#owedHead").textContent = `${todo.length} champion${todo.length === 1 ? "" : "s"} waiting for art`;
+  $("#owedList").innerHTML = todo.map(c => `<li><a class="who" href="#c-${c.no}-${c.id}" data-jump="${c.no}-${c.id}">${c.heist ? `<img src="${c.heist}" alt="">` : `<span class="ini">${esc(ini(c.name))}</span>`}
+    <span><b>${esc(c.name)}</b><small>${esc(c.code)} ${esc(c.title)} · won${c.score ? " " + esc(c.score) : ""} with ${esc(c.partner)}${c.heist ? "" : " · no portrait yet, make it first"}</small></span></a></li>`).join("");
+}
+$("#owedList").addEventListener("click", e => {
+  const a = e.target.closest("[data-jump]"); if (!a) return; e.preventDefault();
+  const el = document.getElementById("c-" + a.dataset.jump); if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1800);
+});
 const lootStaged = {};
 async function loadLoot() {
-  const r = await fetch("/api/loot", { cache: "no-store" }); lootData = await r.json(); drawLoot();
+  const r = await fetch("/api/loot", { cache: "no-store" }); lootData = await r.json(); drawLoot(); drawOwed();
 }
 function drawLoot() {
-  const can = tokenLive(token), played = (lootData.nights || []).filter(n => n.champions.length);
-  $("#lootList").innerHTML = played.length ? played.map(n => `<div class="night"><div class="l">Night ${n.no} · ${esc(n.date)}</div><div class="champs">${
+  const can = tokenLive(token), played = (lootData.nights || []).filter(n => n.champions.length).reverse();   // newest night first
+  $("#lootList").innerHTML = played.length ? played.map(n => `<div class="night"><div class="l">${esc(n.code || "Night " + n.no)}${n.title ? " · " + esc(n.title) : ""} · ${esc(n.date)}${n.score ? ` · won ${esc(n.score)}${n.beat ? " v " + esc(n.beat) : ""}` : ""}</div><div class="champs">${
     n.champions.map(c => { const k = `${n.no}/${c.id}`, art = lootData.art[k], st = lootStaged[k];
-      return `<div class="champ" data-k="${k}"><div class="ph" id="ph-${n.no}-${c.id}">${art && !st ? `<img src="${art}" alt="${esc(c.name)}, champion art">` : st ? "" : `<span class="s">automatic card</span>`}</div>
+      return `<div class="champ" id="c-${n.no}-${c.id}" data-k="${k}"><div class="ph" id="ph-${n.no}-${c.id}">${art && !st ? `<img src="${art}" alt="${esc(c.name)}, champion art">` : st ? "" : `<span class="s">automatic card</span>`}</div>
+        <span class="tag ${art ? "t-done" : "t-ref"}" style="position:relative;display:inline-block;margin:8px 0 0 10px">${art ? "ART ✓" : "TO DO"}</span>
+        ${!art && !st && c.heist ? `<div style="padding:6px 10px 0"><a class="btn" href="${c.heist}" download="${esc(c.name)}.jpg" style="font-size:13px">Save portrait</a></div>` : ""}
         <div class="cap"><b>${esc(c.name)}</b>${can ? (st ? `${st.tall ? `<input type="range" min="0" max="100" value="${st.pos}" aria-label="Move the crop" data-crop="${k}">` : ""}<div class="row"><button type="button" class="pri" data-save="${k}">Save</button><button type="button" data-cancel="${k}">Cancel</button></div>`
           : `<div class="row"><label class="btn">${art ? "Replace" : "Upload art"}<input type="file" accept="image/*" hidden data-pick="${k}"></label>${art ? `<button type="button" data-del="${k}">Remove</button>` : ""}</div>`) : ""}
         <div class="msg" data-msg="${k}"></div></div></div>`; }).join("")}</div></div>`).join("")

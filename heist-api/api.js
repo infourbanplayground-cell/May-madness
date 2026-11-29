@@ -14,6 +14,7 @@
  *   GET    /api/loot              the nights, their champions, and the champion art uploaded
  *   POST   /api/loot/:no/:id      Bearer token; the owner's art for night <no>'s champion <id>
  *   DELETE /api/loot/:no/:id      Bearer token; the art goes to history, the card goes back to automatic
+ *   GET    /api/loot/brief        the champions still WAITING for art, with the prompt, for ChatGPT
  *
  * Photos are files: /var/www/heist.urbanpadel.om/public/players/<id>.jpg, served
  * by nginx, with every replaced one kept in /opt/heist-api/history/ — an
@@ -217,24 +218,62 @@ app.delete("/api/photo/:id", (req, res) => {
 // this file by the deploy) and the champions from the season API on 3013, so an
 // upload is refused for anyone who did not win that night.
 const SEASON_FILE = path.join(__dirname, "heist-season.json");
-const nights = () => { try { return JSON.parse(fs.readFileSync(SEASON_FILE, "utf8")).nights || []; } catch (e) { return []; } };
+const season = () => { try { return JSON.parse(fs.readFileSync(SEASON_FILE, "utf8")); } catch (e) { return {}; } };
+const nights = () => season().nights || [];
 const lootFile = (no, id) => path.join(LOOT, `ep${String(no).padStart(2, "0")}-${id}.jpg`);
 async function champions() {
   const st = ((await get(3013, "/state").catch(() => ({}))).state) || {};
   const byId = Object.fromEntries((st.players || []).map(p => [p.id, p.name]));
+  const eps = season().episodes || [];
+  const portrait = id => { const f = path.join(PUB, id + ".jpg"); return fs.existsSync(f) ? `/players/${id}.jpg?v=${Math.floor(fs.statSync(f).mtimeMs)}` : null; };
   return nights().map((date, i) => {
     const s = (st.sessions || []).find(x => x.date === date), f = s && (s.bracket || {}).final;
-    const t = f && f.winner && (s.teams || []).find(x => x.id === (f.winner === "team1" ? f.team1Id : f.team2Id));
-    return { no: i + 1, date, champions: t ? [t.p1Id, t.p2Id].map(id => ({ id, name: byId[id] || id })) : [] };
+    const w = f && f.winner, t = w && (s.teams || []).find(x => x.id === (w === "team1" ? f.team1Id : f.team2Id));
+    const l = w && (s.teams || []).find(x => x.id === (w === "team1" ? f.team2Id : f.team1Id));
+    const score = w && f.score ? (w === "team1" ? `${f.score.t1}-${f.score.t2}` : `${f.score.t2}-${f.score.t1}`) : "";
+    const ep = eps[i] || {};
+    return { no: i + 1, date, code: ep.code || `EP.${String(i + 1).padStart(2, "0")}`, title: ep.title || "", completed: !!(s && s.completed), score,
+      beat: l ? [l.p1Id, l.p2Id].map(id => byId[id] || id).join(" & ") : "",
+      champions: t ? [t.p1Id, t.p2Id].map(id => ({ id, name: byId[id] || id, heist: portrait(id) })) : [] };
   });
 }
-app.get("/api/loot", async (req, res) => {
+// Who is OWED art: every champion of a night with a decided final and no
+// picture uploaded yet, newest night first. This is the admin's to-do list —
+// the page shows it at the top, the brief hands it to ChatGPT, and the
+// morning-after posts print it — so nobody has to work it out from the bracket.
+function lootArt() {
   const art = {};
   for (const f of fs.readdirSync(LOOT)) {
     const m = /^ep(\d\d)-([\w-]+)\.jpg$/.exec(f); if (!m) continue;
     art[`${+m[1]}/${m[2]}`] = `/loot/${f}?v=${Math.floor(fs.statSync(path.join(LOOT, f)).mtimeMs)}`;
   }
-  res.set("Cache-Control", "no-store").json({ ok: true, art, nights: await champions() });
+  return art;
+}
+const lootTodo = (ns, art) => ns.filter(n => n.champions.length).reverse()
+  .flatMap(n => n.champions.filter(c => !art[`${n.no}/${c.id}`]).map(c => ({ no: n.no, code: n.code, title: n.title, date: n.date, id: c.id, name: c.name, heist: c.heist,
+    partner: (n.champions.find(x => x.id !== c.id) || {}).name || "", score: n.score, beat: n.beat })));
+app.get("/api/loot", async (req, res) => {
+  const art = lootArt(), ns = await champions();
+  const todo = lootTodo(ns, art), owed = ns.reduce((a, n) => a + n.champions.length, 0);
+  res.set("Cache-Control", "no-store").json({ ok: true, art, nights: ns, todo, owed, done: owed - todo.length });
+});
+const CHAMP_STYLE_FILE = "/var/www/heist.urbanpadel.om/public/photos/champion-style.txt";
+app.get("/api/loot/brief", async (req, res) => {
+  const art = lootArt(), todo = lootTodo(await champions(), art);
+  const host = "https://heist.urbanpadel.om";
+  const style = fs.existsSync(CHAMP_STYLE_FILE) ? fs.readFileSync(CHAMP_STYLE_FILE, "utf8").trim() : "";
+  const out = [
+    "# MUSCAT HEIST — champion art (THE SCORE cards)", "",
+    "Each champion below won a night. For EACH one: open their portrait link, make ONE picture of that person following the prompt, " +
+    "and save it with the file name given. One person at a time so faces never mix. " +
+    `Then upload each at ${host}/photos/#loot (the Upload art button under their name).`, "",
+    "## Prompt", "", style, "",
+    `## Waiting for art — ${todo.length}`, "",
+    ...(todo.length ? todo.map((c, i) => `${i + 1}. ${c.name} — ${c.code} ${c.title}, won ${c.score ? c.score + " " : ""}with ${c.partner} — ` +
+      (c.heist ? `portrait: ${host}${c.heist.split("?")[0]}` : `NO PORTRAIT YET (make their player photo first: ${host}/api/ref/${c.id})`) +
+      ` — save as: ${c.code.replace(".", "")}-${c.name.replace(/[\\/:*?"<>|]+/g, "").trim()}.png`) : ["Nobody: every champion has their art."]), "",
+  ];
+  res.set("Content-Type", "text/markdown; charset=utf-8").set("Cache-Control", "no-store").send(out.join("\n"));
 });
 app.post("/api/loot/:no/:id", async (req, res) => {
   const role = authed(req);

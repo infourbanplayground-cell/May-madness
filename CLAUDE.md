@@ -972,6 +972,18 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     92.66px box, scrollWidth and clientWidth both read 93, and the album drew
     "inside m…". It now measures the text with the ellipsis switched off (a
     range over ellipsised text measures the TRIMMED run). Proved by reverting.
+  - **WHO IS OWED ART IS A LIST, NOT SOMETHING TO WORK OUT** (owner, 29 Nov:
+    "how will I as an admin know who's deserving of one"). `GET /api/loot`
+    returns `todo` — every champion of a decided final with no art uploaded,
+    newest night first — and three places read that one list: a gold
+    "N champions waiting for art" panel at the TOP of `/photos/` (tap a name,
+    it scrolls to and lights their card; each card carries TO DO / ART ✓ and
+    a Save portrait link), `GET /api/loot/brief` (the champion prompt,
+    `heist-photos/champion-style.txt`, plus each champion's portrait link for
+    ChatGPT), and `ART-TODO.txt`, which `ops/heist-night-posts.mjs` writes and
+    prints beside the night's posts — the morning-after scheduled task sends it
+    to the owner. A champion with no Heist portrait is flagged: make the player
+    photo first, the champion art works from it.
   - `node ops/check-heist-loot.mjs` (expected cards worked out in Node from the
     stored brackets, serials, fit, custom art, export; `SABOTAGE=tier` goes red)
     and `node ops/check-heist-loot-art.mjs` (the upload end to end, real API).
