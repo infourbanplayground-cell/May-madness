@@ -125,8 +125,16 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
   React.useEffect(() => { document.documentElement.classList.add("mhw-on"); return () => document.documentElement.classList.remove("mhw-on"); }, []);
 
   const D = React.useMemo(() => heistData(state, { leaderboard, portraits, artBase: "assets/art/" }), [state, leaderboard, portraits]);
-  const sess = typeof wallSession === "function" ? wallSession(state) : null;
-  const sv = (sess && D.sessions.find(x => x.sid === sess.id)) || D.sessions.find(x => x.state === "live") || D.sessions.find(x => x.state === "soon") || D.sessions[D.sessions.length - 1];
+  // WHICH NIGHT: a night pinned with &s=<id>, else TONIGHT by the local date,
+  // else one in play, else the next one coming, else the last. The inherited
+  // wallSession() takes the newest night not completed — right when nights were
+  // created one at a time, wrong once all nine exist: on launch day the wall
+  // opened on EP.09, the finale, a month early.
+  const pin = new URLSearchParams(location.search).get("s");
+  const t0 = new Date(), today = [t0.getFullYear(), String(t0.getMonth() + 1).padStart(2, "0"), String(t0.getDate()).padStart(2, "0")].join("-");
+  const sv = (pin && D.sessions.find(x => x.sid === pin)) || D.sessions.find(x => x.date === today)
+    || D.sessions.find(x => x.state === "live") || D.sessions.find(x => x.state === "soon" && x.date >= today)
+    || D.sessions.find(x => x.state === "soon") || D.sessions[D.sessions.length - 1];
   const N = (sv && D.nights[sv.no]) || {};
   const groups = Object.entries(N.groups || {});
   const K = N.knockout;

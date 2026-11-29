@@ -853,8 +853,17 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
 ### Muscat Heist (Vol.10 — IN BUILD, December 2026)
 - URL: https://heist.urbanpadel.om — nine Mon/Wed nights, Wed 2 Dec to Wed 30 Dec,
   17:30 at Al Hail North. **Mon 28 and Wed 30 Dec are double.**
-  **The app goes live Tue 1 Dec** for signups (owner, 23 Nov); night 1 stays Wed 2 Dec.
-  National's last night is Mon 30 Nov, so the Heist deploy is Tue 1 Dec, never the 30th.
+  **LIVE SINCE SUN 29 NOV** (owner: "why wait?" — launched two days early for
+  sign-ups; it had been set for Tue 1 Dec so it would not compete with
+  National's final). Night 1 stays Wed 2 Dec. The all-time points were synced
+  the same day (28 players behind, 4 National sign-ups added) and are re-synced
+  by the Tue 1 Dec task once National's final is complete — the carried totals
+  are a stored SNAPSHOT (`prevSeriesPts`), not a live read, so every National
+  night played after a sync puts Heist behind until the next one.
+  - **The wall picked EP.09 on launch day.** The inherited `wallSession()` takes
+    the newest night not completed, which was right when nights were created
+    one at a time and wrong once all nine were seeded. The wall now takes a
+    `&s=` pin, else TONIGHT by local date, else one in play, else the next.
 - The design is the **Muscat Nights** handoff in `brand/heist/handoff/`, renamed
   **Muscat Heist** by the owner (22 Nov 2026): HEIST sits on the coral band where
   NIGHTS was. "Now Loading Muscat" stays. **No Arabic name** — the owner removed it
