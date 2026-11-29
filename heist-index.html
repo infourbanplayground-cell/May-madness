@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "8ba42fc7b729";
+  var V = "7aaa969a5523";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2163,6 +2163,18 @@ html:not(#mh) .mhw-fslab, html:not(#mh) .mhw-fslab img { border-radius: 0 !impor
 .mhk-cline b { color: #fff; font-weight: 800; }
 .mhk-cnote { font-size: calc(var(--u)*1.4*var(--t)); color: var(--mn-mist); }
 @media (prefers-reduced-motion: reduce) { .mhk-go, .mhk-goicon { animation: none !important; } }
+
+/* ── LITE big screen (iPhone/iPad, or &lite=1): the same wall, drawn still and
+   solid. iOS 26 painted the kiosk dark navy with every word in the DOM. */
+html.mhw-lite .mhw *, html.mhw-lite .mhw *::before, html.mhw-lite .mhw *::after {
+  animation: none !important; transition: none !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  -webkit-mask-image: none !important; mask-image: none !important; will-change: auto !important; }
+html.mhw-lite .mhw-kb { transform: scale(1.06) !important; }
+html.mhw-lite .mhw-kb img, html.mhw-lite .mhw-kb .mn-art, html.mhw-lite .mhw-logo { filter: none !important; }
+html.mhw-lite .mhw-scene:not(:last-child) { display: none; }
+html.mhw-lite .mhw-now, html.mhw-lite .mhw-panel { background: rgba(12,20,34,.9) !important; }
+html.mhw-lite .mhw-tick { overflow-x: auto; }
 
 </style>
 <style id="heist-classic">
@@ -17578,6 +17590,10 @@ function MhCheckIn({
 }
 (function mhwWatch() {
   if (!/[?&](tv|kiosk)\b/.test(location.search)) return;
+  const q = location.search,
+    ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+  const lite = /[?&]lite=1/.test(q) || ios && !/[?&]lite=0/.test(q);
+  if (lite) document.documentElement.classList.add("mhw-lite");
   const send = o => {
     try {
       fetch("/api/client-log", {
@@ -17592,7 +17608,8 @@ function MhCheckIn({
           w: innerWidth,
           h: innerHeight,
           dpr: devicePixelRatio,
-          build: typeof V === "string" ? V : ""
+          build: typeof V === "string" ? V : "",
+          lite
         }, o))
       });
     } catch (e) {}

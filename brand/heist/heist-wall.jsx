@@ -27,9 +27,17 @@
 // from the page the error is drawn over the black, and it reloads itself.
 (function mhwWatch() {
   if (!/[?&](tv|kiosk)\b/.test(location.search)) return;
+  // LITE: an iPhone running iOS 26 had the whole wall IN the page (the probe
+  // read every word) and drew none of it: dark navy. Blurred glass over a
+  // moving full-screen picture, masks and endless animations at 3x is the
+  // compositing load WebKit drops. On iPhone/iPad the wall is drawn still and
+  // solid; &lite=0 forces the full wall, &lite=1 forces lite anywhere.
+  const q = location.search, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const lite = /[?&]lite=1/.test(q) || (ios && !/[?&]lite=0/.test(q));
+  if (lite) document.documentElement.classList.add("mhw-lite");
   const send = o => { try { fetch("/api/client-log", { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
     body: JSON.stringify(Object.assign({ page: location.search, ua: navigator.userAgent, w: innerWidth, h: innerHeight, dpr: devicePixelRatio,
-      build: typeof V === "string" ? V : "" }, o)) }); } catch (e) {} };
+      build: typeof V === "string" ? V : "", lite }, o)) }); } catch (e) {} };
   let shown = false;
   const show = (msg, stack) => {
     if (shown || document.querySelector(".mhw")) return;

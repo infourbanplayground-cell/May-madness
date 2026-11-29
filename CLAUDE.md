@@ -1275,6 +1275,12 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   error over the black and reloads in 30s. Read it with
   `ssh urbanpadel 'tail -20 /opt/heist-api/client.log'` — a probe with
   `mhw:true` from a phone showing black means drawing (GPU), not the script.
+  - **It WAS drawing.** The owner's iPhone (iOS 26.0.1, Chrome = WebKit,
+    440x762 at 3x) reported the whole wall in the page, every word, while the
+    screen recording showed flat navy. So iPhone/iPad get `html.mhw-lite`:
+    no animation, no backdrop blur, no masks, no image filters, one still
+    background scene, solid panels. `&lite=0` forces the full wall,
+    `&lite=1` forces lite anywhere; the probe reports `lite`.
 - **THE WALL CARRIES THE OWNER'S PICTURES (owner, 29 Nov: "more animation &
   imagery from the photos we uploaded")** — wall and kiosk alike:
   - the background is no longer one painting: the night's own, then the
