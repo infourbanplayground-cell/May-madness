@@ -1135,6 +1135,35 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     then a 6-2 posted from "another phone" must take the wall over, and semis
     then final must queue and end on the champions. It caught the champions'
     names squeezed to nothing (an overflow:hidden flex item shrinks to 0).
+- **THE KIOSK (`?kiosk`) IS THE WALL PLAYERS CAN TOUCH — `brand/heist/heist-kiosk.jsx`**
+  (owner, 29 Nov: "customer facing ... a big one interactive where even players
+  put in scores and see results ranking and all"). It is the same `MhWall` with a
+  dock: ENTER A SCORE, and TABLES / BRACKET / TONIGHT / RANKINGS tabs that hold
+  the panel (the rotation resumes after 60s untouched). RANKINGS (top ten of the
+  season, with faces) is new on the wall too.
+  - Scoring is pick the match (open group matches, on-court first, and open
+    knockout ties) -> number pads for each side (0-7, final 0-9; Lock refuses a
+    level or unfinished set) -> "6-2, Hassan & Talal beat ..." confirm -> the
+    takeover plays on the screen. A 30s UNDO chip takes a GROUP result back;
+    knockout results are not undone here (the next round may already be drawn
+    from them) — that is the organiser's editor.
+  - Writes are the engine's: `scoreToResult` for groups, the BracketEditModal
+    shape for knockouts, and only onto a match with no result. Knockout
+    ADVANCEMENT is the inherited `BracketTab`'s own effects, so the kiosk mounts
+    it hidden (inside an error boundary, bracket normalised) rather than
+    re-implementing who goes through.
+  - **It needs the scorer PIN once on that device** (the token lasts 30 days).
+    Signed out the button reads "Scorer sign-in needed · tap" and opens the
+    sign-in sheet; nothing can be entered without it, so a passer-by cannot.
+  - `node ops/check-heist-kiosk.mjs` (`SHOTS=1`): idle, rankings, pick, score,
+    confirm, the /save carrying exactly that result, the takeover, undo
+    restoring the match, both semis then the final through the hidden
+    BracketTab, signed-out — at 1920x1080 and 1080x1920. The mock /save
+    replaces the /state it serves, as the real API does; without that the 30s
+    poll reverted the first semi and the second looked like it never saved.
+  - Portrait packs four courts, the tables and the dock into 1920px, so a NEXT
+    line with long names wraps to two lines: the faces are `--cf: 3.7` there
+    to leave it room rather than cutting the names.
 - **BODY COPY IS MANROPE, NOT THE BRUSH (owner, 26 Nov: "the font isn't
   readable").** `.mn-serif` sentences were Kaushan Script in hot pink; they are
   Manrope 500 in mist now. The brush stays only on short tags (top-bar line,

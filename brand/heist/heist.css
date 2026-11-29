@@ -935,7 +935,7 @@ html.mhw-on, html.mhw-on body { overflow: hidden !important; background: var(--m
 .mhw-shade { position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(10,16,28,.88) 0%, rgba(10,16,28,.55) 22%, rgba(10,16,28,.62) 55%, rgba(7,4,13,.94) 100%),
               radial-gradient(120% 60% at 50% 0%, rgba(255,45,120,.20), transparent 60%); }
-.mhw > div:not(.mhw-bg):not(.mhw-shade):not(.mhw-flash) { position: relative; z-index: 1; }
+.mhw > div:not(.mhw-bg):not(.mhw-shade):not(.mhw-flash):not(.mhk-flow) { position: relative; z-index: 1; }
 .mhw-empty { margin: auto; font-size: calc(var(--u) * 5); }
 
 /* head */
@@ -1113,3 +1113,85 @@ html.mhw-on, html.mhw-on body { overflow: hidden !important; background: var(--m
 .mhw-flose { display: flex; align-items: center; gap: calc(var(--u)*1); font-size: calc(var(--u)*1.6); font-weight: 700; color: var(--mn-mist); text-transform: uppercase; animation: mhwDrop .5s .9s ease-out backwards; }
 .mhw-f2x { font-family: var(--mn-font-mono); font-weight: 800; font-size: calc(var(--u)*1.3); letter-spacing: .2em; text-transform: uppercase; color: var(--mn-gold); }
 @media (prefers-reduced-motion: reduce) { .mhw-kb, .mhw-tickrun, .mhw-shards { animation: none !important; } .mhw-shards { display: none; } }
+
+/* ═══ THE KIOSK (?kiosk) — heist-kiosk.jsx ═════════════════════════════════
+   The wall plus a touch bar and a score-entry overlay, on the wall's own unit.
+   Everything a finger touches is at least 6u (~65px on a 1080-tall TV, ~115px
+   on a 1920-tall panel): this is a screen people use standing, one-handed,
+   between points. */
+.mhw[data-kiosk] { --kf: 5.2; --ks: 10; --kc: 13; }
+@media (min-aspect-ratio: 1/1) { .mhw[data-kiosk] { --kf: 6.4; --ks: 15; --kc: 15; } }
+.mhk-hidden { display: none !important; }
+.mhk-dock { position: relative; z-index: 2; flex: none; display: flex; align-items: stretch; gap: var(--gap); min-height: calc(var(--u)*7); }
+.mhw .mhk-dock button { font-family: var(--mn-font-ui); cursor: pointer; border: 0; -webkit-tap-highlight-color: transparent; transition: transform .12s ease; }
+.mhw .mhk-dock button:active, .mhw .mhk-flow button:active { transform: scale(.97); }
+.mhk-go { flex: 1.25; display: flex !important; align-items: center; justify-content: center; gap: calc(var(--u)*1.2); border-radius: calc(var(--u)*1.4);
+  background: var(--mn-grad-primary); color: var(--mn-ink); font-weight: 800 !important; font-size: calc(var(--u)*2.3*var(--t)) !important;
+  letter-spacing: .02em; text-transform: uppercase; box-shadow: 0 calc(var(--u)*.6) calc(var(--u)*2.4) rgba(255,45,120,.45); animation: mhkBreathe 2.6s ease-in-out infinite; }
+.mhk-go[data-off] { background: rgba(15,27,43,.85); color: var(--mn-sand); border: 2px dashed rgba(255,244,232,.4) !important; box-shadow: none; animation: none; font-size: calc(var(--u)*1.6*var(--t)) !important; }
+.mhk-goicon { color: #fff; font-size: .7em; animation: mhwPulse 1.6s ease-out infinite; border-radius: 50%; }
+@keyframes mhkBreathe { 50% { box-shadow: 0 calc(var(--u)*.6) calc(var(--u)*3.6) rgba(255,122,61,.7); } }
+.mhk-tabs { flex: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u)*.8); }
+.mhk-tab { border-radius: calc(var(--u)*1.2); background: rgba(12,20,34,.78) !important; color: var(--mn-sand) !important; border: 1px solid rgba(255,244,232,.18) !important;
+  font-weight: 800 !important; font-size: calc(var(--u)*1.4*var(--t)) !important; text-transform: uppercase; letter-spacing: .06em; }
+.mhk-tab[data-on] { background: var(--mn-sand) !important; color: var(--mn-navy) !important; }
+.mhk-undo { flex: none; padding: 0 calc(var(--u)*1.6); border-radius: calc(var(--u)*1.2); background: var(--mn-gold) !important; color: var(--mn-navy) !important;
+  font-weight: 800 !important; font-size: calc(var(--u)*1.5*var(--t)) !important; text-transform: uppercase; }
+.mhk-undo small { font-weight: 700; opacity: .7; margin-left: .4em; }
+/* the bar takes the ticker's place: the results it scrolled are on the
+   takeover and in the tables, and an upright panel has no room for both */
+.mhw[data-kiosk] .mhw-foot { display: none; }
+@media (max-aspect-ratio: 1/1) {
+  .mhw[data-kiosk] { --cf: 3.7; }
+  .mhk-tab { font-size: calc(var(--u)*1.15*var(--t)) !important; letter-spacing: .02em; }
+  .mhk-go { font-size: calc(var(--u)*1.8*var(--t)) !important; }
+}
+/* under the score screen the wall is hidden, not merely covered */
+.mhw[data-covered] > :not(.mhk-flow):not(.mhw-flash):not(.mhw-bg):not(.mhw-shade) { visibility: hidden; }
+
+/* the overlay: over the wall, under the result takeover */
+.mhk-flow { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; gap: var(--gap); padding: var(--pad);
+  background: linear-gradient(180deg, rgba(10,16,28,.96), rgba(7,4,13,.97)); animation: mhwFlashIn .3s ease-out backwards; overflow: hidden; }
+.mhk-flowhead { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--gap); flex: none; }
+.mhk-h1 { font-size: calc(var(--u)*4.6); line-height: 1.05; margin-top: calc(var(--u)*.6); }
+.mhw .mhk-x { flex: none; width: calc(var(--u)*7); height: calc(var(--u)*7); border-radius: 50%; border: 1px solid rgba(255,244,232,.3); background: rgba(255,244,232,.08); color: var(--mn-sand);
+  font-size: calc(var(--u)*3); cursor: pointer; display: grid; place-items: center; }
+.mhk-picks { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); align-content: start; padding-bottom: var(--gap); }
+@media (min-aspect-ratio: 1/1) { .mhk-picks { grid-template-columns: repeat(3, 1fr); } }
+.mhw .mhk-pick { min-width: 0; text-align: left; cursor: pointer; border-radius: calc(var(--u)*1.4); padding: calc(var(--u)*1.2); color: var(--mn-sand);
+  background: rgba(19,32,47,.9); border: 1px solid rgba(255,244,232,.16); display: flex; flex-direction: column; gap: calc(var(--u)*.8); }
+.mhk-pick[data-oncourt] { background: linear-gradient(160deg, rgba(255,45,120,.24), rgba(255,122,61,.10) 60%, rgba(19,32,47,.9)); border-color: rgba(255,45,120,.55); }
+.mhk-live { color: var(--mn-coral) !important; }
+.mhk-pickvs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: calc(var(--u)*.6); }
+.mhk-pick .mhw-stack span { font-size: calc(var(--u)*1.35*var(--t)); }
+
+.mhk-score { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); }
+.mhk-sides { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--gap); align-items: stretch; }
+.mhk-side { min-width: 0; border-radius: calc(var(--u)*1.6); padding: calc(var(--u)*1.4); background: rgba(19,32,47,.85); border: 2px solid rgba(255,244,232,.12);
+  display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)*1); transition: border-color .2s, background .2s; }
+.mhk-side[data-win] { border-color: var(--mn-gold); background: linear-gradient(180deg, rgba(255,194,74,.16), rgba(19,32,47,.85)); }
+.mhk-side .mhw-stack { align-items: center; text-align: center; max-width: 100%; }
+.mhk-side .mhw-stack span { font-size: calc(var(--u)*2*var(--t)); }
+.mhk-big { font-size: calc(var(--u)*16); line-height: 1; color: var(--mn-sand); margin: auto 0; }
+.mhk-side[data-win] .mhk-big { color: var(--mn-gold); }
+.mhk-vs { align-self: center; }
+.mhk-pad { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u)*.7); margin-top: auto; }
+.mhk-pad[data-n="10"] { grid-template-columns: repeat(5, 1fr); }
+.mhw .mhk-num { min-height: calc(var(--u)*6.4); border-radius: calc(var(--u)*1); border: 1px solid rgba(255,244,232,.22); background: rgba(255,244,232,.07);
+  color: var(--mn-sand); font-family: var(--mn-font-display); font-variation-settings: var(--mn-display-axes); font-size: calc(var(--u)*3.2*var(--t)); cursor: pointer; }
+.mhk-num[data-on] { background: var(--mn-sand) !important; color: var(--mn-navy) !important; border-color: var(--mn-sand); }
+.mhk-scorefoot, .mhk-cbtns { flex: none; display: flex; align-items: center; gap: var(--gap); }
+.mhk-why { flex: 1; text-align: center; font-size: calc(var(--u)*1.5*var(--t)); color: var(--mn-mist); font-weight: 600; }
+.mhw .mhk-yes, .mhw .mhk-no { min-height: calc(var(--u)*7); padding: 0 calc(var(--u)*3); border-radius: calc(var(--u)*1.4); cursor: pointer;
+  font-family: var(--mn-font-ui); font-weight: 800; font-size: calc(var(--u)*2*var(--t)); text-transform: uppercase; letter-spacing: .03em; }
+.mhw .mhk-yes { background: var(--mn-grad-primary); color: var(--mn-ink); border: 0; }
+.mhw .mhk-yes:disabled { background: rgba(255,244,232,.12); color: rgba(246,234,211,.55); cursor: default; }
+.mhw .mhk-no { background: transparent; color: var(--mn-sand); border: 2px solid rgba(255,244,232,.35); }
+.mhk-confirm { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u)*1.6); text-align: center; }
+.mhk-confirm .mhw-pairfaces > * + * { margin-left: calc(var(--u)*-2); }
+.mhk-cscore { font-size: calc(var(--u)*12); line-height: .95; color: var(--mn-gold); display: flex; align-items: center; gap: .08em; }
+.mhk-cscore span { color: var(--mn-sand); font-size: .6em; }
+.mhk-cline { font-size: calc(var(--u)*2.2*var(--t)); color: var(--mn-sand); font-weight: 600; }
+.mhk-cline b { color: #fff; font-weight: 800; }
+.mhk-cnote { font-size: calc(var(--u)*1.4*var(--t)); color: var(--mn-mist); }
+@media (prefers-reduced-motion: reduce) { .mhk-go, .mhk-goicon { animation: none !important; } }

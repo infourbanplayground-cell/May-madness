@@ -167,7 +167,7 @@ function heistData(state, o) {
       };
     });
     const B = s.bracket || {};
-    const ko = (m, round, n) => m && { round, n, a: m.team1Id ? mhTeamNames(s, m.team1Id, byId) : null, b: m.team2Id ? mhTeamNames(s, m.team2Id, byId) : null,
+    const ko = (m, round, n) => m && { id: m.id, round, n, a: m.team1Id ? mhTeamNames(s, m.team1Id, byId) : null, b: m.team2Id ? mhTeamNames(s, m.team2Id, byId) : null,
       ta: m.team1Id ? teamOf(m.team1Id) : null, tb: m.team2Id ? teamOf(m.team2Id) : null, ga: side(m, "a"), gb: side(m, "b"),
       sa: m.s1, sb: m.s2, score: mhScore(m), winner: m.winner === "team1" ? "a" : m.winner === "team2" ? "b" : null };
     const hasKo = (B.qf || []).length || (B.sf || []).length || B.final;

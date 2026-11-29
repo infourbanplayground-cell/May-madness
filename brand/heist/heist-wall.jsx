@@ -84,7 +84,9 @@ function mhwFit() {
   }
 }
 
-function MhWall({ state, leaderboard, refreshNow }) {
+// dock / want / renderOverlay are the KIOSK's (heist-kiosk.jsx): a touch bar
+// along the foot, the panel a player picked, and the score-entry overlay.
+function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, covered }) {
   const [portraits, setPortraits] = React.useState({});
   const [now, setNow] = React.useState(() => new Date());
   const [panel, setPanel] = React.useState(0);
@@ -146,13 +148,15 @@ function MhWall({ state, leaderboard, refreshNow }) {
   if (K) panels.push("bracket");
   if (N.started) panels.push("points");
   if (!panels.length) panels.push("draw");
+  // the season table, with faces: the one thing everybody at the club asks
+  if (!D.preseason && D.players.length) panels.push("rankings");
   React.useEffect(() => {
     const step = () => setPanel(p => p + 1);
     const t = setInterval(step, MHW_ROTATE * 1000);
     addEventListener("mh-wall-next", step);   // the harness turns the panel without waiting it out
     return () => { clearInterval(t); removeEventListener("mh-wall-next", step); };
   }, []);
-  const which = panels[panel % panels.length];
+  const which = want && panels.includes(want) ? want : panels[panel % panels.length];
 
   if (!sv) return <div className="mhw"><div className="mhw-empty mn-display">no night scheduled</div></div>;
 
@@ -171,7 +175,7 @@ function MhWall({ state, leaderboard, refreshNow }) {
   const ticker = decided.slice().reverse().slice(0, 10);
 
   return (
-    <div className="mhw" data-stage={stage} data-flash={flash ? "" : undefined}>
+    <div className="mhw" data-stage={stage} data-flash={flash ? "" : undefined} data-kiosk={dock ? "" : undefined} data-covered={covered ? "" : undefined}>
       <div className="mhw-bg" aria-hidden="true"><div className="mhw-kb"><MhArt src={sv.art} pos={sv.artPos || "center"} eager /></div></div>
       <div className="mhw-shade" aria-hidden="true" />
 
@@ -215,10 +219,12 @@ function MhWall({ state, leaderboard, refreshNow }) {
           {which === "bracket" && <MhwBracket K={K} />}
           {which === "points" && <MhwPoints list={N.tonight ? N.tonight().slice(0, 10) : []} double={sv.doublePoints} />}
           {which === "draw" && <MhwDraw N={N} />}
+          {which === "rankings" && <MhwRankings players={D.players.slice(0, 10)} />}
           {panels.length > 1 && <div className="mhw-dots">{panels.map((p, i) => <i key={p} data-on={p === which ? "" : undefined} />)}</div>}
         </div>
       </div>
 
+      {dock}
       <div className="mhw-foot">
         <div className="mhw-tick">
           {ticker.length ? <div className="mhw-tickrun" style={{ animationDuration: Math.max(24, ticker.length * 7) + "s" }}>
@@ -231,6 +237,7 @@ function MhWall({ state, leaderboard, refreshNow }) {
         <div className="mhw-url">heist.urbanpadel.om</div>
       </div>
 
+      {renderOverlay && renderOverlay({ D, sv, N, groups, K, panels, which })}
       {flash && <MhwFlash key={flash.key} r={flash} N={N} sv={sv} />}
     </div>
   );
@@ -298,6 +305,24 @@ function MhwBracket({ K }) {
         {K.qf.length > 0 && <div className="mhw-kround"><div className="mhw-kr">Quarter-finals</div><div className="mhw-kgrid">{K.qf.map(row)}</div></div>}
         {K.sf.length > 0 && <div className="mhw-kround"><div className="mhw-kr">Semi-finals</div><div className="mhw-kgrid" data-two="">{K.sf.map(row)}</div></div>}
         {K.final && <div className="mhw-kround"><div className="mhw-kr">The final</div>{row(K.final, 0)}</div>}
+      </div>
+    </>
+  );
+}
+
+function MhwRankings({ players }) {
+  return (
+    <>
+      <div className="mhw-label">Most wanted · the season</div>
+      <div className="mhw-points" data-rank="">
+        {players.map(p => (
+          <div className="mhw-prow" key={p.id} data-top={p.rank <= 3 ? "" : undefined}>
+            <span className="mhw-gpos">{p.rank}</span>
+            <MhwFace p={p} size="var(--rf)" />
+            <span className="mhw-gname mh-fitline">{p.name}</span>
+            <b>{p.points}</b>
+          </div>
+        ))}
       </div>
     </>
   );
