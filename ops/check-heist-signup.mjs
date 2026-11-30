@@ -39,10 +39,10 @@ const slots = Array(16).fill('');
 
 const one = await run({ date: S.nights[0], signupSlots: slots, signupWaitlist: ['', '', ''] }, []);
 say(!errs.length, `page errors: ${errs.join(' | ') || 'none'}`);
-for (const want of ['EP.01 · THE BRIEFING', 'Al Hail North', '5:30 PM', 'Wed 2 Dec', '7 OMR entry', '14 OMR voucher', 'loot card',
-  'Lookout at 10', '412 OMR', '9 of 16 teams in', '1- Hamed & Qusai', 'heist.urbanpadel.om', 'starts at zero'])
+for (const want of ['NEW MISSION: THE BRIEFING', 'EP.01 of 09', '5:30 PM', 'Wed 2 Dec', 'Entry: 7 OMR per player',
+  '14 OMR voucher for each winner', 'get a card', '9 of 16 teams in', '1- Hamed & Qusai'])
   say(one.includes(want), `night one says "${want}"`);
-say(!/Urban Playground\n|National|One flag/.test(one), 'nothing of National left in it');
+say(!/Urban Playground|National|One flag|🎭|🩷|Al Hail/.test(one), 'no National copy, masks, hearts or location');
 say(!/ \n/.test(one), 'no trailing spaces');
 
 const full = slots.map((x, i) => x || `Team ${i + 1}`);
@@ -50,7 +50,7 @@ say((await run({ date: S.nights[3], signupSlots: full }, [])).includes('*FULL*')
 
 const last = await run({ date: S.finalsDate, doublePoints: true, signupSlots: slots.map((x, i) => i < 14 ? (x || `T${i}`) : '') },
   [{ player: { name: 'Hamed Amri' }, totalPts: 120, stats: { groupPlayed: 3 } }, { player: { name: 'Hassan Salhi' }, totalPts: 112, stats: { groupPlayed: 3 } }]);
-for (const want of ['EP.09 · THE BIG SCORE', 'THE FINAL NIGHT', 'DOUBLE POINTS', 'LAST 2 SPOTS', 'MOST WANTED', '−8', 'decided tonight'])
+for (const want of ['NEW MISSION: THE BIG SCORE', 'FINAL NIGHT', 'DOUBLE POINTS', 'LAST 2 SPOTS', '🚨 Hamed 120 · Hassan 112 (−8)', 'decided tonight'])
   say(last.includes(want), `final night says "${want}"`);
 
 fs.writeFileSync(path.join(SC, 'heist-signup-app.txt'), one + '\n\n=====\n\n' + last);

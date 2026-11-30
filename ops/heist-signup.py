@@ -26,7 +26,7 @@ def main():
           f"process.stdout.write(mhSignupText({json.dumps(cfg)}, {json.dumps({'date': date, 'played': cfg['nights'][:n - 1]})}));")
     out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
     # the claims, checked against the config they came from
-    assert f"{cfg['entry']} OMR entry" in out and f"{cfg['voucher']} OMR voucher" in out
+    assert f"{cfg['entry']} OMR per player" in out and f"{cfg['voucher']} OMR voucher" in out
     assert ("DOUBLE POINTS" in out) == (date in cfg["doubleNights"])
     assert cfg["episodes"][n - 1]["title"].upper() in out
     path = os.path.join(HERE, "brand", "heist", "posts", f"signup-night-{n}.txt")
