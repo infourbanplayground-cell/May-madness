@@ -68,6 +68,24 @@ if not m:
     raise SystemExit("the season's schedule line carries no start time")
 TIME = m.group(1).upper()
 NPAIRS = len(teams)
+SD = json.load(open(os.environ.get("NA_STANDINGS") or os.path.join(SP, "na-standings.json")))
+if SD.get("remaining") != [today.isoformat()]:
+    raise SystemExit(f"standings say {SD.get('remaining')} remain — re-run ops/national-standings.mjs on today's state")
+RACE = SD["table"][:3]
+GROUP_OF = {pid: t["group"] for t in teams for pid in (t["p1Id"], t["p2Id"])}
+
+
+def race_block():
+    lead = RACE[0]["pts"]
+    rows = []
+    for i, r in enumerate(RACE):
+        gap = "LEADS" if i == 0 else f"−{lead - r['pts']}"
+        g = GROUP_OF.get(r["id"])
+        rows.append(f'<div class="rr{" lead" if i == 0 else ""}" data-in="{i + 1}">{chip(r["id"])}'
+                    f'<div class="rn"><span>{html.escape(r["name"].upper())}</span>'
+                    f'<em>{"GROUP " + g if g else "NOT DRAWN TONIGHT"}</em></div>'
+                    f'<div class="rp"><b>{r["pts"]}</b><i>{gap}</i></div></div>')
+    return "".join(rows)
 NPLAYERS = len({t["p1Id"] for t in teams} | {t["p2Id"] for t in teams})
 
 
@@ -123,9 +141,9 @@ def band():
     return "data:image/png;base64," + base64.b64encode(raw).decode()
 
 
-SCENES = [0.00, 1.20, 2.55, 3.90, 5.00, 6.20]
-DUR = 7.80
-HERO = [0.00, 1.20, 2.55, 3.90, 5.00, 6.20]
+SCENES = [0.00, 1.20, 2.50, 3.70, 5.20, 6.30]
+DUR = 7.90
+HERO = [0.00, 1.20, 2.50, 3.70, 5.20, 6.30]
 
 PAGE = r"""<!doctype html><html><head><meta charset="utf-8">
 <style>@@BUNDLE@@
@@ -150,6 +168,17 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:@@BG@@}
 .nm{display:flex;flex-direction:column;min-width:0;margin-left:10px}
 .nm span{font-family:'Archivo',sans-serif;font-variation-settings:'wdth' 100,'wght' 800;font-size:40px;line-height:1.05;color:#fff;white-space:nowrap;overflow:hidden}
 .nm span+span{color:@@ROSE@@}
+#s3 .race{width:100%;display:flex;flex-direction:column;gap:22px;margin-bottom:40px}
+.rr{display:flex;align-items:center;gap:26px;height:170px;padding:0 34px 0 22px;border-radius:85px;background:rgba(26,10,12,.34);border:2px solid rgba(247,241,230,.2)}
+.rr.lead{background:@@IVORY@@;border-color:@@IVORY@@}
+.rr .fc{width:126px;height:126px;font-size:52px}
+.rn{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.rn span{font-family:'Archivo',sans-serif;font-style:italic;font-variation-settings:'wdth' 110,'wght' 900;font-size:54px;line-height:1.05;color:@@IVORY@@;white-space:nowrap;overflow:hidden}
+.rn em{font-family:'JetBrains Mono',monospace;font-style:normal;font-weight:700;font-size:26px;letter-spacing:.2em;color:@@ROSE@@}
+.rp{display:flex;flex-direction:column;align-items:flex-end}
+.rp b{font-family:'Archivo',sans-serif;font-style:italic;font-variation-settings:'wdth' 125,'wght' 900;font-size:84px;line-height:1;color:@@IVORY@@}
+.rp i{font-family:'JetBrains Mono',monospace;font-style:normal;font-weight:700;font-size:28px;color:@@ROSE@@;margin-top:6px}
+.rr.lead .rn span,.rr.lead .rp b{color:@@INK@@}.rr.lead .rn em,.rr.lead .rp i{color:@@BG@@}
 #s3 .n{font-size:300px}#s3 .w{font-size:112px;margin-top:30px}#s3 .w2{font-size:150px;color:@@INK@@;background:@@IVORY@@;padding:12px 40px 22px;border-radius:16px;margin-top:30px}
 #s4 .x{font-size:520px;line-height:.82;color:@@IVORY@@}#s4 .w{font-size:118px;margin-top:70px}
 #s4 .ring{position:absolute;left:50%;top:46%;width:10px;height:10px;border:10px solid @@IVORY@@;border-radius:50%;transform:translate(-50%,-50%);opacity:0}
@@ -162,8 +191,8 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:@@BG@@}
   <div class="d d1" data-in="1">@@HEAD@@</div><div class="d d2" data-in="2">TONIGHT</div></section>
 <section class="sc" id="s1"><div class="grps">@@GA@@@@GB@@</div></section>
 <section class="sc" id="s2"><div class="grps">@@GC@@@@GD@@</div></section>
-<section class="sc" id="s3"><div class="k" data-in="0">@@NPLAYERS@@ PLAYERS · 4 GROUPS</div><div class="d n" data-in="1">@@NPAIRS@@</div>
-  <div class="d w" data-in="2">PAIRS</div><div class="d w2" data-in="3">ONE CROWN</div></section>
+<section class="sc" id="s3"><div class="k" data-in="0">THE TITLE RACE</div><div class="race">@@RACE@@</div>
+  <div class="d w2" data-in="4">ONE CROWN</div></section>
 <section class="sc" id="s4"><div class="ring"></div><div class="ring"></div><div class="d x" data-in="0">@@X@@</div><div class="d w" data-in="1">@@XW@@</div></section>
 <section class="sc" id="s5"><div class="k" data-in="0">THE FINAL NIGHT</div><div class="d w" data-in="1">BE THERE</div>
   <div class="d t" data-in="2">@@TIME@@</div><div class="u" data-in="3">@@HOST@@</div></section>
@@ -211,7 +240,7 @@ def main():
         "@@LOCKUP@@": lockup(), "@@HEAD@@": "FINAL ROUND" if is_final else f"NIGHT {ST['sessions'].index(night) + 1}",
         "@@GA@@": group_block(groups[0], 0), "@@GB@@": group_block(groups[1], 1),
         "@@GC@@": group_block(groups[2], 0), "@@GD@@": group_block(groups[3], 1),
-        "@@NPLAYERS@@": str(NPLAYERS), "@@NPAIRS@@": str(NPAIRS),
+        "@@RACE@@": race_block(),
         "@@X@@": "2X" if double else "ALL", "@@XW@@": "DOUBLE POINTS" if double else "TO PLAY FOR",
         "@@TIME@@": f"TONIGHT {TIME}", "@@HOST@@": CFG["host"],
         "@@DUR@@": json.dumps(DUR), "@@SCENES@@": json.dumps(SCENES), "@@HERO@@": json.dumps(HERO),
