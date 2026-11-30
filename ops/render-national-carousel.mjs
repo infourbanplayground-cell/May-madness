@@ -24,7 +24,7 @@ const ids = await p.evaluate(() => [...document.querySelectorAll('.slide')].map(
 for (const id of ids) {
   const r = await p.evaluate(id => {
     const s = document.getElementById(id), sb = s.getBoundingClientRect();
-    const leaves = [...s.querySelectorAll('*')].filter(e => !e.children.length && e.textContent.trim());
+    const leaves = [...s.querySelectorAll('*')].filter(e => !e.children.length && e.textContent.trim() && !e.closest('[aria-hidden]'));
     const clipped = leaves.filter(e => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0).map(e => e.textContent.trim());
     const out = leaves.filter(e => { const g = document.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect();
       return r.left < sb.left + 64 || r.right > sb.right - 64 || r.top < sb.top + 60 || r.bottom > sb.bottom - 60; }).map(e => e.textContent.trim());
