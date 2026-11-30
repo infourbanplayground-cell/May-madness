@@ -12,9 +12,10 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 
 const SP = process.env.SP || '/tmp/claude-0/-home-user-May-madness/0e44f0ad-a683-5f0d-9de6-9459ae328963/scratchpad';
-const PAGE = path.join(SP, 'national-draw.html');
+const NAME = process.env.NAME || 'national-draw';
+const PAGE = path.join(SP, process.env.PAGE || 'national-draw.html');
 const OUT = path.join(SP, 'video');
-const FR = path.join(OUT, 'draw-frames');
+const FR = path.join(OUT, NAME + '-frames');
 const FPS = 30;
 fs.mkdirSync(OUT, { recursive: true });
 fs.rmSync(FR, { recursive: true, force: true }); fs.mkdirSync(FR);
@@ -35,7 +36,7 @@ say(await p.evaluate(() => {
 }), 'Archivo drawn');
 
 // settled frames: just before each cut (and the end)
-const settle = scenes.map((s, i) => (i + 1 < scenes.length ? scenes[i + 1] : dur) - 0.05);
+const settle = scenes.map((s, i) => (i + 1 < scenes.length ? scenes[i + 1] : dur) - 0.4);
 for (const [i, t] of settle.entries()) {
   const r = await p.evaluate(t => {
     window.__seek(t);
@@ -57,14 +58,14 @@ for (const [i, t] of settle.entries()) {
   say(!r.out.length, `${r.id}: inside the safe area ${r.out.join(', ')}`);
   say(!r.clipped.length, `${r.id}: nothing clipped ${r.clipped.join(', ')}`);
   say(!r.ov.length, `${r.id}: no overlaps ${r.ov.slice(0, 4).join(', ')}`);
-  await p.screenshot({ path: path.join(OUT, `draw-settled-${i}.png`) });
+  await p.screenshot({ path: path.join(OUT, `${NAME}-settled-${i}.png`) });
 }
 
 // contact strip of the settled frames
-execFileSync('/usr/bin/ffmpeg', ['-y', '-loglevel', 'error', ...settle.flatMap((_, i) => ['-i', path.join(OUT, `draw-settled-${i}.png`)]),
+execFileSync('/usr/bin/ffmpeg', ['-y', '-loglevel', 'error', ...settle.flatMap((_, i) => ['-i', path.join(OUT, `${NAME}-settled-${i}.png`)]),
   '-filter_complex', settle.map((_, i) => `[${i}]scale=360:-1[v${i}]`).join(';') + ';' + settle.map((_, i) => `[v${i}]`).join('') + `hstack=inputs=${settle.length}`,
-  path.join(OUT, 'national-draw-contact.png')]);
-console.log('contact ->', path.join(OUT, 'national-draw-contact.png'));
+  path.join(OUT, NAME + '-contact.png')]);
+console.log('contact ->', path.join(OUT, NAME + '-contact.png'));
 
 if (!process.env.CONTACT && !fails) {
   const n = Math.round(dur * FPS);
@@ -72,8 +73,8 @@ if (!process.env.CONTACT && !fails) {
     await p.evaluate(t => window.__seek(t), f / FPS);
     await p.screenshot({ path: path.join(FR, `f${String(f).padStart(4, '0')}.png`) });
   }
-  const wav = path.join(OUT, 'national-draw.wav');
-  const mp4 = path.join(OUT, 'national-draw.mp4');
+  const wav = path.join(OUT, NAME + '.wav');
+  const mp4 = path.join(OUT, NAME + '.mp4');
   execFileSync('/usr/bin/ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(FR, 'f%04d.png'),
     ...(fs.existsSync(wav) ? ['-i', wav, '-c:a', 'aac', '-b:a', '192k', '-shortest'] : []),
     '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-preset', 'medium', '-movflags', '+faststart', mp4]);
