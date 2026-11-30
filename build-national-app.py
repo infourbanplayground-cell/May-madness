@@ -2082,6 +2082,42 @@ TIEBREAK = [
 ]
 
 
+# THE SEASON'S TOP TWO NEVER SHARE A HALF (owner, 30 Nov 2026, the final night:
+# "that should be the bracket rule for the seeds, always S1 & S2"). The groups
+# still cross by letter -- A1 v D2, B1 v C2, C1 v B2, D1 v A2 -- but which two
+# quarter-finals feed each semi is chosen so that the groups holding S1 and S2
+# (the two highest season-ranked players in the night's teams, ranked on the
+# nights BEFORE this one) send their winners to opposite halves. Both top their
+# groups and the earliest they can meet is the final.
+#   Only two splits are ever used: {A,B | C,D} (the old fixed one) and
+#   {A,C | B,D}. The third, {A,D | B,C}, puts A1vD2 beside D1vA2, so a semi
+#   could replay a group match, and it is never needed: every pair of groups is
+#   separated by one of the other two.
+#   It protects group WINNERS. A group's runner-up always lands in the other
+#   half from its winner, so S1 winning and S2 coming second puts them on the
+#   same half -- that is the arithmetic of four crossed groups, not a choice.
+KO_SEEDS = [
+    ("""        const CROSS = [[0, 3], [1, 2], [2, 1], [3, 0]];   // winner index -> runner-up index
+        const qf = CROSS.map(([w, r], i) => ({""",
+     """        const CROSS = [[0, 3], [1, 2], [2, 1], [3, 0]];   // winner index -> runner-up index
+        // S1 and S2 on opposite halves -- see KO_SEEDS in build-national-app.py.
+        const prior = (state?.sessions || []).filter(x => x.id !== session.id && (x.date || "") < (session.date || "9999"));
+        const seedGroup = {};
+        const ranked = [...new Set(teams.flatMap(t => [t.p1Id, t.p2Id]).filter(Boolean))]
+          .map(pid => ({ pid, pts: calcPlayerStats(pid, prior).totalPts }))
+          .sort((a, b) => b.pts - a.pts);
+        const teamOf = pid => teams.find(t => t.p1Id === pid || t.p2Id === pid);
+        const s1Team = ranked.length ? teamOf(ranked[0].pid) : null;
+        const s2 = ranked.find(r => teamOf(r.pid) && teamOf(r.pid) !== s1Team);
+        const gi = t => t ? groups.indexOf(t.group) : -1;
+        const g1 = gi(s1Team), g2 = s2 ? gi(teamOf(s2.pid)) : -1;
+        // default halves {0,1 | 2,3}; if S1's and S2's groups share one, use {0,2 | 1,3}
+        const sameHalf = g1 >= 0 && g2 >= 0 && g1 !== g2 && (g1 < 2) === (g2 < 2);
+        const ORDER = sameHalf ? [0, 2, 1, 3] : [0, 1, 2, 3];
+        const qf = ORDER.map(k => CROSS[k]).map(([w, r], i) => ({"""),
+]
+
+
 def plain(s, table, report, label, required=True):
     missing = [a for a, _ in table if a not in s]
     for a, b in table:
@@ -2140,6 +2176,7 @@ def main():
     s = plain(s, TEXT, report, "wording")
     s = plain(s, INHERITED, report, "inherited quirks")
     s = plain(s, TIEBREAK, report, "group tie-break order")
+    s = plain(s, KO_SEEDS, report, "knockout: season top two on opposite halves")
     s = plain(s, ASSETS, report, "assets")
     s = plain(s, SHARE_NAMES, report, "downloaded filenames")
     s = plain(s, ARCHIVE, report, "previous volume's archive link")

@@ -2990,6 +2990,17 @@ were retired the moment it arrived, and the handoff's own four with them.
   as `TIEBREAK` in `build-national-app.py` (Heist inherits it), not fixed in
   the older volumes' files. `calcGroupStandingsNormalized` (uneven groups only)
   still has no head-to-head step.
+- **THE SEASON'S TOP TWO NEVER SHARE A HALF** (owner, 30 Nov 2026: "always
+  S1 & S2"). The four-group draw still crosses by letter, but which two
+  quarter-finals feed each semi is chosen so the groups holding S1 and S2 (the
+  two highest season-ranked players in the night's teams, ranked on the nights
+  BEFORE it) send their winners to opposite halves: {A,B | C,D} or {A,C | B,D}.
+  {A,D | B,C} is never used — a semi could replay a group match. It protects
+  group WINNERS: a group's runner-up always lands in the other half from its
+  winner, so S1 first and S2 second can still meet in a semi. `KO_SEEDS` in
+  `build-national-app.py` (Heist inherits it); `node ops/check-ko-seeds.mjs`
+  plays tonight's draw out through the real BracketTab and moves the seeds
+  through all 12 group pairs — the previous build fails 6 of them.
 - **THE FOUR-GROUP DRAW CROSSES BY LETTER** — A1 v D2, B1 v C2, C1 v B2,
   D1 v A2. The owner's call, live on 26 Oct 2026, correcting the bracket by
   hand mid-night.
