@@ -319,6 +319,29 @@ def main():
     assert not clash, f"Heist modules redeclare page names: {sorted(clash)}"
     s = s[:i] + f"window.MH_SEASON = {json.dumps(S, ensure_ascii=False)};\n{mods}\n\n" + s[i:]
 
+    # ── the sign-up post is Heist's own (owner, 1 Dec 2026: "could be much
+    # better"). The inherited one was National's with the name swapped: no
+    # episode, "Urban Playground" for the venue, nothing about the cards.
+    # brand/heist/heist-signup-text.js is ONE function, also run by
+    # ops/heist-signup.py, so the app's draft and the terminal post agree.
+    sig = open(os.path.join(HERE, "brand/heist/heist-signup-text.js"), encoding="utf-8").read()
+    assert "mhSignupText" not in s, "mhSignupText already in the page"
+    a0 = s.index("function generateReminderText(session, state, leaderboard) {")
+    b0 = s.index("  return text;\n}\n", a0) + len("  return text;\n}\n")
+    s = s[:a0] + sig + """
+function generateReminderText(session, state, leaderboard) {
+  const table = [...(leaderboard || [])]
+    .filter(e => e.stats.groupPlayed > 0 || e.stats.qfReached > 0).slice(0, 5)
+    .map(e => ({ name: e.player.name, pts: e.totalPts }));
+  return mhSignupText(window.MH_SEASON, {
+    date: session.date, double: !!session.doublePoints,
+    slots: session.signupSlots || Array(16).fill(""),
+    waitlist: session.signupWaitlist || Array(3).fill(""),
+    table, played: (state.sessions || []).filter(x => x.completed).map(x => x.date),
+  });
+}
+""" + s[b0:]
+
     # ── App(): the Heist shell instead of the Vol.9 tabs ──
     s = once(s, "  const [showLogin, setShowLogin] = useState(false);\n",
              "  const [showLogin, setShowLogin] = useState(false);\n"

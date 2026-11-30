@@ -1630,6 +1630,17 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   create and reads what is saved; the old build fails it (saves Sun 29).
   Heist inherits it; Heist's stored `seasonSubtitle` said VOL. 9 and was fixed
   by `ops/fix-heist-subtitle.js`.
+- **THE HEIST SIGN-UP POST IS HEIST'S OWN** (owner, 1 Dec 2026: "could be
+  much better"). The inherited draft was National's with the name swapped: no
+  episode, "Urban Playground" for the venue, nothing about the cards.
+  `brand/heist/heist-signup-text.js` (`mhSignupText`) is ONE function: the
+  Heist build splices it in as `generateReminderText`'s body, and
+  `ops/heist-signup.py <night>` runs it through node — so the app's draft and
+  the terminal post cannot drift. Episode code + title, a night strip (🟧 played,
+  🎯 tonight, 🩷 double), date/time/venue/entry, the voucher, loot and rank
+  cards, the derived pot, MOST WANTED (top five with gaps, app only), and a
+  live count (N of 16 in / LAST n SPOTS / FULL). `node ops/check-heist-signup.mjs`
+  runs it through the built app.
 - **THE MUSCAT HEIST TEASE (owner, 29 Nov: "a tease in tomorrow's session")
   is `national_heist_tease.py`, the LAST build step** — spliced into the
   built page after `app_ground`, so no colour sweep touches it.

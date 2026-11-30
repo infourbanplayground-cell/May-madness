@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "b5241d0737d9";
+  var V = "a21e52e04680";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -10180,7 +10180,7 @@ function tvMode() {
   const q = new URLSearchParams(window.location.search).get("tv");
   if (q === null) return null;
   const v = (q || "1").toLowerCase();
-  return v === "groups" || v === "teams" ? v : "cycle";
+  return v === "groups" || v === "teams" || v === "heist" ? v : "cycle";
 }
 function wallSession(state) {
   const ss = state.sessions || [];
@@ -10612,13 +10612,164 @@ function WallTeams({
     }, nm(id)))));
   })));
 }
+function WallHeist() {
+  const [artOk, setArtOk] = useState(true);
+  const t = (sz, extra) => ({
+    fontFamily: "'Archivo',sans-serif",
+    fontStyle: "normal",
+    fontVariationSettings: "'wdth' 66,'wght' 900",
+    fontSize: wu(sz),
+    lineHeight: 1,
+    ...(extra || {})
+  });
+  const k = (sz, extra) => ({
+    fontFamily: "'Archivo',sans-serif",
+    fontWeight: 800,
+    fontSize: wu(sz),
+    letterSpacing: ".22em",
+    ...(extra || {})
+  });
+  return React.createElement("div", {
+    "data-heist": "1",
+    style: {
+      flex: 1,
+      minHeight: 0,
+      position: "relative",
+      overflow: "hidden",
+      background: "#0F1B2B",
+      border: "1px solid rgba(255,45,120,.45)",
+      display: "flex",
+      flexDirection: "column",
+      justifyContent: "flex-end",
+      padding: wu(2.4),
+      gap: wu(1.4)
+    }
+  }, artOk && React.createElement("img", {
+    src: "https://heist.urbanpadel.om/assets/art/art-ep08-crew-1200.webp",
+    alt: "",
+    onError: () => setArtOk(false),
+    style: {
+      position: "absolute",
+      inset: 0,
+      width: "100%",
+      height: "100%",
+      objectFit: "cover",
+      objectPosition: "center 40%"
+    }
+  }), React.createElement("div", {
+    "aria-hidden": "true",
+    style: {
+      position: "absolute",
+      inset: 0,
+      background: "linear-gradient(180deg,rgba(15,27,43,.25) 0%,rgba(15,27,43,.55) 38%,rgba(15,27,43,.94) 62%,#0F1B2B 100%)"
+    }
+  }), React.createElement("div", {
+    style: {
+      position: "relative",
+      display: "flex",
+      flexDirection: "column",
+      gap: wu(1.2)
+    }
+  }, React.createElement("div", {
+    style: k(1.3, {
+      color: "#FF9F43"
+    })
+  }, "NEXT UP \xB7 VOL.10"), React.createElement("img", {
+    src: "https://heist.urbanpadel.om/assets/heist-logo.webp",
+    alt: "Muscat Heist",
+    onError: e => {
+      e.currentTarget.style.display = "none";
+    },
+    style: {
+      width: wu(34),
+      maxWidth: "70%",
+      height: "auto",
+      display: "block",
+      filter: "drop-shadow(0 6px 14px rgba(0,0,0,.6))"
+    }
+  }), React.createElement("div", {
+    style: t(6.4, {
+      color: "#F6EAD3"
+    })
+  }, "NINE NIGHTS"), React.createElement("div", {
+    style: {
+      fontFamily: "'JetBrains Mono',monospace",
+      fontWeight: 700,
+      fontSize: wu(1.9),
+      color: "#FFFFFF"
+    }
+  }, "WED 2 DEC \u2192 WED 30 DEC"), React.createElement("div", {
+    style: k(1.25, {
+      color: "#F6EAD3"
+    })
+  }, "MON & WED \xB7 17:30 \xB7 AL HAIL NORTH"), React.createElement("div", {
+    style: {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: wu(1)
+    }
+  }, React.createElement("span", {
+    style: t(1.9, {
+      background: "#FF2D78",
+      color: "#FFFFFF",
+      padding: `${wu(0.5)} ${wu(1)}`
+    })
+  }, "THE LAST TWO NIGHTS PAY DOUBLE"), React.createElement("span", {
+    style: t(1.9, {
+      background: "#F6EAD3",
+      color: "#0F1B2B",
+      padding: `${wu(0.5)} ${wu(1)}`
+    })
+  }, "412 OMR IN PRIZES"))), React.createElement("div", {
+    style: {
+      position: "relative",
+      display: "flex",
+      alignItems: "center",
+      gap: wu(1.6),
+      paddingTop: wu(1.4),
+      borderTop: "1px solid rgba(246,234,211,.25)"
+    }
+  }, React.createElement("img", {
+    src: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMzAiIGhlaWdodD0iMzMwIiBjbGFzcz0ic2Vnbm8iPjxnIHRyYW5zZm9ybT0ic2NhbGUoMTApIj48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMCAwaDMzdjMzaC0zM3oiLz48cGF0aCBjbGFzcz0icXJsaW5lIiBzdHJva2U9IiMwZjFiMmIiIGQ9Ik0yIDIuNWg3bTEgMGgxbTIgMGgxbTEgMGgybTIgMGgybTEgMGgxbTEgMGg3bS0yOSAxaDFtNSAwaDFtMSAwaDFtMSAwaDFtMiAwaDFtMSAwaDNtMSAwaDJtMSAwaDFtNSAwaDFtLTI5IDFoMW0xIDBoM20xIDBoMW0xIDBoMW0xIDBoNW0xIDBoMW01IDBoMW0xIDBoM20xIDBoMW0tMjkgMWgxbTEgMGgzbTEgMGgxbTEgMGgybTMgMGgxbTEgMGgybTEgMGgxbTMgMGgxbTEgMGgzbTEgMGgxbS0yOSAxaDFtMSAwaDNtMSAwaDFtMSAwaDFtMiAwaDFtNCAwaDFtMiAwaDFtMiAwaDFtMSAwaDNtMSAwaDFtLTI5IDFoMW01IDBoMW00IDBoMW0xIDBoMW0zIDBoMW0xIDBoMm0xIDBoMW01IDBoMW0tMjkgMWg3bTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGg3bS0yMSAxaDFtMiAwaDNtMiAwaDJtMSAwaDJtLTIwIDFoMm0xIDBoMW0xIDBoMm0yIDBoMm0xIDBoMW0yIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoNW0tMjggMWgxbTIgMGgxbTIgMGgxbTEgMGgxbTEgMGgybTMgMGgybTIgMGgzbTIgMGgxbTIgMGgxbS0yOSAxaDRtMiAwaDFtMSAwaDNtMSAwaDdtNSAwaDVtLTI5IDFoM20yIDBoMW00IDBoNW0yIDBoMm0xIDBoM200IDBoMW0tMjUgMWgxbTIgMGgxbTEgMGgxbTMgMGgxbTEgMGgybTEgMGgxbTEgMGgybTEgMGgybS0yNCAxaDJtMSAwaDNtMSAwaDFtMiAwaDFtMSAwaDVtMSAwaDFtMSAwaDRtMyAwaDJtLTI4IDFoMW00IDBoMW0yIDBoMW0yIDBoMW0yIDBoM20yIDBoNG0yIDBoM20tMjkgMWgybTIgMGgybTEgMGgxbTIgMGgzbTIgMGgybTIgMGgxbTMgMGgxbTMgMGgybS0yOSAxaDFtMSAwaDFtMSAwaDNtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtNCAwaDRtMiAwaDFtMiAwaDFtLTI3IDFoMW0yIDBoMW0yIDBoMm0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0yIDBoM20zIDBoM20tMjkgMWgxbTEgMGg1bTIgMGgybTIgMGgybTUgMGgybTEgMGgybTIgMGgybS0yOCAxaDNtMSAwaDFtMiAwaDFtMiAwaDJtMSAwaDJtMSAwaDFtMiAwaDFtMSAwaDJtNCAwaDFtLTI5IDFoMW0xIDBoNm0xIDBoM20yIDBoMW0yIDBoOW0tMTggMWgxbTEgMGgxbTEgMGgybTIgMGgybTEgMGgybTMgMGgxbTIgMGgybS0yOSAxaDdtMSAwaDFtMSAwaDJtMSAwaDJtMyAwaDNtMSAwaDFtMSAwaDFtMSAwaDNtLTI5IDFoMW01IDBoMW0yIDBoMW0yIDBoMW0xIDBoNW0xIDBoMW0zIDBoMW0yIDBoMm0tMjkgMWgxbTEgMGgzbTEgMGgxbTEgMGgzbTUgMGgxbTEgMGgxbTEgMGg2bTIgMGgxbS0yOSAxaDFtMSAwaDNtMSAwaDFtMiAwaDFtMyAwaDFtMSAwaDJtMSAwaDFtMSAwaDJtMiAwaDJtLTI2IDFoMW0xIDBoM20xIDBoMW0xIDBoM20xIDBoMW0xIDBoNG0xIDBoMW0zIDBoMm0xIDBoMW0xIDBoMW0tMjkgMWgxbTUgMGgxbTEgMGgxbTEgMGgybTEgMGgxbTIgMGgybTEgMGgybTEgMGgybTMgMGgxbS0yOCAxaDdtOCAwaDFtMSAwaDFtMiAwaDFtMSAwaDFtMSAwaDFtMiAwaDIiLz48L2c+PC9zdmc+Cg==",
+    alt: "QR code for heist.urbanpadel.om",
+    style: {
+      width: wu(13),
+      height: wu(13),
+      flex: "0 0 auto",
+      background: "#FFFFFF",
+      display: "block"
+    }
+  }), React.createElement("div", {
+    style: {
+      minWidth: 0,
+      display: "flex",
+      flexDirection: "column",
+      gap: wu(0.7)
+    }
+  }, React.createElement("div", {
+    style: t(3.2, {
+      color: "#FFFFFF"
+    })
+  }, "SCAN TO SIGN UP"), React.createElement("div", {
+    style: k(1.1, {
+      color: "#F6EAD3"
+    })
+  }, "BRING A PARTNER \xB7 NIGHT ONE WED 2 DEC"), React.createElement("div", {
+    style: {
+      fontFamily: "'JetBrains Mono',monospace",
+      fontWeight: 700,
+      fontSize: wu(1.6),
+      color: "#FF9F43"
+    }
+  }, "heist.urbanpadel.om"))));
+}
 function WallPage({
   state,
   refreshNow,
   lastSync
 }) {
   const mode = tvMode();
-  const [slide, setSlide] = useState(mode === "teams" ? "teams" : "groups");
+  const [tick, setTick] = useState(0);
   const [seen, setSeen] = useState(() => new Date());
   useEffect(() => {
     const t = setInterval(() => {
@@ -10629,10 +10780,12 @@ function WallPage({
   }, [refreshNow]);
   useEffect(() => {
     if (mode !== "cycle") return;
-    const t = setInterval(() => setSlide(s => s === "groups" ? "teams" : "groups"), WALL_CYCLE * 1000);
+    const t = setInterval(() => setTick(n => n + 1), WALL_CYCLE * 1000);
     return () => clearInterval(t);
   }, [mode]);
   const session = wallSession(state);
+  const seq = !session || session.completed ? ["heist", "groups"] : ["groups", "teams", "heist"];
+  const slide = mode === "cycle" ? seq[tick % seq.length] : mode;
   const groups = session ? getSessionGroups(session) : [];
   const qualIds = useMemo(() => session ? qualifyingTeamIds(session) : new Set(), [session]);
   const fxAll = session ? sessionFixtures(session) : {
@@ -10725,7 +10878,7 @@ function WallPage({
       color: "#FFF4E8",
       marginTop: wu(0.3)
     }
-  }, "VOL.10 \xB7 ", slide === "groups" ? "GROUP TABLES" : "THE TEAMS")), React.createElement("div", {
+  }, "VOL.10 \xB7 ", slide === "groups" ? "GROUP TABLES" : slide === "heist" ? "NEXT UP" : "THE TEAMS")), React.createElement("div", {
     style: {
       marginLeft: "auto",
       textAlign: "right",
@@ -10758,7 +10911,7 @@ function WallPage({
       fontSize: wu(2),
       lineHeight: 1
     }
-  }, "2X")), !session ? React.createElement("div", {
+  }, "2X")), slide === "heist" ? React.createElement(WallHeist, null) : !session ? React.createElement("div", {
     style: {
       flex: 1,
       display: "grid",
@@ -10807,18 +10960,18 @@ function WallPage({
       letterSpacing: ".26em",
       color: "#FFF4E8"
     }
-  }, slide === "groups" ? qLabel : "MUSCAT HEIST"), mode === "cycle" && React.createElement("div", {
+  }, slide === "groups" ? qLabel : slide === "heist" ? "MUSCAT HEIST \u00b7 VOL.10" : "MUSCAT HEIST"), mode === "cycle" && React.createElement("div", {
     style: {
       display: "flex",
       gap: wu(0.4),
       marginLeft: wu(0.4)
     }
-  }, ["groups", "teams"].map(s => React.createElement("span", {
-    key: s,
+  }, seq.map((s, i) => React.createElement("span", {
+    key: i,
     style: {
       width: wu(1.2),
       height: wu(0.3),
-      background: s === slide ? "#FFF4E8" : "rgba(255,255,255,.18)"
+      background: i === tick % seq.length ? "#FFF4E8" : "rgba(255,255,255,.18)"
     }
   }))), React.createElement("div", {
     style: {
@@ -20801,6 +20954,100 @@ function DashboardView({
   })), React.createElement("div", {
     className: "na-natday-2x"
   }, "2X")), React.createElement("a", {
+    href: "https://heist.urbanpadel.om",
+    target: "_blank",
+    rel: "noopener noreferrer",
+    "data-heist-tease": "1",
+    style: {
+      display: "block",
+      position: "relative",
+      overflow: "hidden",
+      textDecoration: "none",
+      background: "#0F1B2B",
+      border: "1px solid rgba(255,45,120,.5)",
+      minHeight: 44
+    }
+  }, React.createElement("img", {
+    src: "https://heist.urbanpadel.om/assets/art/art-ep08-crew-1200.webp",
+    alt: "",
+    onError: e => {
+      e.currentTarget.style.display = "none";
+    },
+    style: {
+      position: "absolute",
+      inset: 0,
+      width: "100%",
+      height: "100%",
+      objectFit: "cover",
+      objectPosition: "center 35%",
+      opacity: .45
+    }
+  }), React.createElement("div", {
+    style: {
+      position: "relative",
+      display: "flex",
+      alignItems: "center",
+      gap: 12,
+      padding: "14px 16px",
+      background: "linear-gradient(90deg,rgba(15,27,43,.96) 0%,rgba(15,27,43,.9) 55%,rgba(15,27,43,.55) 100%)"
+    }
+  }, React.createElement("div", {
+    style: {
+      flex: "1 1 auto",
+      minWidth: 0
+    }
+  }, React.createElement("div", {
+    style: {
+      fontFamily: "'Archivo',sans-serif",
+      fontWeight: 800,
+      fontSize: 11,
+      letterSpacing: ".2em",
+      color: "#FFB27A"
+    }
+  }, "NEXT UP \xB7 VOL.10"), React.createElement("img", {
+    src: "https://heist.urbanpadel.om/assets/heist-logo.webp",
+    alt: "Muscat Heist",
+    onError: e => {
+      e.currentTarget.style.display = "none";
+    },
+    style: {
+      display: "block",
+      width: 150,
+      height: "auto",
+      margin: "6px 0 4px"
+    }
+  }), React.createElement("div", {
+    style: {
+      fontFamily: "'Archivo',sans-serif",
+      fontWeight: 800,
+      fontSize: 13,
+      color: "#F6EAD3",
+      lineHeight: 1.3
+    }
+  }, "Nine nights from Wed 2 Dec \xB7 the last two double"), React.createElement("div", {
+    style: {
+      fontFamily: "'Archivo',sans-serif",
+      fontWeight: 700,
+      fontSize: 12,
+      color: "#F6EAD3",
+      lineHeight: 1.3
+    }
+  }, "412 OMR in prizes \xB7 bring a partner")), React.createElement("span", {
+    style: {
+      flex: "0 0 auto",
+      padding: "10px 14px",
+      minHeight: 44,
+      display: "inline-flex",
+      alignItems: "center",
+      background: "#C8105A",
+      color: "#FFFFFF",
+      borderRadius: 999,
+      fontFamily: "'Archivo',sans-serif",
+      fontWeight: 900,
+      fontSize: 13,
+      letterSpacing: ".06em"
+    }
+  }, "SIGN UP \u2197"))), React.createElement("a", {
     className: "na-hl",
     href: "https://savemyplay.com/facility/192-UZgnrJWB-urban-playground-muscat/highlights",
     target: "_blank",
@@ -25564,68 +25811,97 @@ function calcRivals(pid, sessions) {
     total: r.wins + r.losses
   })).filter(r => r.total >= 1).sort((a, b) => b.total - a.total).slice(0, 5);
 }
-function generateReminderText(session, state, leaderboard) {
-  const slots = session.signupSlots || Array(16).fill("");
-  const waitlist = session.signupWaitlist || Array(3).fill("");
-  const dateStr = session.date ? new Date(session.date + "T12:00:00").toLocaleDateString("en-GB", {
+function mhSignupText(S, o) {
+  const nights = S.nights || [];
+  const date = o.date || "";
+  const at = nights.indexOf(date);
+  const n = at >= 0 ? at + 1 : o.no || 1;
+  const ep = (S.episodes || [])[n - 1] || {
+    code: "EP." + String(n).padStart(2, "0"),
+    title: ""
+  };
+  const isDouble = !!o.double || (S.doubleNights || []).includes(date);
+  const isFinal = date === S.finalsDate || n === nights.length;
+  const played = new Set(o.played || []);
+  const when = date ? new Date(date + "T12:00:00").toLocaleDateString("en-GB", {
     weekday: "short",
     day: "numeric",
     month: "short"
   }) : "";
-  const seriesName = state.seasonName || "MUSCAT HEIST";
-  const vol = state.seasonSubtitle?.match(/VOL\.\s*\d+/i)?.[0] || "Vol. 10";
-  const all = state.sessions || [];
-  const onSched = SEASON_NIGHTS.indexOf(session.date);
-  const at = session.id ? all.findIndex(x => x.id === session.id) : -1;
-  const no = onSched >= 0 ? onSched + 1 : at >= 0 ? at + 1 : all.length + 1;
-  const isFinal = session.date === FINALS_DATE || no >= SESSIONS_TOTAL;
-  const isDouble = !!session.doublePoints || DOUBLE_NIGHTS.includes(session.date);
-  const after = Math.max(0, SESSIONS_TOTAL - no);
-  const top5 = [...(leaderboard || [])].filter(e => e.stats.groupPlayed > 0 || e.stats.qfReached > 0).slice(0, 5);
-  const rankEmoji = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣"];
-  let text = "";
-  if (isFinal) {
-    text += `🏁🏁 *FINAL ROUND* 🏁🏁\n`;
-    text += `*${seriesName} · Night ${no} of ${SESSIONS_TOTAL}*\n`;
-  } else {
-    text += `🔥 *${seriesName} · Night ${no} of ${SESSIONS_TOTAL}* 🔥\n`;
-  }
-  text += `_Urban Social Series · ${vol}_\n\n`;
-  if (isDouble) text += `⚡⚡ *DOUBLE POINTS NIGHT* ⚡⚡\n\n`;
-  text += `🗓️ ${dateStr ? dateStr + " · " : ""}5:30 PM\n`;
-  text += `📍 Urban Playground\n`;
-  text += `💸 7 OMR\n\n`;
-  text += `🏆 Win the night = 14 OMR voucher each\n`;
-  if (isFinal) {
-    text += `💰 Season prizes on the line: *${SEASON_PRIZES.join(" / ")} OMR*\n`;
-    text += `👑 The champion is crowned *on the night*\n`;
-  } else {
-    const dl = SEASON_NIGHTS.slice(no).filter(x => DOUBLE_NIGHTS.includes(x)).length;
-    text += `📊 ${after} night${after !== 1 ? "s" : ""} left after this one${dl ? ` · ${dl} of them double` : ""}\n`;
-  }
-  if (top5.length > 0) {
-    text += `\n*📈 ${isFinal ? "Going into the final" : "The table right now"}:*\n`;
-    top5.forEach((e, i) => {
-      const gap = i === 0 ? "" : `  _(−${top5[0].totalPts - e.totalPts})_`;
-      text += `${rankEmoji[i]} ${e.player.name} — ${e.totalPts} pts${gap}\n`;
-    });
-    if (top5.length > 1) {
-      const g = top5[0].totalPts - top5[1].totalPts;
-      text += isDouble ? `\n🔥 ${g} point${g !== 1 ? "s" : ""} at the top — and the night pays double\n` : `\n🔥 ${g} point${g !== 1 ? "s" : ""} between 1st and 2nd\n`;
+  const [hh, mm] = String(S.time || "17:30").split(":").map(Number);
+  const clock = `${(hh + 11) % 12 + 1}:${String(mm).padStart(2, "0")} ${hh < 12 ? "AM" : "PM"}`;
+  const pot = S.voucher * 2 * S.sessions + S.seasonPrizes.reduce((a, b) => a + b, 0);
+  const strip = nights.map(x => x === date ? "🎯" : played.has(x) ? "🟧" : (S.doubleNights || []).includes(x) ? "🩷" : "⬛").join("");
+  const left = Math.max(0, nights.length - n);
+  const dblLeft = nights.slice(n).filter(x => (S.doubleNights || []).includes(x)).length;
+  const slots = o.slots && o.slots.length ? o.slots : Array(16).fill("");
+  const wl = o.waitlist && o.waitlist.length ? o.waitlist : Array(3).fill("");
+  const cap = slots.length;
+  const taken = slots.filter(x => String(x || "").trim()).length;
+  const first = (S.milestones || [])[0];
+  const RULE = "━━━━━━━━━━━━━━";
+  const L = [];
+  L.push(`🎭 *${S.name.toUpperCase()}* — *${ep.code} · ${String(ep.title).toUpperCase()}*`);
+  L.push(`_Urban Social Series · ${S.volumeLabel.replace("VOL.", "Vol.")} · night ${n} of ${nights.length}_`);
+  L.push(strip);
+  L.push("");
+  if (isFinal) L.push("🏁 *THE FINAL NIGHT* 🏁");
+  if (isDouble) L.push("⚡ *DOUBLE POINTS NIGHT* ⚡");
+  if (isFinal || isDouble) L.push("");
+  L.push(`🗓️ *${when}${when ? " · " : ""}${clock}*`);
+  L.push(`📍 ${S.venue}`);
+  L.push(`💳 ${S.entry} OMR entry`);
+  L.push(RULE);
+  L.push(`🏆 Win the night → ${S.voucher} OMR voucher each`);
+  L.push(`🃏 Reach the knockout → you're dealt a loot card`);
+  if (first) L.push(`🔓 Bank points → rank cards (${first.name} at ${first.need})`);
+  if (isFinal) L.push(`💰 Season prizes decided tonight: *${S.seasonPrizes.join(" / ")} OMR*`);else L.push(`💰 Season pot ${pot} OMR · top three ${S.seasonPrizes.join(" / ")}`);
+  if (!isFinal && left) L.push(`📊 ${left} night${left !== 1 ? "s" : ""} left after this one${dblLeft === 1 ? " · the last one pays double" : dblLeft ? ` · the last ${dblLeft} pay double` : ""}`);
+  L.push(RULE);
+  const top = (o.table || []).slice(0, 5);
+  if (top.length) {
+    const medal = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣"];
+    L.push("");
+    L.push(`*🚨 MOST WANTED ${isFinal ? "— going into the final" : "right now"}*`);
+    top.forEach((e, i) => L.push(`${medal[i]} ${e.name} — ${e.pts} pts${i ? `  _(−${top[0].pts - e.pts})_` : ""}`));
+    if (top.length > 1) {
+      const g = top[0].pts - top[1].pts;
+      L.push(`🔥 ${g} point${g !== 1 ? "s" : ""} between 1st and 2nd${isDouble ? " — and tonight pays double" : ""}`);
     }
+  } else if (n === 1) {
+    L.push("");
+    L.push("🆕 Everyone starts at zero. Night one sets the table.");
   }
-  text += `\n🎾 Full table & your own rank: https://heist.urbanpadel.om\n`;
-  text += `\nDrop name + partner below 👇\n\n`;
-  slots.forEach((s, i) => {
-    text += `${i + 1}- ${s}\n`;
+  L.push("");
+  if (taken >= cap) L.push(`🚫 *FULL* — ${cap} of ${cap} teams. Waitlist below 👇`);else if (cap - taken <= 3 && taken) L.push(`🔴 *LAST ${cap - taken} SPOT${cap - taken !== 1 ? "S" : ""}* — ${taken} of ${cap} teams in`);else if (taken) L.push(`🟩 ${taken} of ${cap} teams in · ${cap - taken} spots left`);
+  L.push(`👥 *Name + partner* 👇`);
+  L.push("");
+  slots.forEach((s, i) => L.push(`${i + 1}- ${String(s || "").trim()}`.trimEnd()));
+  L.push("");
+  L.push("⏳ *Waitlist*");
+  wl.forEach((s, i) => L.push(`${i + 1}- ${String(s || "").trim()}`.trimEnd()));
+  L.push("");
+  L.push(`⚠️ ${cap} teams · first come, first served`);
+  L.push(`🔗 Your card & rank: https://${S.host}`);
+  L.push(`_Now loading Muscat._ 🎭`);
+  return L.join("\n");
+}
+if (typeof module !== "undefined") module.exports = {
+  mhSignupText
+};
+function generateReminderText(session, state, leaderboard) {
+  const table = [...(leaderboard || [])].filter(e => e.stats.groupPlayed > 0 || e.stats.qfReached > 0).slice(0, 5).map(e => ({
+    name: e.player.name,
+    pts: e.totalPts
+  }));
+  return mhSignupText(window.MH_SEASON, {
+    date: session.date,
+    double: !!session.doublePoints,
+    slots: session.signupSlots || Array(16).fill(""),
+    waitlist: session.signupWaitlist || Array(3).fill(""),
+    table,
+    played: (state.sessions || []).filter(x => x.completed).map(x => x.date)
   });
-  text += `\n⏳ Waitlist\n`;
-  waitlist.forEach((s, i) => {
-    text += `${i + 1}- ${s}\n`;
-  });
-  text += `\n⚠️ *16 teams max* · first come, first served\n`;
-  text += `💥 *Now Loading Muscat.* 👑`;
-  return text;
 }
 function generateSessionShareText(session, state, leaderboard) {
   const pName = id => state.players.find(p => p.id === id)?.name?.split(" ")[0] || "?";
@@ -28628,7 +28904,21 @@ function BracketTab({
         });
       } else {
         const CROSS = [[0, 3], [1, 2], [2, 1], [3, 0]];
-        const qf = CROSS.map(([w, r], i) => ({
+        const prior = (state?.sessions || []).filter(x => x.id !== session.id && (x.date || "") < (session.date || "9999"));
+        const seedGroup = {};
+        const ranked = [...new Set(teams.flatMap(t => [t.p1Id, t.p2Id]).filter(Boolean))].map(pid => ({
+          pid,
+          pts: calcPlayerStats(pid, prior).totalPts
+        })).sort((a, b) => b.pts - a.pts);
+        const teamOf = pid => teams.find(t => t.p1Id === pid || t.p2Id === pid);
+        const s1Team = ranked.length ? teamOf(ranked[0].pid) : null;
+        const s2 = ranked.find(r => teamOf(r.pid) && teamOf(r.pid) !== s1Team);
+        const gi = t => t ? groups.indexOf(t.group) : -1;
+        const g1 = gi(s1Team),
+          g2 = s2 ? gi(teamOf(s2.pid)) : -1;
+        const sameHalf = g1 >= 0 && g2 >= 0 && g1 !== g2 && g1 < 2 === g2 < 2;
+        const ORDER = sameHalf ? [0, 2, 1, 3] : [0, 1, 2, 3];
+        const qf = ORDER.map(k => CROSS[k]).map(([w, r], i) => ({
           id: uid("qf"),
           slot: i + 1,
           team1Id: winners[w].id,
