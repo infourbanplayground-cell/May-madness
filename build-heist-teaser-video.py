@@ -122,22 +122,27 @@ def build():
     ranks = "".join(
         f'<div class="rank" id="rank{i}" style="background:{RANKC[i]}"><i>LV{i + 1}</i><b>{html.escape(m["name"].upper())}</b><span>{m["need"]} PTS</span></div>'
         for i, m in enumerate(S["milestones"]))
-    logo = uri(os.path.join(HERE, "brand/heist/heist-logo.webp"))
+    logo = uri(os.path.join(HERE, "brand/heist/logo-v2/heist-logo.webp"))
+    star = ('<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" '
+            'fill="{f}" stroke="#07070B" stroke-width="1.6" stroke-linejoin="round"/></svg>')
+    STARS = "".join(f'<span style="position:relative;display:inline-block">{star.format(f="rgba(246,234,211,.25)")}'
+                    f'<span class="on" style="position:absolute;inset:0">{star.format(f="#FFC24A")}</span></span>' for _ in range(5))
     gsap = "\n".join(open(os.path.join(GS, f)).read() for f in ("gsap.min.js", "SplitText.min.js", "CustomEase.min.js"))
 
     body = f"""
 <div id="stage">
 <section class="scene" id="s1">
-  <div class="plate" id="pl-load" style="background-image:url({art('art-ep02-arrival.jpg')});background-position:center 48%"></div>
-  <div class="scrim"></div>
-  <div class="load"><span class="mono" id="loadtxt">{S['loadingLabel']}</span><div class="bar"><i id="barfill"></i></div></div>
+  <div class="presents mono" id="presents">URBAN PLAYGROUND PRESENTS</div>
+  <div class="panel plate" id="pn0" style="background-image:url({art('art-crew-ferrari.jpg')})"></div>
+  <div class="panel plate" id="pn1" style="background-image:url({art('art-crew-ferrari.jpg')})"></div>
+  <div class="panel plate" id="pn2" style="background-image:url({art('art-crew-ferrari.jpg')})"></div>
   <img class="logo" id="logo1" src="{logo}" alt="">
-  <div class="blk" id="s1a"><div class="kick mono">{S['volumeLabel']} · {S['month'].upper()} {S['year']}</div>
-    <div class="hl fit" id="s1h"><span class="fitspan">NINE NIGHTS.</span></div>
-    <div class="hl fit pink" id="s1h2"><span class="fitspan">ONE JOB.</span></div></div>
+  <div class="mission" id="s1a"><div class="kick mono">{S['volumeLabel']} · {S['month'].upper()} {S['year']}</div>
+    <div class="hl fit gta" id="s1h"><span class="fitspan">NINE NIGHTS. ONE JOB.</span></div></div>
+  <div class="loading" id="loading"><span class="mono">{S['loadingLabel']}</span><i class="spin" id="spin"></i></div>
 </section>
 <section class="scene" id="s2">{mont}
-  <div class="crew" id="crew"><div class="wall">{wall}</div><div class="crewscrim"></div>
+  <div class="crew" id="crew"><div class="wall">{wall}</div><div class="hud" id="hud"><span class="mono">MOST WANTED</span><div class="stars">{STARS}</div></div><div class="crewscrim"></div>
     <div class="crewband" id="crewband"><span class="fitspan">THE CREW IS IN</span></div>
     <div class="crewsub mono" id="crewsub">YOUR FACE · YOUR CARD · MOST WANTED</div></div>
 </section>
@@ -153,7 +158,7 @@ def build():
 <section class="scene" id="s4">
   <div class="plate dim" id="pl-take" style="background-image:url({art('art-ep05-smash.jpg')});background-position:center 30%"></div><div class="scrim heavy"></div>
   <div class="blk" id="take"><div class="kick mono">THE TAKE</div>
-    <div class="pool"><b id="poolnum">0</b><span>OMR</span></div>
+    <div class="pool"><span>OMR</span><b id="poolnum">0</b></div>
     <div class="cap2">{S['voucher']} OMR VOUCHERS TO EVERY NIGHT'S CHAMPIONS</div></div>
   <div class="ring" id="ring1"></div><div class="ring" id="ring2"></div><div class="stamp" id="x2"><b>2X</b></div>
   <div class="blk" id="dbl"><div class="hl fit"><span class="fitspan">THE LAST TWO PAY DOUBLE</span></div><div class="kick mono">{DBL}</div></div>
@@ -161,8 +166,8 @@ def build():
 <section class="scene" id="s5">
   <div class="plate" id="pl-ask" style="background-image:url({art('art-ep08-crew.jpg')});background-position:center 40%"></div><div class="scrim ask"></div>
   <img class="logo" id="logo5" src="{logo}" alt="">
-  <div class="blk" id="ask"><div class="kick mono">NIGHT ONE</div>
-    <div class="hl fit huge" id="askdate"><span class="fitspan">{FIRST}</span></div>
+  <div class="blk" id="ask"><div class="kick mono">MISSION 01 · {html.escape(S["episodes"][0]["title"].upper())}</div>
+    <div class="hl fit huge gta" id="askdate"><span class="fitspan">{FIRST}</span></div>
     <div class="line">{S['time']} · {html.escape(S['venue'].upper())}</div>
     <div class="line pink">BRING A PARTNER · {S['entry']} OMR</div>
     <div class="url mono">{S['host']}</div></div>
@@ -188,14 +193,32 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0F1B2B}
 .kick{font-size:30px;color:#FFB36B;text-align:center;margin-bottom:22px}
 .blk{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center}
 .blk.top{top:230px}
-.load{position:absolute;left:80px;top:220px;width:560px}
-.load span{font-size:28px;color:#F6EAD3}
-.bar{margin-top:16px;height:8px;background:rgba(246,234,211,.2);border-radius:4px;overflow:hidden}
+#s1{background:#07070B}
+.presents{position:absolute;left:0;right:0;top:900px;text-align:center;font-size:30px;color:#F6EAD3}
+.panel{position:absolute;left:0;right:0;height:420px;background-size:cover;filter:saturate(1.35) contrast(1.08)}
+#pn0{top:175px;clip-path:polygon(0 0,100% 0,100% 82%,0 100%)}
+#pn1{top:525px;clip-path:polygon(0 18%,100% 0,100% 100%,0 82%)}
+#pn2{top:875px;clip-path:polygon(0 0,100% 18%,100% 100%,0 100%)}
+.gta{color:#FFC24A;-webkit-text-stroke:12px #07070B;paint-order:stroke fill;text-shadow:0 10px 0 #07070B}
+.hl{paint-order:stroke fill}
+.mission{position:absolute;left:0;right:0;top:1345px;display:flex;flex-direction:column;align-items:center}
+.mission .hl{font-size:150px}
+.loading{position:absolute;right:48px;top:1590px;display:flex;align-items:center;gap:22px;padding:14px}
+.loading span{font-size:24px;color:#F6EAD3}
+.spin{width:46px;height:46px;border-radius:50%;border:6px solid rgba(246,234,211,.2);border-top-color:#FF2D78;border-right-color:#FF7A3D}
+.hud{position:absolute;right:56px;top:180px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:4}
+.hud .mono{font-size:22px;color:#F6EAD3;background:rgba(7,7,11,.7);padding:6px 12px;border-radius:6px}
+.stars{display:flex;gap:8px}
+.stars svg{width:52px;height:52px}
+.stars .on{opacity:0}
+.shot{position:absolute;left:0;right:0;top:640px;height:608px;overflow:hidden;box-shadow:0 0 0 4px #FF2D78,0 30px 80px rgba(0,0,0,.6)}
+.shot .tag{position:absolute;left:24px;top:22px;font-size:24px;color:#F6EAD3;background:rgba(15,27,43,.75);padding:8px 16px;border-radius:8px}
+.bar{position:absolute;left:0;right:0;bottom:0;height:10px;background:rgba(15,27,43,.6)}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#FF2D78,#FF7A3D)}
 .logo{position:absolute;left:50%;width:760px;margin-left:-380px}
-#logo1{top:400px;width:700px;margin-left:-350px}
-#s1a{top:1000px}
-#s1a .hl{font-size:180px}#s1h2{margin-top:30px}
+#logo1{top:430px;width:820px;margin-left:-410px;filter:drop-shadow(0 14px 0 rgba(7,7,11,.85))}
+
+
 .ep{position:absolute;inset:0;opacity:0}
 .eptag{position:absolute;left:0;right:0;top:1270px;display:flex;justify-content:center;align-items:center;gap:22px}
 .eptag span{font-size:30px;color:#F6EAD3;background:rgba(15,27,43,.7);padding:10px 20px;border-radius:10px}
@@ -204,7 +227,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0F1B2B}
 .ep::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,27,43,.5),rgba(15,27,43,0) 25%,rgba(15,27,43,0) 55%,rgba(15,27,43,.92) 80%);z-index:0}
 .ep .plate{z-index:0}.ep .eptag,.ep .eptitle{z-index:1}
 .crew{position:absolute;inset:0;opacity:0;background:#0F1B2B}
-.wall{position:absolute;left:30px;top:240px;width:1020px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.wall{position:absolute;left:30px;top:300px;width:1020px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .face{aspect-ratio:4/5;border-radius:16px;background-size:cover;background-position:center 0%;border:3px solid rgba(255,45,120,.5)}
 .crewscrim{position:absolute;left:0;right:0;top:760px;height:420px;background:linear-gradient(180deg,rgba(15,27,43,0),rgba(15,27,43,.9) 35%,rgba(15,27,43,.9) 65%,rgba(15,27,43,0))}
 .crewband{position:absolute;left:40px;right:40px;top:880px;transform:rotate(-3deg);border-radius:18px;background:linear-gradient(90deg,#FF2D78,#FF7A3D);
@@ -225,15 +248,15 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0F1B2B}
 .rank b{flex:1;font:900 72px 'Archivo';font-variation-settings:'wdth' 72,'wght' 900;line-height:1}
 .rank span{font:700 28px 'JetBrains Mono',monospace}
 #take{top:420px}
-.pool{display:flex;align-items:baseline;gap:20px;font-family:'Archivo';font-variation-settings:'wdth' 72,'wght' 900;color:#F6EAD3}
-.pool b{font-size:380px;line-height:.9}.pool span{font-size:110px;color:#FFB36B}
+.pool{display:flex;align-items:baseline;gap:20px;font-family:'Archivo';font-variation-settings:'wdth' 72,'wght' 900;color:#7CE38B;-webkit-text-stroke:10px #07070B;paint-order:stroke fill;text-shadow:0 10px 0 #07070B}
+.pool b{font-size:360px;line-height:.9}.pool span{font-size:110px;color:#7CE38B}
 .cap2{margin-top:26px;font:800 38px 'Archivo';font-variation-settings:'wdth' 85,'wght' 800;color:#F6EAD3;text-align:center}
 .stamp{position:absolute;left:50%;top:1040px;width:300px;height:300px;margin-left:-150px;border-radius:50%;background:#FFC24A;display:grid;place-items:center;
   box-shadow:0 0 0 10px rgba(255,194,74,.25)}
 .stamp b{font:900 170px 'Archivo';font-variation-settings:'wdth' 72,'wght' 900;color:#0F1B2B}
 .ring{position:absolute;left:50%;top:1190px;width:300px;height:300px;border-radius:50%;border:8px solid #FFC24A;transform:translate(-50%,-50%);opacity:0}
 #dbl{top:1400px}#dbl .hl{font-size:120px}#dbl .kick{margin:22px 0 0}
-#logo5{top:200px;width:640px;margin-left:-320px}
+#logo5{top:190px;width:700px;margin-left:-350px}
 #ask{top:760px}
 .line{font:900 70px 'Archivo';font-variation-settings:'wdth' 72,'wght' 900;color:#F6EAD3;margin-top:18px;white-space:nowrap}
 .line.pink{color:#FF2D78}
@@ -258,18 +281,25 @@ function build() {
   gsap.registerPlugin(SplitText, CustomEase);
   CustomEase.create('settle', 'M0,0 C0.16,1 0.3,1 1,1');
   const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
-  const reveal = (sel, at, st = 0.07) => {
+  const reveal = (sel, at, st = 0.07, dir = 1) => {
     const s = SplitText.create(sel, { type: 'words', mask: 'words' });
-    tl.from(s.words, { yPercent: 110, duration: .7, stagger: st }, at);
+    tl.from(s.words, { yPercent: 110, opacity: dir < 0 ? 0 : 1, duration: .7, stagger: st }, at);
   };
-  // ── 1 · NOW LOADING MUSCAT ─────────────────────────────────────────────
-  kb(tl, '#pl-load', 1.18, 1.02, 0, 3);
-  tl.from('.load', { opacity: 0, y: 10, duration: .4 }, 0.1);
-  tl.to('#barfill', { width: '100%%', duration: 2.1, ease: 'power1.inOut' }, 0.2);
-  tl.fromTo('#logo1', { scale: 1.6, opacity: 0, filter: 'blur(18px)' }, { scale: 1, opacity: 1, filter: 'blur(0px)', duration: .7, ease: 'back.out(1.4)' }, 0.9);
-  tl.from('#s1a .kick', { opacity: 0, y: 10, duration: .4 }, 1.4);
-  reveal('#s1h .fitspan', 1.5); reveal('#s1h2 .fitspan', 1.9);
-  tl.to('#s1 .load, #logo1, #s1a', { y: -60, opacity: 0, duration: .14, ease: 'power2.in' }, 2.86);
+  // ── 1 · A GAME LOADING SCREEN ─────────────────────────────────────────
+  tl.from('#presents', { opacity: 0, letterSpacing: '0.6em', duration: .5, ease: 'power2.out' }, 0.02);
+  tl.to('#presents', { opacity: 0, duration: .12, ease: 'power2.in' }, 0.38);
+  // three different shots of the one photo: by the car, the standing pair, the crouching row
+  const PX = [16, 72, 62], PY = ['38%%', '30%%', '84%%'], Z = [2.1, 2.1, 1.6], FROM = [-1100, 1100, -1100];
+  [0, 1, 2].forEach(i => {
+    tl.from('#pn' + i, { x: FROM[i], duration: .45, ease: 'expo.out' }, 0.4 + i * .14);
+    kb(tl, '#pn' + i, Z[i], Z[i] + .14, 0.4, 2.6, PX[i], PX[i] + (i === 1 ? -3 : 3), PY[i]);
+  });
+  tl.fromTo('#logo1', { scale: 2.2, opacity: 0, rotation: -10 }, { scale: 1, opacity: 1, rotation: -4, duration: .45, ease: 'back.out(1.6)' }, 1.0);
+  tl.from('#s1a .kick', { opacity: 0, y: 10, duration: .3 }, 1.35);
+  tl.from('#s1h .fitspan', { scale: .3, opacity: 0, duration: .4, ease: 'back.out(1.8)' }, 1.45);
+  tl.from('#loading', { opacity: 0, x: 30, duration: .3 }, 0.6);
+  tl.to('#spin', { rotation: 360 * 4, duration: 2.4, ease: 'none' }, 0.6);
+  tl.to('#s1 .panel, #logo1, #s1a, #loading', { y: -60, opacity: 0, duration: .14, ease: 'power2.in' }, 2.86);
   // ── 2 · NINE NIGHTS, then THE CREW ─────────────────────────────────────
   $$('.ep').forEach((ep, k) => {
     const t0 = MONT[k];
@@ -285,6 +315,9 @@ function build() {
     stagger: { each: .045, from: 'random' } }, 7.5);
   tl.fromTo('#crewband', { clipPath: 'inset(0 100%% 0 0)' }, { clipPath: 'inset(0 0%% 0 0)', duration: .5 }, 8.2);
   tl.from('#crewsub', { opacity: 0, y: 10, duration: .4 }, 8.6);
+  tl.from('#hud', { opacity: 0, y: -10, duration: .3 }, 7.6);
+  tl.to('#hud .on', { opacity: 1, duration: .08, stagger: .16 }, 7.8);
+  tl.fromTo('#hud .stars', { scale: 1 }, { scale: 1.0, duration: .01 }, 8.7);
   tl.to('#crew .wall', { y: -30, duration: 2.5, ease: 'none' }, 7.5);
   tl.to('#crew', { opacity: 0, duration: .14, ease: 'power2.in' }, 9.86);
   // ── 3 · THE LOOT, then THE RANKS ───────────────────────────────────────
