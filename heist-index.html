@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "3d5b94d166a4";
+  var V = "f3de90bada92";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -26014,6 +26014,7 @@ function mhSignupText(S, o) {
   L.push(`🏆 Win the night: ${S.voucher} OMR voucher for each winner`);
   if (isFinal) L.push(`💰 Season prizes decided tonight: ${S.seasonPrizes.join(" / ")} OMR`);
   L.push(`🃏 Make the knockout, get a card`);
+  L.push(`🔗 https://${S.host || "heist.urbanpadel.om"}`);
   const top = (o.table || []).slice(0, 3);
   if (top.length) L.push("🚨 " + top.map((e, i) => `${e.name.split(" ")[0]} ${e.pts}${i ? ` (−${top[0].pts - e.pts})` : ""}`).join(" · "));
   if (taken >= cap) L.push(`🚫 *FULL* · waitlist below`);else if (taken && cap - taken <= 3) L.push(`🔴 *LAST ${cap - taken} SPOT${cap - taken !== 1 ? "S" : ""}*`);else if (taken) L.push(`🟩 ${taken} of ${cap} teams in`);

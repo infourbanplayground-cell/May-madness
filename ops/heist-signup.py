@@ -29,6 +29,7 @@ def main():
     assert f"{cfg['entry']} OMR per player" in out and f"{cfg['voucher']} OMR voucher" in out
     assert ("DOUBLE POINTS" in out) == (date in cfg["doubleNights"])
     assert cfg["episodes"][n - 1]["title"].upper() in out
+    assert f"https://{cfg['host']}" in out, "the link is missing"
     path = os.path.join(HERE, "brand", "heist", "posts", f"signup-night-{n}.txt")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, "w").write(out + "\n")

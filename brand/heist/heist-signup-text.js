@@ -36,6 +36,10 @@ function mhSignupText(S, o) {
   L.push(`🏆 Win the night: ${S.voucher} OMR voucher for each winner`);
   if (isFinal) L.push(`💰 Season prizes decided tonight: ${S.seasonPrizes.join(" / ")} OMR`);
   L.push(`🃏 Make the knockout, get a card`);
+  // The link, in full (https://, so WhatsApp makes it tappable and unfurls the
+  // og-card), ABOVE the list where the preview renders — owner, 1 Dec: "the
+  // link is missing".
+  L.push(`🔗 https://${S.host || "heist.urbanpadel.om"}`);
 
   const top = (o.table || []).slice(0, 3);
   if (top.length) L.push("🚨 " + top.map((e, i) => `${e.name.split(" ")[0]} ${e.pts}${i ? ` (−${top[0].pts - e.pts})` : ""}`).join(" · "));

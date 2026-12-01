@@ -40,7 +40,7 @@ const slots = Array(16).fill('');
 const one = await run({ date: S.nights[0], signupSlots: slots, signupWaitlist: ['', '', ''] }, []);
 say(!errs.length, `page errors: ${errs.join(' | ') || 'none'}`);
 for (const want of ['NEW MISSION: THE BRIEFING', 'EP.01 of 09', '5:30 PM', 'Wed 2 Dec', 'Entry: 7 OMR per player',
-  '14 OMR voucher for each winner', 'get a card', '9 of 16 teams in', '1- Hamed & Qusai'])
+  '14 OMR voucher for each winner', 'get a card', '🔗 https://heist.urbanpadel.om', '9 of 16 teams in', '1- Hamed & Qusai'])
   say(one.includes(want), `night one says "${want}"`);
 say(!/Urban Playground|National|One flag|🎭|🩷|Al Hail/.test(one), 'no National copy, masks, hearts or location');
 say(!/ \n/.test(one), 'no trailing spaces');
