@@ -395,7 +395,24 @@ function MhCrew({ D, go }) {
 // ── 06 CREW CARD ─────────────────────────────────────────────────────────
 function MhCardScreen({ D, go, id }) {
   const X = mhDerive(D);
-  const p = X.byId[id] || X.players[0];
+  // The table is only the all-time top 60 before night one, so a card link
+  // for anybody else fell through to players[0] and opened the #1 card. The
+  // full roster holds everybody: unranked, entry tier, their own picture.
+  const fromRoster = id && !X.byId[id] && (D.roster || []).find(r => r.id === id);
+  const p = X.byId[id] || (fromRoster && Object.assign({}, fromRoster, { rank: null,
+    rep: mhRepAt(fromRoster.points || 0, Math.max(1, X.nightsPlayed)) })) || (id ? null : X.players[0]);
+  // a link to nobody (mistyped, or a merged-away id) says so, rather than
+  // quietly showing somebody else's card
+  if (!p) return (
+    <MhPage D={D} tab="crew" onTab={go} nav={false} pad="92px 20px 0">
+      <div className="mh-col">
+        <div className="mh-split"><MhLabel>Crew card</MhLabel>
+          <button type="button" className="mh-close mn-serif" onClick={() => go("back")}>close ✕</button></div>
+        <MhGlass><MhSerif size={15}>That player is not on the crew list. Find them on the Crew page.</MhSerif></MhGlass>
+        <MhButton live onClick={() => go("crew")}>Open the crew</MhButton>
+      </div>
+    </MhPage>
+  );
   const own = X.me && p.id === X.me.id;
   // the app works you-v-them out for whichever card is open; the preview carries one fixed pair
   const v = D.vsFor ? D.vsFor(p.id) : D.vsCard && D.vsCard.playerId === p.id ? D.vsCard : null;

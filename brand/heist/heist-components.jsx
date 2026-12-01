@@ -30,7 +30,10 @@ function mhNextRep(rep) {
   const k = MH_REPS.indexOf(rep);
   return k > 0 ? MH_REPS[k - 1] : null;
 }
-const mhTierFor = rank => (MH.tiers || []).find(t => rank <= t.maxRank) || (MH.tiers || [])[0];
+// No rank (a roster player outside the table) is the ENTRY tier, never the
+// first one: `undefined <= maxRank` is false for every tier, and falling
+// through to tiers[0] dressed such a card as LEGEND.
+const mhTierFor = rank => { const T = MH.tiers || []; return rank == null ? T[T.length - 1] : T.find(t => rank <= t.maxRank) || T[0]; };
 const mhInitials = name => (name || "?").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
 
 // ── the art treatment: one component, so every picture is graded alike ────
@@ -303,7 +306,7 @@ function MhCrewCard({ player, rank, points, rep, size = "M", stats, foil = true,
           {shine && <div className="mn-foil" aria-hidden="true" />}
           <div className="mn-card-fade" aria-hidden="true" />
           <div className="mn-tiertag" style={{ fontSize: d.tag }}>{tier.label}</div>
-          <div className="mn-rank" style={{ fontSize: d.rank }}>#{rank}</div>
+          {rank != null && <div className="mn-rank" style={{ fontSize: d.rank }}>#{rank}</div>}
         </div>
         <div style={{ padding: d.pad }}>
           <div className="mn-name" style={{ fontSize: d.name }}>{player.name}</div>

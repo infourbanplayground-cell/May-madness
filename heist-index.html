@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "8df78e7ed907";
+  var V = "644be14da404";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -12202,7 +12202,10 @@ function mhNextRep(rep) {
   const k = MH_REPS.indexOf(rep);
   return k > 0 ? MH_REPS[k - 1] : null;
 }
-const mhTierFor = rank => (MH.tiers || []).find(t => rank <= t.maxRank) || (MH.tiers || [])[0];
+const mhTierFor = rank => {
+  const T = MH.tiers || [];
+  return rank == null ? T[T.length - 1] : T.find(t => rank <= t.maxRank) || T[0];
+};
 const mhInitials = name => (name || "?").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
 function mhSrcSet(src) {
   const m = /^(.*assets\/art\/[^/]+)\.jpg$/.exec(src || "");
@@ -12716,7 +12719,7 @@ function MhCrewCard({
     style: {
       fontSize: d.tag
     }
-  }, tier.label), React.createElement("div", {
+  }, tier.label), rank != null && React.createElement("div", {
     className: "mn-rank",
     style: {
       fontSize: d.rank
@@ -13506,7 +13509,31 @@ function MhCardScreen({
   id
 }) {
   const X = mhDerive(D);
-  const p = X.byId[id] || X.players[0];
+  const fromRoster = id && !X.byId[id] && (D.roster || []).find(r => r.id === id);
+  const p = X.byId[id] || fromRoster && Object.assign({}, fromRoster, {
+    rank: null,
+    rep: mhRepAt(fromRoster.points || 0, Math.max(1, X.nightsPlayed))
+  }) || (id ? null : X.players[0]);
+  if (!p) return React.createElement(MhPage, {
+    D: D,
+    tab: "crew",
+    onTab: go,
+    nav: false,
+    pad: "92px 20px 0"
+  }, React.createElement("div", {
+    className: "mh-col"
+  }, React.createElement("div", {
+    className: "mh-split"
+  }, React.createElement(MhLabel, null, "Crew card"), React.createElement("button", {
+    type: "button",
+    className: "mh-close mn-serif",
+    onClick: () => go("back")
+  }, "close \u2715")), React.createElement(MhGlass, null, React.createElement(MhSerif, {
+    size: 15
+  }, "That player is not on the crew list. Find them on the Crew page.")), React.createElement(MhButton, {
+    live: true,
+    onClick: () => go("crew")
+  }, "Open the crew")));
   const own = X.me && p.id === X.me.id;
   const v = D.vsFor ? D.vsFor(p.id) : D.vsCard && D.vsCard.playerId === p.id ? D.vsCard : null;
   return React.createElement(MhPage, {

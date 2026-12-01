@@ -1390,8 +1390,12 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   — a Heist portrait, then a volume photo, still win. URL hash-stamped by the
   build (`window.MH_NOFACE`); `deploy-heist.sh` ships it. The wall's crew
   panel counts only `/players/` portraits, so it never fills with masks.
-  - Known, not fixed: `#card/<id>` for a player outside the pre-season table
-    (the all-time top 60) opens the #1 card instead of theirs.
+  - **`#card/<id>` reads the WHOLE roster** (fixed 1 Dec): it looked only in
+    the table, which before night one is the all-time top 60, so anybody else
+    opened the #1 card. A roster player is shown unranked (no "#") at the
+    ENTRY tier — `mhTierFor` used to fall through to tiers[0] for a missing
+    rank, i.e. LEGEND — and an id nobody has says "not on the crew list"
+    instead of showing somebody else.
 - **Card photos show a Heist portrait's TOP edge** (`pos: center 0%`): at 20%
   the face rose into the corners and the tier tag and rank sat on foreheads.
   A short dark wash under the tags keeps them readable. `PORTRAITS=<dir>` on

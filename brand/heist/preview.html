@@ -1553,7 +1553,10 @@ function mhNextRep(rep) {
   const k = MH_REPS.indexOf(rep);
   return k > 0 ? MH_REPS[k - 1] : null;
 }
-const mhTierFor = rank => (MH.tiers || []).find(t => rank <= t.maxRank) || (MH.tiers || [])[0];
+// No rank (a roster player outside the table) is the ENTRY tier, never the
+// first one: `undefined <= maxRank` is false for every tier, and falling
+// through to tiers[0] dressed such a card as LEGEND.
+const mhTierFor = rank => { const T = MH.tiers || []; return rank == null ? T[T.length - 1] : T.find(t => rank <= t.maxRank) || T[0]; };
 const mhInitials = name => (name || "?").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
 
 // ── the art treatment: one component, so every picture is graded alike ────
@@ -1826,7 +1829,7 @@ function MhCrewCard({ player, rank, points, rep, size = "M", stats, foil = true,
           {shine && <div className="mn-foil" aria-hidden="true" />}
           <div className="mn-card-fade" aria-hidden="true" />
           <div className="mn-tiertag" style={{ fontSize: d.tag }}>{tier.label}</div>
-          <div className="mn-rank" style={{ fontSize: d.rank }}>#{rank}</div>
+          {rank != null && <div className="mn-rank" style={{ fontSize: d.rank }}>#{rank}</div>}
         </div>
         <div style={{ padding: d.pad }}>
           <div className="mn-name" style={{ fontSize: d.name }}>{player.name}</div>
@@ -2281,7 +2284,24 @@ function MhCrew({ D, go }) {
 // ── 06 CREW CARD ─────────────────────────────────────────────────────────
 function MhCardScreen({ D, go, id }) {
   const X = mhDerive(D);
-  const p = X.byId[id] || X.players[0];
+  // The table is only the all-time top 60 before night one, so a card link
+  // for anybody else fell through to players[0] and opened the #1 card. The
+  // full roster holds everybody: unranked, entry tier, their own picture.
+  const fromRoster = id && !X.byId[id] && (D.roster || []).find(r => r.id === id);
+  const p = X.byId[id] || (fromRoster && Object.assign({}, fromRoster, { rank: null,
+    rep: mhRepAt(fromRoster.points || 0, Math.max(1, X.nightsPlayed)) })) || (id ? null : X.players[0]);
+  // a link to nobody (mistyped, or a merged-away id) says so, rather than
+  // quietly showing somebody else's card
+  if (!p) return (
+    <MhPage D={D} tab="crew" onTab={go} nav={false} pad="92px 20px 0">
+      <div className="mh-col">
+        <div className="mh-split"><MhLabel>Crew card</MhLabel>
+          <button type="button" className="mh-close mn-serif" onClick={() => go("back")}>close ✕</button></div>
+        <MhGlass><MhSerif size={15}>That player is not on the crew list. Find them on the Crew page.</MhSerif></MhGlass>
+        <MhButton live onClick={() => go("crew")}>Open the crew</MhButton>
+      </div>
+    </MhPage>
+  );
   const own = X.me && p.id === X.me.id;
   // the app works you-v-them out for whichever card is open; the preview carries one fixed pair
   const v = D.vsFor ? D.vsFor(p.id) : D.vsCard && D.vsCard.playerId === p.id ? D.vsCard : null;
