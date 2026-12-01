@@ -419,7 +419,9 @@ function generateReminderText(session, state, leaderboard) {
     lock = (f'<div class="mn-lockup"><span class="mn-logo">'
             f'<img src="assets/heist-logo.webp?v={logo_v}" alt="Urban Playground {S["nameLine1"]} {S["nameLine2"]}" width="260" height="155" style="width:260px;height:auto"></span>'
             f'<div class="mn-meta">{S["volumeLabel"]} · Muscat · {S["monthShort"]} {S["year"]}</div></div>')
-    boot_logo = f'<script>window.MH_LOGO="assets/heist-logo";window.MH_LOGO_V="{logo_v}";</script>'
+    noface_v = _hl.sha256(open(os.path.join(HERE, "brand/heist/heist-noface.jpg"), "rb").read()).hexdigest()[:10]
+    boot_logo = (f'<script>window.MH_LOGO="assets/heist-logo";window.MH_LOGO_V="{logo_v}";'
+                 f'window.MH_NOFACE="assets/heist-noface.jpg?v={noface_v}";</script>')
     boot = f"""  <div id="splash" class="mh-boot" role="status" aria-label="Now loading Muscat">
     <div class="mhb-art"><img id="mhb-img" alt="" fetchpriority="high"></div>
     <div class="mhb-shade"></div>

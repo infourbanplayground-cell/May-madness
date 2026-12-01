@@ -1383,6 +1383,15 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   the page it inherited the entrance animation, whose transform made it
   see-through and fixed to the column. `check-heist-app.mjs` mocks the
   SaveMyPlay feed and drives the button, the grid, the player and the strip.
+- **NO PICTURE = THE "?" CARD** (owner, 1 Dec 2026: "for players playing in
+  the session without a picture, placeholder until we upload"):
+  `brand/heist/heist-noface.jpg`, the owner's masked crew member with a "?"
+  banner, shown by `mhNoFace()` in the adapter ONLY when there is nothing else
+  — a Heist portrait, then a volume photo, still win. URL hash-stamped by the
+  build (`window.MH_NOFACE`); `deploy-heist.sh` ships it. The wall's crew
+  panel counts only `/players/` portraits, so it never fills with masks.
+  - Known, not fixed: `#card/<id>` for a player outside the pre-season table
+    (the all-time top 60) opens the #1 card instead of theirs.
 - **Card photos show a Heist portrait's TOP edge** (`pos: center 0%`): at 20%
   the face rose into the corners and the tier tag and rank sat on foreheads.
   A short dark wash under the tags keeps them readable. `PORTRAITS=<dir>` on

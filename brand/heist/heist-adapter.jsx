@@ -16,6 +16,13 @@
 const MH_HOST_PHOTOS = "/api/roster";              // Heist portraits, by id
 const MH_HOST_LOOT = "/api/loot";                  // the owner's champion art, by "<night>/<id>"
 const mhFirstOf = n => (n || "").split(/\s+/)[0];
+// THE "?" CARD (owner, 1 Dec 2026: "for players playing in the session without
+// a picture, placeholder until we upload"): the masked crew member, shown only
+// where there is NO picture at all — a Heist portrait, then a volume photo,
+// still win. Its URL carries the file's hash (window.MH_NOFACE, set by the
+// build) because Cloudflare caches assets for hours. The big screen's crew
+// panel counts only /players/ portraits, so it never fills with masks.
+const mhNoFace = () => (typeof window !== "undefined" && window.MH_NOFACE) || null;
 
 // ── the card stats (data.md, approved 22 Nov) ───────────────────────────
 // SMASH  group-stage win rate
@@ -107,10 +114,10 @@ function heistData(state, o) {
     const heist = (o.portraits || {})[r.id];
     return { id: r.id, name: p.name || "?", points: r.pts, rank: i + 1, movement: mv, nights: r.played, allTime: lifetime[r.id] || 0,
       repId: rep && rep.id, stats: mhCardStats(r.id, sessions),
-      photo: heist || p.photo || p.photoUrl || null, // A Heist portrait is made with the face in the top third, so the card shows its
+      photo: heist || p.photo || p.photoUrl || mhNoFace(), // A Heist portrait is made with the face in the top third, so the card shows its
       // TOP edge: at 20% the face rose into the corners and the tier tag and rank
       // sat on foreheads (owner, 24 Nov: "the badge covers the photos").
-      pos: heist ? "center 0%" : "center 25%" };
+      pos: heist || !(p.photo || p.photoUrl) ? "center 0%" : "center 25%" };
   });
 
   const ep = n => (S.episodes || [])[n - 1] || { code: "EP." + String(n).padStart(2, "0"), title: "", art: "" };
@@ -141,7 +148,7 @@ function heistData(state, o) {
   // qualifyingTeamIds (the same set the bracket seeds from), calcPlayerNights.
   // Photos: a Heist portrait wins, then the volume photo (stored as photoUrl —
   // reading .photo alone is why every pair drew as initials).
-  const photoOf = id => (o.portraits || {})[id] || (byId[id] || {}).photo || (byId[id] || {}).photoUrl || null;
+  const photoOf = id => (o.portraits || {})[id] || (byId[id] || {}).photo || (byId[id] || {}).photoUrl || mhNoFace();
   const nightOf = sv => {
     const s = sessions.find(x => x.id === sv.sid); if (!s) return {};
     const pl = id => ({ id, name: (byId[id] || {}).name || "?", first: mhFirstOf((byId[id] || {}).name), photo: photoOf(id) });
@@ -323,7 +330,7 @@ function heistData(state, o) {
   // the whole roster, for "who are you?": table order first, then everyone else by name
   const inP = new Set(P.map(p => p.id));
   const roster = [...P.filter(p => !preseason), ...players.filter(p => preseason || !inP.has(p.id))
-    .map(p => ({ id: p.id, name: p.name || "?", points: 0, nights: 0, allTime: lifetime[p.id] || 0, photo: photoOf(p.id), pos: (o.portraits || {})[p.id] ? "center 0%" : "center 25%" }))
+    .map(p => ({ id: p.id, name: p.name || "?", points: 0, nights: 0, allTime: lifetime[p.id] || 0, photo: photoOf(p.id), pos: (o.portraits || {})[p.id] || !(p.photo || p.photoUrl) ? "center 0%" : "center 25%" }))
     .sort((a, b) => a.name.localeCompare(b.name))];
 
   return {

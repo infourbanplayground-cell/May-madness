@@ -31,7 +31,7 @@ echo "==> build $BID -> $DIR"
 ssh urbanpadel "mkdir -p $DIR/assets/art $DIR/assets/fonts/brand $DIR/assets/fonts/heist"
 scp -q "$PAGE" urbanpadel:$DIR/index.html.new
 scp -q brand/heist/art/*.jpg brand/heist/art/*.webp urbanpadel:$DIR/assets/art/
-scp -q brand/heist/up-logo-tight.png brand/heist/heist-logo.png brand/heist/heist-logo.webp brand/national/history.json urbanpadel:$DIR/assets/
+scp -q brand/heist/up-logo-tight.png brand/heist/heist-logo.png brand/heist/heist-logo.webp brand/heist/heist-noface.jpg brand/national/history.json urbanpadel:$DIR/assets/
 # the link preview, the icons and the home-screen manifest live at the SITE ROOT
 # in both modes, so a link shared before launch day unfurls with its picture
 scp -q brand/heist/posts/og-card.jpg brand/heist/favicon-64.png brand/heist/apple-touch-icon.png brand/heist/icon-192.png \

@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "f3de90bada92";
+  var V = "8df78e7ed907";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2336,7 +2336,7 @@ html:not(#mh) .na-dblbanner .na-dbl-x:not([data-a]):not([data-b]):not([data-c]) 
     <div class="mhb-lock"><div class="mn-lockup"><span class="mn-logo"><img src="assets/heist-logo.webp?v=5c80b7cfcf" alt="Urban Playground MUSCAT HEIST" width="260" height="155" style="width:260px;height:auto"></span><div class="mn-meta">VOL.10 · Muscat · DEC 2026</div></div></div>
     <div class="mhb-spin"><span class="mhb-ring"></span><span>NOW LOADING MUSCAT</span></div>
   </div>
-  <script>window.MH_LOGO="assets/heist-logo";window.MH_LOGO_V="5c80b7cfcf";</script>
+  <script>window.MH_LOGO="assets/heist-logo";window.MH_LOGO_V="5c80b7cfcf";window.MH_NOFACE="assets/heist-noface.jpg?v=12924ab72f";</script>
   <script>(function(){var P=["art-load-club", "art-load-squad", "art-load-grid", "art-extra-collage"];var n=P[Math.floor(Date.now()/864e5)%P.length];
     var i=document.getElementById("mhb-img");i.onerror=function(){i.onerror=null;i.src="assets/art/"+n+".jpg";};
     i.src="assets/art/"+n+"-"+(Math.max(innerWidth,innerHeight)*(devicePixelRatio||1)>2400?1600:1200)+".webp";})();</script>
@@ -19203,6 +19203,7 @@ function MhkScore({
 const MH_HOST_PHOTOS = "/api/roster";
 const MH_HOST_LOOT = "/api/loot";
 const mhFirstOf = n => (n || "").split(/\s+/)[0];
+const mhNoFace = () => typeof window !== "undefined" && window.MH_NOFACE || null;
 function mhCardStats(pid, sessions) {
   const g = {
       w: 0,
@@ -19344,8 +19345,8 @@ function heistData(state, o) {
       allTime: lifetime[r.id] || 0,
       repId: rep && rep.id,
       stats: mhCardStats(r.id, sessions),
-      photo: heist || p.photo || p.photoUrl || null,
-      pos: heist ? "center 0%" : "center 25%"
+      photo: heist || p.photo || p.photoUrl || mhNoFace(),
+      pos: heist || !(p.photo || p.photoUrl) ? "center 0%" : "center 25%"
     };
   });
   const ep = n => (S.episodes || [])[n - 1] || {
@@ -19392,7 +19393,7 @@ function heistData(state, o) {
     const i = sv.sid ? sessions.findIndex(x => x.id === sv.sid) : -1;
     return i >= 0 && after[i] ? ptsAfter(pid, i) : null;
   });
-  const photoOf = id => (o.portraits || {})[id] || (byId[id] || {}).photo || (byId[id] || {}).photoUrl || null;
+  const photoOf = id => (o.portraits || {})[id] || (byId[id] || {}).photo || (byId[id] || {}).photoUrl || mhNoFace();
   const nightOf = sv => {
     const s = sessions.find(x => x.id === sv.sid);
     if (!s) return {};
@@ -19755,7 +19756,7 @@ function heistData(state, o) {
     nights: 0,
     allTime: lifetime[p.id] || 0,
     photo: photoOf(p.id),
-    pos: (o.portraits || {})[p.id] ? "center 0%" : "center 25%"
+    pos: (o.portraits || {})[p.id] || !(p.photo || p.photoUrl) ? "center 0%" : "center 25%"
   })).sort((a, b) => a.name.localeCompare(b.name))];
   return {
     meId: o.meId || null,
