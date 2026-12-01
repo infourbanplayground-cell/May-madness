@@ -8,6 +8,15 @@
         "value": "fraunces",
         "createdAt": "2026-11-23T12:06:13.866Z",
         "reason": "Muscat Heist design handoff mandates Fraunces italic as its serif voice: brand/heist/handoff/tokens/ (rule 3: tokens only)"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "brand/landing/mockup/index.html"
+        ],
+        "createdAt": "2026-12-01T11:10:45.413Z",
+        "reason": "user asked for a terracotta feel on 1 Dec 2026; cream paper is that palette's light ground, shared with the court poster"
       }
     ]
   }

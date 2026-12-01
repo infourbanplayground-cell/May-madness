@@ -250,13 +250,15 @@ li small {{ display:block; margin-top:6px; font:500 21px/1.15 'Archivo'; opacity
 .foot {{ margin-top:26px; padding-bottom:4px; display:flex; justify-content:space-between; font:500 19px/1.3 'JetBrains Mono';
          letter-spacing:.14em; text-transform:uppercase; color:var(--mute) }}
 .foot em {{ font-style:normal; color:var(--cream) }}
+.foot .web {{ font:900 34px/1 'Archivo'; font-stretch:72%; letter-spacing:.04em; text-transform:none; color:var(--cream) }}
+.foot .web em {{ color:var(--ink) }}
 </style></head><body><div class="c"><div class="bg"></div>
 <div class="pad">
   <header><img class="mark" src="{mark}" alt="Urban Playground">
     <div><div class="kick">Urban Playground · Muscat</div><h1><span>Your game</span><span>on camera</span></h1></div></header>
   <p class="sub">Two codes. <b>No app.</b> Pick the one you need.</p>
   <div class="duo">{panels}</div>
-  <div class="foot"><span>No app needed</span><span>Powered by<span class="smp"><img src="{smp}" alt="SaveMyPlay"></span></span></div>
+  <div class="foot"><span class="web">urbanpadel<em>.om</em></span><span>Powered by<span class="smp"><img src="{smp}" alt="SaveMyPlay"></span></span></div>
 </div></div></body></html>"""
 
 

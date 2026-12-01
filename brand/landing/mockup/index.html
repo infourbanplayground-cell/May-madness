@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urban Playground</title>
+<!-- MOCKUP (1 Dec 2026, owner: "mock up better design and layout for the
+     webpage, it looks very bad"). Not deployed. Terracotta house look, the
+     same tokens as the court QR poster, so the sign and the site are one club. -->
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root {
+  --clay:#A9492B; --clay-hi:#C65F38; --clay-lo:#7E3219;
+  --cream:#F6E7D3; --paper:#FBF3E8; --ink:#2B1208; --ink-2:#4A2414;
+  --mute:#6F4F3E; --glow:#E58358; --peach:#FFC9A3; --line:rgba(43,18,8,.14);
+  --heist:#FF2D78; --heist-ground:#0E1A3A; --volt:#00F5C8;
+  --wrap:1180px;
+}
+* { box-sizing:border-box; margin:0; padding:0 }
+html { -webkit-text-size-adjust:100% }
+body { background:var(--paper); color:var(--ink); font-family:'Archivo',system-ui,sans-serif; font-size:18px; line-height:1.5 }
+a { color:inherit; text-decoration:none }
+img { display:block; max-width:100% }
+.wrap { max-width:var(--wrap); margin:0 auto; padding:0 40px }
+.disp { font-weight:900; font-stretch:72%; text-transform:uppercase; line-height:.9; letter-spacing:.005em }
+.eyebrow { font:700 13px/1 'JetBrains Mono',monospace; letter-spacing:.22em; text-transform:uppercase }
+.btn { display:inline-flex; align-items:center; gap:10px; min-height:52px; padding:0 26px; border-radius:999px;
+       font-weight:800; font-size:17px; letter-spacing:.02em; transition:transform .15s }
+.btn:active { transform:scale(.97) }
+.btn-ink { background:var(--ink); color:var(--cream) }
+.btn-cream { background:var(--cream); color:var(--ink) }
+.btn-line { box-shadow:inset 0 0 0 2px currentColor }
+
+/* ── NAV ── */
+.nav { position:absolute; inset:0 0 auto; z-index:5 }
+.nav .wrap { display:flex; align-items:center; gap:36px; height:96px }
+.nav .mark { height:64px }
+.nav ul { display:flex; gap:30px; list-style:none; margin-left:auto; color:var(--cream); font-weight:700; font-size:16px }
+.nav .btn { min-height:44px; padding:0 20px; font-size:15px }
+
+/* ── HERO ── */
+.hero { position:relative; overflow:hidden; color:var(--cream);
+  background:radial-gradient(ellipse 110% 80% at 30% 0%, var(--clay), #96401F 55%, var(--clay-lo)) }
+.hero .court { position:absolute; inset:0; background:url(assets/court.jpg) center 35%/cover; opacity:.5;
+  mix-blend-mode:soft-light; filter:grayscale(1) contrast(1.3) }
+.hero > .wrap { position:relative; display:grid; grid-template-columns:1.1fr .9fr; gap:56px; align-items:center; padding-top:150px; padding-bottom:110px }
+.hero h1 { font-size:clamp(56px,7.2vw,108px) }
+.hero h1 span { display:block; white-space:nowrap }
+.hero h1 span + span { color:var(--peach) }
+.hero p.lede { margin-top:26px; max-width:520px; font-size:21px; line-height:1.45; color:var(--cream) }
+.hero .ctas { margin-top:34px; display:flex; flex-wrap:wrap; gap:14px }
+.hero .facts { margin-top:46px; display:flex; gap:38px; flex-wrap:wrap }
+.hero .facts div { border-top:2px solid rgba(246,231,211,.35); padding-top:12px }
+.hero .facts b { display:block; font-weight:900; font-stretch:72%; font-size:34px; line-height:1; text-transform:uppercase }
+.hero .facts span { font-size:14px; color:#F2CDB4 }
+/* the running volume, as a poster leaning on the page */
+.now { position:relative; justify-self:end; width:min(440px,100%); aspect-ratio:4/5; border-radius:28px; overflow:hidden;
+  background:var(--heist-ground); transform:rotate(2.5deg); box-shadow:0 40px 80px rgba(43,18,8,.5), 0 0 0 8px var(--cream) }
+.now > img.art { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+.now::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(14,26,58,0) 35%, rgba(14,26,58,.92) 80%) }
+.now .tag { position:absolute; top:20px; left:20px; z-index:2; background:var(--heist); color:var(--heist-ground); padding:8px 14px; border-radius:999px }
+.now .logo { position:absolute; left:28px; right:28px; bottom:96px; z-index:2; width:auto; max-width:300px }
+.now .when { position:absolute; left:28px; right:28px; bottom:30px; z-index:2; color:#F6EAD3; display:flex; justify-content:space-between; align-items:center; font-weight:800 }
+.now .when i { font-style:normal; color:var(--heist) }
+
+/* ── SECTIONS ── */
+section.band { padding:110px 0 }
+.head { display:flex; justify-content:space-between; align-items:end; gap:30px; margin-bottom:44px }
+.head h2 { font-size:clamp(44px,5.5vw,76px) }
+.head p { max-width:420px; color:var(--mute); font-size:18px }
+.head .eyebrow { color:var(--clay); margin-bottom:14px }
+
+/* what's on: two events, each in its OWN colours, only inside its card */
+.events { display:grid; grid-template-columns:1.25fr 1fr; gap:24px }
+.ev { position:relative; border-radius:30px; overflow:hidden; min-height:560px; display:flex; flex-direction:column; justify-content:flex-end; padding:36px; color:#fff }
+.ev .bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+.ev.heist { background:var(--heist-ground) }
+.ev.heist::before { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(180deg, rgba(14,26,58,.1) 20%, rgba(14,26,58,.95) 72%) }
+.ev.up { background:#06121A; }
+.ev.up::before { content:""; position:absolute; inset:0; z-index:1;
+  background:radial-gradient(ellipse 80% 60% at 70% 20%, rgba(0,245,200,.24), transparent 60%),
+             radial-gradient(ellipse 60% 40% at 10% 100%, rgba(0,245,200,.10), transparent 70%) }
+.ev > *:not(.bg) { position:relative; z-index:2 }
+.ev .k { display:flex; gap:10px; align-items:center; margin-bottom:auto }
+.pill { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; font:700 12px/1 'JetBrains Mono'; letter-spacing:.18em; text-transform:uppercase }
+.ev.heist .pill { background:var(--heist); color:var(--heist-ground) }
+.ev.up .pill { background:var(--volt); color:#04110D }
+.pill.ghost { background:rgba(255,255,255,.12) !important; color:#fff !important }
+.ladder { list-style:none; margin:28px 0 30px; display:flex; flex-direction:column; gap:10px }
+.ladder li { display:grid; grid-template-columns:86px 1fr 62px; align-items:center; gap:14px; font:700 12px/1 'JetBrains Mono'; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.75) }
+.ladder i { display:block; height:14px; width:var(--w); border-radius:999px; background:linear-gradient(90deg, rgba(0,245,200,.35), var(--volt)) }
+.ladder b { font-weight:700; color:var(--volt); text-align:right }
+.ev .evlogo { max-width:360px; width:70%; margin-bottom:18px }
+.ev.up .evlogo { max-width:340px; margin-bottom:8px }
+.ev h3 { font-size:44px }
+.ev .tag { margin-top:8px; font-size:19px; color:rgba(255,255,255,.8) }
+.ev dl { margin-top:24px; display:grid; grid-template-columns:repeat(3,auto); gap:16px 28px; justify-content:start }
+.ev dt { font:700 11px/1 'JetBrains Mono'; letter-spacing:.18em; text-transform:uppercase; color:rgba(255,255,255,.6) }
+.ev dd { margin-top:6px; font-weight:900; font-stretch:72%; font-size:28px; line-height:1; text-transform:uppercase }
+.ev .btn { margin-top:28px; align-self:flex-start }
+.ev.heist .btn { background:var(--heist); color:var(--heist-ground) }
+.ev.up .btn { background:var(--volt); color:#04110D }
+
+/* on camera */
+.cam { background:var(--ink); color:var(--cream) }
+.cam .head p { color:#C9A893 }
+.cam .head .eyebrow { color:var(--glow) }
+.ways { display:grid; grid-template-columns:1fr 1fr; gap:24px }
+.way { border-radius:26px; padding:30px; display:grid; grid-template-columns:auto 1fr; gap:22px; align-items:center }
+.way.rec { background:var(--ink-2) }
+.way.rep { background:var(--cream); color:var(--ink) }
+.way .ico { width:84px; height:84px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--ink) }
+.way.rec .ico { background:#1A0A04 }
+.way .ico .dot { width:34px; height:34px; border-radius:50%; background:#E8262C; box-shadow:0 0 0 8px rgba(232,38,44,.25) }
+.way .ico .tri { width:0; height:0; margin-left:8px; border-left:30px solid var(--clay-hi); border-top:18px solid transparent; border-bottom:18px solid transparent }
+.way h3 { font-size:44px }
+.way p { margin-top:8px; font-size:17px; opacity:.85 }
+.way .btn { margin-top:16px; min-height:46px; font-size:15px }
+.way.rec .btn { background:var(--cream); color:var(--ink) }
+.way.rep .btn { background:var(--ink); color:var(--cream) }
+.smp { display:inline-flex; vertical-align:middle; background:#fff; border-radius:8px; padding:3px 7px; margin:0 4px; border:1.5px solid var(--ink) }
+.smp img { height:20px }
+.strip { margin-top:44px; display:grid; grid-template-columns:repeat(6,1fr); gap:12px }
+.clip { position:relative; border-radius:16px; overflow:hidden; aspect-ratio:9/12 }
+.clip img { width:100%; height:100%; object-fit:cover; filter:saturate(1.1) }
+.clip::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 55%,rgba(26,10,4,.85)) }
+.clip span { position:absolute; left:12px; bottom:10px; z-index:2; font:700 12px/1 'JetBrains Mono'; letter-spacing:.12em; text-transform:uppercase }
+.clip i { position:absolute; left:50%; top:45%; z-index:2; transform:translate(-50%,-50%); width:48px; height:48px; border-radius:50%; background:rgba(246,231,211,.92) }
+.clip i::after { content:""; position:absolute; left:19px; top:14px; border-left:16px solid var(--ink); border-top:10px solid transparent; border-bottom:10px solid transparent }
+.cam .more { margin-top:22px; display:flex; justify-content:space-between; color:#C9A893; font-size:15px }
+
+/* champions */
+.champs { display:grid; grid-template-columns:repeat(3,1fr); gap:18px }
+.ch { background:#fff; border-radius:24px; padding:26px 26px 22px; border:1px solid var(--line); display:flex; flex-direction:column; gap:4px; position:relative; overflow:hidden }
+.ch .v::before { content:""; display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--c); margin-right:10px; vertical-align:0; border:1px solid rgba(43,18,8,.25) }
+.ch .v { font:700 12px/1 'JetBrains Mono'; letter-spacing:.18em; color:var(--mute) }
+.ch h3 { margin-top:6px; font-size:32px }
+.ch .who { margin-top:14px; display:flex; align-items:center; gap:10px; font-weight:800; font-size:19px }
+.ch .who small { display:block; font:700 11px/1 'JetBrains Mono'; letter-spacing:.18em; color:var(--mute); text-transform:uppercase; margin-bottom:4px }
+.ch .cup { flex:none; width:40px; height:40px; border-radius:50%; background:var(--cream); display:flex; align-items:center; justify-content:center; font-size:20px }
+.ch a { margin-top:14px; font-weight:800; font-size:15px; color:var(--clay) }
+
+/* the club */
+.club { background:var(--clay); color:var(--cream) }
+.club .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px }
+.tile { background:rgba(43,18,8,.22); border-radius:24px; padding:28px; min-height:210px; display:flex; flex-direction:column }
+.tile h3 { font-size:38px }
+.tile p { margin-top:8px; color:var(--cream); font-size:16px }
+.tile .soon { margin-top:auto; align-self:flex-start; background:var(--cream); color:var(--ink) }
+.tile.wa { background:var(--cream); color:var(--ink) }
+.tile.wa p { color:var(--mute) }
+.tile.wa .btn { margin-top:auto; align-self:flex-start; background:#25D366; color:#062A14 }
+
+footer { background:var(--ink); color:var(--cream); padding:70px 0 50px }
+footer .wrap { display:flex; justify-content:space-between; align-items:end; gap:30px; flex-wrap:wrap }
+footer .big { font-weight:900; font-stretch:72%; font-size:clamp(56px,9vw,120px); line-height:.85 }
+footer .big em { font-style:normal; color:var(--glow) }
+footer ul { list-style:none; text-align:right; color:#C9A893; font-size:16px; line-height:1.9 }
+
+/* ── PHONE ── */
+@media (max-width:760px) {
+  body { font-size:16px }
+  .wrap { padding:0 20px }
+  .nav .wrap { height:76px }
+  .nav .mark { height:50px }
+  .nav ul { display:none }
+  .nav .btn { margin-left:auto }
+  .hero > .wrap { grid-template-columns:1fr; gap:40px; padding-top:108px; padding-bottom:70px }
+  .hero h1 { font-size:clamp(42px,14.6vw,58px) }
+  .hero p.lede { font-size:18px }
+  .hero .facts { gap:22px }
+  .hero .facts b { font-size:28px }
+  .now { justify-self:center; width:86%; transform:rotate(2deg) }
+  .now .logo { max-width:74%; bottom:80px }
+  .hero .facts { gap:18px 26px }
+  .champs { grid-template-columns:1fr 1fr; gap:10px }
+  .ch { padding:18px 16px 16px; border-radius:18px }
+  .ch h3 { font-size:22px }
+  .ch .who { font-size:15px; gap:8px; margin-top:10px }
+  .ch .cup { width:30px; height:30px; font-size:15px }
+  .ch .v { font-size:11px; letter-spacing:.1em }
+  .ladder { margin-bottom:22px }
+  section.band { padding:70px 0 }
+  .head { display:block; margin-bottom:28px }
+  .head p { margin-top:12px }
+  .events, .ways, .champs, .club .grid { grid-template-columns:1fr }
+  .ev { min-height:500px; padding:26px }
+  .ev h3 { font-size:36px }
+  .ev dl { grid-template-columns:repeat(2,auto) }
+  .way { grid-template-columns:1fr; padding:24px }
+  .way .ico { width:64px; height:64px }
+  .strip { display:flex; overflow-x:auto; margin-right:-20px; padding-right:20px }
+  .clip { flex:none; width:150px }
+  .champs { gap:12px }
+  footer ul { text-align:left }
+}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="court"></div>
+  <header class="nav"><div class="wrap">
+  <img class="mark" src="assets/up-mark-cream.png" alt="Urban Playground">
+  <ul><li><a href="#on">What's on</a></li><li><a href="#cam">On camera</a></li><li><a href="#champs">Champions</a></li><li><a href="#club">The club</a></li></ul>
+  <a class="btn btn-cream" href="https://api.whatsapp.com/send?phone=96899534433">WhatsApp us</a>
+</div></header>
+  <div class="wrap">
+    <div>
+      <h1 class="disp"><span>Padel nights</span><span>in Muscat.</span></h1>
+      <p class="lede">A new series every month, a ladder night every Friday, and every big point on camera. Come with a partner or come alone.</p>
+      <div class="ctas">
+        <a class="btn btn-ink" href="https://heist.urbanpadel.om">Play Muscat Heist →</a>
+        <a class="btn btn-line" href="#cam">Watch the clips</a>
+      </div>
+      <div class="facts">
+        <div><b>Mon &amp; Wed</b><span>Series nights</span></div>
+        <div><b>Friday</b><span>UPRISING ladder</span></div>
+        <div><b>7 OMR</b><span>To play a night</span></div>
+      </div>
+    </div>
+    <a class="now" href="https://heist.urbanpadel.om">
+      <img class="art" src="assets/heist-hero.jpg" alt="">
+      <span class="tag eyebrow">Now playing · Vol.10</span>
+      <img class="logo" src="assets/heist-logo.webp" alt="Muscat Heist">
+      <span class="when"><span>Wed 2 – Wed 30 Dec</span><i>Enter →</i></span>
+    </a>
+  </div>
+</section>
+
+<section class="band" id="on"><div class="wrap">
+  <div class="head">
+    <div><div class="eyebrow">What's on</div><h2 class="disp">Two ways to play</h2></div>
+    <p>The series is a season: same pairs, points that add up, a champion at the end. UPRISING is one night, alone, on a ladder.</p>
+  </div>
+  <div class="events">
+    <article class="ev heist">
+      <img class="bg" src="assets/heist-card.jpg" alt="">
+      <div class="k"><span class="pill">Vol.10 · Series</span><span class="pill ghost">December</span></div>
+      <img class="evlogo" src="assets/heist-logo.webp" alt="Muscat Heist">
+      <div class="tag">Nine nights. Bring a partner. The last two pay double.</div>
+      <dl><div><dt>When</dt><dd>Mon &amp; Wed</dd></div><div><dt>Starts</dt><dd>5:30 PM</dd></div><div><dt>Prizes</dt><dd>412 OMR</dd></div></dl>
+      <a class="btn" href="https://heist.urbanpadel.om">Enter the heist →</a>
+    </article>
+    <article class="ev up">
+      <div class="k"><span class="pill">Every Friday</span><span class="pill ghost">One night</span></div>
+      <ol class="ladder" aria-label="Four courts, win and go up">
+        <li><span>Court 1</span><i style="--w:100%"></i><b>Top</b></li>
+        <li><span>Court 2</span><i style="--w:78%"></i><b>▲ win</b></li>
+        <li><span>Court 3</span><i style="--w:56%"></i><b>▲ win</b></li>
+        <li><span>Court 4</span><i style="--w:34%"></i><b>start</b></li>
+      </ol>
+      <img class="evlogo" src="assets/uprising-lockup.png" alt="UPRISING">
+      <div class="tag">Come alone. Leave with eleven. Win and climb a court, lose and drop.</div>
+      <dl><div><dt>Entry</dt><dd>7 OMR</dd></div><div><dt>Places</dt><dd>16</dd></div><div><dt>Champion</dt><dd>15 OMR voucher</dd></div></dl>
+      <a class="btn" href="https://americano.urbanpadel.om">How it works →</a>
+    </article>
+  </div>
+</div></section>
+
+<section class="band cam" id="cam"><div class="wrap">
+  <div class="head">
+    <div><div class="eyebrow">On camera</div><h2 class="disp">Every point, saved</h2></div>
+    <p>The courts have cameras by <span class="smp"><img src="assets/savemyplay-logo.png" alt="SaveMyPlay"></span>. No app needed.</p>
+  </div>
+  <div class="ways">
+    <div class="way rec"><div class="ico"><i class="dot"></i></div>
+      <div><h3 class="disp">Record the match</h3><p><b>Before you play:</b> pick your court, tap REC, and the whole game goes to your phone.</p>
+      <a class="btn" href="https://savemyplay.com/session-start/400475?code=2253">Start recording →</a></div></div>
+    <div class="way rep"><div class="ico"><i class="tri"></i></div>
+      <div><h3 class="disp">Replay the point</h3><p><b>After a big point:</b> press the <span class="smp"><img src="assets/savemyplay-logo.png" alt="SaveMyPlay"></span> button on court. The last point is waiting below.</p>
+      <a class="btn" href="https://savemyplay.com/facility/192-UZgnrJWB-urban-playground-muscat/highlights">All clips →</a></div></div>
+  </div>
+  <div class="strip">
+    <a class="clip"><img src="assets/clip0.jpg" alt=""><i></i><span>Court 4</span></a>
+    <a class="clip"><img src="assets/clip1.jpg" alt=""><i></i><span>Court 1</span></a>
+    <a class="clip"><img src="assets/clip2.jpg" alt=""><i></i><span>Court 1</span></a>
+    <a class="clip"><img src="assets/clip3.jpg" alt=""><i></i><span>Court 4</span></a>
+    <a class="clip"><img src="assets/clip4.jpg" alt=""><i></i><span>Court 4</span></a>
+    <a class="clip"><img src="assets/clip5.jpg" alt=""><i></i><span>Court 4</span></a>
+  </div>
+  <div class="more"><span>Latest night · live from SaveMyPlay</span><span>Tap a clip to play it</span></div>
+</div></section>
+
+<section class="band" id="champs"><div class="wrap">
+  <div class="head">
+    <div><div class="eyebrow">The archive</div><h2 class="disp">Hall of champions</h2></div>
+    <p>Every finished volume and the player who took it. Each final table is still open.</p>
+  </div>
+  <div class="champs">
+    <a class="ch" style="--c:#D7202E" href="https://national.urbanpadel.om"><span class="v">V.9 · NOV 2026</span><h3 class="disp">56 National Series</h3><span class="who"><span class="cup">🏆</span><span><small>Champion</small>Hamed Amri</span></span><span class="a" style="margin-top:14px;font-weight:800;font-size:15px;color:var(--clay)">Final table →</span></a>
+    <a class="ch" style="--c:#C6FF00" href="https://blackout.urbanpadel.om"><span class="v">V.8 · OCT 2026</span><h3 class="disp">Blackout Series</h3><span class="who"><span class="cup">🏆</span><span><small>Champion</small>Muntaser Hasni</span></span><span style="margin-top:14px;font-weight:800;font-size:15px;color:var(--clay)">Final table →</span></a>
+    <a class="ch" style="--c:#3DE1FF" href="https://surge.urbanpadel.om"><span class="v">V.7 · SEP 2026</span><h3 class="disp">September Surge</h3><span class="who"><span class="cup">🏆</span><span><small>Champion</small>Hamed Amri</span></span><span style="margin-top:14px;font-weight:800;font-size:15px;color:var(--clay)">Final table →</span></a>
+    <a class="ch" style="--c:#E3342F" href="https://attack.urbanpadel.om"><span class="v">V.6 · AUG 2026</span><h3 class="disp">August Attack</h3><span class="who"><span class="cup">🏆</span><span><small>Champion</small>Muntaser Hasni</span></span><span style="margin-top:14px;font-weight:800;font-size:15px;color:var(--clay)">Final table →</span></a>
+    <a class="ch" style="--c:#F56530" href="https://heat.urbanpadel.om"><span class="v">V.5 · JUL 2026</span><h3 class="disp">July Heat</h3><span class="who"><span class="cup">🏆</span><span><small>Champion</small>Muntaser Hasni</span></span><span style="margin-top:14px;font-weight:800;font-size:15px;color:var(--clay)">Final table →</span></a>
+    <a class="ch" style="--c:#8B95A7" href="https://june.urbanpadel.om"><span class="v">V.4 · JUN 2026</span><h3 class="disp">June Fury</h3><span class="who"><span class="cup">🎾</span><span><small>Format</small>Knockout brackets</span></span><span style="margin-top:14px;font-weight:800;font-size:15px;color:var(--clay)">Results →</span></a>
+  </div>
+</div></section>
+
+<section class="band club" id="club"><div class="wrap">
+  <div class="head"><div><div class="eyebrow" style="color:var(--cream)">The club</div><h2 class="disp">More coming</h2></div></div>
+  <div class="grid">
+    <div class="tile"><h3 class="disp">Book a court</h3><p>Pick your slot, pick your court, pay at the club. Padel and pickleball, 4 PM to midnight.</p><span class="pill soon">Coming soon</span></div>
+    <div class="tile"><h3 class="disp">The shop</h3><p>Rackets, balls, grips and club kit, ready to collect at the courts.</p><span class="pill soon">Coming soon</span></div>
+    <div class="tile wa"><h3 class="disp">Get the list</h3><p>Sign-ups, the next night and the results, in the club WhatsApp.</p><a class="btn" href="https://api.whatsapp.com/send?phone=96899534433">WhatsApp us →</a></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="big">urbanpadel<em>.om</em></div>
+  <ul><li>info@urbanpadel.om</li><li>+968 9953 4433</li><li>Muscat, Oman</li></ul>
+</div></footer>
+
+</body>
+</html>
