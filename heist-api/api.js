@@ -38,6 +38,7 @@ const CURRENT_FROM = "2026-10-01";      // "playing now": a team since Blackout 
 const TOKEN_TTL = 60 * 60 * 24 * 30;
 const MAX = 6 * 1024 * 1024;            // a 1080x1350 JPEG is ~300KB; this is a guard, not a target
 const LOOT = "/var/www/heist.urbanpadel.om/public/loot";
+const NA_FROZEN = "/var/www/national.urbanpadel.om/public";
 fs.mkdirSync(PUB, { recursive: true });
 fs.mkdirSync(LOOT, { recursive: true });
 fs.mkdirSync(HIST, { recursive: true });
@@ -56,13 +57,21 @@ const get = (port, p) => new Promise((ok, no) => {
 let cache = { at: 0, data: null, refs: {} };
 async function roster() {
   if (cache.data && Date.now() - cache.at < 60000) return cache;
-  const [na, bo, am, ph] = await Promise.all([
-    get(3011, "/state"), get(3009, "/state").catch(() => ({})), get(3007, "/state").catch(() => ({})),
-    get(3011, "/photos").catch(() => ({})),
+  // Heist's own roster first (3013) — it carries every National player since
+  // the post-final sync. National was ARCHIVED on 1 Dec 2026 and its API
+  // stopped, so its nights come from the frozen snapshot beside its page;
+  // a live 3011 is still preferred if the archive is ever reversed.
+  const frozen = f => { try { return JSON.parse(fs.readFileSync(path.join(NA_FROZEN, f), "utf8")); } catch (e) { return {}; } };
+  const [he, na, bo, am, ph] = await Promise.all([
+    get(3013, "/state"),
+    get(3011, "/state").catch(() => frozen("state.json")),
+    get(3009, "/state").catch(() => ({})), get(3007, "/state").catch(() => ({})),
+    get(3011, "/photos").catch(() => frozen("photos.json")),
   ]);
   const people = new Map();
-  for (const p of (na.state || {}).players || []) people.set(p.id, { id: p.id, name: p.name, nights: 0, uprising: 0, last: null });
-  for (const st of [na.state || {}, bo.state || {}]) {
+  for (const st of [he.state || {}, na.state || {}])
+    for (const p of st.players || []) if (!people.has(p.id)) people.set(p.id, { id: p.id, name: p.name, nights: 0, uprising: 0, last: null });
+  for (const st of [na.state || {}, bo.state || {}, he.state || {}]) {
     for (const s of st.sessions || []) {
       const ids = new Set();
       for (const t of s.teams || []) { ids.add(t.p1Id); ids.add(t.p2Id); }

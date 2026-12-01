@@ -2211,6 +2211,32 @@ def main():
     with open(DST + ".version", "w") as f:
         f.write(bid + "\n")
 
+    # ── THE SHIPPED PAGE IS COMPILED HERE, NOT ON THE PHONE (1 Dec 2026) ──
+    # Same step build-heist-app.py runs: ops/precompile-jsx.js, the vendored
+    # Babel 7.29.12, the tag's own preset, and a refusal if a text/babel block
+    # or the Babel CDN tag survives. It goes to a SEPARATE file because
+    # national-index.html is SOURCE as well as product — build-heist-app.py
+    # inherits from its text/babel block, and national-standings.mjs and the
+    # films lift the engine out of it — so compiling it in place would break
+    # the next volume. deploy-national.sh ships the compiled file, with its
+    # OWN stamp, since the update check compares the page with version.txt.
+    import subprocess
+    c = subprocess.run(["node", os.path.join(HERE, "ops", "precompile-jsx.js")], input=s,
+                       capture_output=True, text=True)
+    if c.returncode != 0:
+        sys.exit("precompile failed: " + c.stderr.strip())
+    cs = c.stdout
+    assert "text/babel" not in cs and "@babel/standalone" not in cs, "Babel survived the precompile"
+    cbid = hashlib.sha256(cs.encode()).hexdigest()[:12]
+    cs, n = re.subn(r'(\n\s*var V = )"[0-9a-f]{6,}";', r'\1"%s";' % cbid, cs, count=1)
+    assert n == 1, "build stamp not found in the compiled page"
+    CDST = DST.replace(".html", ".compiled.html")
+    with open(CDST, "w") as f:
+        f.write(cs)
+    with open(CDST + ".version", "w") as f:
+        f.write(cbid + "\n")
+    print(f"  compiled: {os.path.basename(CDST)} {len(cs)//1024}KB (source {len(s)//1024}KB), build {cbid}")
+
     # NOTHING FROM THE PREVIOUS VOLUME MAY SURVIVE IN THE SHIPPED BYTES, except
     # the handful of mentions that are deliberately about Vol.8.
     leftovers = {t: s.count(t) for t in

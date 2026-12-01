@@ -14,7 +14,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 HOST=national.urbanpadel.om
 WEB=/var/www/$HOST/public
-PAGE=national-index.html
+# The COMPILED page (JSX compiled at build time, no Babel on the phone);
+# national-index.html stays as the source the next volume inherits.
+PAGE=national-index.compiled.html
 
 test -f "$PAGE" || { echo "no $PAGE — run: python3 build-national-app.py"; exit 1; }
 BID=$(cat "$PAGE.version")

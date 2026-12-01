@@ -1087,8 +1087,8 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   before this downloaded 3.1MB of Babel and compiled ~900KB of JSX on every
   open: measured on a 4x-throttled CPU, Home drew at **7.0s before, 1.3s
   after**. The build refuses if there is not exactly one `text/babel` block or
-  if any reference survives. National still ships raw JSX and would gain the
-  same; not done while its season is live.
+  if any reference survives. National got the same on 1 Dec 2026, once its
+  season was over (see the National section).
 - **Episode titles are the owner's (26 Nov, option A)**: The Briefing, The
   Crew, The Recon, The Plan, The Vault, The Double Cross, The Heat, No Way
   Back (2X), The Big Score (2X). They print on the schedule post.
@@ -1460,8 +1460,13 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   `heist-api/api.js` (systemd `heist-api`, **port 3012**, no database — photos
   are files). Deploy with `bash ops/deploy-heist-photos.sh` (idempotent; the
   .env is assembled on the server from National's PINs and never leaves it).
-  - The roster is READ LIVE from National (3011), Blackout (3009) and the
+  - The roster is READ LIVE from Heist (3013), Blackout (3009) and the
     Americano app's guests (3007), so the page cannot drift from the apps.
+    It read National (3011) until National was archived on 1 Dec 2026 —
+    with no `.catch`, so stopping `national-api` would have broken `/photos/`
+    outright. National's nights now come from the frozen
+    `/var/www/national.urbanpadel.om/public/state.json` (3011 is still tried
+    first, in case the archive is reversed).
     "Playing now" = a team since 1 Oct or an UPRISING night.
   - Flow: tap a player -> save their current photo -> ChatGPT with the STYLE
     PROMPT on the page -> upload; the page cuts 4:5 at 1080x1350 in the
@@ -1615,7 +1620,26 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   11. Boss Kill +3 stays off unless `bossKillBonus.enabled`.
   12. Real buttons, 44px targets, 11px minimum text, honour reduced motion.
 
-### 56 National Series (Vol.9 — LIVE APP)
+### 56 National Series (Vol.9 — ARCHIVED 1 Dec 2026)
+- **Champion: Hamed Amri, 270. Hassan Salhi 264, Qusai 218**, amjad 160,
+  Munther Rahbi 145 (the app's own engine over the final state). Final night's
+  champions: Aimen Farsi & Odba, 9-8 over Hassan Salhi & Khalid Hammadi.
+- Frozen by **`ops/archive-national.sh`** (a copy of `archive-surge.sh`):
+  `/state`, `/photos`, `/session-photos`, `/history` served as static JSON
+  snapshots at the site root, every write route returns 403, `national-api`
+  **stopped and disabled** — port 3011 is free. DB dump in
+  `/opt/backups/national/`, old vhost kept as
+  `/etc/nginx/sites-available/national.urbanpadel.om.bak-*`. Reverse it by
+  restoring that vhost and `systemctl enable --now national-api`.
+- **THE SHIPPED PAGE IS PRECOMPILED** (1 Dec 2026): `build-national-app.py`
+  writes `national-index.html` (SOURCE — Heist inherits its text/babel block,
+  and `national-standings.mjs` and the films lift the engine out of it) and
+  `national-index.compiled.html` + `.version`, piped through
+  `ops/precompile-jsx.js` exactly as Heist is, with its own build stamp.
+  `deploy-national.sh` ships the compiled one. `check-national-skin.mjs` and
+  `check-scroll.mjs` pass on it (`APP=national-index.compiled.html`). Do not
+  compile `national-index.html` in place — it breaks the Heist build.
+- Details below describe the volume as it ran.
 - URL: https://national.urbanpadel.om — November 2026, nine Mon/Wed nights.
 - Local copy: `national-index.html`, **generated** by `build-national-app.py`
   from `blackout-index.html`. Do not hand-edit it: fix Vol.8 and re-run, the
@@ -1657,10 +1681,14 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   `brand/heist/heist-signup-text.js` (`mhSignupText`) is ONE function: the
   Heist build splices it in as `generateReminderText`'s body, and
   `ops/heist-signup.py <night>` runs it through node — so the app's draft and
-  the terminal post cannot drift. Episode code + title, a night strip (🟧 played,
-  🎯 tonight, 🩷 double), date/time/venue/entry, the voucher, loot and rank
-  cards, the derived pot, MOST WANTED (top five with gaps, app only), and a
-  live count (N of 16 in / LAST n SPOTS / FULL). `node ops/check-heist-signup.mjs`
+  the terminal post cannot drift. **MISSION STYLE** (owner, 30 Nov: "just the
+  date is enough, no need for the location, remove the masks, make the
+  payment and vouchers clearer"): NEW MISSION: <TITLE>, EP.0N of 09, FINAL
+  NIGHT / DOUBLE POINTS when true, the date and time only (no venue), "Entry:
+  7 OMR per player", "Win the night: 14 OMR voucher for each winner", the
+  knockout card line, MOST WANTED top three with gaps (app only), and a live
+  count (N of 16 teams in / LAST n SPOTS / FULL). No hearts, no masks, no
+  night strip. `node ops/check-heist-signup.mjs`
   runs it through the built app.
 - **THE MUSCAT HEIST TEASE (owner, 29 Nov: "a tease in tomorrow's session")
   is `national_heist_tease.py`, the LAST build step** — spliced into the
@@ -1680,7 +1708,9 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     2160x3840 and 1920x1080 (no scroll, clipping, overlap or spill; the
     season's figures present; pictures drawn), the rotation under a fake clock,
     the completed-night lead, and the home card at 360 and 390.
-  - Remove it once National is archived (the Tue 1 Dec task archives it).
+  - **Left in after the archive (1 Dec 2026)**: the archived app still points
+    at Heist from its wall and home screen, which is what an archived volume's
+    visitors should see next. Remove it if the owner prefers a plain record.
 - **PRIZE-GIVING: `build-national-certificates.py` (top 5) and
   `build-national-medals.py` (top 3)**, each with `render-national-*.mjs` and
   `pack-national-*-pdfs.py` (python3.13; `img2pdf` had to be pip-installed
