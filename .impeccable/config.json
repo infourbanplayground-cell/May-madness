@@ -17,6 +17,15 @@
         ],
         "createdAt": "2026-12-01T11:10:45.413Z",
         "reason": "user asked for a terracotta feel on 1 Dec 2026; cream paper is that palette's light ground, shared with the court poster"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "landing/index.html"
+        ],
+        "createdAt": "2026-12-01T11:22:49.562Z",
+        "reason": "user asked for a terracotta feel on 1 Dec 2026 and approved the mockup's colours ('the colors are nice'); cream is that palette's light ground"
       }
     ]
   }

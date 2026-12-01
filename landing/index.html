@@ -3,755 +3,514 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0A0C12">
+<meta name="theme-color" content="#A9492B">
 <title>Urban Playground · Padel in Muscat</title>
-<meta name="description" content="Urban Playground: padel in Muscat, Oman. Social Series, court bookings and the club shop.">
+<meta name="description" content="Urban Playground: padel nights in Muscat. A new series every month, the UPRISING ladder every Friday, and every big point on camera.">
 <meta property="og:title" content="Urban Playground">
-<meta property="og:description" content="Padel in Muscat. Social Series · Court bookings · Club shop.">
+<meta property="og:description" content="Padel nights in Muscat. Series nights, UPRISING every Friday, every point on camera.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://urbanpadel.om/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  /* ──────────────────────────────────────────────────────────────
-     URBAN PLAYGROUND: house hub.
+/* ──────────────────────────────────────────────────────────────────────
+   URBAN PLAYGROUND — the club's front door (rebuilt 1 Dec 2026).
 
-     This page is the CLUB's front door, not a series page, so it
-     wears the house mark: Urban Orange #F56530 (sampled from
-     up-logo-new.png, not guessed) on court black.
+   Owner, 1 Dec: "it looks very bad", then on the mockup "the colors are
+   nice, the background is a bit bland, think of adding animation, urban
+   logos as motifs but minimalist". So:
 
-     The live series accent appears in exactly one place, inside the
-     NOW PLAYING panel, which carries that volume's own wordmark. It
-     is fenced inside that one plate and never leaks into page chrome,
-     so the house mark stays the house mark whatever is running.
+   - TERRACOTTA, the same tokens as the court QR poster (build-clips-qr.py),
+     so the sign on the wall and the site are one club. The running volume
+     and UPRISING wear their own colours INSIDE their own cards only.
+   - THE MOTIF is the club mark's racket, redrawn as one line drawing
+     (#um below): the oval head, the V of twelve dots, the ball. One large
+     ghost in the hero, floating, its dots lighting in turn; smaller ghosts
+     in two sections; padel court lines that draw themselves in. Nothing
+     else decorates.
+   - MOTION is quiet and once: the hero arrives, sections rise in as they
+     scroll into view, the ladder bars grow. Only the hero motif loops, and
+     slowly. prefers-reduced-motion stops all of it, and the page is whole
+     without JavaScript (reveals only arm under html.js).
 
-     Vol.8 is Blackout Series, so that accent is now Blackout Lime.
-     Vol.7 ran Surge Cyan and Vol.6 ran Attack Red; the red sat close
-     enough to house orange to read as a mistake if the two ever mixed,
-     and lime has the same virtue cyan had - far enough from orange that
-     the fence is easy to hold.
+   Kept from the old page, and load-bearing:
+   - the UP:* markers in the UPRISING card, written by
+     build-uprising-announce.py — do not rename them;
+   - the FROM THE COURTS loader (#clips, #clips-strip, #player): the latest
+     night's SaveMyPlay clips, read live, hidden until they arrive.
 
-     TO TAKE A SERVICE LIVE: on its card, delete the `soon` class
-     and add the href. Nothing else changes, the card is already
-     an <a>, it just has no href while it's held back.
-     ────────────────────────────────────────────────────────────── */
-  :root {
-    --court:   #0A0C12;   /* page base */
-    --blackout:#06070B;   /* gradient floor */
-    --plate:   rgba(16,20,32,.90);
-    --orange:  #F56530;   /* house accent */
-    --orange-d:#C74A1E;
-    /* THE RUNNING VOLUME'S ACCENT. Vol.9 is the 56 National Series, and
-       this is the FLAG red #D7202E, not the series' base red #B8141F.
-       The base is designed to be a GROUND — a whole screen of it in the
-       app — and on this near-black page it reads as a muddy brown that
-       barely separates from the floor. The flag red is the same family,
-       brighter, and is what the volume uses when it needs to be seen
-       against something dark. */
-    /* Vol.10 is Muscat Heist: the app's hot pink #FF2D78, out of the owner's
-       logo. Pink on this near-black floor is about 5.5:1, so unlike the
-       National red it is legible as type too; --live-txt is the app's lighter
-       pink all the same, for the tagline at 21px/400. */
-    --live:    #FF2D78;   /* the running volume's accent, Heist hot pink */
-    /* ...AND A LIGHTER ONE FOR TYPE, which is the same lesson the app
-       already learned about rose: an accent that is right as a fill, a rule
-       or a glow is not automatically right as a letterform. Measured on this
-       page, the flag red is 3.65:1 behind the tagline's second beat at
-       21px/400 — the large-text allowance starts at 24px (or 18.66 at 700),
-       so it needs 4.5 and does not have it. Lime never raised this because
-       lime on near-black is about 15:1; red is intrinsically darker and the
-       rollover is where it surfaces. --live keeps the fills and the glows. */
-    --live-txt:#FF4F8B;   /* the accent where it has to be READ */
-    --volt:    #00F5C8;   /* UPRISING — a monthly night, not a volume */
-    /* NOTE for the next volume: --live covers everything except three rgba()
-       glows that need the colour as components, not as a token. Search for
-       rgba(255,45,120 and move those too, or the panel glows in the OLD
-       volume's colour around the new one's lockup. */
-    --ice:     #3DE1FF;
-    --chalk:   #F4F6FA;
-    --steel:   #8B95A7;
-    --green:   #27E08A;
-    --hair:    rgba(244,246,250,.10);
-    --e-out:   cubic-bezier(.23,1,.32,1);
-  }
-  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
-  html { -webkit-text-size-adjust:100%; }
-  /* THE PAGE SCROLLED SIDEWAYS ON EVERY PHONE. The hero backdrop is
-     `min(1180px, 128vw)` wide so the court bleeds past the 820px column on a
-     desktop — and on a 390px phone 128vw is 499px, which made the document
-     445px wide and gave the one page every visitor sees first 55px of
-     horizontal scroll. Live from 9 Nov to 15 Nov; found by the first tool
-     that ever opened this page at a phone's width. `clip`, not `hidden`:
-     hidden makes the body a scroll container and breaks the fixed WhatsApp
-     button's and the sticky rows' frame of reference. */
-  html, body { overflow-x:clip; }
-  body {
-    min-height:100vh;
-    font-family:'Archivo', system-ui, sans-serif;
-    -webkit-font-smoothing:antialiased;
-    color:var(--chalk);
-    background:var(--court);
-  }
-  .bg {
-    position:fixed; inset:0; z-index:0; pointer-events:none;
-    background:
-      radial-gradient(ellipse 90% 50% at 50% -4%, rgba(245,101,48,.20), transparent 62%),
-      radial-gradient(ellipse 70% 40% at 8% 34%, rgba(245,101,48,.07), transparent 60%),
-      radial-gradient(ellipse 70% 45% at 94% 80%, rgba(245,101,48,.09), transparent 62%),
-      linear-gradient(180deg,#08090D 0%, var(--court) 50%, var(--blackout) 100%);
-  }
-  /* court grid */
-  body::before {
-    content:''; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5;
-    background-image:
-      linear-gradient(rgba(245,101,48,.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(245,101,48,.05) 1px, transparent 1px);
-    background-size:54px 54px;
-    -webkit-mask-image:radial-gradient(120% 80% at 50% 26%, #000, transparent 84%);
-            mask-image:radial-gradient(120% 80% at 50% 26%, #000, transparent 84%);
-  }
+   ROLLING A VOLUME OVER: the .now card in the hero and the .ev.heist card
+   carry the running volume; THE ARCHIVE gains the finished one at the top.
+   ────────────────────────────────────────────────────────────────────── */
+:root {
+  --clay:#A9492B; --clay-hi:#C65F38; --clay-mid:#96401F; --clay-lo:#7E3219;
+  --cream:#F6E7D3; --paper:#FBF3E8; --ink:#2B1208; --ink-2:#4A2414;
+  --mute:#6F4F3E; --glow:#E58358; --peach:#FFC9A3; --line:rgba(43,18,8,.14);
+  /* the running volume (Vol.10 Muscat Heist) and UPRISING, card-only */
+  --live:#FF2D78; --live-ground:#0E1A3A; --volt:#00F5C8;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+* { box-sizing:border-box; margin:0; padding:0 }
+html { -webkit-text-size-adjust:100%; scroll-behavior:smooth }
+body { background:var(--paper); color:var(--ink); font-family:'Archivo',system-ui,sans-serif; font-size:18px; line-height:1.5; overflow-x:hidden }
+a { color:inherit; text-decoration:none }
+img { display:block; max-width:100% }
+button { font:inherit; color:inherit }
+.wrap { max-width:1180px; margin:0 auto; padding:0 40px; position:relative }
+.disp { font-weight:900; font-stretch:72%; text-transform:uppercase; line-height:.9; letter-spacing:.005em }
+.eyebrow { font:700 13px/1.3 'JetBrains Mono',monospace; letter-spacing:.22em; text-transform:uppercase }
+.btn { display:inline-flex; align-items:center; gap:10px; min-height:52px; padding:0 26px; border-radius:999px;
+       font-weight:800; font-size:17px; letter-spacing:.02em; transition:transform .2s var(--ease), box-shadow .2s var(--ease) }
+.btn:hover { transform:translateY(-2px) }
+.btn:active { transform:scale(.97) }
+.btn:focus-visible, a:focus-visible, button:focus-visible { outline:3px solid var(--glow); outline-offset:3px }
+.btn-ink { background:var(--ink); color:var(--cream) }
+.btn-cream { background:var(--cream); color:var(--ink) }
+.btn-line { box-shadow:inset 0 0 0 2px currentColor }
+.um { fill:none; stroke:currentColor }
+/* the racket's dots are RINGS at rest; in the hero they fill one by one */
+.dg circle { fill:currentColor; fill-opacity:0; stroke:currentColor; stroke-width:1.4 }
 
-  .wrap {
-    position:relative; z-index:1;
-    max-width:820px; margin:0 auto;
-    /* Bottom padding clears the fixed WhatsApp button (56px + 16px offset)
-       so it never sits on top of the footer. */
-    padding:20px 16px calc(108px + env(safe-area-inset-bottom,0px));
-  }
+/* ── NAV (inside the hero, over the clay) ── */
+.nav { position:absolute; inset:0 0 auto; z-index:5 }
+.nav .wrap { display:flex; align-items:center; gap:36px; height:96px }
+.nav .mark { height:64px; width:auto }
+.nav ul { display:flex; gap:30px; list-style:none; margin-left:auto; color:var(--cream); font-weight:700; font-size:16px }
+.nav ul a { position:relative; padding:6px 0 }
+.nav ul a::after { content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--cream); transform:scaleX(0); transform-origin:left; transition:transform .25s var(--ease) }
+.nav ul a:hover::after { transform:scaleX(1) }
+.nav .btn { min-height:44px; padding:0 20px; font-size:15px }
 
-  /* ── TOP BAR ── */
-  .topbar {
-    display:flex; align-items:center; justify-content:space-between; gap:12px;
-    border:1px solid var(--hair); background:rgba(16,20,32,.72);
-    padding:12px 16px; margin-bottom:34px;
-  }
-  .topbar .est {
-    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:12px;
-    letter-spacing:.22em; white-space:nowrap;
-    color:var(--orange); border:1px solid var(--orange); padding:5px 9px;
-  }
-  .topbar .who {
-    font-family:'JetBrains Mono',monospace; font-weight:700;
-    font-size:clamp(14px,3.4vw,18px); letter-spacing:.32em; color:var(--chalk);
-  }
-  .topbar .om {
-    font-family:'JetBrains Mono',monospace; font-weight:500; font-size:12px;
-    letter-spacing:.18em; color:var(--steel);
-  }
+/* ── HERO ── */
+.hero { position:relative; overflow:hidden; color:var(--cream);
+  background:radial-gradient(ellipse 110% 80% at 30% 0%, var(--clay), var(--clay-mid) 55%, var(--clay-lo)) }
+.hero .court { position:absolute; inset:0; background-image:image-set(url(/assets/hero-court.webp) type("image/webp"), url(/assets/hero-court.jpg) type("image/jpeg"));
+  background-size:cover; background-position:center 35%; opacity:.45; mix-blend-mode:soft-light; filter:grayscale(1) contrast(1.3) }
+/* court lines: a padel court from above, drawing itself in */
+.hero .lines { position:absolute; left:-4%; bottom:-6%; width:58%; max-width:760px; color:var(--cream); opacity:.16; pointer-events:none }
+.hero .lines path, .hero .lines rect { fill:none; stroke:currentColor; stroke-width:2; vector-effect:non-scaling-stroke }
+/* the club's racket, as one big quiet ghost behind the poster */
+.hero .ghost { position:absolute; right:-6%; top:6%; width:min(760px,62vw); color:var(--cream); opacity:.13; pointer-events:none }
+.hero .ghost svg { width:100%; height:auto; overflow:visible }
+.hero > .wrap { position:relative; display:grid; grid-template-columns:1.1fr .9fr; gap:56px; align-items:center; padding-top:150px; padding-bottom:120px }
+.hero h1 { font-size:clamp(56px,7.2vw,108px) }
+.hero h1 span { display:block; white-space:nowrap }
+.hero h1 span + span { color:var(--peach) }
+.hero p.lede { margin-top:26px; max-width:520px; font-size:21px; line-height:1.45; color:var(--cream) }
+.hero .ctas { margin-top:34px; display:flex; flex-wrap:wrap; gap:14px }
+.hero .facts { margin-top:46px; display:flex; gap:38px; flex-wrap:wrap }
+.hero .facts div { border-top:2px solid rgba(246,231,211,.35); padding-top:12px }
+.hero .facts b { display:block; font-weight:900; font-stretch:72%; font-size:34px; line-height:1; text-transform:uppercase }
+.hero .facts span { font-size:14px; color:#F6E0CC }
+/* the running volume, as a poster leaning on the page */
+.now { position:relative; justify-self:end; width:min(440px,100%); aspect-ratio:4/5; border-radius:28px; overflow:hidden; z-index:1;
+  background:var(--live-ground); transform:rotate(2.5deg); box-shadow:0 40px 80px rgba(43,18,8,.5), 0 0 0 8px var(--cream);
+  transition:transform .4s var(--ease) }
+.now:hover { transform:rotate(0deg) translateY(-4px) }
+.now picture, .now .art { position:absolute; inset:0; width:100%; height:100% }
+.now .art { object-fit:cover; object-position:center 30% }
+.now::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(14,26,58,0) 35%, rgba(14,26,58,.92) 80%) }
+.now .tag { position:absolute; top:20px; left:20px; z-index:2; background:var(--live); color:var(--live-ground); padding:8px 14px; border-radius:999px }
+.now .logo { position:absolute; left:28px; bottom:96px; z-index:2; width:68%; max-width:300px; height:auto }
+.now .when { position:absolute; left:28px; right:28px; bottom:30px; z-index:2; color:#F6EAD3; display:flex; justify-content:space-between; align-items:center; font-weight:800 }
+.now .when i { font-style:normal; color:var(--live) }
 
-  /* ── HERO ── */
-  .hero { text-align:center; margin-bottom:40px; position:relative; }
-  /* THE COURT BEHIND THE MARK. The hero was the club mark floating on an
-     empty black field — correct, and saying nothing about what the club is.
-     The backdrop is an empty floodlit court at night, graded down hard and
-     faded on all four edges to the page base (#0A0C12), so it has no visible
-     edge and needs no alpha: it is a JPEG/WebP that ends in exactly the
-     colour of the page it sits on.
-     NEAR-MONOCHROME ON PURPOSE. `--live` rotates with the volume — lime for
-     Blackout, red for the National Series — and a backdrop with a colour cast
-     of its own would fight whichever accent is running. Desaturated, it
-     survives every rollover.
-     It is wider than the 820px column and sits behind everything in the
-     hero, so the mark reads as standing in a lit room rather than on a card. */
-  .hero::before {
-    content:""; position:absolute; z-index:0; pointer-events:none;
-    left:50%; transform:translateX(-50%);
-    /* Clear of the topbar: at -56 it ran up under that row and swallowed its
-       bottom rule. The hero's own top margin is all the bleed it needs. */
-    /* HEIGHT COMES FROM THE HERO, NOT FROM THE PHOTOGRAPH. Driven by
-       `aspect-ratio` the backdrop was 663px tall on a 1180px desktop and ran
-       straight down over the sub-line, NOW PLAYING and the volume card. Top
-       and bottom pin it to the hero's own box with a little bleed, and
-       `cover` crops the court to whatever band that leaves. */
-    top:-6px; bottom:-48px; width:min(1180px, 128vw);
-    /* A BACKDROP, NOT A PICTURE. At full strength it was a photograph with a
-       logo on it and the two competed; the mark has to stay the subject. */
-    opacity:.58;
-    background:url(/assets/hero-court.jpg) center/cover no-repeat;
-    background-image:image-set(url(/assets/hero-court.webp) type("image/webp"),
-                               url(/assets/hero-court.jpg)  type("image/jpeg"));
-  }
-  /* ...and the mark and the sub line sit on top of it. */
-  .hero > * { position:relative; z-index:1; }
-  /* The mark carries the name on its own, it already reads URBAN
-     PLAYGROUND, so there is no wordmark beside it to compete with. Sized by
-     width, not height: the source is 940x788 and width is what has to fit the
-     column. */
-  .hero img.up {
-    width:clamp(230px,64vw,400px); height:auto; display:block; margin:0 auto;
-    filter:drop-shadow(0 0 34px rgba(245,101,48,.42));
-  }
-  .hero .sub {
-    display:inline-block; margin-top:24px;
-    font-family:'JetBrains Mono',monospace; font-weight:500;
-    font-size:13px; letter-spacing:.2em; text-transform:uppercase;
-    color:var(--steel);
-    border-top:1px solid var(--hair); border-bottom:1px solid var(--hair);
-    padding:9px 6px;
-  }
+/* ── SECTIONS ── */
+section.band { padding:110px 0; position:relative; overflow:hidden }
+.head { display:flex; justify-content:space-between; align-items:end; gap:30px; margin-bottom:44px; position:relative }
+.head h2 { font-size:clamp(44px,5.5vw,76px) }
+.head p { max-width:420px; color:var(--mute); font-size:18px }
+.head .eyebrow { color:var(--clay); margin-bottom:14px; display:flex; align-items:center; gap:12px }
+/* the racket's V of dots, small, as the section's own mark */
+.dots { display:inline-block; width:22px; height:18px; color:currentColor }
+.band .ghost { position:absolute; width:440px; color:var(--clay); opacity:.07; pointer-events:none }
+.band .ghost svg { width:100%; height:auto }
 
-  /* ── SECTION RULE ── */
-  .sec { display:flex; align-items:center; gap:14px; margin:0 0 18px; }
-  .sec span {
-    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:13px;
-    letter-spacing:.3em; color:var(--orange); white-space:nowrap;
-  }
-  .sec .line { flex:1; height:1px; background:var(--hair); }
-  .sec.q span { color:var(--steel); }
+/* what's on: two events, each in its OWN colours, only inside its card */
+.events { display:grid; grid-template-columns:1.25fr 1fr; gap:24px; position:relative }
+.ev { position:relative; border-radius:30px; overflow:hidden; min-height:560px; display:flex; flex-direction:column; justify-content:flex-end; padding:36px; color:#fff;
+      transition:transform .35s var(--ease), box-shadow .35s var(--ease) }
+.ev:hover { transform:translateY(-4px); box-shadow:0 30px 60px rgba(43,18,8,.25) }
+.ev picture, .ev .bg { position:absolute; inset:0; width:100%; height:100% }
+.ev .bg { object-fit:cover; transition:transform 1.2s var(--ease) }
+.ev:hover .bg { transform:scale(1.04) }
+.ev.heist { background:var(--live-ground) }
+.ev.heist::before { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(180deg, rgba(14,26,58,.1) 20%, rgba(14,26,58,.95) 72%) }
+.ev.up { background:#06121A; justify-content:flex-start }
+.ev.up::before { content:""; position:absolute; inset:0; z-index:1;
+  background:radial-gradient(ellipse 80% 60% at 70% 20%, rgba(0,245,200,.24), transparent 60%),
+             radial-gradient(ellipse 60% 40% at 10% 100%, rgba(0,245,200,.10), transparent 70%) }
+.ev > *:not(picture):not(.bg) { position:relative; z-index:2 }
+.ev .k { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:auto }
+.ev.up .k { margin-bottom:0 }
+.pill { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; font:700 12px/1 'JetBrains Mono'; letter-spacing:.18em; text-transform:uppercase }
+.ev.heist .pill { background:var(--live); color:var(--live-ground) }
+.ev.up .pill { background:var(--volt); color:#04110D }
+.pill.ghost-pill { background:rgba(255,255,255,.14) !important; color:#fff !important }
+.ev .evlogo { width:70%; max-width:360px; height:auto; margin-bottom:18px }
+.ev.up .evlogo { max-width:300px; width:62%; margin:0 0 14px }
+.ev .tag { margin-top:8px; font-size:19px; color:rgba(255,255,255,.86) }
+.ev dl { margin-top:24px; display:grid; grid-template-columns:repeat(3,auto); gap:16px 28px; justify-content:start }
+.ev dt { font:700 11px/1.2 'JetBrains Mono'; letter-spacing:.18em; text-transform:uppercase; color:rgba(255,255,255,.66) }
+.ev dd { margin-top:6px; font-weight:900; font-stretch:72%; font-size:28px; line-height:1; text-transform:uppercase }
+.ev .factline { margin-top:18px; font:700 14px/1.5 'JetBrains Mono'; letter-spacing:.01em; color:rgba(255,255,255,.8) }
+.ev .btn { margin-top:28px; align-self:flex-start }
+.ev.heist .btn { background:var(--live); color:var(--live-ground) }
+.ev.up .btn { background:var(--volt); color:#04110D; margin-top:auto }
+/* the ladder: UPRISING explaining itself */
+.ladder { list-style:none; margin:34px 0 30px; display:flex; flex-direction:column; gap:12px }
+.ladder li { display:grid; grid-template-columns:86px 1fr 64px; align-items:center; gap:14px; font:700 12px/1.2 'JetBrains Mono'; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.78) }
+.ladder i { display:block; height:14px; width:var(--w); border-radius:999px; background:linear-gradient(90deg, rgba(0,245,200,.35), var(--volt)); transform-origin:left }
+.ladder b { font-weight:700; color:var(--volt); text-align:right }
 
-  /* Corner-tick plate, the house card treatment. Drawn with background
-     gradients so it never collides with a pseudo-element. No radius, ever. */
-  .tick {
-    position:relative; background:var(--plate);
-    background-image:
-      linear-gradient(var(--tickc),var(--tickc)), linear-gradient(var(--tickc),var(--tickc)),
-      linear-gradient(var(--tickc),var(--tickc)), linear-gradient(var(--tickc),var(--tickc));
-    background-size:22px 2px, 2px 22px, 22px 2px, 2px 22px;
-    background-position:0 0, 0 0, 100% 100%, 100% 100%;
-    background-repeat:no-repeat;
-    --tickc:var(--orange);
-  }
+/* on camera */
+.cam { background:var(--ink); color:var(--cream) }
+.cam .head p { color:#D9BBA6 }
+.cam .head .eyebrow { color:var(--glow) }
+.cam .ghost { color:var(--cream); opacity:.05; left:-120px; top:40px }
+.ways { display:grid; grid-template-columns:1fr 1fr; gap:24px; position:relative }
+.way { border-radius:26px; padding:30px; display:grid; grid-template-columns:auto 1fr; gap:22px; align-items:center }
+.way.rec { background:var(--ink-2) }
+.way.rep { background:var(--cream); color:var(--ink) }
+.way .ico { width:84px; height:84px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--ink) }
+.way.rec .ico { background:#1A0A04 }
+.way .ico .dot { width:50px; height:50px; border-radius:50%; background:#E8262C; border:8px solid #5A1A10; background-clip:padding-box }
+.way .ico .tri { width:0; height:0; margin-left:8px; border-left:30px solid var(--clay-hi); border-top:18px solid transparent; border-bottom:18px solid transparent }
+.way h3 { font-size:44px }
+.way p { margin-top:8px; font-size:17px }
+.way .btn { margin-top:16px; min-height:46px; font-size:15px }
+.way.rec .btn { background:var(--cream); color:var(--ink) }
+.way.rep .btn { background:var(--ink); color:var(--cream) }
+.smp { display:inline-flex; vertical-align:middle; background:#fff; border-radius:8px; padding:3px 7px; margin:0 4px; border:1.5px solid var(--ink) }
+.smp img { height:20px; width:auto }
+/* FROM THE COURTS — the latest night's SaveMyPlay clips, read straight from
+   their public API (it answers any origin) and played from their CDN;
+   nothing is copied here. Hidden until clips arrive, so a slow or failed
+   fetch leaves no empty box. */
+.clips { margin-top:48px }
+.clips[hidden] { display:none }
+.clips .meta { display:flex; justify-content:space-between; gap:12px; margin-bottom:14px; font:700 13px/1.3 'JetBrains Mono'; letter-spacing:.16em; color:#D9BBA6 }
+.clips .strip { display:grid; grid-template-columns:repeat(4,1fr); gap:14px }
+.clip { position:relative; aspect-ratio:16/10; border:0; padding:0; border-radius:16px; overflow:hidden; cursor:pointer; background:#1A0A04 center/cover no-repeat;
+        transition:transform .3s var(--ease) }
+.clip:hover { transform:translateY(-3px) }
+.clip::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 50%,rgba(26,10,4,.85)) }
+.clip .pl { position:absolute; left:50%; top:46%; z-index:2; width:48px; height:48px; margin:-24px 0 0 -24px; border-radius:50%; background:rgba(246,231,211,.94); color:var(--ink);
+            display:flex; align-items:center; justify-content:center; transition:transform .25s var(--ease) }
+.clip:hover .pl { transform:scale(1.12) }
+.clip .cap { position:absolute; left:12px; right:12px; bottom:10px; z-index:2; display:flex; justify-content:space-between; font:700 12px/1.2 'JetBrains Mono'; letter-spacing:.1em; color:var(--cream) }
+.clips .all { display:inline-block; margin-top:16px; font-weight:800; font-size:15px; color:var(--glow) }
+dialog.player { border:0; padding:0; background:var(--ink); color:var(--cream); width:min(560px,100vw); border-radius:20px; margin:auto }
+dialog.player::backdrop { background:rgba(26,10,4,.86) }
+dialog.player .in { padding:14px 16px 18px }
+dialog.player .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font:700 13px/1.2 'JetBrains Mono'; letter-spacing:.14em }
+dialog.player .x { background:none; border:0; color:var(--cream); font-size:26px; width:44px; height:44px; cursor:pointer }
+dialog.player video { display:block; width:100%; max-height:60vh; background:#000; border-radius:12px }
+dialog.player .acts { display:flex; gap:10px; margin-top:12px }
+dialog.player .acts button { flex:1; min-height:48px; border:2px solid var(--cream); background:transparent; border-radius:999px; font-weight:800; cursor:pointer }
+dialog.player .acts button.main { background:var(--cream); color:var(--ink) }
+dialog.player .acts button:disabled { opacity:.7; cursor:progress }
+dialog.player .msg { min-height:18px; margin-top:8px; text-align:center; font-size:13px; color:#D9BBA6 }
+dialog.player .nav { display:flex; justify-content:space-between; margin-top:6px }
+dialog.player .nav button { background:none; border:0; color:#D9BBA6; font:700 13px/1 'JetBrains Mono'; min-height:44px; cursor:pointer }
+dialog.player .nav button:disabled { opacity:.35 }
 
-  /* ── LIVE SERIES PANEL (the one place the series accent lives) ── */
-  .live {
-    display:block; text-decoration:none; color:inherit; overflow:hidden;
-    padding:26px 18px 24px; text-align:center; margin-bottom:38px;
-    --tickc:var(--live);
-    box-shadow:0 18px 46px rgba(0,0,0,.55);
-    transition:transform .16s var(--e-out), box-shadow .16s var(--e-out);
-  }
-  .live .glow {
-    position:absolute; inset:0; pointer-events:none;
-    background:radial-gradient(ellipse 60% 55% at 50% 34%, rgba(255,45,120,.14), transparent 70%);
-  }
-  .live .head {
-    position:relative; display:flex; align-items:center; justify-content:space-between;
-    gap:10px; flex-wrap:wrap; margin-bottom:14px;
-  }
-  .kick {
-    display:inline-flex; align-items:center; gap:10px;
-    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:12px;
-    letter-spacing:.26em; color:var(--live);
-  }
-  .kick i { width:4px; height:14px; background:var(--live); box-shadow:0 0 10px var(--live); display:block; }
-  .stamp {
-    flex:none; font-family:'JetBrains Mono',monospace; font-weight:700;
-    font-size:11px; letter-spacing:.2em;
-    color:var(--green); border:1px solid rgba(39,224,138,.45);
-    background:rgba(6,7,11,.7); padding:6px 10px;
-  }
-  .stamp::before {
-    content:''; display:inline-block; width:7px; height:7px; border-radius:50%;
-    background:var(--green); box-shadow:0 0 9px var(--green); margin-right:7px; vertical-align:1px;
-  }
-  /* <picture> is inline by default, which would collapse the img's
-     percentage width against a shrink-to-fit box. Making the wrapper a
-     block keeps the lockup sized against the panel, as it was when this
-     was a bare <img>. */
-  .live .lockup-wrap { position:relative; display:block; }
-  .live img.lockup {
-    width:94%; max-width:430px; display:block; margin:0 auto;
-    filter:drop-shadow(0 10px 34px rgba(255,45,120,.34));
-  }
-  .live .tagline {
-    position:relative; font-family:'Teko',sans-serif; font-weight:600;
-    font-size:clamp(21px,4.9vw,28px); letter-spacing:.1em; margin-top:12px;
-  }
-  .live .tagline b { color:var(--live-txt); font-weight:400; }
-  .cta {
-    position:relative; display:inline-block; margin-top:20px;
-    font-family:'Teko',sans-serif; font-weight:600; font-size:26px; letter-spacing:.12em;
-    color:var(--court); background:var(--live);
-    padding:13px 30px 11px;
-    /* "HOW IT WORKS →" broke before its arrow and stood the arrow on a line
-       of its own, which reads as a second, smaller button. */
-    white-space:nowrap; font-size:clamp(20px,6.2vw,26px);
-    box-shadow:0 0 26px rgba(255,45,120,.40);
-  }
+/* champions */
+#champs .ghost { right:-110px; bottom:-60px }
+.champs { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; position:relative }
+.ch { background:#fff; border-radius:24px; padding:26px 26px 22px; border:1px solid var(--line); display:flex; flex-direction:column; gap:4px;
+      transition:transform .3s var(--ease), box-shadow .3s var(--ease) }
+.ch:hover { transform:translateY(-3px); box-shadow:0 18px 36px rgba(43,18,8,.12) }
+.ch .v { font:700 12px/1.3 'JetBrains Mono'; letter-spacing:.18em; color:var(--mute) }
+.ch .v::before { content:""; display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--c); margin-right:10px; border:1px solid rgba(43,18,8,.25) }
+.ch h3 { margin-top:6px; font-size:32px }
+.ch .who { margin-top:14px; display:flex; align-items:center; gap:10px; font-weight:800; font-size:19px }
+.ch .who small { display:block; font:700 11px/1.2 'JetBrains Mono'; letter-spacing:.18em; color:var(--mute); text-transform:uppercase; margin-bottom:4px }
+.ch .cup { flex:none; width:40px; height:40px; border-radius:50%; background:var(--cream); display:flex; align-items:center; justify-content:center; font-size:20px }
+.ch .go { margin-top:14px; font-weight:800; font-size:15px; color:var(--clay) }
 
-  /* ── UPRISING (the monthly one-nighter, not a volume) ──────────
-     Its own accent, volt, so it reads as a different thing from the
-     running series rather than a second NOW PLAYING. Set as type:
-     there is no UPRISING lockup asset, and the posts set the wordmark
-     as type as well, at Archivo wdth 125. */
-  .up {
-    display:block; text-decoration:none; color:inherit; overflow:hidden;
-    padding:24px 18px 22px; text-align:center; margin-bottom:38px;
-    --tickc:var(--volt);
-    box-shadow:0 18px 46px rgba(0,0,0,.55);
-    transition:transform .16s var(--e-out), box-shadow .16s var(--e-out);
-  }
-  .up .glow {
-    position:absolute; inset:0; pointer-events:none;
-    background:radial-gradient(ellipse 60% 55% at 50% 32%, rgba(0,245,200,.13), transparent 70%);
-  }
-  .up .head {
-    position:relative; display:flex; align-items:center; justify-content:space-between;
-    gap:10px; flex-wrap:wrap; margin-bottom:12px;
-  }
-  .up .kick { color:var(--volt); }
-  .up .kick i { background:var(--volt); box-shadow:0 0 10px var(--volt); }
-  .up .stamp { color:var(--volt); border-color:rgba(0,245,200,.45); }
-  .up .stamp::before { background:var(--volt); box-shadow:0 0 9px var(--volt); }
-  .upmark {
-    position:relative; font-family:'Archivo',sans-serif; font-style:italic;
-    font-variation-settings:'wdth' 125,'wght' 900;
-    /* 11.6vw, not 13.5: at 414px the word needed 365px in a 346px box and
-       lost its G off the edge. Archivo at wdth 125 italic is far wider than
-       it measures in a fallback face — the same trap DESIGN.md records for
-       the Blackout lockup. Checked at 320, 375, 414 and 768. */
-    font-size:clamp(34px,11.6vw,76px); line-height:.92; letter-spacing:.005em;
-    color:var(--volt); text-shadow:0 0 44px rgba(0,245,200,.4);
-  }
-  .up .tagline {
-    position:relative; font-family:'Teko',sans-serif; font-weight:600;
-    font-size:clamp(19px,4.4vw,25px); letter-spacing:.1em; margin-top:8px;
-  }
-  .up .tagline b { color:var(--volt); font-weight:400; }
-  .upline {
-    position:relative; font-size:14px; line-height:1.55; color:var(--dim);
-    margin:14px auto 0; max-width:430px;
-  }
-  .upline b { color:var(--ink); font-weight:700; }
-  .up .cta {
-    color:var(--court); background:var(--volt);
-    box-shadow:0 0 26px rgba(0,245,200,.38);
-  }
+/* the club */
+.club { background:var(--clay); color:var(--cream) }
+.club .head .eyebrow { color:var(--cream) }
+.club .ghost { color:var(--cream); opacity:.07; right:-80px; top:-40px }
+.club .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; position:relative }
+.tile { background:rgba(43,18,8,.22); border-radius:24px; padding:28px; min-height:210px; display:flex; flex-direction:column }
+.tile h3 { font-size:38px }
+.tile p { margin-top:8px; color:var(--cream); font-size:16px }
+.tile .soon { margin-top:auto; align-self:flex-start; background:var(--cream); color:var(--ink) }
+.tile.wa { background:var(--cream); color:var(--ink) }
+.tile.wa p { color:var(--mute) }
+.tile.wa .btn { margin-top:auto; align-self:flex-start; background:#25D366; color:#062A14 }
 
-  /* ── SERVICE CARDS ── */
-  .svcs { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:38px; }
-  .svc {
-    display:flex; flex-direction:column; align-items:flex-start;
-    padding:26px 22px 22px; text-decoration:none; color:inherit;
-    box-shadow:0 14px 36px rgba(0,0,0,.45);
-    transition:transform .16s var(--e-out), box-shadow .16s var(--e-out);
-  }
-  .svc .ico { width:46px; height:46px; margin-bottom:18px; }
-  .svc .ico svg { width:100%; height:100%; display:block; color:var(--orange); }
-  .svc h2 {
-    font-family:'Teko',sans-serif; font-weight:600;
-    font-size:clamp(34px,7vw,45px); letter-spacing:.03em; line-height:.98;
-    text-transform:uppercase;
-  }
-  .svc p {
-    margin-top:10px; font-size:15px; line-height:1.5; color:var(--steel);
-    font-weight:400;
-  }
-  .svc .go {
-    margin-top:18px; font-family:'JetBrains Mono',monospace; font-weight:700;
-    font-size:12px; letter-spacing:.2em; color:var(--orange);
-  }
+footer { background:var(--ink); color:var(--cream); padding:70px 0 50px; position:relative; overflow:hidden }
+footer .wrap { display:flex; justify-content:space-between; align-items:end; gap:30px; flex-wrap:wrap }
+footer .big { font-weight:900; font-stretch:72%; font-size:clamp(56px,9vw,120px); line-height:.85 }
+footer .big em { font-style:normal; color:var(--glow) }
+footer ul { list-style:none; text-align:right; color:#D9BBA6; font-size:16px; line-height:1.9 }
+footer ul a:hover { color:var(--cream) }
 
-  /* Held back. The card is still an <a>, it just carries no href, so it is
-     not clickable and not focusable, and no one lands in a half-built shop.
-     Removing `soon` and adding href is the whole launch. */
-  .svc.soon { --tickc:var(--steel); cursor:default; }
-  .svc.soon .ico svg { color:var(--steel); }
-  .svc.soon h2 { color:var(--steel); }
-  .svc.soon .badge {
-    margin-top:18px; display:inline-flex; align-items:center; gap:8px;
-    font-family:'JetBrains Mono',monospace; font-weight:700;
-    font-size:11px; letter-spacing:.2em; text-transform:uppercase;
-    color:var(--court); background:var(--steel);
-    padding:7px 11px 6px;
-  }
-  .svc.soon .badge::before {
-    content:''; width:7px; height:7px; background:var(--court); display:block;
-  }
+/* ── MOTION ───────────────────────────────────────────────────────────
+   Arrival once, reveal on scroll once, and the hero motif drifting. All of
+   it is transform/opacity. Reveals only arm under html.js, so with no
+   script the page is simply there. */
+@keyframes rise { from { opacity:0; transform:translateY(26px) } to { opacity:1; transform:none } }
+@keyframes drop { from { opacity:0; transform:rotate(9deg) translateY(40px) } to { opacity:1; transform:rotate(2.5deg) } }
+@keyframes draw { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+@keyframes drift { 0%,100% { transform:translate(0,0) rotate(-3deg) } 50% { transform:translate(-18px,14px) rotate(3deg) } }
+@keyframes dotlit { 0%,100% { fill-opacity:0 } 6% { fill-opacity:1 } 22% { fill-opacity:0 } }
+@keyframes ball { 0%,100% { transform:translate(0,0) } 50% { transform:translate(-6px,-9px) } }
+@keyframes grow { from { transform:scaleX(0) } to { transform:scaleX(1) } }
+.hero h1 span, .hero .lede, .hero .ctas, .hero .facts { animation:rise .9s var(--ease) both }
+.hero h1 span:nth-child(2) { animation-delay:.08s }
+.hero .lede { animation-delay:.18s } .hero .ctas { animation-delay:.28s } .hero .facts { animation-delay:.38s }
+.now { animation:drop 1.1s var(--ease) .25s both }
+.hero .lines path, .hero .lines rect { stroke-dasharray:1; stroke-dashoffset:1; animation:draw 2.4s var(--ease) .3s forwards }
+.hero .ghost svg { animation:drift 22s ease-in-out infinite; transform-origin:50% 50% }
+.hero .ghost .d { animation:dotlit 6s ease-in-out infinite }
+.hero .ghost .b { animation:ball 3.2s ease-in-out infinite; transform-box:fill-box }
+html.js .rv { opacity:0; transform:translateY(28px); transition:opacity .8s var(--ease), transform .8s var(--ease); transition-delay:var(--dl,0s) }
+html.js .rv.in { opacity:1; transform:none }
+html.js .ladder i { transform:scaleX(0); transition:transform 1s var(--ease); transition-delay:calc(var(--n) * .12s + .2s) }
+html.js .ev.in .ladder i, html.js .ladder.in i { transform:scaleX(1) }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important }
+  .hero .lines path, .hero .lines rect { stroke-dashoffset:0 }
+  html.js .rv { opacity:1; transform:none }
+  html.js .ladder i { transform:none }
+}
 
-  /* ── ARCHIVE ── */
-  .archive { padding:24px 16px 16px; --tickc:var(--steel); margin-bottom:34px; }
-  .arch-row {
-    display:flex; align-items:center; gap:14px;
-    border:1px solid var(--hair); background:rgba(6,7,11,.5);
-    padding:14px 15px; margin-bottom:10px;
-    text-decoration:none; color:inherit;
-    transition:background .14s, border-color .14s, transform .14s var(--e-out);
-  }
-  .arch-row:last-child { margin-bottom:0; }
-  .arch-vol {
-    flex:0 0 auto; width:50px; height:50px; display:grid; place-items:center;
-    font-family:'Teko',sans-serif; font-weight:600; font-size:25px; letter-spacing:.02em;
-    color:var(--chalk); border:1px solid var(--hair); background:rgba(16,20,32,.9);
-  }
-  .arch-name {
-    flex:1; min-width:0;
-    font-family:'Teko',sans-serif; font-weight:600; font-size:28px;
-    letter-spacing:.03em; line-height:1.02;
-  }
-  .arch-name small {
-    display:block; font-family:'Archivo',sans-serif; font-weight:600;
-    font-size:12px; letter-spacing:.06em; text-transform:uppercase;
-    color:var(--steel); margin-top:5px;
-  }
-  .arch-name em { font-style:normal; color:var(--orange); }
-  .arch-cta {
-    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:11px;
-    letter-spacing:.18em; color:var(--steel); white-space:nowrap;
-  }
-
-  /* ── FOOTER ── */
-  .foot {
-    border-top:1px solid rgba(245,101,48,.40);
-    padding:22px 4px 0;
-    display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap;
-  }
-  .foot-l { font-family:'Teko',sans-serif; font-weight:600; font-size:30px; letter-spacing:.06em; }
-  .foot-r {
-    font-family:'JetBrains Mono',monospace; font-weight:500; font-size:11px;
-    letter-spacing:.12em; color:var(--steel); text-align:right; line-height:2;
-  }
-  /* Padded to a real tap target, as bare inline text this was 15px tall. */
-  .foot-r a {
-    display:inline-block; padding:11px 2px;
-    color:var(--steel); text-decoration:none;
-    border-bottom:1px solid rgba(139,149,167,.4);
-  }
-  @media (hover:hover) { .foot-r a:hover { color:var(--orange); border-bottom-color:var(--orange); } }
-
-  /* ── WHATSAPP ──
-     Kept in WhatsApp's own green (#25D366) rather than house orange. It is a
-     third-party mark and people scan for that exact green bubble; recolouring
-     it costs more in recognition than it gains in palette purity. It does not
-     collide with --green (#27E08A, the LIVE chip), that one is a small
-     outlined pill, this is a filled block, and they never sit together.
-
-     A direct child of <body>, deliberately: any ancestor with a computed
-     transform becomes the containing block for its fixed descendants, and the
-     cards on this page all animate transform on hover. */
-  .wa {
-    position:fixed; z-index:50;
-    right:16px; bottom:calc(16px + env(safe-area-inset-bottom,0px));
-    width:56px; height:56px;
-    display:grid; place-items:center;
-    background:#25D366; color:#0A0C12; text-decoration:none;
-    box-shadow:0 12px 34px rgba(0,0,0,.55), 0 0 26px rgba(37,211,102,.30);
-    transition:transform .16s var(--e-out), box-shadow .16s var(--e-out),
-               opacity .18s var(--e-out), visibility 0s linear 0s;
-  }
-  /* Tucked away while the ENTER button passes through the same horizontal
-     band (the script at the end of the page sets this). A fixed button over a
-     scrolling page cannot be kept apart by layout alone: on a 320-390px phone
-     the two share the bottom of the first view. */
-  .wa.tuck {
-    opacity:0; visibility:hidden; pointer-events:none;
-    transform:translateY(12px);
-    transition:transform .16s var(--e-out), opacity .16s var(--e-out), visibility 0s linear .16s;
-  }
-  /* No optical nudge. Measuring the rendered ink showed the glyph already
-     sits dead centre in its viewBox, a translate() correction here only
-     moved it off by the amount it corrected. */
-  .wa svg { width:32px; height:32px; fill:currentColor; display:block; }
-  @media (hover:hover) {
-    .wa:hover { transform:translateY(-2px); box-shadow:0 18px 44px rgba(0,0,0,.6), 0 0 34px rgba(37,211,102,.45); }
-  }
-  .wa:active { transform:translateY(1px) scale(.97); }
-
-  /* ── RESPONSIVE: 430px is the real device ── */
-  @media (max-width:640px) {
-    .svcs { grid-template-columns:1fr; }
-    /* TWO CARDS THAT SAY "NOT YET" WERE A FULL SCREEN OF THE PHONE — 46px
-       icon, 45px headline, a paragraph and a badge, twice, between the two
-       things on this page somebody can actually do and the archive. Held
-       back, a card is a row: icon, name, badge. It gets its full height back
-       the day `soon` comes off, which is still the whole launch. */
-    .svc.soon { flex-direction:row; align-items:center; gap:14px; padding:14px 16px; }
-    .svc.soon .ico { width:28px; height:28px; margin:0; flex:0 0 auto; }
-    /* the name ran UNDER the badge: nowrap with min-width:0 and nothing to
-       stop it, so "BOOK A COURT" was cut by the COMING SOON plate on a 390px
-       phone. A smaller badge and a size that steps down with the width fit
-       both; the overflow rule is only the backstop. */
-    .svc.soon h2 { font-size:clamp(18px,5.6vw,22px); flex:1 1 auto; min-width:0; white-space:nowrap;
-      overflow:hidden; text-overflow:ellipsis; }
-    .svc.soon p { display:none; }
-    /* on a phone the row says SOON: "COMING SOON" took the room the name needed */
-    .svc.soon .badge { margin:0; flex:0 0 auto; font-size:0; padding:6px 9px 5px; gap:7px; }
-    .svc.soon .badge::after { content:'SOON'; font-size:10px; letter-spacing:.16em; }
-    .svcs { gap:10px; }
-  }
-  @media (max-width:520px) {
-    .topbar { flex-wrap:wrap; justify-content:center; text-align:center; row-gap:10px; }
-    .topbar .who { order:0; flex:1 0 100%; letter-spacing:.24em; }
-    .topbar .est { order:1; }
-    .topbar .om  { order:2; }
-    .arch-row { flex-wrap:wrap; }
-    .arch-name { flex:1 1 60%; font-size:19px; }
-    .arch-cta { flex:1 0 100%; text-align:right; padding-top:4px; }
-    .foot { justify-content:center; text-align:center; }
-    .foot-r { text-align:center; }
-  }
-
-  /* Hover is gated, on a touch device an ungated :hover leaves cards stuck
-     in the lifted state after a tap. */
-  @media (hover:hover) {
-    .live:hover { transform:translateY(-3px); box-shadow:0 26px 60px rgba(0,0,0,.65), 0 0 0 1px rgba(255,45,120,.32); }
-    .svc:not(.soon):hover { transform:translateY(-3px); box-shadow:0 22px 50px rgba(0,0,0,.6), 0 0 0 1px rgba(245,101,48,.35); }
-    .arch-row:hover { background:rgba(6,7,11,.85); border-color:rgba(245,101,48,.3); transform:translateX(3px); }
-    .arch-row:hover .arch-cta { color:var(--orange); }
-  }
-  /* Everything pressable gets an :active. */
-  .live:active { transform:translateY(1px) scale(.995); }
-  .svc:not(.soon):active { transform:translateY(1px) scale(.995); }
-  .arch-row:active { transform:scale(.99); }
-
-  /* Keep opacity, drop movement, a panel that appears with no transition
-     at all reads as a bug, so this is not "no animation". */
-  @media (prefers-reduced-motion:reduce) {
-    *, *::before, *::after { transition-duration:.01ms !important; animation-duration:.01ms !important; }
-    .live:hover, .svc:hover, .arch-row:hover,
-    .live:active, .svc:active, .arch-row:active { transform:none; }
-  }
-  :focus-visible { outline:2px solid var(--orange); outline-offset:3px; }
-
-  /* ── FROM THE COURTS ─────────────────────────────────────────────
-     The latest night's SaveMyPlay clips, read straight from their public
-     API (it answers any origin) and played from their CDN; nothing is copied
-     here. The section is hidden until clips arrive, so a slow or failed
-     fetch leaves no empty box on the front door. House rules: no radius,
-     corner ticks, the orange. */
-  .clips { margin-bottom:38px; }
-  .clips[hidden] { display:none; }
-  .clips .meta { display:flex; justify-content:space-between; gap:12px; margin:-6px 0 12px;
-    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em; color:var(--steel); }
-  .clips .strip { display:flex; gap:10px; overflow-x:auto; scrollbar-width:none;
-    margin:0 -16px; padding:0 16px 4px; scroll-snap-type:x mandatory; }
-  .clips .strip::-webkit-scrollbar { display:none; }
-  .clip { flex:0 0 230px; aspect-ratio:16/9; position:relative; border:0; padding:0; cursor:pointer;
-    background:#000 center/cover no-repeat; scroll-snap-align:start; --tickc:var(--orange); }
-  .clip .pl { position:absolute; left:50%; top:50%; width:44px; height:44px; margin:-22px 0 0 -22px;
-    display:grid; place-items:center; background:var(--orange); color:var(--court); }
-  .clip .cap { position:absolute; left:0; right:0; bottom:0; padding:16px 10px 7px; display:flex;
-    justify-content:space-between; font-family:'JetBrains Mono',monospace; font-weight:700; font-size:10px;
-    letter-spacing:.12em; color:var(--chalk); background:linear-gradient(transparent,rgba(6,7,11,.85)); }
-  .clips .all { display:inline-block; margin-top:12px; font-family:'JetBrains Mono',monospace; font-weight:700;
-    font-size:12px; letter-spacing:.2em; color:var(--orange); text-decoration:none; }
-  dialog.player { border:0; padding:0; background:var(--court); color:var(--chalk); width:min(560px,100vw);
-    max-width:100vw; margin:auto auto 0; }
-  @media (min-width:640px) { dialog.player { margin:auto; } }
-  dialog.player::backdrop { background:rgba(6,7,11,.86); }
-  dialog.player .in { padding:14px 16px 18px; }
-  dialog.player .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;
-    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:12px; letter-spacing:.18em; }
-  dialog.player .x { background:none; border:0; color:var(--chalk); font-size:26px; width:44px; height:44px; cursor:pointer; }
-  dialog.player video { display:block; width:100%; max-height:60vh; background:#000; }
-  dialog.player .acts { display:flex; gap:10px; margin-top:12px; }
-  dialog.player .acts button { flex:1; min-height:48px; border:1.5px solid var(--orange); background:transparent;
-    color:var(--orange); font-family:'JetBrains Mono',monospace; font-weight:700; font-size:12px; letter-spacing:.16em;
-    cursor:pointer; }
-  dialog.player .acts button.main { background:var(--orange); color:var(--court); }
-  dialog.player .acts button:disabled { opacity:.7; cursor:progress; }
-  dialog.player .msg { min-height:18px; margin-top:8px; text-align:center; font-size:12px; color:var(--steel); }
-  dialog.player .nav { display:flex; justify-content:space-between; margin-top:6px; }
-  dialog.player .nav button { background:none; border:0; color:var(--steel); font-family:'JetBrains Mono',monospace;
-    font-size:12px; letter-spacing:.14em; min-height:44px; cursor:pointer; }
-  dialog.player .nav button:disabled { opacity:.35; }
+/* ── PHONE ── */
+@media (max-width:760px) {
+  body { font-size:16px }
+  .wrap { padding:0 20px }
+  .nav .wrap { height:76px }
+  .nav .mark { height:50px }
+  .nav ul { display:none }
+  .nav .btn { margin-left:auto }
+  .hero > .wrap { grid-template-columns:1fr; gap:40px; padding-top:108px; padding-bottom:70px }
+  .hero h1 { font-size:clamp(42px,14.6vw,58px) }
+  .hero p.lede { font-size:18px }
+  .hero .facts { gap:18px 26px }
+  .hero .facts b { font-size:28px }
+  .hero .ghost { width:120vw; right:-55vw; top:2%; opacity:.1 }
+  .hero .lines { width:120%; left:-30%; bottom:-2% }
+  .now { justify-self:center; width:86% }
+  .now .logo { max-width:74%; bottom:80px }
+  section.band { padding:70px 0 }
+  .head { display:block; margin-bottom:28px }
+  .head p { margin-top:12px }
+  .band .ghost { width:300px }
+  .events, .ways, .club .grid { grid-template-columns:1fr }
+  .ev { min-height:500px; padding:26px }
+  .ev dl { grid-template-columns:repeat(2,auto) }
+  .way { grid-template-columns:1fr; padding:24px }
+  .way .ico { width:64px; height:64px }
+  .clips .strip { display:flex; overflow-x:auto; scrollbar-width:none; margin-right:-20px; padding-right:20px }
+  .clips .strip::-webkit-scrollbar { display:none }
+  .clip { flex:0 0 220px }
+  .champs { grid-template-columns:1fr 1fr; gap:10px }
+  .ch { padding:18px 16px 16px; border-radius:18px }
+  .ch h3 { font-size:22px }
+  .ch .who { font-size:15px; gap:8px; margin-top:10px }
+  .ch .cup { width:30px; height:30px; font-size:15px }
+  .ch .v { font-size:11px; letter-spacing:.1em }
+  footer ul { text-align:left }
+}
 </style>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<div class="bg"></div>
-<div class="wrap">
 
-  <div class="topbar">
-    <span class="est">EST. 2026</span>
-    <span class="who">URBAN PLAYGROUND</span>
-    <span class="om">MUSCAT · OMAN</span>
+<!-- THE MOTIF: the club mark's racket as one line drawing — the oval head,
+     the twelve-dot V and the ball, traced from up-logo-new.png's geometry. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="um" viewBox="0 0 120 140">
+    <path class="um" stroke-width="2.4" d="M60 14 C93 14 108 42 107 72 C106 104 84 128 60 128 C36 128 14 104 13 72 C12 42 27 14 60 14Z"/>
+    <path class="um" stroke-width="1.2" d="M60 22 C88 22 100 46 99 72 C98 100 80 120 60 120 C40 120 22 100 21 72 C20 46 32 22 60 22Z"/>
+    <g class="dg">
+      <circle class="d" cx="40" cy="52" r="5.5" style="animation-delay:0s"/><circle class="d" cx="80" cy="52" r="5.5" style="animation-delay:.5s"/>
+      <circle class="d" cx="40" cy="66" r="5.5" style="animation-delay:1s"/><circle class="d" cx="53.5" cy="66" r="5.5" style="animation-delay:1.5s"/>
+      <circle class="d" cx="67" cy="66" r="5.5" style="animation-delay:2s"/><circle class="d" cx="80" cy="66" r="5.5" style="animation-delay:2.5s"/>
+      <circle class="d" cx="40" cy="79.5" r="5.5" style="animation-delay:3s"/><circle class="d" cx="53.5" cy="79.5" r="5.5" style="animation-delay:3.5s"/>
+      <circle class="d" cx="67" cy="79.5" r="5.5" style="animation-delay:4s"/><circle class="d" cx="80" cy="79.5" r="5.5" style="animation-delay:4.5s"/>
+      <circle class="d" cx="53.5" cy="93" r="5.5" style="animation-delay:5s"/><circle class="d" cx="67" cy="93" r="5.5" style="animation-delay:5.5s"/>
+    </g>
+    <g class="b"><circle class="um" stroke-width="2.4" cx="26" cy="38" r="11"/><path class="um" stroke-width="1.4" d="M17 32 C23 36 23 42 18 46 M35 30 C29 34 29 41 34 46"/></g>
+  </symbol>
+  <symbol id="vdots" viewBox="0 0 44 36"><g fill="currentColor">
+    <circle cx="5" cy="5" r="3.2"/><circle cx="39" cy="5" r="3.2"/>
+    <circle cx="5" cy="15" r="3.2"/><circle cx="16" cy="15" r="3.2"/><circle cx="28" cy="15" r="3.2"/><circle cx="39" cy="15" r="3.2"/>
+    <circle cx="5" cy="25" r="3.2"/><circle cx="16" cy="25" r="3.2"/><circle cx="28" cy="25" r="3.2"/><circle cx="39" cy="25" r="3.2"/>
+    <circle cx="16" cy="33" r="3"/><circle cx="28" cy="33" r="3"/></g></symbol>
+</svg>
+
+<section class="hero">
+  <div class="court"></div>
+  <!-- a padel court from above: walls, net, service lines, centre line -->
+  <svg class="lines" viewBox="0 0 400 200" aria-hidden="true">
+    <rect pathLength="1" x="2" y="2" width="396" height="196"/>
+    <path pathLength="1" d="M200 2 V198"/>
+    <path pathLength="1" d="M70 2 V198 M330 2 V198"/>
+    <path pathLength="1" d="M70 100 H330"/>
+  </svg>
+  <div class="ghost" aria-hidden="true"><svg viewBox="0 0 120 140"><use href="#um"/></svg></div>
+
+  <header class="nav"><div class="wrap">
+    <img class="mark" src="/assets/up-mark-cream.png" alt="Urban Playground" width="158" height="240">
+    <ul><li><a href="#on">What's on</a></li><li><a href="#cam">On camera</a></li><li><a href="#champs">Champions</a></li><li><a href="#club">The club</a></li></ul>
+    <a class="btn btn-cream" href="https://api.whatsapp.com/send?phone=96899534433" target="_blank" rel="noopener">WhatsApp us</a>
+  </div></header>
+
+  <div class="wrap">
+    <div>
+      <h1 class="disp"><span>Padel nights</span><span>in Muscat.</span></h1>
+      <p class="lede">A new series every month, a ladder night every Friday, and every big point on camera. Come with a partner or come alone.</p>
+      <div class="ctas">
+        <a class="btn btn-ink" href="https://heist.urbanpadel.om">Play Muscat Heist →</a>
+        <a class="btn btn-line" href="#cam">Watch the clips</a>
+      </div>
+      <div class="facts">
+        <div><b>Mon &amp; Wed</b><span>Series nights</span></div>
+        <div><b>Friday</b><span>UPRISING ladder</span></div>
+        <div><b>7 OMR</b><span>To play a night</span></div>
+      </div>
+    </div>
+    <!-- NOW PLAYING: the running volume. Roll it over here and in .ev.heist. -->
+    <a class="now" href="https://heist.urbanpadel.om" aria-label="Muscat Heist, now playing">
+      <picture><source type="image/webp" srcset="/assets/heist-feature.webp"><img class="art" src="/assets/heist-feature.jpg" alt=""></picture>
+      <span class="tag eyebrow">Now playing · Vol.10</span>
+      <img class="logo" src="/assets/heist-logo.webp" alt="Muscat Heist" width="844" height="502">
+      <span class="when"><span>Wed 2 – Wed 30 Dec</span><i>Enter →</i></span>
+    </a>
+  </div>
+</section>
+
+<section class="band" id="on">
+  <div class="ghost" aria-hidden="true" style="right:-120px;top:20px"><svg viewBox="0 0 120 140"><use href="#um"/></svg></div>
+  <div class="wrap">
+  <div class="head rv">
+    <div><div class="eyebrow"><svg class="dots" aria-hidden="true"><use href="#vdots"/></svg>What's on</div><h2 class="disp">Two ways to play</h2></div>
+    <p>The series is a season: same pairs, points that add up, a champion at the end. UPRISING is one night, alone, on a ladder.</p>
+  </div>
+  <div class="events">
+    <a class="ev heist rv" href="https://heist.urbanpadel.om">
+      <picture><source type="image/webp" srcset="/assets/heist-card.webp"><img class="bg" src="/assets/heist-card.jpg" alt=""></picture>
+      <div class="k"><span class="pill">Vol.10 · Series</span><span class="pill ghost-pill">December</span></div>
+      <img class="evlogo" src="/assets/heist-logo.webp" alt="Muscat Heist" width="844" height="502">
+      <div class="tag">Nine nights. Bring a partner. The last two pay double.</div>
+      <dl><div><dt>When</dt><dd>Mon &amp; Wed</dd></div><div><dt>Starts</dt><dd>5:30 PM</dd></div><div><dt>Prizes</dt><dd>412 OMR</dd></div></dl>
+      <span class="btn">Enter the heist →</span>
+    </a>
+    <!-- UPRISING. Everything between the UP:* markers is written by
+         build-uprising-announce.py from uprising-social.json. -->
+    <a class="ev up rv" style="--dl:.12s" href="https://americano.urbanpadel.om">
+      <div class="k"><span class="pill"><!--UP:CADENCE-->EVERY FRIDAY<!--/UP:CADENCE--></span><span class="pill ghost-pill"><!--UP:WHEN-->TOMORROW · SAT 28 NOV<!--/UP:WHEN--></span></div>
+      <ol class="ladder" aria-label="The ladder: win and go up a court">
+        <li style="--n:0"><span>Court 1</span><i style="--w:100%"></i><b>Top</b></li>
+        <li style="--n:1"><span>Court 2</span><i style="--w:78%"></i><b>▲ Win</b></li>
+        <li style="--n:2"><span>Court 3</span><i style="--w:56%"></i><b>▲ Win</b></li>
+        <li style="--n:3"><span>Court 4</span><i style="--w:34%"></i><b>Start</b></li>
+      </ol>
+      <img class="evlogo" src="/assets/uprising-lockup.webp" alt="UPRISING" width="900" height="294">
+      <div class="tag">Come alone. <!--UP:COURTS-->Four<!--/UP:COURTS--> courts, one ladder: win and climb, lose and drop.</div>
+      <p class="factline"><!--UP:FACTS-->7 OMR · up to 16 places · 11 matches each · champion takes a 15 OMR voucher.<!--/UP:FACTS--></p>
+      <span class="btn">How it works →</span>
+    </a>
+  </div>
+</div></section>
+
+<section class="band cam" id="cam">
+  <div class="ghost" aria-hidden="true"><svg viewBox="0 0 120 140"><use href="#um"/></svg></div>
+  <div class="wrap">
+  <div class="head rv">
+    <div><div class="eyebrow"><svg class="dots" aria-hidden="true"><use href="#vdots"/></svg>On camera</div><h2 class="disp">Every point, saved</h2></div>
+    <p>The courts have cameras by <span class="smp"><img src="/assets/savemyplay-logo.png" alt="SaveMyPlay" width="300" height="59"></span>. No app needed.</p>
+  </div>
+  <div class="ways">
+    <div class="way rec rv"><div class="ico"><i class="dot"></i></div>
+      <div><h3 class="disp">Record the match</h3><p><b>Before you play:</b> pick your court, tap REC, and the whole game goes to your phone.</p>
+      <a class="btn" href="https://savemyplay.com/session-start/400475?code=2253" target="_blank" rel="noopener">Start recording →</a></div></div>
+    <div class="way rep rv" style="--dl:.12s"><div class="ico"><i class="tri"></i></div>
+      <div><h3 class="disp">Replay the point</h3><p><b>After a big point:</b> press the <span class="smp"><img src="/assets/savemyplay-logo.png" alt="SaveMyPlay" width="300" height="59"></span> button on court, then watch it here.</p>
+      <a class="btn" href="https://savemyplay.com/facility/192-UZgnrJWB-urban-playground-muscat/highlights" target="_blank" rel="noopener">All clips →</a></div></div>
   </div>
 
-  <div class="hero">
-    <img class="up" src="/assets/up-logo-new.png" alt="Urban Playground">
-    <div class="sub">Padel · Social Series · Muscat</div>
-  </div>
-
-  <!-- ── NOW PLAYING ─────────────────────────────────────────── -->
-  <div class="sec"><span>NOW PLAYING</span><div class="line"></div></div>
-
-  <a href="https://heist.urbanpadel.om" class="live tick">
-    <div class="glow"></div>
-    <div class="head">
-      <span class="kick"><i></i>VOL. 10 &middot; DEC 2026</span>
-      <span class="stamp">LIVE</span>
-    </div>
-    <!-- WebP first: the lockup is the heaviest paint on this page and the
-         PNG is ten times the size. The PNG stays as the fallback rather
-         than being dropped, because a broken image here is the front
-         door's hero. -->
-    <picture class="lockup-wrap">
-      <source type="image/webp" srcset="/assets/heist-logo.webp">
-      <img class="lockup" src="/assets/heist-logo.png" alt="Muscat Heist">
-    </picture>
-    <div class="tagline">NOW LOADING <b>MUSCAT.</b></div>
-    <span class="cta">ENTER →</span>
-  </a>
-
-  <!-- ── UPRISING ────────────────────────────────────────────── -->
-  <!-- Not a volume and not NOW PLAYING: a one-night social that runs once a
-       month alongside whichever series is live. Everything between the
-       GENERATED markers is written by build-uprising-announce.py from
-       uprising-social.json — the date above all, which is right for a month
-       and quietly wrong after that on the one page every visitor sees. -->
-  <div class="sec"><span><!--UP:CADENCE-->EVERY FRIDAY<!--/UP:CADENCE--></span><div class="line"></div></div>
-
-  <a href="https://americano.urbanpadel.om" class="up tick">
-    <div class="glow"></div>
-    <div class="head">
-      <span class="kick"><i></i><!--UP:WHEN-->TOMORROW · SAT 28 NOV<!--/UP:WHEN--></span>
-      <span class="stamp">NEW</span>
-    </div>
-    <div class="upmark">UPRISING</div>
-    <div class="tagline">CLIMB TO <b>COURT ONE.</b></div>
-    <p class="upline"><b>Come on your own.</b> <!--UP:COURTS-->Four<!--/UP:COURTS--> courts, one ladder — win your match and you
-       move up a court, lose it and you move down. A different partner almost every round.
-       <!--UP:FACTS-->7 OMR · up to 16 places · 11 matches each · champion takes a 15 OMR voucher.<!--/UP:FACTS--></p>
-    <span class="cta">HOW IT WORKS →</span>
-  </a>
-
-  <!-- ── FROM THE COURTS ─────────────────────────────────────── -->
-  <section class="clips" id="clips" hidden>
-    <div class="sec"><span>FROM THE COURTS</span><div class="line"></div></div>
+  <!-- FROM THE COURTS: filled by the script at the foot of the page -->
+  <div class="clips" id="clips" hidden>
     <div class="meta"><span id="clips-when">LATEST CLIPS</span><span id="clips-n"></span></div>
     <div class="strip" id="clips-strip"></div>
-    <a class="all" href="https://savemyplay.com/facility/192-UZgnrJWB-urban-playground-muscat/highlights" target="_blank" rel="noopener">EVERY CLIP ON SAVEMYPLAY &#8599;</a>
-  </section>
-  <dialog class="player" id="player">
-    <div class="in">
-      <div class="top"><span id="pl-title">CLIP</span><button class="x" id="pl-x" aria-label="Close">&times;</button></div>
-      <video id="pl-video" controls playsinline preload="metadata"></video>
-      <div class="acts"><button class="main" id="pl-share">SHARE</button><button id="pl-dl">DOWNLOAD</button></div>
-      <div class="msg" id="pl-msg"></div>
-      <div class="nav"><button id="pl-prev">&larr; EARLIER</button><button id="pl-next">LATER &rarr;</button></div>
-    </div>
-  </dialog>
-
-  <!-- ── THE CLUB ────────────────────────────────────────────── -->
-  <div class="sec"><span>THE CLUB</span><div class="line"></div></div>
-
-  <div class="svcs">
-
-    <!-- TO LAUNCH: remove `soon`, add href="https://bookings.urbanpadel.om" -->
-    <a class="svc soon tick" aria-disabled="true">
-      <span class="ico">
-        <!-- A calendar with one slot taken, not a court from above. Every
-             court glyph tried here (service lines, net, ball) collapsed into
-             a window pane or a drawer at 46px, an interior horizontal rule
-             reads as furniture. The card is about picking a TIME, and the
-             court identity is already carried by the page grid and the mark. -->
-        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6"
-             stroke-linecap="square" aria-hidden="true">
-          <rect x="6" y="11" width="36" height="31"/>
-          <line x1="6" y1="20" x2="42" y2="20"/>
-          <line x1="16" y1="6" x2="16" y2="15"/>
-          <line x1="32" y1="6" x2="32" y2="15"/>
-          <rect x="13" y="27" width="10" height="8" fill="currentColor" stroke="none"/>
-        </svg>
-      </span>
-      <h2>Book a Court</h2>
-      <p>Pick your slot, pick your court, pay at the club. Padel and
-         pickleball, 4 PM to midnight.</p>
-      <span class="badge">Coming soon</span>
-    </a>
-
-    <!-- TO LAUNCH: remove `soon`, add href="https://shop.urbanpadel.om" -->
-    <a class="svc soon tick" aria-disabled="true">
-      <span class="ico">
-        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-             stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
-          <path d="M10 16 h28 l3 25 H7 z"/>
-          <path d="M18 16 v-3.5 a6 6 0 0 1 12 0 V16"/>
-        </svg>
-      </span>
-      <h2>The Shop</h2>
-      <p>Rackets, balls, grips and club kit: the gear we play with, ready
-         to collect at the courts.</p>
-      <span class="badge">Coming soon</span>
-    </a>
-
+    <a class="all" href="https://savemyplay.com/facility/192-UZgnrJWB-urban-playground-muscat/highlights" target="_blank" rel="noopener">Every clip on SaveMyPlay ↗</a>
   </div>
+</div></section>
 
-  <!-- ── ARCHIVE ─────────────────────────────────────────────── -->
-  <div class="sec q"><span>THE ARCHIVE</span><div class="line"></div></div>
-
-  <div class="archive tick">
-    <a class="arch-row" href="https://national.urbanpadel.om">
-      <span class="arch-vol">V.9</span>
-      <span class="arch-name">56 NATIONAL SERIES<small>November 2026 &middot; 9 sessions &middot; Champion <em>Hamed Amri</em></small></span>
-      <span class="arch-cta">FINAL TABLE &rarr;</span>
-    </a>
-    <a class="arch-row" href="https://blackout.urbanpadel.om">
-      <span class="arch-vol">V.8</span>
-      <span class="arch-name">BLACKOUT SERIES<small>October 2026 &middot; 9 sessions &middot; Champion <em>Muntaser Hasni</em></small></span>
-      <span class="arch-cta">FINAL TABLE &rarr;</span>
-    </a>
-    <a class="arch-row" href="https://surge.urbanpadel.om">
-      <span class="arch-vol">V.7</span>
-      <span class="arch-name">SEPTEMBER SURGE<small>September 2026 · 8 sessions · Champion <em>Hamed Amri</em></small></span>
-      <span class="arch-cta">FINAL TABLE →</span>
-    </a>
-    <a class="arch-row" href="https://attack.urbanpadel.om">
-      <span class="arch-vol">V.6</span>
-      <span class="arch-name">AUGUST ATTACK<small>August 2026 · 9 sessions · Champion <em>Muntaser Hasni</em></small></span>
-      <span class="arch-cta">FINAL TABLE →</span>
-    </a>
-    <a class="arch-row" href="https://heat.urbanpadel.om">
-      <span class="arch-vol">V.5</span>
-      <span class="arch-name">JULY HEAT<small>July 2026 · 9 sessions · Champion <em>Muntaser Hasni</em></small></span>
-      <span class="arch-cta">FINAL TABLE →</span>
-    </a>
-    <a class="arch-row" href="https://june.urbanpadel.om">
-      <span class="arch-vol">V.4</span>
-      <span class="arch-name">JUNE FURY<small>June 2026 · Knockout brackets · Archived</small></span>
-      <span class="arch-cta">RESULTS →</span>
-    </a>
+<dialog class="player" id="player">
+  <div class="in">
+    <div class="top"><span id="pl-title">CLIP</span><button class="x" id="pl-x" aria-label="Close">&times;</button></div>
+    <video id="pl-video" controls playsinline preload="metadata"></video>
+    <div class="acts"><button class="main" id="pl-share">SHARE</button><button id="pl-dl">DOWNLOAD</button></div>
+    <div class="msg" id="pl-msg"></div>
+    <div class="nav"><button id="pl-prev">&larr; EARLIER</button><button id="pl-next">LATER &rarr;</button></div>
   </div>
+</dialog>
 
-  <div class="foot">
-    <span class="foot-l">URBANPADEL.OM</span>
-    <span class="foot-r">
-      <a href="mailto:info@urbanpadel.om">info@urbanpadel.om</a><br>
-      Muscat, Oman · 2026
-    </span>
+<section class="band" id="champs">
+  <div class="ghost" aria-hidden="true"><svg viewBox="0 0 120 140"><use href="#um"/></svg></div>
+  <div class="wrap">
+  <div class="head rv">
+    <div><div class="eyebrow"><svg class="dots" aria-hidden="true"><use href="#vdots"/></svg>The archive</div><h2 class="disp">Hall of champions</h2></div>
+    <p>Every finished volume and the player who took it. Each final table is still open.</p>
   </div>
+  <!-- THE ARCHIVE: newest first; a finished volume goes on top with its champion -->
+  <div class="champs">
+    <a class="ch rv" style="--c:#D7202E" href="https://national.urbanpadel.om"><span class="v">V.9 · NOV 2026</span><h3 class="disp">56 National Series</h3><span class="who"><span class="cup">🏆</span><span><small>Champion</small>Hamed Amri</span></span><span class="go">Final table →</span></a>
+    <a class="ch rv" style="--c:#C6FF00;--dl:.06s" href="https://blackout.urbanpadel.om"><span class="v">V.8 · OCT 2026</span><h3 class="disp">Blackout Series</h3><span class="who"><span class="cup">🏆</span><span><small>Champion</small>Muntaser Hasni</span></span><span class="go">Final table →</span></a>
+    <a class="ch rv" style="--c:#3DE1FF;--dl:.12s" href="https://surge.urbanpadel.om"><span class="v">V.7 · SEP 2026</span><h3 class="disp">September Surge</h3><span class="who"><span class="cup">🏆</span><span><small>Champion</small>Hamed Amri</span></span><span class="go">Final table →</span></a>
+    <a class="ch rv" style="--c:#E3342F" href="https://attack.urbanpadel.om"><span class="v">V.6 · AUG 2026</span><h3 class="disp">August Attack</h3><span class="who"><span class="cup">🏆</span><span><small>Champion</small>Muntaser Hasni</span></span><span class="go">Final table →</span></a>
+    <a class="ch rv" style="--c:#F56530;--dl:.06s" href="https://heat.urbanpadel.om"><span class="v">V.5 · JUL 2026</span><h3 class="disp">July Heat</h3><span class="who"><span class="cup">🏆</span><span><small>Champion</small>Muntaser Hasni</span></span><span class="go">Final table →</span></a>
+    <a class="ch rv" style="--c:#8B95A7;--dl:.12s" href="https://june.urbanpadel.om"><span class="v">V.4 · JUN 2026</span><h3 class="disp">June Fury</h3><span class="who"><span class="cup">🎾</span><span><small>Format</small>Knockout brackets</span></span><span class="go">Results →</span></a>
+  </div>
+</div></section>
 
-</div>
+<section class="band club" id="club">
+  <div class="ghost" aria-hidden="true"><svg viewBox="0 0 120 140"><use href="#um"/></svg></div>
+  <div class="wrap">
+  <div class="head rv"><div><div class="eyebrow"><svg class="dots" aria-hidden="true"><use href="#vdots"/></svg>The club</div><h2 class="disp">More coming</h2></div></div>
+  <div class="grid">
+    <!-- TO LAUNCH: make it an <a href="https://bookings.urbanpadel.om"> and drop the pill -->
+    <div class="tile rv"><h3 class="disp">Book a court</h3><p>Pick your slot, pick your court, pay at the club. Padel and pickleball, 4 PM to midnight.</p><span class="pill soon">Coming soon</span></div>
+    <div class="tile rv" style="--dl:.08s"><h3 class="disp">The shop</h3><p>Rackets, balls, grips and club kit, ready to collect at the courts.</p><span class="pill soon">Coming soon</span></div>
+    <!-- api.whatsapp.com/send takes the number in full international form with no +, spaces or dashes -->
+    <div class="tile wa rv" style="--dl:.16s"><h3 class="disp">Get the list</h3><p>Sign-ups, the next night and the results, in the club WhatsApp.</p><a class="btn" href="https://api.whatsapp.com/send?phone=96899534433" target="_blank" rel="noopener">WhatsApp us →</a></div>
+  </div>
+</div></section>
 
-<!-- api.whatsapp.com/send takes the number in full international form with no
-     +, spaces or dashes: 968 (Oman) + 99534433. (BHD rule: never wa.me.) -->
-<a class="wa" href="https://api.whatsapp.com/send?phone=96899534433"
-   target="_blank" rel="noopener"
-   aria-label="Chat with Urban Playground on WhatsApp">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-</a>
+<footer><div class="wrap">
+  <div class="big">urbanpadel<em>.om</em></div>
+  <ul><li><a href="mailto:info@urbanpadel.om">info@urbanpadel.om</a></li><li><a href="https://api.whatsapp.com/send?phone=96899534433" target="_blank" rel="noopener">+968 9953 4433</a></li><li>Muscat, Oman</li></ul>
+</div></footer>
 
 <script>
-/* Keep the WhatsApp button and the ENTER button apart. When ENTER's box,
-   plus a 16px margin, shares any vertical space with the WhatsApp button,
-   the WhatsApp button tucks away; it comes back as soon as ENTER scrolls on. */
+/* Reveal on scroll: each .rv rises in once as it enters the view. Under
+   reduced motion, or with no IntersectionObserver, everything just shows. */
 (function () {
-  var wa = document.querySelector('.wa'), cta = document.querySelector('.cta');
-  if (!wa || !cta) return;
-  var pending = false;
-  function check() {
-    pending = false;
-    var c = cta.getBoundingClientRect();
-    var h = wa.offsetHeight, bottomGap = parseFloat(getComputedStyle(wa).bottom) || 16;
-    var waTop = window.innerHeight - bottomGap - h, waBottom = waTop + h;
-    var clash = c.bottom + 16 > waTop && c.top - 16 < waBottom;
-    wa.classList.toggle('tuck', clash);
+  var els = [].slice.call(document.querySelectorAll('.rv'));
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    els.forEach(function (e) { e.classList.add('in'); }); return;
   }
-  function queue() { if (!pending) { pending = true; requestAnimationFrame(check); } }
-  addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', queue);
-  addEventListener('load', queue);
-  check();
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+  els.forEach(function (e) { io.observe(e); });
 })();
 </script>
 
 <script>
-/* FROM THE COURTS — see the style block. Same rules as the series app:
-   a clip belongs to the night it was cut, in Muscat time, and anything
-   before 04:00 belongs to the night before; Share and Download fetch the
-   file itself (a cross-origin <a download> is ignored), and a share has to
-   come from a fresh tap, so the first tap fetches and the second shares. */
+/* FROM THE COURTS. Same rules as the series app: a clip belongs to the night
+   it was cut, in Muscat time, and anything before 04:00 belongs to the night
+   before; Share and Download fetch the file itself (a cross-origin
+   <a download> is ignored), and a share has to come from a fresh tap, so the
+   first tap fetches and the second shares. */
 (function () {
   var API = 'https://api.savemyplay.com/v1/facilities/slug/192-UZgnrJWB-urban-playground-muscat/highlights?view=all&limit=60';
   var HUB = 'https://savemyplay.com';
@@ -820,9 +579,9 @@
     $('clips-n').textContent = list.length + (list.length === 1 ? ' CLIP' : ' CLIPS');
     var strip = $('clips-strip');
     list.forEach(function (c, i) {
-      var b = document.createElement('button'); b.className = 'clip tick'; b.style.backgroundImage = 'url("' + c.thumb + '")';
+      var b = document.createElement('button'); b.className = 'clip'; b.style.backgroundImage = 'url("' + c.thumb + '")';
       b.setAttribute('aria-label', 'Play the ' + when(c) + ' clip from ' + court(c));
-      b.innerHTML = '<span class="pl"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>'
+      b.innerHTML = '<span class="pl"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>'
         + '<span class="cap"><span>' + court(c).toUpperCase() + '</span><span>' + when(c) + '</span></span>';
       b.onclick = function () { show(i); };
       strip.appendChild(b);
@@ -831,6 +590,5 @@
   }).catch(function () {});
 })();
 </script>
-
 </body>
 </html>

@@ -33,17 +33,35 @@ sleep 4 && grep Connected /tmp/chisel.log
 - Source: **`landing/index.html`** — deploy with `bash ops/deploy-landing.sh`.
   It lived only on the server until Oct 2026, so the one page every visitor sees
   first had no history; edit the repo copy, never the file on the VPS.
-- Shape: NOW PLAYING (the running volume, as a hero panel) → THE CLUB (book /
-  shop, both Coming Soon) → THE ARCHIVE (every finished volume, newest first).
-- **Rolling a volume over** means three edits: point the NOW PLAYING block at the
-  new app, add the finished one to the top of THE ARCHIVE with its champion, and
-  move the `--live` token to the new volume's accent. `--live` covers everything
-  except a few `rgba()` glows that need the colour as components — search for the
-  old accent's `rgba(` triple and move those too, or the panel glows stay the
-  previous volume's colour around the new one's lockup.
-- The hero wants the **stacked** lockup (`brand/<vol>/*-stack.*`), not the
-  horizontal one: at `max-width:430px` a 3.7:1 lockup stands 117px high and reads
-  as an afterthought in the one place it is the hero. Stacked it stands 242.
+- **Rebuilt 1 Dec 2026 in TERRACOTTA** (owner: "it looks very bad", then on
+  the mockup "the colors are nice, the background is a bit bland, add
+  animation, urban logos as motifs but minimalist"). The same tokens as the
+  court QR poster (`build-clips-qr.py`), so the sign and the site are one club.
+  Mockup kept in `brand/landing/mockup/`.
+- Shape: HERO ("Padel nights in Muscat.", the running volume as a tilted
+  poster card) → WHAT'S ON (the series card + the UPRISING card, each in its
+  OWN colours inside its card only) → ON CAMERA (record / replay via
+  SaveMyPlay + the live clips row) → HALL OF CHAMPIONS (every finished volume)
+  → THE CLUB (book / shop, coming soon; WhatsApp) → footer.
+- **The motif is the club mark's racket as one line drawing** (`#um` symbol:
+  oval head, the twelve-dot V, the ball) — one big ghost in the hero, drifting,
+  its dots filling in turn; smaller static ghosts in three sections; padel
+  court lines drawing themselves in. Motion is once and quiet, all
+  transform/opacity; `prefers-reduced-motion` stops all of it and the page is
+  whole without JS (reveals arm only under `html.js`).
+- **Rolling a volume over** now means: the `.now` card in the hero and the
+  `.ev.heist` card (link, art, logo, dates, figures), the hero's "Play …"
+  button, and a new card at the TOP of `.champs` with the finished volume's
+  champion. The `--live` token is the running volume's accent (Heist pink).
+- Keep the `<!--UP:*-->` markers in the UPRISING card — `build-uprising-
+  announce.py` writes the date, cadence, courts and figures into them — and the
+  `#clips` / `#clips-strip` / `#player` ids the clips loader fills.
+- **`node ops/check-landing.mjs` before every deploy** (`SHOTS=1` for
+  screenshots): 1440 / 390 / 360 and reduced motion; fails on sideways scroll,
+  clipped text, contrast against the REAL ground, a section left hidden, an
+  empty clips row (it serves a cached SaveMyPlay feed), and an image stretched
+  off its shape — the hero logo once rendered 502px tall from its `height`
+  attribute; proved by putting that back.
 - The deploy script verifies the live art is **byte-identical** to the local
   file, not merely 200: Cloudflare will happily serve a cached copy of the old
   art, which looks exactly like a successful deploy.
