@@ -175,6 +175,9 @@ def both_page():
     W, H = 1080, 1527
     court = data_url(os.path.join(HERE, "brand/landing/hero-court.jpg"), "image/jpeg")
     mark = data_url(os.path.join(HERE, "brand/clips-qr/source/up-mark-cream.png"), "image/png")
+    # SaveMyPlay's own logo, cut from their poster (owner, 1 Dec: "so they know
+    # what the button is for" — the court button carries this mark)
+    smp = data_url(os.path.join(HERE, "brand/clips-qr/source/savemyplay-logo.png"), "image/png")
     qrw = 362
     halves = [
         dict(cls="dark", url=SIGNS["record"]["url"], when="Before you play",
@@ -182,7 +185,7 @@ def both_page():
              badge='<i class="bdot"></i>', steps=["Scan", "Pick your court", "Tap REC"], cta="Scan to record"),
         dict(cls="light", url=SIGNS["highlights"]["url"], when="After a big point",
              icon='<i class="ico tri"></i>', verb="Replay", what="the last point",
-             badge='<i class="btri"></i>', steps=["Press the court button", "Scan", "Watch &amp; share"], cta="Scan to watch"),
+             badge='<i class="btri"></i>', steps=[f'Press <span class="smp"><img src="{smp}" alt="SaveMyPlay"></span><small>the button on your court</small>', "Scan", "Watch &amp; share"], cta="Scan to watch"),
     ]
     panels = ""
     for h in halves:
@@ -235,10 +238,15 @@ h1 span {{ display:block; white-space:nowrap }} h1 span + span {{ color:var(--in
 .badge .bdot {{ width:44%; height:44%; border-radius:50%; background:var(--rec) }}
 .badge .btri {{ width:0; height:0; margin-left:9%; border-left:{int(qrw*.065)}px solid var(--clay-hi); border-top:{int(qrw*.04)}px solid transparent; border-bottom:{int(qrw*.04)}px solid transparent }}
 .cta {{ margin-top:10px; font:900 30px/1 'Archivo'; font-stretch:72%; letter-spacing:.06em; text-transform:uppercase; color:var(--ink) }}
-ol {{ list-style:none; margin-top:auto; padding-top:26px !important; display:flex; flex-direction:column; gap:12px; align-self:stretch; padding:0 8px }}
+ol {{ list-style:none; margin-top:auto; padding-top:26px !important; min-height:196px; display:flex; flex-direction:column; gap:12px; align-self:stretch; padding:0 8px }}
 li {{ display:flex; align-items:center; gap:14px; text-align:left; font:700 27px/1.1 'Archivo'; font-stretch:90% }}
 li b {{ flex:none; width:40px; height:40px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font:700 20px/1 'JetBrains Mono' }}
 .dark li b {{ background:var(--cream); color:var(--ink) }} .light li b {{ background:var(--ink); color:var(--cream) }}
+.smp {{ display:inline-flex; vertical-align:middle; background:#fff; border-radius:10px; padding:7px 11px; margin:-6px 0 -4px 6px; box-shadow:0 0 0 2px var(--ink) }}
+.smp img {{ height:34px; width:auto; display:block }}
+li small {{ display:block; margin-top:6px; font:500 21px/1.15 'Archivo'; opacity:.8 }}
+.foot .smp {{ margin:0 0 0 10px; padding:6px 10px; box-shadow:none }} .foot .smp img {{ height:22px }}
+.foot {{ align-items:center }}
 .foot {{ margin-top:26px; padding-bottom:4px; display:flex; justify-content:space-between; font:500 19px/1.3 'JetBrains Mono';
          letter-spacing:.14em; text-transform:uppercase; color:var(--mute) }}
 .foot em {{ font-style:normal; color:var(--cream) }}
@@ -248,7 +256,7 @@ li b {{ flex:none; width:40px; height:40px; border-radius:50%; display:inline-fl
     <div><div class="kick">Urban Playground · Muscat</div><h1><span>Your game</span><span>on camera</span></h1></div></header>
   <p class="sub">Two codes. <b>No app.</b> Pick the one you need.</p>
   <div class="duo">{panels}</div>
-  <div class="foot"><span>No app needed</span><span>Powered by <em>SaveMyPlay</em></span></div>
+  <div class="foot"><span>No app needed</span><span>Powered by<span class="smp"><img src="{smp}" alt="SaveMyPlay"></span></span></div>
 </div></div></body></html>"""
 
 
