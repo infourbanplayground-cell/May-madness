@@ -1038,6 +1038,7 @@ html.mhw-on, html.mhw-on body { overflow: hidden !important; background: var(--m
 .mhw-label { font-family: var(--mn-font-mono); font-weight: 800; font-size: calc(var(--u)*1.25*var(--t)); letter-spacing: .3em; text-transform: uppercase; color: var(--mn-peach); display: flex; align-items: center; gap: calc(var(--u)*.6); flex: none; }
 .mhw-label[data-gold] { color: var(--mn-gold); }
 .mhw-wait { margin: auto; font-size: calc(var(--u)*3); color: var(--mn-mist); text-align: center; }
+.mhw-waitsub { margin-top: calc(var(--u)*1.2); font: 700 calc(var(--u)*1.4) var(--mn-font-ui); letter-spacing: .04em; text-transform: none; color: var(--mn-peach, #FFC9A3); }
 .mhw-key { margin-left: auto; margin-right: calc(var(--u)*4.5); font-family: var(--mn-font-ui); font-weight: 600; letter-spacing: 0; text-transform: none; font-size: calc(var(--u)*1.05*var(--t)); color: var(--mn-dim); display: inline-flex; align-items: center; gap: calc(var(--u)*.6); white-space: nowrap; }
 .mhw-key i { width: calc(var(--u)*.45); height: calc(var(--u)*1.2); border-radius: 2px; background: var(--mn-coral); }
 .mhw-dots { position: absolute; right: calc(var(--u)*1.6); top: calc(var(--u)*1.7); display: flex; gap: calc(var(--u)*.5); }
@@ -1320,6 +1321,53 @@ html:not(#mh) .mhw-fslab, html:not(#mh) .mhw-fslab img { border-radius: 0 !impor
 .mhk-cline b { color: #fff; font-weight: 800; }
 .mhk-cnote { font-size: calc(var(--u)*1.4*var(--t)); color: var(--mn-mist); }
 @media (prefers-reduced-motion: reduce) { .mhk-go, .mhk-goicon { animation: none !important; } }
+
+/* ── LITE big screen (iPhone/iPad, or &lite=1): the same wall, drawn still and
+   solid. iOS 26 painted the kiosk dark navy with every word in the DOM. */
+html.mhw-lite .mhw *, html.mhw-lite .mhw *::before, html.mhw-lite .mhw *::after {
+  animation: none !important; transition: none !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  -webkit-mask-image: none !important; mask-image: none !important; will-change: auto !important; }
+html.mhw-lite .mhw-kb { transform: scale(1.06) !important; }
+html.mhw-lite .mhw-kb img, html.mhw-lite .mhw-kb .mn-art, html.mhw-lite .mhw-logo { filter: none !important; }
+html.mhw-lite .mhw-scene:not(:last-child) { display: none; }
+html.mhw-lite .mhw-now, html.mhw-lite .mhw-panel { background: rgba(12,20,34,.9) !important; }
+html.mhw-lite .mhw-tick { overflow-x: auto; }
+
+/* ── the root must have a SIZE. On the wall and kiosk every child is
+   position:fixed, so #root (relative, z-index:1 — a stacking context) collapsed
+   to 0px tall. Chromium paints fixed children outside it; iOS WebKit clips the
+   layer to its 0px parent and drew nothing but the page's navy (29 Nov). */
+html.mhw-on #root { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important; min-height: 100vh; overflow: hidden; }
+
+/* ── NIGHT POSTS, MISSION STYLE (owner, 1 Dec 2026: "what about the posts and
+   line up", after the GTA-style teaser). Gold block titles in a black outline,
+   bigger rows so the draw, tables and bracket fill the story instead of the top
+   half of it, the logo at the foot, a versus line-up. ─────────────────────── */
+.mh-story .mh-gold { color: var(--mn-gold); -webkit-text-stroke: 5px #07070B; paint-order: stroke fill; text-shadow: 0 4px 0 #07070B; }
+.mh-story .mh-nsidename.mh-gold[data-tone="sand"] { color: var(--mn-sand); }
+.mh-nslogo { position: absolute; left: 0; right: 0; bottom: 34px; z-index: 2; display: flex; justify-content: center; }
+.mh-story .mh-npanelhead { font-size: 12px; padding-bottom: 6px; }
+.mh-story .mh-npair { padding: 7px 0; gap: 9px; }
+.mh-story .mh-nnames { font-size: 14px; }
+.mh-story .mh-ntrow { padding: 7px 0; }
+.mh-story .mh-ntrow .mh-nnames { font-size: 14px; }
+.mh-story .mh-ntrow > b { font-size: 22px; width: 28px; }
+.mh-story .mh-nmini { padding: 7px 11px; }
+.mh-story .mh-nmrow { padding: 4px 0; }
+.mh-story .mh-nmrow .mh-nname { font-size: 13px; }
+.mh-story .mh-nmrow > b { font-size: 19px; }
+.mh-story .mh-nmini[data-big] .mh-nmrow .mh-nname { font-size: 18px; }
+.mh-story .mh-nmini[data-big] .mh-nmrow > b { font-size: 30px; }
+.mh-story .mh-nround { font-size: 12px; margin-top: 8px; }
+.mh-story .mh-nchampline > b { font-size: 30px; }
+.mh-nlulogo { position: absolute; left: 0; right: 0; top: 14px; z-index: 2; display: flex; justify-content: center; }
+.mh-story .mh-nluhead { top: 104px; }
+.mh-story .mh-nlu { top: 146px; gap: 8px; }
+.mh-story .mh-nsidename { font-size: 38px; line-height: .98; }
+.mh-story .mh-nvs { font-size: 88px; color: var(--mn-coral); -webkit-text-stroke: 6px #07070B; }
+.mh-story .mh-nvs > span { color: var(--mn-gold); }
+.mh-story .mh-nvs > i { color: var(--mn-sand); }
 </style>
 </head><body>
 <div id="root"></div>
@@ -1673,7 +1721,7 @@ if (typeof window !== "undefined" && !window.__mhFit) {
 // band everywhere this component is used. Widths keep the old lockup's
 // footprint: S 76 -> 236px, M 84 -> 260px, L 104 -> 322px.
 const MH_LOCKUP = { S: 76, M: 84, L: 104 };
-const MH_LOGO_RATIO = 715 / 491;
+const MH_LOGO_RATIO = 844 / 502;   // the owner's new pink logo, 1 Dec 2026 (brand/heist/logo-v2/)
 const mhLogoSrc = () => (window.MH_LOGO || "heist-logo");
 function MhTitleLockup({ size = "S", center, presents, meta }) {
   const base = MH_LOCKUP[size] || size;
@@ -1685,7 +1733,7 @@ function MhTitleLockup({ size = "S", center, presents, meta }) {
       {/* a plain <img>, not <picture>: the story export (html-to-image) inlines an
           img's src and leaves a <source> unfetched, so a <picture> exported blank */}
       <span className="mn-logo">
-        <img src={mhLogoSrc() + ".webp"} alt={`Urban Playground ${MH.nameLine1 || "Muscat"} ${MH.nameLine2 || "Heist"}`}
+        <img src={mhLogoSrc() + ".webp" + (window.MH_LOGO_V ? "?v=" + window.MH_LOGO_V : "")} alt={`Urban Playground ${MH.nameLine1 || "Muscat"} ${MH.nameLine2 || "Heist"}`}
           width={w} height={Math.round(w / MH_LOGO_RATIO)} style={{ width: w, height: "auto" }} />
       </span>
       {meta !== false && <div className="mn-meta">{meta || `${MH.volumeLabel} · Muscat · ${MH.monthShort} ${MH.year}`}</div>}

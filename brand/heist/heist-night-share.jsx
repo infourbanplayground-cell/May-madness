@@ -15,22 +15,25 @@ const MH_ROUND_NAME = { qf: "Quarter-final", sf: "Semi-final", final: "The final
 
 // the chrome every night story shares: art at the top fading to navy, the club
 // mark and the episode, a kicker and a headline, the venue line at the foot
-function MhNightFrame({ D, s, kicker, title, art = 300, children, label }) {
+// mission voice (owner, 1 Dec 2026, after the teaser): "EP.07" is MISSION 07
+const mhMission = s => String(s.code || "").replace(/^EP\.?\s*/i, "Mission ");
+function MhNightFrame({ D, s, kicker, title, art = 300, children, label, logo }) {
   return (
     <MhStoryFrame label={label || `${MH.name} · ${s.code} · ${title}`}>
       <div className="mh-nsart" style={{ height: art }}><MhArt src={s.art} pos={s.artPos || "center 30%"} /></div>
       <div className="mh-nsfade" style={{ height: art }} aria-hidden="true" />
       <div className="mh-nstop">
         <img src={D.logo || "up-logo-tight.png"} alt="Urban Playground" style={{ height: 24 }} />
-        <span className="mn-label" style={{ color: "var(--mn-sand)" }}>{MH.name} · {s.code}</span>
+        <span className="mn-label" style={{ color: "var(--mn-sand)" }}>{mhMission(s)} · {s.title}</span>
       </div>
       <div className="mh-nshead">
         <div className="mn-label" style={{ color: "var(--mn-peach)" }}>{kicker}</div>
-        <div className="mn-display mh-nstitle">{title}</div>
+        <div className="mn-display mh-nstitle mh-gold">{title}</div>
       </div>
-      <div className="mh-nsbody">{children}</div>
+      <div className="mh-nsbody" style={logo ? { bottom: 128 } : undefined}>{children}</div>
+      {logo && <div className="mh-nslogo"><MhTitleLockup size={32} center meta={false} /></div>}
       <div className="mh-nsfoot">
-        <span>{mhDay(s.date)} · {MH.venue}</span>
+        <span>{mhDay(s.date)}</span>
         <span>{(MH.stories || {}).url || MH.host}</span>
       </div>
     </MhStoryFrame>
@@ -52,12 +55,12 @@ function MhNPair({ t, size = 22, stacked }) {
 function MhNightDraw({ D, s, N }) {
   const gs = Object.keys(N.groups || {});
   return (
-    <MhNightFrame D={D} s={s} kicker={`${s.title} · ${(N.teams || []).length} teams`} title="The draw">
+    <MhNightFrame D={D} s={s} kicker={`${(N.teams || []).length} crews · ${Object.keys(N.groups || {}).length} groups`} title="The draw" logo>
       <div className="mh-ngrid" data-n={gs.length}>
         {gs.map(g => (
           <div key={g} className="mh-npanel">
             <div className="mh-npanelhead"><span className="mh-nletter">{g}</span>Group {g}</div>
-            {N.groups[g].standings.slice().sort((a, b) => a.team.localeCompare(b.team)).map(r => <MhNPair key={r.id} t={r} stacked />)}
+            {N.groups[g].standings.slice().sort((a, b) => a.team.localeCompare(b.team)).map(r => <MhNPair key={r.id} t={r} size={28} stacked />)}
           </div>
         ))}
       </div>
@@ -110,7 +113,7 @@ function MhNMini({ m, big }) {
 function MhNightBracket({ D, s, N }) {
   const K = N.knockout || {};
   return (
-    <MhNightFrame D={D} s={s} kicker={N.champion ? "Knockout · decided" : "Knockout"} title="The bracket" art={260}>
+    <MhNightFrame D={D} s={s} kicker={N.champion ? "Knockout · decided" : "Knockout"} title="The bracket" art={240} logo>
       {(K.qf || []).length > 0 && <><div className="mh-nround">Quarter-finals</div>
         <div className="mh-ngrid" data-n="4" data-tight="">{K.qf.map((m, i) => <MhNMini key={i} m={m} />)}</div></>}
       {(K.sf || []).length > 0 && <><div className="mh-nround">Semi-finals</div>
@@ -132,8 +135,8 @@ function MhNightLineup({ D, s, m }) {
   const decided = !!m.winner;
   const side = (t, sd, k) => (
     <div className="mh-nside" data-win={m.winner === k ? "" : undefined} data-lose={decided && m.winner !== k ? "" : undefined}>
-      <div className="mh-pairfaces mh-nfaces">{t && t.players.map(p => <MhAvatar key={p.id} player={p} size={118} ring={m.winner === k ? "gold" : undefined} />)}</div>
-      <div className="mn-display mh-nsidename">{t ? t.players[0].first : "TBD"}<br />{t ? t.players[1].first : ""}</div>
+      <div className="mh-pairfaces mh-nfaces">{t && t.players.map(p => <MhAvatar key={p.id} player={p} size={124} ring={m.winner === k ? "gold" : undefined} />)}</div>
+      <div className="mn-display mh-nsidename mh-gold" data-tone={m.winner === k ? "gold" : "sand"}>{t ? t.players[0].first : "TBD"}<br />{t ? t.players[1].first : ""}</div>
       {sd && <div className="mn-label" style={{ color: "var(--mn-mist)" }}>{sd}</div>}
     </div>
   );
@@ -142,24 +145,20 @@ function MhNightLineup({ D, s, m }) {
     <MhStoryFrame label={`${MH.name} line-up: ${mhPairName(m.ta)} v ${mhPairName(m.tb)}`}>
       <div style={{ position: "absolute", inset: 0 }}><MhArt src={s.art} pos={s.artPos || "center 30%"} /></div>
       <div className="mh-nlufade" aria-hidden="true" />
-      <div className="mh-nstop">
-        <img src={D.logo || "up-logo-tight.png"} alt="Urban Playground" style={{ height: 24 }} />
-        <span className="mn-label" style={{ color: "var(--mn-sand)" }}>{s.code} · {s.title}</span>
-      </div>
+      <div className="mh-nlulogo"><MhTitleLockup size={36} center meta={false} /></div>
       <div className="mh-nluhead">
         <MhSceneTag>{label}</MhSceneTag>
+        <span className="mn-label" style={{ color: "var(--mn-sand)", marginLeft: "auto" }}>{mhMission(s)} · {s.title}</span>
         {s.doublePoints && <span className="mh-n2x">2X</span>}
       </div>
       <div className="mh-nlu">
         {side(m.ta, m.sa, "a")}
-        <div className="mh-nvs">{decided ? <><span>{m.ga}</span><i>–</i><span>{m.gb}</span></> : "VS"}</div>
+        <div className="mh-nvs mh-gold">{decided ? <><span>{m.ga}</span><i>–</i><span>{m.gb}</span></> : "VS"}</div>
         {side(m.tb, m.sb, "b")}
       </div>
       <div className="mh-nlufoot">
-        {/* the owner's logo stands ~50% taller than the typeset lockup it replaced: at 64 it sat on the second pair's names */}
-        <MhTitleLockup size={46} center meta={false} />
-        <div className="mn-label" style={{ color: "var(--mn-sand)", marginTop: 6, textAlign: "center" }}>
-          {decided ? (m.round === "final" ? "Champions crowned" : "Score settled") : `${mhDay(s.date)} · ${s.time} · ${MH.venue}`}</div>
+        <div className="mn-label" style={{ color: decided ? "var(--mn-gold)" : "var(--mn-sand)", textAlign: "center" }}>
+          {decided ? (m.round === "final" ? "Champions crowned" : "Score settled") : `${mhDay(s.date)} · ${s.time}`}</div>
       </div>
     </MhStoryFrame>
   );
@@ -176,10 +175,10 @@ function MhNightChampions({ D, s, N }) {
       <div className="mh-nchfade" aria-hidden="true" />
       <div className="mh-nstop">
         <img src={D.logo || "up-logo-tight.png"} alt="Urban Playground" style={{ height: 24 }} />
-        <span className="mn-label" style={{ color: "var(--mn-sand)" }}>{s.code} · {s.title}</span>
+        <span className="mn-label" style={{ color: "var(--mn-sand)" }}>{mhMission(s)} · {s.title}</span>
       </div>
       <div className="mh-nchhead">
-        <div className="mn-label" style={{ color: "var(--mn-gold)" }}>{mhDay(s.date)} · {MH.name}</div>
+        <div className="mn-label" style={{ color: "var(--mn-gold)" }}>Mission passed · {s.title}</div>
         <div className="mn-display mh-nchword">Champions</div>
       </div>
       <div className="mh-nchpics">
@@ -196,7 +195,8 @@ function MhNightChampions({ D, s, N }) {
         <div className="mn-serif" style={{ fontSize: 16, color: "var(--mn-sand)" }}>in the final against {mhPairName(C.beat)}</div>
         <div className="mn-label" style={{ color: "var(--mn-sand)", marginTop: 10 }}>{MH.voucher} OMR voucher each</div>
       </div>
-      <div className="mh-nsfoot"><span>{MH.venue}</span><span>{(MH.stories || {}).url || MH.host}</span></div>
+      <div className="mh-nslogo"><MhTitleLockup size={32} center meta={false} /></div>
+      <div className="mh-nsfoot"><span>{mhDay(s.date)}</span><span>{(MH.stories || {}).url || MH.host}</span></div>
     </MhStoryFrame>
   );
 }

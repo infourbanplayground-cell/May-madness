@@ -135,6 +135,11 @@ const results = [];
     const r = await pg.evaluate(async () => { for (let i = 0; i < 40 && !window.__mhLastExport; i++) await new Promise(r => setTimeout(r, 250));
       const b = window.__mhLastExport; if (!b) return null; const im = await createImageBitmap(b); return [im.width, im.height, b.size]; });
     results.push(`export ${k}: ${r ? r.join('x').replace(/x(\d+)$/, ' · $1 bytes') : 'NOTHING'}` + (r && r[0] === 1080 && r[1] === 1920 ? '  ok' : '  FAIL'));
+    // the share is two taps now (no download event), so keep the file the button built
+    if (r) {
+      const b64 = await pg.evaluate(async () => { const a = new Uint8Array(await window.__mhLastExport.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode(...a.subarray(i, i + 32768)); return btoa(s); });
+      fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, 'post-' + k + '.png'), Buffer.from(b64, 'base64'));
+    }
   }
   if (errs.length) results.push('page errors: ' + errs.join(' | '));
   await ctx.close();

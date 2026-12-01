@@ -232,7 +232,7 @@ if (typeof window !== "undefined" && !window.__mhFit) {
 // band everywhere this component is used. Widths keep the old lockup's
 // footprint: S 76 -> 236px, M 84 -> 260px, L 104 -> 322px.
 const MH_LOCKUP = { S: 76, M: 84, L: 104 };
-const MH_LOGO_RATIO = 715 / 491;
+const MH_LOGO_RATIO = 844 / 502;   // the owner's new pink logo, 1 Dec 2026 (brand/heist/logo-v2/)
 const mhLogoSrc = () => (window.MH_LOGO || "heist-logo");
 function MhTitleLockup({ size = "S", center, presents, meta }) {
   const base = MH_LOCKUP[size] || size;
@@ -244,7 +244,7 @@ function MhTitleLockup({ size = "S", center, presents, meta }) {
       {/* a plain <img>, not <picture>: the story export (html-to-image) inlines an
           img's src and leaves a <source> unfetched, so a <picture> exported blank */}
       <span className="mn-logo">
-        <img src={mhLogoSrc() + ".webp"} alt={`Urban Playground ${MH.nameLine1 || "Muscat"} ${MH.nameLine2 || "Heist"}`}
+        <img src={mhLogoSrc() + ".webp" + (window.MH_LOGO_V ? "?v=" + window.MH_LOGO_V : "")} alt={`Urban Playground ${MH.nameLine1 || "Muscat"} ${MH.nameLine2 || "Heist"}`}
           width={w} height={Math.round(w / MH_LOGO_RATIO)} style={{ width: w, height: "auto" }} />
       </span>
       {meta !== false && <div className="mn-meta">{meta || `${MH.volumeLabel} · Muscat · ${MH.monthShort} ${MH.year}`}</div>}

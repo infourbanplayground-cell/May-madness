@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "9a2b573108e3";
+  var V = "2f6eaa772fc4";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2182,6 +2182,35 @@ html.mhw-lite .mhw-tick { overflow-x: auto; }
    layer to its 0px parent and drew nothing but the page's navy (29 Nov). */
 html.mhw-on #root { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important; min-height: 100vh; overflow: hidden; }
 
+/* ── NIGHT POSTS, MISSION STYLE (owner, 1 Dec 2026: "what about the posts and
+   line up", after the GTA-style teaser). Gold block titles in a black outline,
+   bigger rows so the draw, tables and bracket fill the story instead of the top
+   half of it, the logo at the foot, a versus line-up. ─────────────────────── */
+.mh-story .mh-gold { color: var(--mn-gold); -webkit-text-stroke: 5px #07070B; paint-order: stroke fill; text-shadow: 0 4px 0 #07070B; }
+.mh-story .mh-nsidename.mh-gold[data-tone="sand"] { color: var(--mn-sand); }
+.mh-nslogo { position: absolute; left: 0; right: 0; bottom: 34px; z-index: 2; display: flex; justify-content: center; }
+.mh-story .mh-npanelhead { font-size: 12px; padding-bottom: 6px; }
+.mh-story .mh-npair { padding: 7px 0; gap: 9px; }
+.mh-story .mh-nnames { font-size: 14px; }
+.mh-story .mh-ntrow { padding: 7px 0; }
+.mh-story .mh-ntrow .mh-nnames { font-size: 14px; }
+.mh-story .mh-ntrow > b { font-size: 22px; width: 28px; }
+.mh-story .mh-nmini { padding: 7px 11px; }
+.mh-story .mh-nmrow { padding: 4px 0; }
+.mh-story .mh-nmrow .mh-nname { font-size: 13px; }
+.mh-story .mh-nmrow > b { font-size: 19px; }
+.mh-story .mh-nmini[data-big] .mh-nmrow .mh-nname { font-size: 18px; }
+.mh-story .mh-nmini[data-big] .mh-nmrow > b { font-size: 30px; }
+.mh-story .mh-nround { font-size: 12px; margin-top: 8px; }
+.mh-story .mh-nchampline > b { font-size: 30px; }
+.mh-nlulogo { position: absolute; left: 0; right: 0; top: 14px; z-index: 2; display: flex; justify-content: center; }
+.mh-story .mh-nluhead { top: 104px; }
+.mh-story .mh-nlu { top: 146px; gap: 8px; }
+.mh-story .mh-nsidename { font-size: 38px; line-height: .98; }
+.mh-story .mh-nvs { font-size: 88px; color: var(--mn-coral); -webkit-text-stroke: 6px #07070B; }
+.mh-story .mh-nvs > span { color: var(--mn-gold); }
+.mh-story .mh-nvs > i { color: var(--mn-sand); }
+
 </style>
 <style id="heist-classic">
 /* MUSCAT HEIST — the organiser's screens (the inherited Vol.9 UI, ?classic, and
@@ -2270,10 +2299,10 @@ html:not(#mh) .na-dblbanner .na-dbl-x:not([data-a]):not([data-b]):not([data-c]) 
   <div id="splash" class="mh-boot" role="status" aria-label="Now loading Muscat">
     <div class="mhb-art"><img id="mhb-img" alt="" fetchpriority="high"></div>
     <div class="mhb-shade"></div>
-    <div class="mhb-lock"><div class="mn-lockup"><span class="mn-logo"><img src="assets/heist-logo.webp" alt="Urban Playground MUSCAT HEIST" width="260" height="179" style="width:260px;height:auto"></span><div class="mn-meta">VOL.10 · Muscat · DEC 2026</div></div></div>
+    <div class="mhb-lock"><div class="mn-lockup"><span class="mn-logo"><img src="assets/heist-logo.webp?v=5c80b7cfcf" alt="Urban Playground MUSCAT HEIST" width="260" height="155" style="width:260px;height:auto"></span><div class="mn-meta">VOL.10 · Muscat · DEC 2026</div></div></div>
     <div class="mhb-spin"><span class="mhb-ring"></span><span>NOW LOADING MUSCAT</span></div>
   </div>
-  <script>window.MH_LOGO="assets/heist-logo";</script>
+  <script>window.MH_LOGO="assets/heist-logo";window.MH_LOGO_V="5c80b7cfcf";</script>
   <script>(function(){var P=["art-load-club", "art-load-squad", "art-load-grid", "art-extra-collage"];var n=P[Math.floor(Date.now()/864e5)%P.length];
     var i=document.getElementById("mhb-img");i.onerror=function(){i.onerror=null;i.src="assets/art/"+n+".jpg";};
     i.src="assets/art/"+n+"-"+(Math.max(innerWidth,innerHeight)*(devicePixelRatio||1)>2400?1600:1200)+".webp";})();</script>
@@ -12488,7 +12517,7 @@ const MH_LOCKUP = {
   M: 84,
   L: 104
 };
-const MH_LOGO_RATIO = 715 / 491;
+const MH_LOGO_RATIO = 844 / 502;
 const mhLogoSrc = () => window.MH_LOGO || "heist-logo";
 function MhTitleLockup({
   size = "S",
@@ -12516,7 +12545,7 @@ function MhTitleLockup({
   }, presents), React.createElement("span", {
     className: "mn-logo"
   }, React.createElement("img", {
-    src: mhLogoSrc() + ".webp",
+    src: mhLogoSrc() + ".webp" + (window.MH_LOGO_V ? "?v=" + window.MH_LOGO_V : ""),
     alt: `Urban Playground ${MH.nameLine1 || "Muscat"} ${MH.nameLine2 || "Heist"}`,
     width: w,
     height: Math.round(w / MH_LOGO_RATIO),
@@ -16638,6 +16667,7 @@ const MH_ROUND_NAME = {
   sf: "Semi-final",
   final: "The final"
 };
+const mhMission = s => String(s.code || "").replace(/^EP\.?\s*/i, "Mission ");
 function MhNightFrame({
   D,
   s,
@@ -16645,7 +16675,8 @@ function MhNightFrame({
   title,
   art = 300,
   children,
-  label
+  label,
+  logo
 }) {
   return React.createElement(MhStoryFrame, {
     label: label || `${MH.name} · ${s.code} · ${title}`
@@ -16676,7 +16707,7 @@ function MhNightFrame({
     style: {
       color: "var(--mn-sand)"
     }
-  }, MH.name, " \xB7 ", s.code)), React.createElement("div", {
+  }, mhMission(s), " \xB7 ", s.title)), React.createElement("div", {
     className: "mh-nshead"
   }, React.createElement("div", {
     className: "mn-label",
@@ -16684,12 +16715,21 @@ function MhNightFrame({
       color: "var(--mn-peach)"
     }
   }, kicker), React.createElement("div", {
-    className: "mn-display mh-nstitle"
+    className: "mn-display mh-nstitle mh-gold"
   }, title)), React.createElement("div", {
-    className: "mh-nsbody"
-  }, children), React.createElement("div", {
+    className: "mh-nsbody",
+    style: logo ? {
+      bottom: 128
+    } : undefined
+  }, children), logo && React.createElement("div", {
+    className: "mh-nslogo"
+  }, React.createElement(MhTitleLockup, {
+    size: 32,
+    center: true,
+    meta: false
+  })), React.createElement("div", {
     className: "mh-nsfoot"
-  }, React.createElement("span", null, mhDay(s.date), " \xB7 ", MH.venue), React.createElement("span", null, (MH.stories || {}).url || MH.host)));
+  }, React.createElement("span", null, mhDay(s.date)), React.createElement("span", null, (MH.stories || {}).url || MH.host)));
 }
 const mhPairName = t => t ? t.players.map(p => p.first).join(" & ") : "TBD";
 function MhNPair({
@@ -16720,8 +16760,9 @@ function MhNightDraw({
   return React.createElement(MhNightFrame, {
     D: D,
     s: s,
-    kicker: `${s.title} · ${(N.teams || []).length} teams`,
-    title: "The draw"
+    kicker: `${(N.teams || []).length} crews · ${Object.keys(N.groups || {}).length} groups`,
+    title: "The draw",
+    logo: true
   }, React.createElement("div", {
     className: "mh-ngrid",
     "data-n": gs.length
@@ -16735,6 +16776,7 @@ function MhNightDraw({
   }, g), "Group ", g), N.groups[g].standings.slice().sort((a, b) => a.team.localeCompare(b.team)).map(r => React.createElement(MhNPair, {
     key: r.id,
     t: r,
+    size: 28,
     stacked: true
   }))))));
 }
@@ -16815,7 +16857,8 @@ function MhNightBracket({
     s: s,
     kicker: N.champion ? "Knockout · decided" : "Knockout",
     title: "The bracket",
-    art: 260
+    art: 240,
+    logo: true
   }, (K.qf || []).length > 0 && React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mh-nround"
   }, "Quarter-finals"), React.createElement("div", {
@@ -16869,10 +16912,11 @@ function MhNightLineup({
   }, t && t.players.map(p => React.createElement(MhAvatar, {
     key: p.id,
     player: p,
-    size: 118,
+    size: 124,
     ring: m.winner === k ? "gold" : undefined
   }))), React.createElement("div", {
-    className: "mn-display mh-nsidename"
+    className: "mn-display mh-nsidename mh-gold",
+    "data-tone": m.winner === k ? "gold" : "sand"
   }, t ? t.players[0].first : "TBD", React.createElement("br", null), t ? t.players[1].first : ""), sd && React.createElement("div", {
     className: "mn-label",
     style: {
@@ -16894,40 +16938,34 @@ function MhNightLineup({
     className: "mh-nlufade",
     "aria-hidden": "true"
   }), React.createElement("div", {
-    className: "mh-nstop"
-  }, React.createElement("img", {
-    src: D.logo || "up-logo-tight.png",
-    alt: "Urban Playground",
-    style: {
-      height: 24
-    }
-  }), React.createElement("span", {
+    className: "mh-nlulogo"
+  }, React.createElement(MhTitleLockup, {
+    size: 36,
+    center: true,
+    meta: false
+  })), React.createElement("div", {
+    className: "mh-nluhead"
+  }, React.createElement(MhSceneTag, null, label), React.createElement("span", {
     className: "mn-label",
     style: {
-      color: "var(--mn-sand)"
+      color: "var(--mn-sand)",
+      marginLeft: "auto"
     }
-  }, s.code, " \xB7 ", s.title)), React.createElement("div", {
-    className: "mh-nluhead"
-  }, React.createElement(MhSceneTag, null, label), s.doublePoints && React.createElement("span", {
+  }, mhMission(s), " \xB7 ", s.title), s.doublePoints && React.createElement("span", {
     className: "mh-n2x"
   }, "2X")), React.createElement("div", {
     className: "mh-nlu"
   }, side(m.ta, m.sa, "a"), React.createElement("div", {
-    className: "mh-nvs"
+    className: "mh-nvs mh-gold"
   }, decided ? React.createElement(React.Fragment, null, React.createElement("span", null, m.ga), React.createElement("i", null, "\u2013"), React.createElement("span", null, m.gb)) : "VS"), side(m.tb, m.sb, "b")), React.createElement("div", {
     className: "mh-nlufoot"
-  }, React.createElement(MhTitleLockup, {
-    size: 46,
-    center: true,
-    meta: false
-  }), React.createElement("div", {
+  }, React.createElement("div", {
     className: "mn-label",
     style: {
-      color: "var(--mn-sand)",
-      marginTop: 6,
+      color: decided ? "var(--mn-gold)" : "var(--mn-sand)",
       textAlign: "center"
     }
-  }, decided ? m.round === "final" ? "Champions crowned" : "Score settled" : `${mhDay(s.date)} · ${s.time} · ${MH.venue}`)));
+  }, decided ? m.round === "final" ? "Champions crowned" : "Score settled" : `${mhDay(s.date)} · ${s.time}`)));
 }
 function MhNightChampions({
   D,
@@ -16964,14 +17002,14 @@ function MhNightChampions({
     style: {
       color: "var(--mn-sand)"
     }
-  }, s.code, " \xB7 ", s.title)), React.createElement("div", {
+  }, mhMission(s), " \xB7 ", s.title)), React.createElement("div", {
     className: "mh-nchhead"
   }, React.createElement("div", {
     className: "mn-label",
     style: {
       color: "var(--mn-gold)"
     }
-  }, mhDay(s.date), " \xB7 ", MH.name), React.createElement("div", {
+  }, "Mission passed \xB7 ", s.title), React.createElement("div", {
     className: "mn-display mh-nchword"
   }, "Champions")), React.createElement("div", {
     className: "mh-nchpics"
@@ -17012,8 +17050,14 @@ function MhNightChampions({
       marginTop: 10
     }
   }, MH.voucher, " OMR voucher each")), React.createElement("div", {
+    className: "mh-nslogo"
+  }, React.createElement(MhTitleLockup, {
+    size: 32,
+    center: true,
+    meta: false
+  })), React.createElement("div", {
     className: "mh-nsfoot"
-  }, React.createElement("span", null, MH.venue), React.createElement("span", null, (MH.stories || {}).url || MH.host)));
+  }, React.createElement("span", null, mhDay(s.date)), React.createElement("span", null, (MH.stories || {}).url || MH.host)));
 }
 function MhNightPoints({
   D,

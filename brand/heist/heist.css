@@ -1332,3 +1332,32 @@ html.mhw-lite .mhw-tick { overflow-x: auto; }
    to 0px tall. Chromium paints fixed children outside it; iOS WebKit clips the
    layer to its 0px parent and drew nothing but the page's navy (29 Nov). */
 html.mhw-on #root { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important; min-height: 100vh; overflow: hidden; }
+
+/* ── NIGHT POSTS, MISSION STYLE (owner, 1 Dec 2026: "what about the posts and
+   line up", after the GTA-style teaser). Gold block titles in a black outline,
+   bigger rows so the draw, tables and bracket fill the story instead of the top
+   half of it, the logo at the foot, a versus line-up. ─────────────────────── */
+.mh-story .mh-gold { color: var(--mn-gold); -webkit-text-stroke: 5px #07070B; paint-order: stroke fill; text-shadow: 0 4px 0 #07070B; }
+.mh-story .mh-nsidename.mh-gold[data-tone="sand"] { color: var(--mn-sand); }
+.mh-nslogo { position: absolute; left: 0; right: 0; bottom: 34px; z-index: 2; display: flex; justify-content: center; }
+.mh-story .mh-npanelhead { font-size: 12px; padding-bottom: 6px; }
+.mh-story .mh-npair { padding: 7px 0; gap: 9px; }
+.mh-story .mh-nnames { font-size: 14px; }
+.mh-story .mh-ntrow { padding: 7px 0; }
+.mh-story .mh-ntrow .mh-nnames { font-size: 14px; }
+.mh-story .mh-ntrow > b { font-size: 22px; width: 28px; }
+.mh-story .mh-nmini { padding: 7px 11px; }
+.mh-story .mh-nmrow { padding: 4px 0; }
+.mh-story .mh-nmrow .mh-nname { font-size: 13px; }
+.mh-story .mh-nmrow > b { font-size: 19px; }
+.mh-story .mh-nmini[data-big] .mh-nmrow .mh-nname { font-size: 18px; }
+.mh-story .mh-nmini[data-big] .mh-nmrow > b { font-size: 30px; }
+.mh-story .mh-nround { font-size: 12px; margin-top: 8px; }
+.mh-story .mh-nchampline > b { font-size: 30px; }
+.mh-nlulogo { position: absolute; left: 0; right: 0; top: 14px; z-index: 2; display: flex; justify-content: center; }
+.mh-story .mh-nluhead { top: 104px; }
+.mh-story .mh-nlu { top: 146px; gap: 8px; }
+.mh-story .mh-nsidename { font-size: 38px; line-height: .98; }
+.mh-story .mh-nvs { font-size: 88px; color: var(--mn-coral); -webkit-text-stroke: 6px #07070B; }
+.mh-story .mh-nvs > span { color: var(--mn-gold); }
+.mh-story .mh-nvs > i { color: var(--mn-sand); }

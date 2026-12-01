@@ -411,10 +411,15 @@ function generateReminderText(session, state, leaderboard) {
     posters = [x["art"].rsplit(".", 1)[0] for x in S.get("loadingArt", [])]
     assert posters, "loadingArt is empty: the boot splash has no poster"
     # the owner's logo (25 Nov), the same file MhTitleLockup draws at size M
+    # the logo URL carries its own content hash: Cloudflare caches assets for
+    # hours, and the pink logo (1 Dec) would otherwise have reached phones as
+    # the orange one under the same name
+    import hashlib as _hl
+    logo_v = _hl.sha256(open(os.path.join(HERE, "brand/heist/heist-logo.webp"), "rb").read()).hexdigest()[:10]
     lock = (f'<div class="mn-lockup"><span class="mn-logo">'
-            f'<img src="assets/heist-logo.webp" alt="Urban Playground {S["nameLine1"]} {S["nameLine2"]}" width="260" height="179" style="width:260px;height:auto"></span>'
+            f'<img src="assets/heist-logo.webp?v={logo_v}" alt="Urban Playground {S["nameLine1"]} {S["nameLine2"]}" width="260" height="155" style="width:260px;height:auto"></span>'
             f'<div class="mn-meta">{S["volumeLabel"]} · Muscat · {S["monthShort"]} {S["year"]}</div></div>')
-    boot_logo = '<script>window.MH_LOGO="assets/heist-logo";</script>'
+    boot_logo = f'<script>window.MH_LOGO="assets/heist-logo";window.MH_LOGO_V="{logo_v}";</script>'
     boot = f"""  <div id="splash" class="mh-boot" role="status" aria-label="Now loading Muscat">
     <div class="mhb-art"><img id="mhb-img" alt="" fetchpriority="high"></div>
     <div class="mhb-shade"></div>
