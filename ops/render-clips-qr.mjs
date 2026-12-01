@@ -13,7 +13,9 @@ const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })
 let fails = 0;
 const say = (ok, m) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${m}`); if (!ok) fails++; };
 
-for (const name of ['record', 'highlights']) for (const [kind, w, h, dsf] of [['poster', 1080, 1527, 2.3], ['story', 1080, 1920, 1]]) {
+const JOBS = [['both', 'poster', 1080, 1527, 2.3]];
+for (const name of ['record', 'highlights']) for (const k of [['poster', 1080, 1527, 2.3], ['story', 1080, 1920, 1]]) JOBS.push([name, ...k]);
+for (const [name, kind, w, h, dsf] of JOBS) {
   const id = `${name}-${kind}`;
   const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: dsf });
   await p.goto('file://' + path.join(DIR, `${id}.html`));
@@ -32,7 +34,7 @@ for (const name of ['record', 'highlights']) for (const [kind, w, h, dsf] of [['
       const rg = document.createRange(); rg.selectNodeContents(t);
       for (const q of rg.getClientRects()) {
         if (q.left < pad.left - 1 || q.right > pad.right + 1 || q.top < pad.top - 1 || q.bottom > pad.bottom + 1) out.push(t.textContent.trim());
-        boxes.push({ q, el: t.parentElement.closest('h1,h3,p,.kick,.cta,.foot span,b,.pill'), s: t.textContent.trim() });
+        boxes.push({ q, el: t.parentElement.closest('h1,h3,p,.kick,.cta,.foot span,b,.pill,.when,.verb,.what,li span'), s: t.textContent.trim() });
       }
     }
     const clash = [];
@@ -41,7 +43,7 @@ for (const name of ['record', 'highlights']) for (const [kind, w, h, dsf] of [['
       const ox = Math.min(A.q.right, B.q.right) - Math.max(A.q.left, B.q.left), oy = Math.min(A.q.bottom, B.q.bottom) - Math.max(A.q.top, B.q.top);
       if (ox > 2 && oy > 6) clash.push(`${A.s} / ${B.s}`);
     }
-    const cut = [...document.querySelectorAll('h1 span, .st h3, .cta, .kick, .pill, .lede')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent);
+    const cut = [...document.querySelectorAll('h1 span, .st h3, .cta, .kick, .pill, .lede, .when, .verb, .what, li span')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent);
     const mark = document.querySelector('.mark');
     return { archivo, mono, out, clash, cut, mark: mark.complete && mark.naturalWidth > 0, qrw: document.querySelector('.qrbox').getBoundingClientRect().width };
   });

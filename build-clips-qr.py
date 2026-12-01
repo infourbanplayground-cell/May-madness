@@ -160,8 +160,103 @@ h1 span + span {{ color:var(--ink) }}
 </div></div></body></html>"""
 
 
+def both_page():
+    """ONE A4 poster carrying BOTH codes (owner, 1 Dec: "one poster with both",
+    "people need to know just seeing the poster").
+
+    The glance test decides the layout: from across the court the only
+    question is WHICH code, and the answer is WHEN — before you play, or after
+    a big point. So that is the first thing each half says, then one verb in
+    huge type with its icon, then the code. The halves are opposite inks
+    (dark / cream) so they can never be read as one panel or mixed up.
+    """
+    global FONTS
+    FONTS = FONTS or bundle()
+    W, H = 1080, 1527
+    court = data_url(os.path.join(HERE, "brand/landing/hero-court.jpg"), "image/jpeg")
+    mark = data_url(os.path.join(HERE, "brand/clips-qr/source/up-mark-cream.png"), "image/png")
+    qrw = 362
+    halves = [
+        dict(cls="dark", url=SIGNS["record"]["url"], when="Before you play",
+             icon='<i class="ico dot"></i>', verb="Record", what="the whole match",
+             badge='<i class="bdot"></i>', steps=["Scan", "Pick your court", "Tap REC"], cta="Scan to record"),
+        dict(cls="light", url=SIGNS["highlights"]["url"], when="After a big point",
+             icon='<i class="ico tri"></i>', verb="Replay", what="the last point",
+             badge='<i class="btri"></i>', steps=["Press the court button", "Scan", "Watch &amp; share"], cta="Scan to watch"),
+    ]
+    panels = ""
+    for h in halves:
+        n, svg = qr_svg(h["url"])
+        steps = "".join(f"<li><b>{i}</b><span>{t}</span></li>" for i, t in enumerate(h["steps"], 1))
+        panels += f"""<section class="half {h['cls']}" data-url="{h['url']}">
+  <div class="when">{h['when']}</div>
+  <div class="verb">{h['icon']}<span>{h['verb']}</span></div>
+  <div class="what">{h['what']}</div>
+  <div class="card"><div class="qrbox">{svg}<div class="badge">{h['badge']}</div></div><div class="cta">{h['cta']}</div></div>
+  <ol>{steps}</ol>
+</section>"""
+    return f"""<!doctype html><html><head><meta charset="utf-8"><title>Record &amp; replay</title><style>
+{FONTS}
+* {{ box-sizing:border-box; margin:0; padding:0 }}
+:root {{ --clay:#A9492B; --clay-hi:#C65F38; --clay-lo:#7E3219; --cream:#F6E7D3; --cream-2:#F3D9C3;
+         --ink:#2B1208; --ink-2:#4A2414; --mute:#F0C9AE; --rec:#E8262C; }}
+html,body {{ width:{W}px; height:{H}px; background:var(--clay-lo); overflow:hidden }}
+.c {{ position:relative; width:{W}px; height:{H}px; overflow:hidden; color:var(--cream); font-family:'Archivo',sans-serif;
+      background:radial-gradient(ellipse 120% 70% at 50% 0%, var(--clay-hi) 0%, var(--clay) 45%, var(--clay-lo) 100%) }}
+.bg {{ position:absolute; left:0; right:0; top:0; height:560px; background:url({court}) center 40%/cover; opacity:.5; mix-blend-mode:soft-light;
+       filter:grayscale(1) contrast(1.3); -webkit-mask-image:linear-gradient(180deg,#000 50%,transparent 100%); mask-image:linear-gradient(180deg,#000 50%,transparent 100%) }}
+.pad {{ position:absolute; inset:64px 64px 52px; display:flex; flex-direction:column }}
+header {{ display:flex; align-items:center; gap:34px; padding-top:6px }}
+.mark {{ height:150px; width:auto; display:block; flex:none }}
+.kick {{ font:700 22px/1 'JetBrains Mono'; letter-spacing:.24em; color:var(--ink); text-transform:uppercase }}
+h1 {{ margin-top:12px; font-weight:900; font-stretch:72%; font-size:112px; line-height:.9; text-transform:uppercase }}
+h1 span {{ display:block; white-space:nowrap }} h1 span + span {{ color:var(--ink) }}
+.sub {{ margin-top:30px; font:600 32px/1.2 'Archivo'; color:var(--cream-2) }}
+.sub b {{ color:var(--cream); font-weight:800 }}
+.duo {{ margin-top:30px; flex:1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px }}
+.half {{ border-radius:34px; padding:30px 26px 28px; display:flex; flex-direction:column; align-items:center; text-align:center }}
+.half.dark {{ background:var(--ink); color:var(--cream); box-shadow:0 24px 50px rgba(60,20,8,.45) }}
+.half.light {{ background:var(--cream); color:var(--ink); box-shadow:0 24px 50px rgba(60,20,8,.35) }}
+.when {{ display:inline-block; padding:12px 20px; border-radius:999px; font:700 21px/1 'JetBrains Mono'; letter-spacing:.14em; text-transform:uppercase }}
+.dark .when {{ background:var(--clay); color:var(--cream) }}
+.light .when {{ background:var(--ink); color:var(--cream) }}
+.verb {{ margin-top:22px; display:flex; align-items:center; gap:18px; font-weight:900; font-stretch:72%; font-size:100px; line-height:.86; text-transform:uppercase; white-space:nowrap }}
+.ico {{ flex:none; display:block }}
+.ico.dot {{ width:52px; height:52px; border-radius:50%; background:var(--rec); box-shadow:0 0 0 9px rgba(232,38,44,.25) }}
+.ico.tri {{ width:0; height:0; border-left:48px solid var(--clay); border-top:29px solid transparent; border-bottom:29px solid transparent; margin-left:6px }}
+.what {{ margin-top:10px; margin-bottom:26px; font:700 34px/1.1 'Archivo'; font-stretch:90% }}
+.dark .what {{ color:var(--mute) }} .light .what {{ color:var(--clay-lo) }}
+.card {{ margin-top:auto; background:#FFF8EE; border-radius:24px; padding:18px 18px 12px; display:flex; flex-direction:column; align-items:center }}
+.light .card {{ box-shadow:0 0 0 4px var(--ink) }}
+.qrbox {{ position:relative; width:{qrw}px; height:{qrw}px }}
+.qr {{ width:100%; height:100%; display:block }}
+.badge {{ position:absolute; left:50%; top:50%; width:{int(qrw*.2)}px; height:{int(qrw*.2)}px; transform:translate(-50%,-50%);
+          border-radius:50%; background:var(--ink); box-shadow:0 0 0 {int(qrw*.022)}px #FFF8EE; display:flex; align-items:center; justify-content:center }}
+.badge .bdot {{ width:44%; height:44%; border-radius:50%; background:var(--rec) }}
+.badge .btri {{ width:0; height:0; margin-left:9%; border-left:{int(qrw*.065)}px solid var(--clay-hi); border-top:{int(qrw*.04)}px solid transparent; border-bottom:{int(qrw*.04)}px solid transparent }}
+.cta {{ margin-top:10px; font:900 30px/1 'Archivo'; font-stretch:72%; letter-spacing:.06em; text-transform:uppercase; color:var(--ink) }}
+ol {{ list-style:none; margin-top:auto; padding-top:26px !important; display:flex; flex-direction:column; gap:12px; align-self:stretch; padding:0 8px }}
+li {{ display:flex; align-items:center; gap:14px; text-align:left; font:700 27px/1.1 'Archivo'; font-stretch:90% }}
+li b {{ flex:none; width:40px; height:40px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font:700 20px/1 'JetBrains Mono' }}
+.dark li b {{ background:var(--cream); color:var(--ink) }} .light li b {{ background:var(--ink); color:var(--cream) }}
+.foot {{ margin-top:26px; padding-bottom:4px; display:flex; justify-content:space-between; font:500 19px/1.3 'JetBrains Mono';
+         letter-spacing:.14em; text-transform:uppercase; color:var(--mute) }}
+.foot em {{ font-style:normal; color:var(--cream) }}
+</style></head><body><div class="c"><div class="bg"></div>
+<div class="pad">
+  <header><img class="mark" src="{mark}" alt="Urban Playground">
+    <div><div class="kick">Urban Playground · Muscat</div><h1><span>Your game</span><span>on camera</span></h1></div></header>
+  <p class="sub">Two codes. <b>No app.</b> Pick the one you need.</p>
+  <div class="duo">{panels}</div>
+  <div class="foot"><span>No app needed</span><span>Powered by <em>SaveMyPlay</em></span></div>
+</div></div></body></html>"""
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    p = os.path.join(OUT, "both-poster.html")
+    open(p, "w").write(both_page())
+    print("wrote", os.path.relpath(p, HERE))
     urls = {}
     for name, S in SIGNS.items():
         urls[name] = S["url"]
