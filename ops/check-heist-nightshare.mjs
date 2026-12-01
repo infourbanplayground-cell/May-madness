@@ -40,6 +40,9 @@ const srv = http.createServer((q, r) => {
   if (u === '/photos') return json(PHOTOS);
   if (u === '/session-photos') return json({ ok: true, photos: {} });
   if (u === '/api/roster') return json({ ok: true, players: [] });
+  // the owner's line-up artwork (heist-api /api/lineup): one match carries a picture
+  if (u === '/api/lineup') return json({ ok: true, art: { '7/qf1': '/lineup/ep07-qf1.jpg?v=1' } });
+  if (u === '/lineup/ep07-qf1.jpg') { r.writeHead(200, { 'Content-Type': 'image/jpeg' }); return r.end(fs.readFileSync(path.join(ROOT, 'brand/heist/art/art-ep09-walkout.jpg'))); }
   if (u === '/save') { q.resume(); return json({ ok: true }); }
   for (const [a, b] of map) if (u.startsWith(a)) {
     const f = path.join(ROOT, b + u.slice(a.length));
@@ -116,6 +119,19 @@ const results = [];
       return out;
     });
     if (hits.length) results.push(`logo over text on ${k}: ${hits.join(' | ')}  FAIL`);
+    if (k === 'lineup') {
+      // QF1 of night 7 has uploaded artwork: it must be the picture behind the line-up,
+      // and the sheet must link to that match's slot on /photos/
+      const lu = await pg.evaluate(() => ({ bg: (document.querySelector('.mh-story .mh-nsbg img') || {}).src || '',
+        link: (document.querySelector('.mh-luart') || {}).href || '', circles: document.querySelectorAll('.mh-story .mn-avatar').length,
+        cards: document.querySelectorAll('.mh-story .mh-tcard').length }));
+      results.push(`line-up artwork behind QF1: ${lu.bg.includes('/lineup/ep07-qf1.jpg') ? 'yes' : 'NO (' + lu.bg + ')'}` + (lu.bg.includes('/lineup/ep07-qf1.jpg') ? '  ok' : '  FAIL'));
+      results.push(`upload link: ${lu.link.replace(/^https?:\/\/[^/]+/, '')}` + (lu.link.endsWith('/photos/#lineup-7-qf1') ? '  ok' : '  FAIL'));
+      results.push(`line-up faces: ${lu.cards} trading cards, ${lu.circles} circles` + (lu.cards === 4 && !lu.circles ? '  ok' : '  FAIL'));
+    } else {
+      const c = await pg.evaluate(() => document.querySelectorAll('.mh-story .mn-avatar').length);
+      if (c) results.push(`${k}: ${c} circle avatars left  FAIL`);
+    }
     // text cut by its box, or running out of the card — the wider face did both
     // ("champions" off the edge) and every check above passed
     const cut = await pg.evaluate(() => {

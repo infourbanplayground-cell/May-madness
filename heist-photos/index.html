@@ -65,6 +65,7 @@ input[type=range]{width:100%;accent-color:var(--coral)}
 .owed a.who img,.owed a.who .ini{width:40px;height:50px;border-radius:8px;object-fit:cover;object-position:center 15%;flex:none;font-size:18px;display:grid;place-items:center;background:#1B2A3C}
 .owed a.who small{display:block;color:var(--mist);font-size:12px}
 .champ.flash{outline:3px solid var(--gold);outline-offset:2px}
+.lucard{padding:10px}.lucard .ph{border-radius:10px;overflow:hidden}.lucard.flash{outline:3px solid var(--gold);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body><main>
@@ -122,6 +123,13 @@ input[type=range]{width:100%;accent-color:var(--coral)}
   <h2 class="d" style="margin:0 0 6px;font-size:34px">Knockout cards: champion artwork</h2>
   <p class="s" style="margin:0 0 12px">Everyone who reaches the knockout gets a card in the app automatically. A night's two champions hold <b>The Score</b>: upload a picture here and it replaces their card. 4:5, cut to 1080×1350 like the photos above. Remove it and the card goes back to automatic. <b>Save portrait</b> under a name gives you their Heist portrait: hand it to ChatGPT with the champion prompt (at the top of the page).</p>
   <div id="lootList"></div>
+</section>
+
+<section id="lineup" style="margin-top:40px">
+  <h2 class="d" style="margin:0 0 6px;font-size:34px">Line-up artwork</h2>
+  <p class="s" style="margin:0 0 12px">Your own picture behind a match's <b>line-up post</b>. The app puts the two pairs, the round and the score over it, so upload the artwork <b>without text</b>. Tall, cut to 1080×1920 (a story); drag the slider to choose the crop. Remove it and the line-up goes back to the loading posters.</p>
+  <label class="l" for="luNight">Night</label> <select id="luNight" style="margin:4px 0 12px"></select>
+  <div id="luList"></div>
 </section>
 </main>
 
@@ -370,6 +378,67 @@ $("#lootList").addEventListener("click", async e => {
 
 fetch("style.txt", { cache: "no-cache" }).then(r => r.text()).then(t => { STYLE = t.trim(); $("#style").textContent = STYLE; });
 loadLoot().catch(() => { $("#lootList").innerHTML = `<p class="s">The nights could not be loaded.</p>`; });
+
+// ── line-up artwork: one picture per match, 1080x1920 ────────────────────────
+let luData = { art: {}, nights: [] };
+const luStaged = {};
+function cutTo(img, pos, w, h) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d"); x.imageSmoothingQuality = "high";
+  const r = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  const iw = img.naturalWidth * r, ih = img.naturalHeight * r;
+  x.drawImage(img, (w - iw) * (img.naturalWidth / img.naturalHeight > w / h ? pos : .5), (h - ih) * (img.naturalWidth / img.naturalHeight > w / h ? .5 : pos), iw, ih);
+  return c;
+}
+async function loadLineup() {
+  const r = await fetch("/api/lineup?nights", { cache: "no-store" }); luData = await r.json();
+  const sel = $("#luNight"), want = (location.hash.match(/^#lineup-(\d+)/) || [])[1];
+  const ns = (luData.nights || []);
+  const cur = want || sel.value || String((ns.find(n => n.matches.length && !n.done) || ns.find(n => n.matches.length) || ns[0] || {}).no || 1);
+  sel.innerHTML = ns.map(n => `<option value="${n.no}">${esc(n.code)} · ${esc(n.title)}${n.matches.length ? "" : " (no draw yet)"}</option>`).join("");
+  sel.value = cur; drawLineup();
+  const k = (location.hash.match(/^#lineup-\d+-(\w+)/) || [])[1];
+  if (k) { const el = document.getElementById(`lu-${cur}-${k}`); if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash"); } }
+}
+function drawLineup() {
+  const no = +$("#luNight").value, n = (luData.nights || []).find(x => x.no === no), can = tokenLive(token);
+  if (!n || !n.matches.length) { $("#luList").innerHTML = `<p class="s">No matches for this night yet: the draw is made on the night. Knockout matches appear once the bracket is drawn.</p>`; return; }
+  $("#luList").innerHTML = `<div class="g">` + n.matches.map(m => {
+    const k = `${no}/${m.key}`, art = luData.art[k], st = luStaged[k];
+    return `<div class="card lucard" id="lu-${no}-${m.key}"><div class="l">${esc(m.label)}</div><div class="s" style="margin:2px 0 8px">${esc(m.a)} v ${esc(m.b)}</div>
+      <div class="ph" id="luph-${no}-${m.key}" style="aspect-ratio:9/16">${art && !st ? `<img src="${art}" alt="" style="width:100%;height:100%;object-fit:cover">` : st ? "" : `<span class="s">automatic</span>`}</div>
+      ${st ? `<input type="range" min="0" max="100" value="${st.pos}" data-lupos="${k}" aria-label="Crop" style="width:100%">` : ""}
+      <div class="row" style="margin-top:8px">${can ? (st
+        ? `<button class="btn" data-lusave="${k}">Upload</button><button class="btn" data-lucancel="${k}">Cancel</button>`
+        : `<label class="btn">${art ? "Replace" : "Upload art"}<input type="file" accept="image/*" data-lufile="${k}" hidden></label>${art ? `<button class="btn" data-ludel="${k}">Remove</button>` : ""}`)
+        : `<span class="s">Sign in to upload</span>`}</div></div>`;
+  }).join("") + `</div>`;
+  Object.entries(luStaged).forEach(([k, st]) => { const ph = document.getElementById("luph-" + k.replace("/", "-")); if (ph) { ph.innerHTML = ""; st.canvas.style.cssText = "width:100%;height:100%;object-fit:cover"; ph.appendChild(st.canvas); } });
+}
+$("#luNight").onchange = drawLineup;
+$("#luList").addEventListener("change", async e => {
+  const k = e.target.dataset.lufile; if (!k) return;
+  const f = e.target.files[0]; if (!f) return;
+  const img = await readImg(f); luStaged[k] = { img, pos: 50, canvas: cutTo(img, .5, 1080, 1920) }; drawLineup();
+});
+$("#luList").addEventListener("input", e => {
+  const k = e.target.dataset.lupos; if (!k) return;
+  const st = luStaged[k]; st.pos = +e.target.value; st.canvas = cutTo(st.img, st.pos / 100, 1080, 1920); drawLineup();
+});
+$("#luList").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.lucancel) { delete luStaged[b.dataset.lucancel]; drawLineup(); return; }
+  if (b.dataset.ludel) { if (!confirm("Remove this line-up artwork?")) return;
+    await fetch(`/api/lineup/${b.dataset.ludel}`, { method: "DELETE", headers: { Authorization: "Bearer " + token } }); loadLineup(); return; }
+  const k = b.dataset.lusave; if (!k) return;
+  b.disabled = true; b.textContent = "Uploading…";
+  const r = await fetch(`/api/lineup/${k}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+    body: JSON.stringify({ image: luStaged[k].canvas.toDataURL("image/jpeg", .88) }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { alert(j.error || "Upload failed"); b.disabled = false; b.textContent = "Upload"; return; }
+  delete luStaged[k]; loadLineup();
+});
+loadLineup().catch(() => { $("#luList").innerHTML = `<p class="s">The matches could not be loaded.</p>`; });
 drawAuth(); load().catch(() => { $("#grid").innerHTML = `<p class="s">The roster could not be loaded. Try again in a minute.</p>`; });
 </script>
 </body></html>

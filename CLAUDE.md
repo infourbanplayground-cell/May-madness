@@ -1059,6 +1059,27 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   all-time top five and counts nobody; after, "N more" is players who have
   PLAYED. Names are joined with no-break spaces so "FAISAL AL / HARTHI" cannot
   happen.
+- **THE NIGHT POSTS ARE MISSION STYLE, WITH THE OWNER'S OWN ARTWORK** (1 Dec
+  2026: "why circles still", "upload my own artwork for the line ups", "change
+  the background"). `heist-night-share.jsx`: every post stands on one of the
+  LOADING POSTERS full-bleed under a dark wash (`MhNightBg`, a slot per kind
+  so a night's set does not repeat; the clubhouse poster carries its own
+  lettering and never sits under a score); every face is a tilted TRADING
+  CARD (`MhNCard`, loot-card rims, gold for winners) — no circles; the
+  line-up is a mirrored versus screen; headers read MISSION 0N; no venue line.
+  - **Line-up artwork**: one picture per match on `/photos/` (Line-up artwork
+    section, PIN as for photos), 1080x1920, keyed by round and slot — `qf1..4`,
+    `sf1/2`, `final`, `gA3` — never by the bracket's match id, which a re-seed
+    regenerates. `heist-api` `GET /api/lineup` (`?nights` adds every match,
+    numbered as the adapter numbers them), `POST/DELETE /api/lineup/:no/:key`,
+    stored as `public/lineup/epNN-<key>.jpg`, replaced/removed ones to
+    `history/`. The share sheet uses it as the line-up's background (light
+    wash) and links to the slot: "Use your own artwork for this match".
+  - The new pink logo is `brand/heist/heist-logo.*` (the orange one kept as
+    `heist-logo-orange.*`), cut by `ops/cut-heist-logo-v2.py`; its URL carries
+    `?v=<sha256[:10]>` (`MH_LOGO_V`) because Cloudflare caches assets for hours.
+  - `check-heist-nightshare.mjs` keeps the six exports, asserts the uploaded
+    artwork is behind QF1, the upload link, 4 trading cards and 0 circles.
 - **THE JSX IS COMPILED AT BUILD TIME, NOT ON THE PHONE** (26 Nov 2026).
   `build-heist-app.py` pipes the page through `ops/precompile-jsx.js`, which runs
   the same Babel (`ops/vendor/babel-standalone-7.29.12.min.js`) with the same

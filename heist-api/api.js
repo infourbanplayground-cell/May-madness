@@ -304,6 +304,78 @@ app.delete("/api/loot/:no/:id", (req, res) => {
   res.json({ ok: true });
 });
 
+// ── line-up artwork (owner, 1 Dec 2026: "what if I wanna upload my own artwork
+// for the line ups"). One picture per MATCH, keyed by its round and slot — qf1..4,
+// sf1/sf2, final, or the group and its number (gA3) — never by the bracket's
+// match id, which a re-seed regenerates. The app lays the pairs, the round and
+// the score over it. 1080x1920 (a story), cut in the page like the photos.
+const LINEUP = "/var/www/heist.urbanpadel.om/public/lineup";
+fs.mkdirSync(LINEUP, { recursive: true });
+const LU_KEY = /^(qf[1-4]|sf[12]|final|g[A-H]\d{1,2})$/;
+const luFile = (no, key) => path.join(LINEUP, `ep${String(no).padStart(2, "0")}-${key}.jpg`);
+function lineupArt() {
+  const art = {};
+  for (const f of fs.readdirSync(LINEUP)) {
+    const m = /^ep(\d\d)-([\w]+)\.jpg$/.exec(f); if (!m) continue;
+    art[`${+m[1]}/${m[2]}`] = `/lineup/${f}?v=${Math.floor(fs.statSync(path.join(LINEUP, f)).mtimeMs)}`;
+  }
+  return art;
+}
+// every match of every night, numbered exactly as the app numbers them
+// (heist-adapter.jsx: a group's matches in stored order, the bracket by slot)
+async function lineupMatches() {
+  const st = ((await get(3013, "/state").catch(() => ({}))).state) || {};
+  const byId = Object.fromEntries((st.players || []).map(p => [p.id, p.name]));
+  const eps = season().episodes || [];
+  const pair = (s, id) => { const t = (s.teams || []).find(x => x.id === id); return t ? [t.p1Id, t.p2Id].map(p => (byId[p] || "?").split(" ")[0]).join(" & ") : "TBD"; };
+  return nights().map((date, i) => {
+    const s = (st.sessions || []).find(x => x.date === date) || {};
+    const out = [];
+    [...new Set((s.teams || []).map(t => t.group).filter(Boolean))].sort().forEach(g => {
+      const ids = new Set((s.teams || []).filter(t => t.group === g).map(t => t.id));
+      (s.groupMatches || []).filter(m => ids.has(m.team1Id)).forEach((m, k) =>
+        out.push({ key: `g${g}${k + 1}`, label: `Group ${g} · ${k + 1}`, a: pair(s, m.team1Id), b: pair(s, m.team2Id) }));
+    });
+    const B = s.bracket || {};
+    (B.qf || []).forEach((m, k) => out.push({ key: `qf${k + 1}`, label: `Quarter-final ${k + 1}`, a: pair(s, m.team1Id), b: pair(s, m.team2Id) }));
+    (B.sf || []).forEach((m, k) => out.push({ key: `sf${k + 1}`, label: `Semi-final ${k + 1}`, a: pair(s, m.team1Id), b: pair(s, m.team2Id) }));
+    if (B.final) out.push({ key: "final", label: "The final", a: pair(s, B.final.team1Id), b: pair(s, B.final.team2Id) });
+    const ep = eps[i] || {};
+    return { no: i + 1, date, code: ep.code || `EP.${String(i + 1).padStart(2, "0")}`, title: ep.title || "", matches: out };
+  });
+}
+app.get("/api/lineup", async (req, res) => {
+  const art = lineupArt();
+  const ns = req.query.nights === undefined ? undefined : await lineupMatches();
+  res.set("Cache-Control", "no-store").json({ ok: true, art, nights: ns });
+});
+app.post("/api/lineup/:no/:key", async (req, res) => {
+  const role = authed(req);
+  if (!role) return res.status(401).json({ ok: false, error: "sign in first" });
+  const no = +req.params.no, key = req.params.key;
+  if (!(no >= 1 && no <= nights().length) || !LU_KEY.test(key)) return res.status(400).json({ ok: false, error: "no such night or match" });
+  const m = /^data:image\/jpeg;base64,(.+)$/s.exec((req.body || {}).image || "");
+  if (!m) return res.status(400).json({ ok: false, error: "send a JPEG data URL" });
+  const buf = Buffer.from(m[1], "base64");
+  if (buf.length > MAX || !buf.subarray(0, 3).equals(JPEG)) return res.status(400).json({ ok: false, error: "not a JPEG, or too large" });
+  const d = jpegSize(buf);
+  if (!d || d.w !== 1080 || d.h !== 1920) return res.status(400).json({ ok: false, error: `must be 1080x1920, got ${d ? d.w + "x" + d.h : "unreadable"}` });
+  const f = luFile(no, key);
+  if (fs.existsSync(f)) fs.renameSync(f, path.join(HIST, `lineup-${path.basename(f, ".jpg")}.${Date.now()}.replaced.jpg`));
+  fs.writeFileSync(f + ".tmp", buf); fs.renameSync(f + ".tmp", f);
+  fs.appendFileSync(LOG, `${new Date().toISOString()}\t${role}\tlineup\t${no}\t${key}\t${buf.length}\n`);
+  res.json({ ok: true, url: `/lineup/${path.basename(f)}?v=${Date.now()}` });
+});
+app.delete("/api/lineup/:no/:key", (req, res) => {
+  const role = authed(req);
+  if (!role) return res.status(401).json({ ok: false, error: "sign in first" });
+  if (!/^\d+$/.test(req.params.no) || !LU_KEY.test(req.params.key)) return res.status(400).end();
+  const f = luFile(+req.params.no, req.params.key);
+  if (fs.existsSync(f)) fs.renameSync(f, path.join(HIST, `lineup-${path.basename(f, ".jpg")}.${Date.now()}.removed.jpg`));
+  fs.appendFileSync(LOG, `${new Date().toISOString()}\t${role}\tlineup-del\t${req.params.no}\t${req.params.key}\n`);
+  res.json({ ok: true });
+});
+
 // ── what a big screen saw: the wall and the kiosk report errors and two probes
 // here, so a screen that goes black on a device we cannot run (an iPhone: no
 // WebKit in the build container) says why. Small, rate-limited, append-only.

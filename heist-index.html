@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "2f6eaa772fc4";
+  var V = "3d5b94d166a4";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2210,6 +2210,40 @@ html.mhw-on #root { position: fixed !important; inset: 0 !important; width: 100%
 .mh-story .mh-nvs { font-size: 88px; color: var(--mn-coral); -webkit-text-stroke: 6px #07070B; }
 .mh-story .mh-nvs > span { color: var(--mn-gold); }
 .mh-story .mh-nvs > i { color: var(--mn-sand); }
+
+/* ── NIGHT POSTS II (owner, 1 Dec 2026: "why circles still", "change the
+   background", "the design can be enhanced massively"). A loading poster
+   full-bleed under a dark wash, trading cards for every face, a mirrored
+   versus line-up. ─────────────────────────────────────────────────────── */
+.mh-nsbg { position: absolute; inset: 0; z-index: 0; }
+.mh-nsbg .mn-art img { filter: saturate(1.2); }
+.mh-nswash { position: absolute; inset: 0; z-index: 1; background:
+  radial-gradient(120% 60% at 50% 0%, rgba(255,45,120,.20), transparent 60%),
+  linear-gradient(180deg, rgba(10,14,26,.62) 0%, rgba(10,14,26,.80) 28%, rgba(10,14,26,.90) 60%, rgba(10,14,26,.96) 100%); }
+.mh-nswash[data-wash="light"] { background: linear-gradient(180deg, rgba(10,14,26,.45) 0%, rgba(10,14,26,.15) 22%, rgba(10,14,26,.25) 55%, rgba(10,14,26,.85) 100%); }
+.mh-tcard { position: relative; flex: none; box-shadow: 0 6px 14px rgba(0,0,0,.45); display: flex; flex-direction: column; }
+.mh-tcard[data-dim] { opacity: .5; }
+.mh-tcimg { position: relative; flex: 1; overflow: hidden; background: var(--mn-navy-2); }
+.mh-tcimg .mn-art { position: absolute; inset: 0; }
+.mh-tcname { text-align: center; font-family: var(--mn-font-display); font-variation-settings: var(--mn-display-axes); text-transform: uppercase; color: #07070B; line-height: 1.1; padding-top: 2px; }
+.mh-ncards { display: flex; flex: none; padding: 2px 3px; }
+.mh-ncards > * + * { margin-left: -7px; }
+html:not(#mh) .mh-tcard, html:not(#mh) .mh-tcimg { border-radius: inherit; }
+.mh-story .mh-nlu2 { position: absolute; left: 14px; right: 14px; top: 140px; bottom: 56px; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.mh-nside2 { display: flex; align-items: center; gap: 14px; }
+.mh-nside2[data-flip] { flex-direction: row-reverse; }
+.mh-nside2[data-flip] .mh-nside2names { text-align: right; }
+.mh-nside2[data-lose] { opacity: .5; }
+.mh-nside2cards { display: flex; flex: none; padding: 8px 4px; }
+.mh-nside2cards > * + * { margin-left: -22px; margin-top: 18px; }
+.mh-nside2names { min-width: 0; flex: 1; }
+.mh-nside2names .mn-display { font-size: 34px; line-height: 1; white-space: nowrap; overflow: hidden; }
+.mh-story .mh-nside2names .mh-gold[data-tone="sand"] { color: var(--mn-sand); }
+.mh-story .mh-nlu2 .mh-nvs { align-self: center; }
+.mh-luart { display: block; text-align: center; margin: 8px 0 0; color: var(--mn-peach); font-family: var(--mn-font-ui); font-weight: 700; font-size: 14px; min-height: 44px; line-height: 44px; }
+
+.mh-story .mh-ngrid .mh-npair { padding: 4px 0; }
+.mh-tcimg .mn-initials { position: absolute; inset: 0; display: grid; place-items: center; line-height: 1; }
 
 </style>
 <style id="heist-classic">
@@ -16668,32 +16702,115 @@ const MH_ROUND_NAME = {
   final: "The final"
 };
 const mhMission = s => String(s.code || "").replace(/^EP\.?\s*/i, "Mission ");
+const MH_KIND_SLOT = {
+  lineup: 1,
+  draw: 1,
+  tables: 2,
+  bracket: 3,
+  champions: 3,
+  points: 2
+};
+function mhPoster(D, slot) {
+  const L = D && D.loadingArt || [];
+  return L.length ? L[(slot % L.length + L.length) % L.length] : null;
+}
+function MhNightBg({
+  D,
+  s,
+  slot,
+  bg,
+  wash
+}) {
+  const P = bg ? {
+    src: bg,
+    pos: "center center"
+  } : mhPoster(D, slot) || {
+    src: s.art,
+    pos: s.artPos || "center 30%"
+  };
+  return React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "mh-nsbg"
+  }, React.createElement(MhArt, {
+    src: P.src,
+    pos: P.pos || "center 30%",
+    eager: true
+  })), React.createElement("div", {
+    className: "mh-nswash",
+    "data-wash": wash || (bg ? "light" : undefined),
+    "aria-hidden": "true"
+  }));
+}
+function MhNCard({
+  p,
+  w = 28,
+  tilt = 0,
+  rim,
+  name,
+  dim
+}) {
+  const h = Math.round(w * 1.25);
+  return React.createElement("div", {
+    className: "mh-tcard",
+    "data-dim": dim ? "" : undefined,
+    style: {
+      width: w,
+      height: h,
+      transform: tilt ? `rotate(${tilt}deg)` : undefined,
+      background: rim || "linear-gradient(135deg,#FF2D78,#FF7A3D)",
+      padding: Math.max(2, Math.round(w / 34)),
+      borderRadius: Math.max(4, Math.round(w / 9))
+    }
+  }, React.createElement("div", {
+    className: "mh-tcimg",
+    style: {
+      borderRadius: Math.max(3, Math.round(w / 11)),
+      fontSize: Math.round(w / 5)
+    }
+  }, React.createElement(MhArt, {
+    src: p.photo,
+    name: p.name,
+    pos: "center 12%"
+  })), name && React.createElement("div", {
+    className: "mh-tcname",
+    style: {
+      fontSize: Math.round(w / 6.5)
+    }
+  }, p.first));
+}
+const MH_RIM_GOLD = "linear-gradient(135deg,#FFE08A,#FFC24A 45%,#FF7A3D)";
+function MhNCards({
+  t,
+  w = 26,
+  dim,
+  gold
+}) {
+  return React.createElement("div", {
+    className: "mh-ncards"
+  }, t && t.players.map((p, i) => React.createElement(MhNCard, {
+    key: p.id,
+    p: p,
+    w: w,
+    tilt: i ? 5 : -5,
+    dim: dim,
+    rim: gold ? MH_RIM_GOLD : undefined
+  })));
+}
 function MhNightFrame({
   D,
   s,
   kicker,
   title,
-  art = 300,
   children,
   label,
-  logo
+  logo,
+  slot = 0
 }) {
   return React.createElement(MhStoryFrame, {
     label: label || `${MH.name} · ${s.code} · ${title}`
-  }, React.createElement("div", {
-    className: "mh-nsart",
-    style: {
-      height: art
-    }
-  }, React.createElement(MhArt, {
-    src: s.art,
-    pos: s.artPos || "center 30%"
-  })), React.createElement("div", {
-    className: "mh-nsfade",
-    style: {
-      height: art
-    },
-    "aria-hidden": "true"
+  }, React.createElement(MhNightBg, {
+    D: D,
+    s: s,
+    slot: slot
   }), React.createElement("div", {
     className: "mh-nstop"
   }, React.createElement("img", {
@@ -16739,13 +16856,10 @@ function MhNPair({
 }) {
   return React.createElement("div", {
     className: "mh-npair"
-  }, React.createElement("div", {
-    className: "mh-pairfaces mh-pairfaces-s"
-  }, t && t.players.map(p => React.createElement(MhAvatar, {
-    key: p.id,
-    player: p,
-    size: size
-  }))), stacked && t ? React.createElement("div", {
+  }, React.createElement(MhNCards, {
+    t: t,
+    w: size
+  }), stacked && t ? React.createElement("div", {
     className: "mh-nnames"
   }, React.createElement("div", null, t.players[0].first), React.createElement("div", null, t.players[1].first)) : React.createElement("div", {
     className: "mh-nname"
@@ -16762,7 +16876,8 @@ function MhNightDraw({
     s: s,
     kicker: `${(N.teams || []).length} crews · ${Object.keys(N.groups || {}).length} groups`,
     title: "The draw",
-    logo: true
+    logo: true,
+    slot: MH_KIND_SLOT.draw
   }, React.createElement("div", {
     className: "mh-ngrid",
     "data-n": gs.length
@@ -16776,7 +16891,7 @@ function MhNightDraw({
   }, g), "Group ", g), N.groups[g].standings.slice().sort((a, b) => a.team.localeCompare(b.team)).map(r => React.createElement(MhNPair, {
     key: r.id,
     t: r,
-    size: 28,
+    size: 24,
     stacked: true
   }))))));
 }
@@ -16791,7 +16906,8 @@ function MhNightTables({
     D: D,
     s: s,
     kicker: done ? "Groups complete" : "Group stage · live",
-    title: "Group tables"
+    title: "Group tables",
+    slot: MH_KIND_SLOT.tables
   }, React.createElement("div", {
     className: "mh-ngrid",
     "data-n": gs.length
@@ -16828,13 +16944,12 @@ function MhNMini({
     className: "mh-nmrow",
     "data-win": win ? "" : undefined,
     "data-lose": lose ? "" : undefined
-  }, big && React.createElement("div", {
-    className: "mh-pairfaces mh-pairfaces-s"
-  }, t && t.players.map(p => React.createElement(MhAvatar, {
-    key: p.id,
-    player: p,
-    size: 26
-  }))), sd && React.createElement("span", {
+  }, big && React.createElement(MhNCards, {
+    t: t,
+    w: 26,
+    dim: lose,
+    gold: win
+  }), sd && React.createElement("span", {
     className: "mh-nseed"
   }, sd), React.createElement("span", {
     className: "mh-nname"
@@ -16857,8 +16972,8 @@ function MhNightBracket({
     s: s,
     kicker: N.champion ? "Knockout · decided" : "Knockout",
     title: "The bracket",
-    art: 240,
-    logo: true
+    logo: true,
+    slot: MH_KIND_SLOT.bracket
   }, (K.qf || []).length > 0 && React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mh-nround"
   }, "Quarter-finals"), React.createElement("div", {
@@ -16896,47 +17011,50 @@ function MhNightBracket({
     className: "mn-display"
   }, mhPairName(N.champion.team))));
 }
+const mhMatchKey = m => !m ? "" : m.round ? m.round === "final" ? "final" : m.round + m.n : `g${m.group}${m.n}`;
 function MhNightLineup({
   D,
   s,
-  m
+  m,
+  bg
 }) {
   if (!m) return null;
   const decided = !!m.winner;
-  const side = (t, sd, k) => React.createElement("div", {
-    className: "mh-nside",
+  const side = (t, sd, k, flip) => React.createElement("div", {
+    className: "mh-nside2",
+    "data-flip": flip ? "" : undefined,
     "data-win": m.winner === k ? "" : undefined,
     "data-lose": decided && m.winner !== k ? "" : undefined
   }, React.createElement("div", {
-    className: "mh-pairfaces mh-nfaces"
-  }, t && t.players.map(p => React.createElement(MhAvatar, {
+    className: "mh-nside2cards"
+  }, t && t.players.map((p, i) => React.createElement(MhNCard, {
     key: p.id,
-    player: p,
-    size: 124,
-    ring: m.winner === k ? "gold" : undefined
+    p: p,
+    w: 112,
+    tilt: (i ? 6 : -6) * (flip ? -1 : 1),
+    rim: m.winner === k ? MH_RIM_GOLD : undefined
   }))), React.createElement("div", {
-    className: "mn-display mh-nsidename mh-gold",
-    "data-tone": m.winner === k ? "gold" : "sand"
-  }, t ? t.players[0].first : "TBD", React.createElement("br", null), t ? t.players[1].first : ""), sd && React.createElement("div", {
+    className: "mh-nside2names"
+  }, sd && React.createElement("div", {
     className: "mn-label",
     style: {
-      color: "var(--mn-mist)"
+      color: "var(--mn-peach)"
     }
-  }, sd));
+  }, sd), React.createElement("div", {
+    className: "mn-display mh-gold",
+    "data-tone": m.winner === k ? "gold" : "sand"
+  }, t ? t.players[0].first : "TBD"), React.createElement("div", {
+    className: "mn-display mh-gold",
+    "data-tone": m.winner === k ? "gold" : "sand"
+  }, t ? t.players[1].first : "")));
   const label = m.round ? `${MH_ROUND_NAME[m.round]}${m.round !== "final" ? " " + m.n : ""}` : `Group ${m.group} · match ${m.n}`;
   return React.createElement(MhStoryFrame, {
     label: `${MH.name} line-up: ${mhPairName(m.ta)} v ${mhPairName(m.tb)}`
-  }, React.createElement("div", {
-    style: {
-      position: "absolute",
-      inset: 0
-    }
-  }, React.createElement(MhArt, {
-    src: s.art,
-    pos: s.artPos || "center 30%"
-  })), React.createElement("div", {
-    className: "mh-nlufade",
-    "aria-hidden": "true"
+  }, React.createElement(MhNightBg, {
+    D: D,
+    s: s,
+    slot: MH_KIND_SLOT.lineup + (m.n || 0),
+    bg: bg
   }), React.createElement("div", {
     className: "mh-nlulogo"
   }, React.createElement(MhTitleLockup, {
@@ -16945,19 +17063,19 @@ function MhNightLineup({
     meta: false
   })), React.createElement("div", {
     className: "mh-nluhead"
-  }, React.createElement(MhSceneTag, null, label), React.createElement("span", {
+  }, React.createElement(MhSceneTag, null, label), s.doublePoints && React.createElement("span", {
+    className: "mh-n2x"
+  }, "2X"), React.createElement("span", {
     className: "mn-label",
     style: {
       color: "var(--mn-sand)",
       marginLeft: "auto"
     }
-  }, mhMission(s), " \xB7 ", s.title), s.doublePoints && React.createElement("span", {
-    className: "mh-n2x"
-  }, "2X")), React.createElement("div", {
-    className: "mh-nlu"
-  }, side(m.ta, m.sa, "a"), React.createElement("div", {
+  }, mhMission(s), " \xB7 ", s.title)), React.createElement("div", {
+    className: "mh-nlu2"
+  }, side(m.ta, m.sa, "a", false), React.createElement("div", {
     className: "mh-nvs mh-gold"
-  }, decided ? React.createElement(React.Fragment, null, React.createElement("span", null, m.ga), React.createElement("i", null, "\u2013"), React.createElement("span", null, m.gb)) : "VS"), side(m.tb, m.sb, "b")), React.createElement("div", {
+  }, decided ? React.createElement(React.Fragment, null, React.createElement("span", null, m.ga), React.createElement("i", null, "\u2013"), React.createElement("span", null, m.gb)) : "VS"), side(m.tb, m.sb, "b", true)), React.createElement("div", {
     className: "mh-nlufoot"
   }, React.createElement("div", {
     className: "mn-label",
@@ -16978,17 +17096,10 @@ function MhNightChampions({
   const ptsOf = id => (T.find(p => p.id === id) || {}).points;
   return React.createElement(MhStoryFrame, {
     label: `${MH.name} champions: ${mhPairName(C.team)}`
-  }, React.createElement("div", {
-    style: {
-      position: "absolute",
-      inset: 0
-    }
-  }, React.createElement(MhArt, {
-    src: s.art,
-    pos: s.artPos || "center 30%"
-  })), React.createElement("div", {
-    className: "mh-nchfade",
-    "aria-hidden": "true"
+  }, React.createElement(MhNightBg, {
+    D: D,
+    s: s,
+    slot: MH_KIND_SLOT.champions
   }), React.createElement("div", {
     className: "mh-nstop"
   }, React.createElement("img", {
@@ -17013,9 +17124,12 @@ function MhNightChampions({
     className: "mn-display mh-nchword"
   }, "Champions")), React.createElement("div", {
     className: "mh-nchpics"
-  }, C.team.players.map(p => React.createElement("div", {
+  }, C.team.players.map((p, i) => React.createElement("div", {
     key: p.id,
-    className: "mh-nchpic"
+    className: "mh-nchpic",
+    style: {
+      transform: `rotate(${i ? 3 : -3}deg)`
+    }
   }, React.createElement("div", {
     className: "mh-nchphoto"
   }, React.createElement(MhArt, {
@@ -17070,7 +17184,7 @@ function MhNightPoints({
     s: s,
     kicker: `Points earned · ${s.doublePoints ? "2X night" : "tonight"}`,
     title: "Tonight's take",
-    art: 240
+    slot: MH_KIND_SLOT.points
   }, React.createElement("div", {
     className: "mh-npanel",
     style: {
@@ -17084,10 +17198,11 @@ function MhNightPoints({
     style: {
       fontSize: 17
     }
-  }, i > 0 && T[i - 1].points === p.points ? "" : i + 1), React.createElement(MhAvatar, {
-    player: p,
-    size: 40,
-    ring: i === 0 ? "gold" : undefined
+  }, i > 0 && T[i - 1].points === p.points ? "" : i + 1), React.createElement(MhNCard, {
+    p: p,
+    w: 34,
+    tilt: i % 2 ? 4 : -4,
+    rim: i === 0 ? MH_RIM_GOLD : undefined
   }), React.createElement("div", {
     style: {
       minWidth: 0,
@@ -17143,6 +17258,13 @@ function MhNightShare({
   const ref = React.useRef(null);
   const m = L[Math.min(li, L.length - 1)];
   const [ready, setReady] = React.useState(null);
+  const [luArt, setLuArt] = React.useState({});
+  React.useEffect(() => {
+    fetch("/api/lineup", {
+      cache: "no-store"
+    }).then(r => r.json()).then(j => setLuArt(j && j.art || {})).catch(() => {});
+  }, []);
+  const luKey = m ? `${s.no}/${mhMatchKey(m)}` : "";
   const run = async () => {
     setBusy(true);
     setErr("");
@@ -17164,7 +17286,8 @@ function MhNightShare({
   const body = !k ? null : k === "lineup" ? React.createElement(MhNightLineup, {
     D: D,
     s: s,
-    m: m
+    m: m,
+    bg: luArt[luKey]
   }) : k === "draw" ? React.createElement(MhNightDraw, {
     D: D,
     s: s,
@@ -17243,7 +17366,12 @@ function MhNightShare({
     style: {
       textAlign: "center"
     }
-  }, "1080 \xD7 1920 \xB7 Instagram story"), err && React.createElement(MhSerif, {
+  }, "1080 \xD7 1920 \xB7 Instagram story"), k === "lineup" && m && React.createElement("a", {
+    className: "mh-luart",
+    href: `/photos/#lineup-${s.no}-${mhMatchKey(m)}`,
+    target: "_blank",
+    rel: "noopener"
+  }, luArt[luKey] ? "Change this match's artwork" : "Use your own artwork for this match", " \u2192"), err && React.createElement(MhSerif, {
     size: 14,
     tone: "coral",
     style: {
