@@ -270,6 +270,26 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
   const want2 = want === "tables" && !N.started && panels.includes("draw") ? "draw" : want;
   const which = want2 ? (panels.includes(want2) ? want2 : "notyet") : panels[panel % panels.length];
 
+  // THE TABLES AND THE DRAW ALWAYS SHOW EVERY ROW (owner, 2 Dec 2026: "tables
+  // only show 3 teams in group C & D"). Sizes follow the viewport, and the
+  // club's kiosk reports a narrower, shorter one than its pixels (browser bar,
+  // Android buttons), so the fourth row of the bottom groups fell outside the
+  // panel and was clipped. After every render the block is measured and, if
+  // it overflows, scaled down with `zoom` until it fits (never below 55%).
+  React.useLayoutEffect(() => {
+    const fit = () => document.querySelectorAll(".mhw-panel .mhw-tables").forEach(el => {
+      el.style.zoom = "";
+      const panel = el.closest(".mhw-panel"); if (!panel) return;
+      const pb = panel.getBoundingClientRect(), eb = el.getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(panel).paddingBottom) || 0;
+      const room = pb.bottom - pad - eb.top, need = el.scrollHeight;
+      if (need > room + 1 && room > 0) el.style.zoom = String(Math.max(0.55, Math.floor((room / need) * 1000) / 1000));
+    });
+    fit();
+    try { document.fonts.ready.then(fit); } catch (e) {}
+    addEventListener("resize", fit);
+    return () => removeEventListener("resize", fit);
+  });
   if (!sv) return <div className="mhw"><div className="mhw-empty mn-display">no night scheduled</div></div>;
 
   // ── what is on court: the first open match in each group, then the next ──

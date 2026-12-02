@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "6d81029ee0bb";
+  var V = "fa2cc8da699b";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -18464,6 +18464,25 @@ function MhWall({
   }, []);
   const want2 = want === "tables" && !N.started && panels.includes("draw") ? "draw" : want;
   const which = want2 ? panels.includes(want2) ? want2 : "notyet" : panels[panel % panels.length];
+  React.useLayoutEffect(() => {
+    const fit = () => document.querySelectorAll(".mhw-panel .mhw-tables").forEach(el => {
+      el.style.zoom = "";
+      const panel = el.closest(".mhw-panel");
+      if (!panel) return;
+      const pb = panel.getBoundingClientRect(),
+        eb = el.getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(panel).paddingBottom) || 0;
+      const room = pb.bottom - pad - eb.top,
+        need = el.scrollHeight;
+      if (need > room + 1 && room > 0) el.style.zoom = String(Math.max(0.55, Math.floor(room / need * 1000) / 1000));
+    });
+    fit();
+    try {
+      document.fonts.ready.then(fit);
+    } catch (e) {}
+    addEventListener("resize", fit);
+    return () => removeEventListener("resize", fit);
+  });
   if (!sv) return React.createElement("div", {
     className: "mhw"
   }, React.createElement("div", {
