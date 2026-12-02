@@ -1129,7 +1129,7 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     on the knockout-card share, on a decided line-up and on the champions
     post. Off drops every number (the card's score and QF·SF·F run, the
     VS-or-score block, the KO road's scores, the champions' 6–3) and keeps
-    the words ("beat …"). Albums always keep the score.
+    the words ("beat …") and does NOT dim the losing side. Albums always keep the score.
   - **`/photos/` is three TABS** (Players · Champions · Line-ups, sticky,
     last one remembered in `hp-tab`; `#lineup-*` opens Line-ups and `#c-*`
     Champions) — owner: "I don't wanna have to scroll all the way down".

@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "f0e9b44cff2f";
+  var V = "8a49e568af9f";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -17347,7 +17347,7 @@ function MhNightLineup({
     className: "mh-nside2",
     "data-flip": flip ? "" : undefined,
     "data-win": m.winner === k ? "" : undefined,
-    "data-lose": decided && m.winner !== k ? "" : undefined
+    "data-lose": decided && !ns && m.winner !== k ? "" : undefined
   }, React.createElement("div", {
     className: "mh-nside2cards"
   }, t && t.players.map((p, i) => React.createElement(MhNCard, {
@@ -17460,7 +17460,7 @@ function MhNightLineupKO({
     className: "mh-kopair",
     "data-flip": flip ? "" : undefined,
     "data-win": m.winner === k ? "" : undefined,
-    "data-lose": decided && m.winner !== k ? "" : undefined
+    "data-lose": decided && !ns && m.winner !== k ? "" : undefined
   }, React.createElement("div", {
     className: "mh-kocards"
   }, t && t.players.map((p, i) => React.createElement("div", {
@@ -17558,7 +17558,7 @@ function MhNightLineupArt({
   const side = (t, k, flip) => React.createElement("div", {
     className: "mh-alu-side",
     "data-flip": flip ? "" : undefined,
-    "data-lose": decided && m.winner !== k ? "" : undefined
+    "data-lose": decided && !ns && m.winner !== k ? "" : undefined
   }, React.createElement("div", {
     className: "mh-alu-cards"
   }, t && t.players.map((p, i) => React.createElement(MhNCard, {

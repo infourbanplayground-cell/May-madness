@@ -176,7 +176,7 @@ function MhNightLineup({ D, s, m, bg, N, ns }) {
   if (m.round === "sf" || m.round === "final") return <MhNightLineupKO D={D} s={s} m={m} bg={bg} N={N || {}} ns={ns} />;
   const decided = !!m.winner;
   const side = (t, sd, k, flip) => (
-    <div className="mh-nside2" data-flip={flip ? "" : undefined} data-win={m.winner === k ? "" : undefined} data-lose={decided && m.winner !== k ? "" : undefined}>
+    <div className="mh-nside2" data-flip={flip ? "" : undefined} data-win={m.winner === k ? "" : undefined} data-lose={decided && !ns && m.winner !== k ? "" : undefined}>
       <div className="mh-nside2cards">{t && t.players.map((p, i) => <MhNCard key={p.id} p={p} w={112} tilt={(i ? 6 : -6) * (flip ? -1 : 1)}
         rim={m.winner === k ? MH_RIM_GOLD : undefined} />)}</div>
       <div className="mh-nside2names">
@@ -232,7 +232,7 @@ function MhNightLineupKO({ D, s, m, bg, N, ns }) {
   const card = (p, k) => ({ pid: p.id, no: s.no, tier: m.winner === k ? up : held, name: p.name, first: p.first, photo: p.photo,
     code: s.code, title: s.title, art: s.art, artPos: s.artPos, date: s.date, doubled: !!s.doublePoints, settled: true });
   const pair = (t, sd, k, flip) => (
-    <div className="mh-kopair" data-flip={flip ? "" : undefined} data-win={m.winner === k ? "" : undefined} data-lose={decided && m.winner !== k ? "" : undefined}>
+    <div className="mh-kopair" data-flip={flip ? "" : undefined} data-win={m.winner === k ? "" : undefined} data-lose={decided && !ns && m.winner !== k ? "" : undefined}>
       <div className="mh-kocards">{t && t.players.map((p, i) => (
         <div key={p.id} className="mh-kocard" style={{ transform: `rotate(${(i ? 5 : -5) * (flip ? -1 : 1)}deg)` }}>
           <MhLootCard card={card(p, k)} size={104} still plain /></div>))}</div>
@@ -287,7 +287,7 @@ function MhNightLineupArt({ D, s, m, bg, N, ns }) {
   const tiers = m.round === "qf" ? ["job", "inside"] : (MH_KO_TIER[m.round] || [null, null]);
   const rim = k => tiers[0] ? MH_TIER_RIM[m.winner === k ? tiers[1] : tiers[0]] : (m.winner === k ? MH_RIM_GOLD : undefined);
   const side = (t, k, flip) => (
-    <div className="mh-alu-side" data-flip={flip ? "" : undefined} data-lose={decided && m.winner !== k ? "" : undefined}>
+    <div className="mh-alu-side" data-flip={flip ? "" : undefined} data-lose={decided && !ns && m.winner !== k ? "" : undefined}>
       <div className="mh-alu-cards">{t && t.players.map((p, i) => <MhNCard key={p.id} p={p} w={46} tilt={(i ? 5 : -5) * (flip ? -1 : 1)} rim={rim(k)} />)}</div>
       <div className="mh-alu-names">{t ? t.players.map(p => <div key={p.id} className="mn-display" data-tone={m.winner === k ? "gold" : undefined}><span className="mh-fitline">{p.first}</span></div>) : "TBD"}</div>
     </div>
