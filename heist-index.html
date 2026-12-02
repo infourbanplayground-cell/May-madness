@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "2152a471b4e0";
+  var V = "821435d58991";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -18640,7 +18640,11 @@ function MhWall({
   const stage = !N.started && !anyOnCourt ? "soon" : N.champion ? "done" : K ? "ko" : "groups";
   const all = [...groups.flatMap(([, G]) => G.matches), ...(K ? [...K.qf, ...K.sf, K.final].filter(Boolean) : [])];
   const played = all.filter(m => m.winner).length;
-  const total = Math.max(all.length, played) || 1;
+  const groupTotal = sessRaw && typeof groupFixtures === "function" ? groups.reduce((n, [g]) => n + groupFixtures(sessRaw, g).total, 0) : groups.reduce((n, [, G]) => n + G.matches.length, 0);
+  const qualifiers = sessRaw && typeof getQualifyCount === "function" ? groups.length === 3 ? 8 : groups.length * getQualifyCount(sessRaw) : 0;
+  const koDrawn = K ? [...K.qf, ...K.sf, K.final].filter(Boolean).length : 0;
+  const koTotal = Math.max(koDrawn, qualifiers > 1 ? qualifiers - 1 : 0);
+  const total = Math.max(groupTotal + koTotal, played) || 1;
   const stageWord = {
     soon: daysTo > 1 ? `In ${daysTo} days` : daysTo === 1 ? "Tomorrow" : "Tonight",
     groups: "Group stage",

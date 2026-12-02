@@ -345,7 +345,17 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
   const stage = !N.started && !anyOnCourt ? "soon" : N.champion ? "done" : K ? "ko" : "groups";
   const all = [...groups.flatMap(([, G]) => G.matches), ...(K ? [...K.qf, ...K.sf, K.final].filter(Boolean) : [])];
   const played = all.filter(m => m.winner).length;
-  const total = Math.max(all.length, played) || 1;
+  // THE NIGHT'S REAL SIZE, not the records so far (owner, 2 Dec 2026: "why does
+  // it say 9 / 13 matches"): every group fixture (groupFixtures — a record only
+  // exists once scored or put on court) plus the knockout the format will play:
+  // the drawn bracket once there is one, else qualifiers - 1 (8 -> 7: QF, SF, final).
+  const groupTotal = sessRaw && typeof groupFixtures === "function"
+    ? groups.reduce((n, [g]) => n + groupFixtures(sessRaw, g).total, 0) : groups.reduce((n, [, G]) => n + G.matches.length, 0);
+  const qualifiers = sessRaw && typeof getQualifyCount === "function"
+    ? (groups.length === 3 ? 8 : groups.length * getQualifyCount(sessRaw)) : 0;
+  const koDrawn = K ? [...K.qf, ...K.sf, K.final].filter(Boolean).length : 0;
+  const koTotal = Math.max(koDrawn, qualifiers > 1 ? qualifiers - 1 : 0);
+  const total = Math.max(groupTotal + koTotal, played) || 1;
   const stageWord = { soon: daysTo > 1 ? `In ${daysTo} days` : daysTo === 1 ? "Tomorrow" : "Tonight", groups: "Group stage", ko: K && K.final && K.final.ta && K.final.tb ? "The final" : K && K.sf.some(m => m.ta) ? "Semi-finals" : "Knockouts", done: "Full time" }[stage];
   const clock = mhwMuscat(now).clock;
   const ticker = decided.slice().reverse().slice(0, 10);
