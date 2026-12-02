@@ -1396,6 +1396,15 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     ENTRY tier — `mhTierFor` used to fall through to tiers[0] for a missing
     rank, i.e. LEGEND — and an id nobody has says "not on the crew list"
     instead of showing somebody else.
+- **MOST WANTED HAS AN ALL-TIME TABLE** (owner, 2 Dec 2026: "all time rankings
+  isn't showing"): `This season / All-time` pills; all-time is the default
+  before night one. Figures are the leaderboard's `lifetimePts` (via
+  `D.roster`/`D.players` `.allTime`), ties share a rank, top 100 with search
+  over everybody.
+- **THE KIOSK IS HIDDEN ON ME**: tap "THIS PHONE" five times (a signed-in
+  organiser always sees it) for `Big screen · kiosk` (`/?kiosk&lite=0`) and
+  `Big screen · wall` (`/?tv=1&lite=0`). `lite=0` is the animated wall;
+  iPhone/iPad default to lite.
 - **Card photos show a Heist portrait's TOP edge** (`pos: center 0%`): at 20%
   the face rose into the corners and the tier tag and rank sat on foreheads.
   A short dark wash under the tags keeps them readable. `PORTRAITS=<dir>` on

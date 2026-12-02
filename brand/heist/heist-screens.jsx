@@ -202,17 +202,60 @@ function MhWanted({ D, go }) {
   const qn = q.trim().toLowerCase();
   const lead = X.players[0];
   const bounty = r => (MH.seasonPrizes || [])[r - 1];
+  // ALL-TIME (owner, 2 Dec 2026: "all time rankings isn't showing"): every
+  // volume since June, read from the leaderboard's lifetimePts via D.roster —
+  // the same figure the crew cards carry. Before night one it is the default,
+  // since the season table is empty.
+  const [view, setView] = React.useState(D.preseason ? "all" : "season");
+  const allSrc = [...(D.players || []), ...(D.roster || [])];
+  const seen = new Set();
+  const all = allSrc.filter(p => (p.allTime || 0) > 0 && !seen.has(p.id) && seen.add(p.id))
+    .sort((a, b) => b.allTime - a.allTime || a.name.localeCompare(b.name));
+  const allRanked = all.map((p, i) => Object.assign({}, p, { atRank: i && all[i - 1].allTime === p.allTime ? null : i + 1 }));
+  for (let i = 1; i < allRanked.length; i++) if (allRanked[i].atRank == null) allRanked[i].atRank = allRanked[i - 1].atRank;
+  const showAll = view === "all";
   return (
     <MhPage D={D} tab="wanted" onTab={go}>
       <div className="mh-col">
-        <MhTitle title="MOST WANTED" aside={X.lastDone ? `after ${X.lastDone.code}` : "before EP.01"} />
-        {!D.preseason && typeof MhYouStrip === "function" && <MhYouStrip D={D} me={X.me} go={go} />}
-        {D.preseason && (
+        <MhTitle title="MOST WANTED" aside={showAll ? "all-time, since June" : X.lastDone ? `after ${X.lastDone.code}` : "before EP.01"} />
+        <MhPills label="Table" items={[["season", "This season"], ["all", "All-time"]]} value={view} onChange={v => { setQ(""); setView(v); }} />
+        {showAll && (
+          <React.Fragment>
+            <input className="mh-search" type="search" placeholder={`Search ${allRanked.length} names`} value={q}
+              onChange={e => setQ(e.target.value)} aria-label="Search all-time table" />
+            {qn && !allRanked.some(p => p.name.toLowerCase().includes(qn)) && <MhSerif size={14}>Nobody on the all-time table called "{q}".</MhSerif>}
+            <div data-alltime="">
+              {allRanked.filter(p => !qn || p.name.toLowerCase().includes(qn)).slice(0, qn ? 400 : 100).map(p => {
+                const mine = D.meId && p.id === D.meId;
+                return (
+                  <button type="button" key={p.id} id={"a-" + p.id} className="mh-wrow mh-tap" data-me={mine ? "" : undefined}
+                    onClick={() => go("card", p.id)}>
+                    <div className="mn-display mh-wrank">{p.atRank}</div>
+                    <MhAvatar player={{ name: p.name, photo: p.photo, photoPos: p.avPos || p.pos }} size={34} zoom={p.zoom} />
+                    <div style={{ minWidth: 0, textAlign: "left" }}>
+                      <div className="mh-wname">{p.name}{mine && <span className="mn-serif"> you</span>}</div>
+                      <MhLabel>All-time</MhLabel>
+                    </div>
+                    <div className="mh-wmove" />
+                    <div style={{ textAlign: "right" }}>
+                      <div className="mn-display" style={{ fontSize: 20, fontWeight: 800, lineHeight: 1 }}>{p.allTime}</div>
+                      <div className="mh-wgap">pts</div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+            {!qn && allRanked.length > 100 && <MhSerif size={14}>Top 100 of {allRanked.length}. Search to find anyone else.</MhSerif>}
+          </React.Fragment>
+        )}
+        {!showAll && !D.preseason && typeof MhYouStrip === "function" && <MhYouStrip D={D} me={X.me} go={go} />}
+        {!showAll && D.preseason && (
           <MhGlass>
             <MhDisplay size={22} style={{ lineHeight: 1.05 }}>Nobody's wanted yet</MhDisplay>
-            <MhSerif size={14}>The table fills in as {(D.sessions[0] || {}).code || "EP.01"} is played on {D.sessions[0] ? mhDay(D.sessions[0].date) : "night one"}. Last season's crew is on the Crew tab.</MhSerif>
+            <MhSerif size={14}>The table fills in as {(D.sessions[0] || {}).code || "EP.01"} is played on {D.sessions[0] ? mhDay(D.sessions[0].date) : "night one"}. Until then, the all-time table is one tap above.</MhSerif>
           </MhGlass>
         )}
+        {!showAll && <React.Fragment>
         {lead && !D.preseason && (
           <button type="button" className="mh-leader mh-tap" onClick={() => go("card", lead.id)}>
             <MhArt src={lead.photo} pos={lead.pos} name={lead.name} />
@@ -266,6 +309,7 @@ function MhWanted({ D, go }) {
             })}
           </div>
         )}
+        </React.Fragment>}
       </div>
     </MhPage>
   );

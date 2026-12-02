@@ -207,9 +207,22 @@ function MhHowTo({ D, go }) {
 // ── settings on ME: bigger text, change who you are, how it works ────────
 function MhSettings({ D, go }) {
   const [big, setBig] = React.useState(mhTextSize.on());
+  // THE BIG SCREEN, HIDDEN (owner, 2 Dec 2026): five taps on "This phone"
+  // reveal it, and a signed-in organiser always sees it. &lite=0 asks for the
+  // full animated wall — iPhone/iPad otherwise get the still "lite" version.
+  const [taps, setTaps] = React.useState(0);
+  const showScreens = !!D.organiser || taps >= 5;
+  const open = q => { mhHaptic(); window.location.href = "/?" + q; };
   return (
     <MhGlass>
-      <MhLabel tone="peach">This phone</MhLabel>
+      <button type="button" className="mh-setlabel" onClick={() => setTaps(n => n + 1)} aria-label="This phone"
+        style={{ all: "unset", cursor: "default" }}><MhLabel tone="peach">This phone</MhLabel></button>
+      {showScreens && (
+        <div className="mh-setrows" data-bigscreen="">
+          <button type="button" className="mh-setrow mh-tap" onClick={() => open("kiosk&lite=0")}><span>Big screen · kiosk (touch, animated)</span><span>›</span></button>
+          <button type="button" className="mh-setrow mh-tap" onClick={() => open("tv=1&lite=0")}><span>Big screen · wall (display only)</span><span>›</span></button>
+        </div>
+      )}
       <div className="mh-setrows">
         <button type="button" className="mh-setrow mh-tap" aria-pressed={big} onClick={() => { mhHaptic(); setBig(!big); mhTextSize.set(!big); }}>
           <span>Bigger text</span><span className="mh-toggle" data-on={big ? "" : undefined} />
