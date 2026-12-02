@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "f716723c34c6";
+  var V = "ad22dca97b7f";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -13055,7 +13055,7 @@ function MhHome({
     tone: "teal"
   }, "Where are you?"), React.createElement(MhSerif, {
     size: 14
-  }, "Pick your name once and Home shows your rank, your rival and your next match.")), typeof MhInstall === "function" && React.createElement(MhInstall, null)));
+  }, "Pick your name once and Home shows your rank, your rival and your next match.")), typeof MhInstall === "function" && React.createElement(MhInstall, null), typeof MhSecretScreens === "function" && React.createElement(MhSecretScreens, null)));
 }
 function MhJobs({
   D,
@@ -17863,35 +17863,9 @@ function MhSettings({
   go
 }) {
   const [big, setBig] = React.useState(mhTextSize.on());
-  const [taps, setTaps] = React.useState(0);
-  const showScreens = !!D.organiser || taps >= 5;
-  const open = q => {
-    mhHaptic();
-    window.location.href = "/?" + q;
-  };
-  return React.createElement(MhGlass, null, React.createElement("button", {
-    type: "button",
-    className: "mh-setlabel",
-    onClick: () => setTaps(n => n + 1),
-    "aria-label": "This phone",
-    style: {
-      all: "unset",
-      cursor: "default"
-    }
-  }, React.createElement(MhLabel, {
+  return React.createElement(MhGlass, null, React.createElement(MhLabel, {
     tone: "peach"
-  }, "This phone")), showScreens && React.createElement("div", {
-    className: "mh-setrows",
-    "data-bigscreen": ""
-  }, React.createElement("button", {
-    type: "button",
-    className: "mh-setrow mh-tap",
-    onClick: () => open("kiosk&lite=0")
-  }, React.createElement("span", null, "Big screen \xB7 kiosk (touch, animated)"), React.createElement("span", null, "\u203A")), React.createElement("button", {
-    type: "button",
-    className: "mh-setrow mh-tap",
-    onClick: () => open("tv=1&lite=0")
-  }, React.createElement("span", null, "Big screen \xB7 wall (display only)"), React.createElement("span", null, "\u203A"))), React.createElement("div", {
+  }, "This phone"), React.createElement("div", {
     className: "mh-setrows"
   }, React.createElement("button", {
     type: "button",
@@ -17914,6 +17888,43 @@ function MhSettings({
     className: "mh-setrow mh-tap",
     onClick: () => go("howto")
   }, React.createElement("span", null, "How it works"), React.createElement("span", null, "\u203A"))));
+}
+function MhSecretScreens() {
+  const [taps, setTaps] = React.useState(0);
+  const open = q => {
+    mhHaptic();
+    window.location.href = "/?" + q;
+  };
+  return React.createElement("div", {
+    className: "mh-secret"
+  }, React.createElement("button", {
+    type: "button",
+    className: "mh-secret-line",
+    onClick: () => setTaps(n => n + 1),
+    style: {
+      all: "unset",
+      display: "block",
+      textAlign: "center",
+      padding: "14px 0 4px",
+      fontSize: 11,
+      letterSpacing: ".14em",
+      textTransform: "uppercase",
+      color: "rgba(246,234,211,.32)",
+      cursor: "default",
+      WebkitTapHighlightColor: "transparent"
+    }
+  }, "Urban Playground \xB7 Vol.10"), taps >= 5 && React.createElement("div", {
+    className: "mh-setrows",
+    "data-bigscreen": ""
+  }, React.createElement("button", {
+    type: "button",
+    className: "mh-setrow mh-tap",
+    onClick: () => open("kiosk&lite=0")
+  }, React.createElement("span", null, "Big screen \xB7 kiosk (touch, animated)"), React.createElement("span", null, "\u203A")), React.createElement("button", {
+    type: "button",
+    className: "mh-setrow mh-tap",
+    onClick: () => open("tv=1&lite=0")
+  }, React.createElement("span", null, "Big screen \xB7 wall (display only)"), React.createElement("span", null, "\u203A"))));
 }
 const mhLink = () => "https://" + (MH.host || "heist.urbanpadel.om");
 async function mhShareOut(blob, filename, text) {

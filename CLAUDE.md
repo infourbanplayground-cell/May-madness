@@ -1401,10 +1401,10 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   before night one. Figures are the leaderboard's `lifetimePts` (via
   `D.roster`/`D.players` `.allTime`), ties share a rank, top 100 with search
   over everybody.
-- **THE KIOSK IS HIDDEN ON ME**: tap "THIS PHONE" five times (a signed-in
-  organiser always sees it) for `Big screen · kiosk` (`/?kiosk&lite=0`) and
-  `Big screen · wall` (`/?tv=1&lite=0`). `lite=0` is the animated wall;
-  iPhone/iPad default to lite.
+- **THE KIOSK IS HIDDEN AT THE FOOT OF HOME** (`MhSecretScreens`,
+  heist-qol.jsx): tap the faint "URBAN PLAYGROUND · VOL.10" line five times for
+  `Big screen · kiosk` (`/?kiosk&lite=0`) and `Big screen · wall`
+  (`/?tv=1&lite=0`). `lite=0` is the animated wall; iPhone/iPad default to lite.
 - **Card photos show a Heist portrait's TOP edge** (`pos: center 0%`): at 20%
   the face rose into the corners and the tier tag and rank sat on foreheads.
   A short dark wash under the tags keeps them readable. `PORTRAITS=<dir>` on

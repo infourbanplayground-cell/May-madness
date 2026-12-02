@@ -139,6 +139,7 @@ function MhHome({ D, go }) {
           </button>
         )}
         {typeof MhInstall === "function" && <MhInstall />}
+        {typeof MhSecretScreens === "function" && <MhSecretScreens />}
       </div>
     </MhPage>
   );
