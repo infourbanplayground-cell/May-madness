@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "015a78f9a8de";
+  var V = "d78d13f67725";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -20608,7 +20608,15 @@ function App() {
     setRefreshing(true);
     setSync("syncing");
     try {
+      const s0 = stateRef.current,
+        v0 = _serverVersion;
       const res = await apiGet("getState");
+      if (stateRef.current !== s0 || window.__mhDirty) {
+        _serverVersion = v0;
+        setSync("idle");
+        setTimeout(() => setRefreshing(false), 650);
+        return;
+      }
       if (res?.ok && res.state) {
         setState(res.state);
         try {

@@ -1328,6 +1328,15 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     "group played" once every RECORD had a score. Before the first result
     only `onCourtAt` counts as on court (the harness's soon night carries
     unscored records).
+  - **"Scores are not registering": a STALE REFRESH TOOK A RESULT BACK.** The
+    database went 4 results -> 3 at 19:14:42. The wall pulls /state every
+    10s; the server answered in 1-4s that night; the dirty guard was read
+    only when a refresh STARTED, so a pull begun just before a lock landed
+    after it, replaced the kiosk's state, and the next save sent that older
+    copy with a current base version (no merge). The build now discards a
+    refresh whose state moved while it was in flight and puts the server
+    version back. `ops/check-heist-refresh-race.mjs` (3s /state, a lock
+    during each pull): the old build kept 0 of 3 scores, the fix 3 of 3.
   - **The wall keeps MUSCAT TIME** (`mhwMuscat`): the kiosk tablet runs on UTC
     and showed 13:56 at 17:56.
   - **Small faces were pixelated** on the kiosk (Chrome 138, Android 10,
