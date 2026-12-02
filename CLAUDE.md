@@ -1110,6 +1110,17 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     and group matches keep the versus post; its names now fit (`mh-fitline`)
     instead of being cut ("MOHAMME|"). Backgrounds avoid the posters with
     their own lettering behind the names.
+  - **THE FINAL'S LINE-UP IS LED BY THE OWNER'S ARTWORK** (2 Dec: "too
+    cluttered", "I want it to be main while the cards are secondary", "this is
+    only for the final, rest remain"). With art uploaded for `final`,
+    `MhNightLineupArt` shows the picture WHOLE (contained, a blurred copy of
+    itself fills any margin) and the match as one slim strip under it: small
+    cards in the tier colour, first names, VS or the score, the stakes. Other
+    rounds are unchanged (art as background).
+  - **Line-up uploads are kept whole**: `/photos/` scales to 1080 wide at the
+    picture's own height and `heist-api` accepts 1080 x 720-1920 (it used to
+    force 1080x1920, which cut a 3:4 painting's sides). Only a picture taller
+    than a story is trimmed, top/bottom, with the slider.
   - The new pink logo is `brand/heist/heist-logo.*` (the orange one kept as
     `heist-logo-orange.*`), cut by `ops/cut-heist-logo-v2.py`; its URL carries
     `?v=<sha256[:10]>` (`MH_LOGO_V`) because Cloudflare caches assets for hours.

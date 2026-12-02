@@ -127,7 +127,7 @@ input[type=range]{width:100%;accent-color:var(--coral)}
 
 <section id="lineup" style="margin-top:40px">
   <h2 class="d" style="margin:0 0 6px;font-size:34px">Line-up artwork</h2>
-  <p class="s" style="margin:0 0 12px">Your own picture behind a match's <b>line-up post</b>. The app puts the two pairs, the round and the score over it, so upload the artwork <b>without text</b>. Tall, cut to 1080×1920 (a story); drag the slider to choose the crop. Remove it and the line-up goes back to the loading posters.</p>
+  <p class="s" style="margin:0 0 12px">Your own picture behind a match's <b>line-up post</b>. The app puts the two pairs, the round and the score over it, so upload the artwork <b>without text</b>. Any shape from landscape to a full story: it is kept <b>whole</b> at 1080 wide (a 3:4 picture becomes 1080×1440). Only a picture taller than a story is trimmed, top and bottom, with the slider. Remove it and the line-up goes back to the loading posters.</p>
   <label class="l" for="luNight">Night</label> <select id="luNight" style="margin:4px 0 12px"></select>
   <div id="luList"></div>
 </section>
@@ -379,7 +379,14 @@ $("#lootList").addEventListener("click", async e => {
 fetch("style.txt", { cache: "no-cache" }).then(r => r.text()).then(t => { STYLE = t.trim(); $("#style").textContent = STYLE; });
 loadLoot().catch(() => { $("#lootList").innerHTML = `<p class="s">The nights could not be loaded.</p>`; });
 
-// ── line-up artwork: one picture per match, 1080x1920 ────────────────────────
+// ── line-up artwork: one picture per match, KEPT WHOLE ───────────────────────
+// (owner, 2 Dec 2026: "the uploaded image is cut from the sides, allow me to
+// post the whole thing"). Scaled to 1080 wide at its own height; only a
+// picture taller than a story (9:16) is cut, and only top/bottom (slider).
+function luFit(img, pos) {
+  const h = Math.max(720, Math.round(1080 * img.naturalHeight / img.naturalWidth));
+  return cutTo(img, pos, 1080, Math.min(1920, h));
+}
 let luData = { art: {}, nights: [] };
 const luStaged = {};
 function cutTo(img, pos, w, h) {
@@ -406,24 +413,24 @@ function drawLineup() {
   $("#luList").innerHTML = `<div class="g">` + n.matches.map(m => {
     const k = `${no}/${m.key}`, art = luData.art[k], st = luStaged[k];
     return `<div class="card lucard" id="lu-${no}-${m.key}"><div class="l">${esc(m.label)}</div><div class="s" style="margin:2px 0 8px">${esc(m.a)} v ${esc(m.b)}</div>
-      <div class="ph" id="luph-${no}-${m.key}" style="aspect-ratio:9/16">${art && !st ? `<img src="${art}" alt="" style="width:100%;height:100%;object-fit:cover">` : st ? "" : `<span class="s">automatic</span>`}</div>
+      <div class="ph" id="luph-${no}-${m.key}" style="aspect-ratio:9/16">${art && !st ? `<img src="${art}" alt="" style="width:100%;height:100%;object-fit:contain">` : st ? "" : `<span class="s">automatic</span>`}</div>
       ${st ? `<input type="range" min="0" max="100" value="${st.pos}" data-lupos="${k}" aria-label="Crop" style="width:100%">` : ""}
       <div class="row" style="margin-top:8px">${can ? (st
         ? `<button class="btn" data-lusave="${k}">Upload</button><button class="btn" data-lucancel="${k}">Cancel</button>`
         : `<label class="btn">${art ? "Replace" : "Upload art"}<input type="file" accept="image/*" data-lufile="${k}" hidden></label>${art ? `<button class="btn" data-ludel="${k}">Remove</button>` : ""}`)
         : `<span class="s">Sign in to upload</span>`}</div></div>`;
   }).join("") + `</div>`;
-  Object.entries(luStaged).forEach(([k, st]) => { const ph = document.getElementById("luph-" + k.replace("/", "-")); if (ph) { ph.innerHTML = ""; st.canvas.style.cssText = "width:100%;height:100%;object-fit:cover"; ph.appendChild(st.canvas); } });
+  Object.entries(luStaged).forEach(([k, st]) => { const ph = document.getElementById("luph-" + k.replace("/", "-")); if (ph) { ph.innerHTML = ""; st.canvas.style.cssText = "width:100%;height:100%;object-fit:contain"; ph.appendChild(st.canvas); } });
 }
 $("#luNight").onchange = drawLineup;
 $("#luList").addEventListener("change", async e => {
   const k = e.target.dataset.lufile; if (!k) return;
   const f = e.target.files[0]; if (!f) return;
-  const img = await readImg(f); luStaged[k] = { img, pos: 50, canvas: cutTo(img, .5, 1080, 1920) }; drawLineup();
+  const img = await readImg(f); luStaged[k] = { img, pos: 50, canvas: luFit(img, .5) }; drawLineup();
 });
 $("#luList").addEventListener("input", e => {
   const k = e.target.dataset.lupos; if (!k) return;
-  const st = luStaged[k]; st.pos = +e.target.value; st.canvas = cutTo(st.img, st.pos / 100, 1080, 1920); drawLineup();
+  const st = luStaged[k]; st.pos = +e.target.value; st.canvas = luFit(st.img, st.pos / 100); drawLineup();
 });
 $("#luList").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return;

@@ -368,7 +368,8 @@ app.post("/api/lineup/:no/:key", async (req, res) => {
   const buf = Buffer.from(m[1], "base64");
   if (buf.length > MAX || !buf.subarray(0, 3).equals(JPEG)) return res.status(400).json({ ok: false, error: "not a JPEG, or too large" });
   const d = jpegSize(buf);
-  if (!d || d.w !== 1080 || d.h !== 1920) return res.status(400).json({ ok: false, error: `must be 1080x1920, got ${d ? d.w + "x" + d.h : "unreadable"}` });
+  // kept whole (owner, 2 Dec 2026): 1080 wide, any height from 720 to 1920
+  if (!d || d.w !== 1080 || d.h < 720 || d.h > 1920) return res.status(400).json({ ok: false, error: `must be 1080 wide and 720-1920 tall, got ${d ? d.w + "x" + d.h : "unreadable"}` });
   const f = luFile(no, key);
   if (fs.existsSync(f)) fs.renameSync(f, path.join(HIST, `lineup-${path.basename(f, ".jpg")}.${Date.now()}.replaced.jpg`));
   fs.writeFileSync(f + ".tmp", buf); fs.renameSync(f + ".tmp", f);

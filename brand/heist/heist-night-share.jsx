@@ -171,6 +171,8 @@ function MhNightBracket({ D, s, N }) {
 const mhMatchKey = m => !m ? "" : m.round ? (m.round === "final" ? "final" : m.round + m.n) : `g${m.group}${m.n}`;
 function MhNightLineup({ D, s, m, bg, N }) {
   if (!m) return null;
+  // only THE FINAL is led by the artwork (owner, 2 Dec: "this is only for the final", "rest remain")
+  if (bg && m.round === "final") return <MhNightLineupArt D={D} s={s} m={m} bg={bg} N={N || {}} />;
   if (m.round === "sf" || m.round === "final") return <MhNightLineupKO D={D} s={s} m={m} bg={bg} N={N || {}} />;
   const decided = !!m.winner;
   const side = (t, sd, k, flip) => (
@@ -268,6 +270,57 @@ function MhNightLineupKO({ D, s, m, bg, N }) {
         <div className="mh-kostake">{stakes}</div>
         <div className="mn-label" style={{ color: "var(--mn-sand)" }}>{mhDay(s.date)}{decided ? "" : ` · ${s.time}`}</div>
       </div>
+    </MhStoryFrame>
+  );
+}
+
+// ── A LINE-UP ON THE OWNER'S OWN ARTWORK: the picture is the post ─────────
+// (owner, 2 Dec 2026: "too cluttered", "I want it to be main while the cards
+// are secondary"). The artwork is shown WHOLE — contained, never cropped, with
+// a blurred copy of itself filling any margin — and the match is one slim
+// strip under it: small cards in the round's colour, first names, VS or the
+// score, and one line on what is at stake.
+const MH_TIER_RIM = { job: "linear-gradient(135deg,#F6EAD3,#D9C6A5)", inside: "linear-gradient(135deg,#FFB067,#FF7A3D)",
+  getaway: "linear-gradient(135deg,#FF7AB0,#FF2D78)", score: MH_RIM_GOLD };
+function MhNightLineupArt({ D, s, m, bg, N }) {
+  const decided = !!m.winner;
+  const tiers = m.round === "qf" ? ["job", "inside"] : (MH_KO_TIER[m.round] || [null, null]);
+  const rim = k => tiers[0] ? MH_TIER_RIM[m.winner === k ? tiers[1] : tiers[0]] : (m.winner === k ? MH_RIM_GOLD : undefined);
+  const side = (t, k, flip) => (
+    <div className="mh-alu-side" data-flip={flip ? "" : undefined} data-lose={decided && m.winner !== k ? "" : undefined}>
+      <div className="mh-alu-cards">{t && t.players.map((p, i) => <MhNCard key={p.id} p={p} w={46} tilt={(i ? 5 : -5) * (flip ? -1 : 1)} rim={rim(k)} />)}</div>
+      <div className="mh-alu-names">{t ? t.players.map(p => <div key={p.id} className="mn-display" data-tone={m.winner === k ? "gold" : undefined}><span className="mh-fitline">{p.first}</span></div>) : "TBD"}</div>
+    </div>
+  );
+  const K = N.knockout || {}, winT = decided ? (m.winner === "a" ? m.ta : m.tb) : null;
+  const other = m.round === "sf" ? (K.sf || []).find(x => x.n !== m.n) : null;
+  const otherWin = other && other.winner && !other.tbd ? mhPairName(other.winner === "a" ? other.ta : other.tb) : null;
+  const stakes = m.round === "final"
+    ? (decided ? <><b>{mhPairName(winT)}</b> take The Score</> : <>Winners take <b>The Score</b> · {MH.voucher} OMR voucher each</>)
+    : m.round === "sf" ? (decided ? <><b>{mhPairName(winT)}</b> go through to the final</> : <>Winner plays <b>{otherWin || `the winner of SF${m.n === 1 ? 2 : 1}`}</b> in the final</>)
+    : m.round === "qf" ? (decided ? <><b>{mhPairName(winT)}</b> go through to the semis</> : <>Winner goes through to the semis</>)
+    : null;
+  const label = m.round ? `${MH_ROUND_NAME[m.round]}${m.round !== "final" ? " " + m.n : ""}` : `Group ${m.group} · match ${m.n}`;
+  return (
+    <MhStoryFrame label={`${MH.name} ${label}: ${mhPairName(m.ta)} v ${mhPairName(m.tb)}`}>
+      <div className="mh-alu-fill" aria-hidden="true"><img src={bg} alt="" /></div>
+      <div className="mh-alu">
+        <div className="mh-alu-pic"><img src={bg} alt="" /></div>
+        <div className="mh-alu-strip" data-final={m.round === "final" ? "" : undefined}>
+          <div className="mh-alu-head">
+            <MhSceneTag>{label}</MhSceneTag>
+            {s.doublePoints && <span className="mh-n2x">2X</span>}
+            <span className="mn-label" style={{ color: "var(--mn-sand)", marginLeft: "auto" }}>{mhMission(s)} · {mhDay(s.date)}</span>
+          </div>
+          <div className="mh-alu-row">
+            {side(m.ta, "a", false)}
+            <div className="mh-alu-vs mn-display">{decided ? <><span>{m.ga}</span><i>–</i><span>{m.gb}</span></> : "VS"}</div>
+            {side(m.tb, "b", true)}
+          </div>
+          {stakes && <div className="mh-alu-stake">{stakes}</div>}
+        </div>
+      </div>
+      <div className="mh-alu-logo"><MhTitleLockup size={26} center meta={false} /></div>
     </MhStoryFrame>
   );
 }
