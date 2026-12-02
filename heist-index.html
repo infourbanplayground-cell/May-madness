@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "fa2cc8da699b";
+  var V = "fc86dcba2514";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2168,6 +2168,7 @@ html:not(#mh) .mhw-fslab, html:not(#mh) .mhw-fslab img { border-radius: 0 !impor
 .mhw .mhk-yes { background: var(--mn-grad-primary); color: var(--mn-ink); border: 0; }
 .mhw .mhk-yes:disabled { background: rgba(255,244,232,.12); color: rgba(246,234,211,.55); cursor: default; }
 .mhw .mhk-no { background: transparent; color: var(--mn-sand); border: 2px solid rgba(255,244,232,.35); }
+.mhw .mhk-court { flex: 1; border-color: var(--mn-coral); color: var(--mn-sand); }
 .mhk-confirm { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u)*1.6); text-align: center; }
 .mhk-confirm .mhw-pairfaces > * + * { margin-left: calc(var(--u)*-2); }
 .mhk-cscore { font-size: calc(var(--u)*12); line-height: .95; color: var(--mn-gold); display: flex; align-items: center; gap: .08em; }
@@ -18488,18 +18489,49 @@ function MhWall({
   }, React.createElement("div", {
     className: "mhw-empty mn-display"
   }, "no night scheduled"));
+  const sessRaw = (state.sessions || []).find(x => x.id === sv.sid);
   const groupOpen = groups.map(([g, G]) => {
-    const open = G.matches.filter(m => !m.winner);
+    const fx = sessRaw && typeof groupFixtures === "function" ? groupFixtures(sessRaw, g).pairs : null;
+    if (!fx) {
+      const open = G.matches.filter(m => !m.winner);
+      return {
+        g,
+        now: open[0],
+        next: open[1],
+        left: open.length,
+        total: G.matches.length,
+        onc: !!open[0]
+      };
+    }
+    const team = Object.fromEntries((G.standings || []).map(r => [r.id, r]));
+    const recs = Object.fromEntries(G.matches.map(m => [m.id, m]));
+    const list = mhwPlayOrder(sessRaw, g, fx).filter(p => !p.played).map(p => {
+      const rec = p.match && recs[p.match.id];
+      const op = !!rec && (!!(p.match && p.match.onCourtAt) || N.started);
+      return rec ? {
+        ...rec,
+        opened: op
+      } : {
+        ta: team[p.a.id],
+        tb: team[p.b.id],
+        opened: false
+      };
+    }).sort((x, y) => (y.opened ? 1 : 0) - (x.opened ? 1 : 0));
+    const tid = t => t && t.id,
+      nw = list[0];
+    const free = nw ? list.slice(1).find(m => ![tid(m.ta), tid(m.tb)].some(x => x && (x === tid(nw.ta) || x === tid(nw.tb)))) : null;
     return {
       g,
-      now: open[0],
-      next: open[1],
-      left: open.length,
-      total: G.matches.length
+      now: nw,
+      next: free || list[1],
+      left: list.length,
+      total: fx.length,
+      onc: !!(nw && nw.opened)
     };
   });
+  const anyOnCourt = groupOpen.some(o => o.onc);
   const koOpen = K ? [...K.qf, ...K.sf, K.final].filter(m => m && !m.winner && m.ta && m.tb) : [];
-  const stage = !N.started ? "soon" : N.champion ? "done" : K ? "ko" : "groups";
+  const stage = !N.started && !anyOnCourt ? "soon" : N.champion ? "done" : K ? "ko" : "groups";
   const all = [...groups.flatMap(([, G]) => G.matches), ...(K ? [...K.qf, ...K.sf, K.final].filter(Boolean) : [])];
   const played = all.filter(m => m.winner).length;
   const total = Math.max(all.length, played) || 1;
@@ -18581,7 +18613,7 @@ function MhWall({
     hot: m.round === "final"
   })) : groupOpen.map(o => React.createElement(MhwCourt, {
     key: o.g,
-    tag: `Group ${o.g}${o.now && o.now.court ? " · Court " + o.now.court : ""}`,
+    tag: `Group ${o.g}${o.now && o.now.court ? " · Court " + o.now.court : ""}${o.now && !o.onc ? " · up next" : ""}`,
     m: o.now,
     next: o.next,
     done: !o.now,
@@ -18766,6 +18798,23 @@ function MhwBracket({
   }, React.createElement("div", {
     className: "mhw-kr"
   }, "The final"), row(K.final, 0))));
+}
+function mhwPlayOrder(sess, g, fx) {
+  const ids = (sess.teams || []).filter(t => t.group === g).map(t => t.id);
+  const ring = ids.length % 2 ? [...ids, null] : ids.slice();
+  const n = ring.length,
+    rank = {};
+  let k = 0;
+  for (let r = 0; r < n - 1; r++) {
+    for (let i = 0; i < n / 2; i++) {
+      const a = ring[i],
+        b = ring[n - 1 - i];
+      if (a && b) rank[[a, b].sort().join("|")] = k++;
+    }
+    ring.splice(1, 0, ring.pop());
+  }
+  const key = p => [p.a.id, p.b.id].sort().join("|");
+  return fx.slice().sort((x, y) => (rank[key(x)] ?? 999) - (rank[key(y)] ?? 999));
 }
 function mhwMuscat(d) {
   try {
@@ -19260,6 +19309,22 @@ function MhKiosk({
     setFlow(null);
   };
   const sessFor = sv => sv && (state.sessions || []).find(x => x.id === sv.sid);
+  const putOnCourt = (ctx, m) => {
+    const sid = ctx.sv.sid;
+    if (m.round || !m.fresh) return setFlow(null);
+    const sess = (state.sessions || []).find(x => x.id === sid);
+    const exists = sess && (sess.groupMatches || []).some(x => x.team1Id === m.t1 && x.team2Id === m.t2 || x.team1Id === m.t2 && x.team2Id === m.t1);
+    if (!exists) updateSession(sid, ss => ({
+      ...ss,
+      groupMatches: [...(ss.groupMatches || []), {
+        id: uid("m"),
+        team1Id: m.t1,
+        team2Id: m.t2,
+        onCourtAt: Date.now()
+      }]
+    }));
+    setFlow(null);
+  };
   const dock = React.createElement("div", {
     className: "mhk-dock",
     role: "toolbar",
@@ -19324,7 +19389,8 @@ function MhKiosk({
       ctx: ctx,
       flow: flow,
       setFlow: setFlow,
-      onLock: (m, a, b) => lock(ctx, m, a, b)
+      onLock: (m, a, b) => lock(ctx, m, a, b),
+      onCourt: m => putOnCourt(ctx, m)
     }));
   };
   return React.createElement(MhWall, {
@@ -19352,13 +19418,12 @@ function mhkOpen(ctx) {
       }));
       return;
     }
-    let k = 0;
-    fx.filter(p => !p.played).forEach(p => {
+    const rows = mhwPlayOrder(ctx.sess, g, fx).filter(p => !p.played).map(p => {
       const rec = p.match && recs[p.match.id];
-      out.push(rec ? {
+      return rec ? {
         ...rec,
         tag: `Group ${g}`,
-        onCourt: k++ === 0,
+        onCourt: !!(p.match && p.match.onCourtAt) || !!(ctx.N && ctx.N.started),
         max: 7
       } : {
         id: null,
@@ -19371,10 +19436,11 @@ function mhkOpen(ctx) {
         a: (team[p.a.id] || {}).team,
         b: (team[p.b.id] || {}).team,
         tag: `Group ${g}`,
-        onCourt: k++ === 0,
+        onCourt: false,
         max: 7
-      });
+      };
     });
+    rows.sort((x, y) => (y.onCourt ? 1 : 0) - (x.onCourt ? 1 : 0)).forEach(r => out.push(r));
   });
   const K = ctx.K;
   if (K) [...K.qf, ...K.sf, K.final].filter(m => m && !m.winner && m.ta && m.tb).forEach(m => out.push({
@@ -19389,7 +19455,8 @@ function MhkFlow({
   ctx,
   flow,
   setFlow,
-  onLock
+  onLock,
+  onCourt
 }) {
   const close = () => setFlow(null);
   const open = mhkOpen(ctx);
@@ -19450,7 +19517,8 @@ function MhkFlow({
     className: "mhw-wait mn-display"
   }, "no match waiting for a score")), flow.step === "score" && React.createElement(MhkScore, {
     flow: flow,
-    setFlow: setFlow
+    setFlow: setFlow,
+    onCourt: onCourt
   }), flow.step === "confirm" && (() => {
     const {
       m,
@@ -19489,7 +19557,8 @@ function MhkFlow({
 }
 function MhkScore({
   flow,
-  setFlow
+  setFlow,
+  onCourt
 }) {
   const {
     m,
@@ -19539,7 +19608,11 @@ function MhkScore({
     onClick: () => setFlow({
       step: "pick"
     })
-  }, "Back"), React.createElement("div", {
+  }, "Back"), onCourt && !m.round && m.fresh && a == null && b == null ? React.createElement("button", {
+    type: "button",
+    className: "mhk-no mhk-court",
+    onClick: () => onCourt(m)
+  }, "\u25B6 Put on court") : React.createElement("div", {
     className: "mhk-why"
   }, why), React.createElement("button", {
     type: "button",

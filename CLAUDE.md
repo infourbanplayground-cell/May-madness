@@ -1318,6 +1318,16 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     was `soon`; on the night itself with no result there were neither tables
     nor draw. It shows until the first result, and the TABLES tab is the draw
     until then.
+  - **"How to put who's on court"**: the kiosk's score screen has **Put on
+    court** for a fixture with no record — it creates `{id, team1Id, team2Id,
+    onCourtAt}` with no winner (the organiser's NO SCORE meaning). The wall's
+    ON COURT works from `groupFixtures` in round-robin order
+    (`mhwPlayOrder`): matches put on court first, else the next fixture
+    marked "up next"; NEXT never repeats a pair on court. It used to read
+    stored records only, so it showed nothing before the first result and
+    "group played" once every RECORD had a score. Before the first result
+    only `onCourtAt` counts as on court (the harness's soon night carries
+    unscored records).
   - **The wall keeps MUSCAT TIME** (`mhwMuscat`): the kiosk tablet runs on UTC
     and showed 13:56 at 17:56.
   - **Small faces were pixelated** on the kiosk's Android GPU (a 1080x1350

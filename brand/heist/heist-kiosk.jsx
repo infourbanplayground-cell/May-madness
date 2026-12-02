@@ -112,6 +112,20 @@ function MhKiosk({ state, leaderboard, refreshNow, updateSession, canScore, open
 
   const sessFor = sv => sv && (state.sessions || []).find(x => x.id === sv.sid);
 
+  // PUT ON COURT (owner, 2 Dec 2026: "how to put who's on court"): a group
+  // fixture with a record and NO winner is "on court" — the same meaning the
+  // organiser's editor gives it (NO SCORE) and the one the wall reads. The
+  // record is created with the teams only; the score fills it in later.
+  const putOnCourt = (ctx, m) => {
+    const sid = ctx.sv.sid;
+    if (m.round || !m.fresh) return setFlow(null);
+    const sess = (state.sessions || []).find(x => x.id === sid);
+    const exists = sess && (sess.groupMatches || []).some(x =>
+      (x.team1Id === m.t1 && x.team2Id === m.t2) || (x.team1Id === m.t2 && x.team2Id === m.t1));
+    if (!exists) updateSession(sid, ss => ({ ...ss, groupMatches: [...(ss.groupMatches || []), { id: uid("m"), team1Id: m.t1, team2Id: m.t2, onCourtAt: Date.now() }] }));
+    setFlow(null);
+  };
+
   const dock = (
     <div className="mhk-dock" role="toolbar" aria-label="Kiosk">
       {canScore
@@ -147,7 +161,7 @@ function MhKiosk({ state, leaderboard, refreshNow, updateSession, canScore, open
             </MhkFence>
           </div>
         )}
-        {flow && <MhkFlow ctx={ctx} flow={flow} setFlow={setFlow} onLock={(m, a, b) => lock(ctx, m, a, b)} />}
+        {flow && <MhkFlow ctx={ctx} flow={flow} setFlow={setFlow} onLock={(m, a, b) => lock(ctx, m, a, b)} onCourt={m => putOnCourt(ctx, m)} />}
       </>
     );
   };
@@ -170,13 +184,14 @@ function mhkOpen(ctx) {
     const recs = Object.fromEntries(G.matches.map(m => [m.id, m]));
     const fx = ctx.sess && typeof groupFixtures === "function" ? groupFixtures(ctx.sess, g).pairs : null;
     if (!fx) { G.matches.filter(m => !m.winner).forEach((m, i) => out.push({ ...m, tag: `Group ${g}`, onCourt: i === 0, max: 7 })); return; }
-    let k = 0;
-    fx.filter(p => !p.played).forEach(p => {
+    const rows = mhwPlayOrder(ctx.sess, g, fx).filter(p => !p.played).map(p => {
       const rec = p.match && recs[p.match.id];
-      out.push(rec ? { ...rec, tag: `Group ${g}`, onCourt: k++ === 0, max: 7 }
+      return rec ? { ...rec, tag: `Group ${g}`, onCourt: !!(p.match && p.match.onCourtAt) || !!(ctx.N && ctx.N.started), max: 7 }
         : { id: null, fresh: true, t1: p.a.id, t2: p.b.id, n: `${g}${p.a.id}${p.b.id}`, ta: team[p.a.id], tb: team[p.b.id],
-            a: (team[p.a.id] || {}).team, b: (team[p.b.id] || {}).team, tag: `Group ${g}`, onCourt: k++ === 0, max: 7 });
+            a: (team[p.a.id] || {}).team, b: (team[p.b.id] || {}).team, tag: `Group ${g}`, onCourt: false, max: 7 };
     });
+    // matches put on court first, then the rest in play order
+    rows.sort((x, y) => (y.onCourt ? 1 : 0) - (x.onCourt ? 1 : 0)).forEach(r => out.push(r));
   });
   const K = ctx.K;
   if (K) [...K.qf, ...K.sf, K.final].filter(m => m && !m.winner && m.ta && m.tb).forEach(m =>
@@ -184,7 +199,7 @@ function mhkOpen(ctx) {
   return out;
 }
 
-function MhkFlow({ ctx, flow, setFlow, onLock }) {
+function MhkFlow({ ctx, flow, setFlow, onLock, onCourt }) {
   const close = () => setFlow(null);
   const open = mhkOpen(ctx);
   const ko = open.some(m => m.round);
@@ -216,7 +231,7 @@ function MhkFlow({ ctx, flow, setFlow, onLock }) {
         ) : <div className="mhw-wait mn-display">no match waiting for a score</div>
       )}
 
-      {flow.step === "score" && <MhkScore flow={flow} setFlow={setFlow} />}
+      {flow.step === "score" && <MhkScore flow={flow} setFlow={setFlow} onCourt={onCourt} />}
 
       {flow.step === "confirm" && (() => {
         const { m, a, b } = flow;
@@ -238,7 +253,7 @@ function MhkFlow({ ctx, flow, setFlow, onLock }) {
   );
 }
 
-function MhkScore({ flow, setFlow }) {
+function MhkScore({ flow, setFlow, onCourt }) {
   const { m, a, b } = flow;
   const nums = Array.from({ length: m.max + 1 }, (_, i) => i);
   const valid = a != null && b != null && a !== b && Math.max(a, b) >= 6;
@@ -267,7 +282,9 @@ function MhkScore({ flow, setFlow }) {
       </div>
       <div className="mhk-scorefoot">
         <button type="button" className="mhk-no" onClick={() => setFlow({ step: "pick" })}>Back</button>
-        <div className="mhk-why">{why}</div>
+        {onCourt && !m.round && m.fresh && a == null && b == null
+          ? <button type="button" className="mhk-no mhk-court" onClick={() => onCourt(m)}>▶ Put on court</button>
+          : <div className="mhk-why">{why}</div>}
         <button type="button" className="mhk-yes" disabled={!valid} onClick={() => setFlow({ ...flow, step: "confirm" })}>Lock result</button>
       </div>
     </div>

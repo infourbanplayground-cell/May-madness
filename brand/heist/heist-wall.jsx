@@ -292,13 +292,34 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
   });
   if (!sv) return <div className="mhw"><div className="mhw-empty mn-display">no night scheduled</div></div>;
 
-  // ── what is on court: the first open match in each group, then the next ──
+  // ── what is on court ─────────────────────────────────────────────────────
+  // Group fixtures are DERIVED (groupFixtures): a record exists only once a
+  // match is put on court (no winner yet) or scored. Reading records alone
+  // showed nothing before the first result and "group played" as soon as every
+  // RECORD had a score (2 Dec 2026). So: matches put on court first, then the
+  // rest of the group's unplayed fixtures in round-robin play order.
+  const sessRaw = (state.sessions || []).find(x => x.id === sv.sid);
   const groupOpen = groups.map(([g, G]) => {
-    const open = G.matches.filter(m => !m.winner);
-    return { g, now: open[0], next: open[1], left: open.length, total: G.matches.length };
+    const fx = sessRaw && typeof groupFixtures === "function" ? groupFixtures(sessRaw, g).pairs : null;
+    if (!fx) { const open = G.matches.filter(m => !m.winner); return { g, now: open[0], next: open[1], left: open.length, total: G.matches.length, onc: !!open[0] }; }
+    const team = Object.fromEntries((G.standings || []).map(r => [r.id, r]));
+    const recs = Object.fromEntries(G.matches.map(m => [m.id, m]));
+    const list = mhwPlayOrder(sessRaw, g, fx).filter(p => !p.played).map(p => {
+      const rec = p.match && recs[p.match.id];
+      // before the first result only an explicit PUT ON COURT counts (onCourtAt
+      // on the raw record); after it, any open record does, as NO SCORE always has
+      const op = !!rec && (!!(p.match && p.match.onCourtAt) || N.started);
+      return rec ? { ...rec, opened: op } : { ta: team[p.a.id], tb: team[p.b.id], opened: false };
+    }).sort((x, y) => (y.opened ? 1 : 0) - (x.opened ? 1 : 0));
+    // NEXT is the first fixture that shares no pair with the one on court —
+    // the pair coming off cannot walk straight back on
+    const tid = t => t && t.id, nw = list[0];
+    const free = nw ? list.slice(1).find(m => ![tid(m.ta), tid(m.tb)].some(x => x && (x === tid(nw.ta) || x === tid(nw.tb)))) : null;
+    return { g, now: nw, next: free || list[1], left: list.length, total: fx.length, onc: !!(nw && nw.opened) };
   });
+  const anyOnCourt = groupOpen.some(o => o.onc);
   const koOpen = K ? [...K.qf, ...K.sf, K.final].filter(m => m && !m.winner && m.ta && m.tb) : [];
-  const stage = !N.started ? "soon" : N.champion ? "done" : K ? "ko" : "groups";
+  const stage = !N.started && !anyOnCourt ? "soon" : N.champion ? "done" : K ? "ko" : "groups";
   const all = [...groups.flatMap(([, G]) => G.matches), ...(K ? [...K.qf, ...K.sf, K.final].filter(Boolean) : [])];
   const played = all.filter(m => m.winner).length;
   const total = Math.max(all.length, played) || 1;
@@ -339,7 +360,7 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
               <div className="mhw-courts" data-n={stage === "ko" ? Math.min(koOpen.length, 4) : groupOpen.length}>
                 {stage === "ko"
                   ? koOpen.slice(0, 4).map((m, i) => <MhwCourt key={i} tag={mhwRound[m.round] + (m.round !== "final" ? " " + m.n : "")} m={m} hot={m.round === "final"} />)
-                  : groupOpen.map(o => <MhwCourt key={o.g} tag={`Group ${o.g}${o.now && o.now.court ? " · Court " + o.now.court : ""}`} m={o.now} next={o.next}
+                  : groupOpen.map(o => <MhwCourt key={o.g} tag={`Group ${o.g}${o.now && o.now.court ? " · Court " + o.now.court : ""}${o.now && !o.onc ? " · up next" : ""}`} m={o.now} next={o.next}
                       done={!o.now} left={o.left} />)}
                 {stage === "ko" && !koOpen.length && <div className="mhw-wait mn-display">next round being drawn</div>}
               </div>
@@ -442,6 +463,25 @@ function MhwBracket({ K }) {
       </div>
     </>
   );
+}
+
+// ROUND-ROBIN PLAY ORDER for a group's fixtures (circle method on the
+// group's teams in draw order): 1v2 3v4, 1v3 2v4, 1v4 2v3 for four, so a
+// pair is never listed twice in a row while another pair waits.
+function mhwPlayOrder(sess, g, fx) {
+  const ids = (sess.teams || []).filter(t => t.group === g).map(t => t.id);
+  const ring = ids.length % 2 ? [...ids, null] : ids.slice();
+  const n = ring.length, rank = {};
+  let k = 0;
+  for (let r = 0; r < n - 1; r++) {
+    for (let i = 0; i < n / 2; i++) {
+      const a = ring[i], b = ring[n - 1 - i];
+      if (a && b) rank[[a, b].sort().join("|")] = k++;
+    }
+    ring.splice(1, 0, ring.pop());
+  }
+  const key = p => [p.a.id, p.b.id].sort().join("|");
+  return fx.slice().sort((x, y) => (rank[key(x)] ?? 999) - (rank[key(y)] ?? 999));
 }
 
 // THE WALL KEEPS MUSCAT TIME whatever the screen is set to: the club's kiosk
