@@ -1165,6 +1165,15 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   - Titles track in, so they are fitted at their WIDEST tracking.
   - Scene paintings are CHOSEN: the clubhouse poster and the walkout carry
     their own lettering, and a title over a title reads as neither.
+- **THE LIVE NOW FILM is `build-heist-live-video.py`** (owner, 2 Dec 2026:
+  "create the first session hype video", asked at 17:38 with night one under
+  way). The launch film's engine (same recorder, same score via `CUT=`), but
+  every name is TONIGHT's: the episode, the real pairs face to face one a beat
+  (both must have a portrait), the draw as stored, the pool, LIVE NOW. Refuses
+  unless the night is today, has teams and is not completed. Faces move by
+  BACKGROUND push-in, never a transform on the frame — the recorder read the
+  slide-in as 22px of clipped content. Output `brand/heist/nights/epNN/epNN-live-now.mp4`
+  + `LIVE-CAPTION.txt`.
 - **PRIZE-GIVING CERTIFICATES: `build-heist-certificates.py` ->
   `render-heist-certificates.mjs` -> `pack-heist-certificate-pdfs.py`**, the
   BLANK set (names by hand on 30 Dec) in `brand/certificates-heist/`. Navy,
