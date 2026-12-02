@@ -102,6 +102,28 @@ const results = [];
   await ctx.close();
 }
 {
+  // the same chips from the Heist screens: Organiser opens the inherited
+  // editor as an OVERLAY, and on 2 Dec the share opened underneath it, so the
+  // buttons looked dead. The editor must close and the share must be on top.
+  const N = st.sessions.length;
+  for (const [chip, want] of [['Posts', 'draw'], ['Line-up', 'lineup']]) {
+    const { ctx, pg } = await open(true, '/#session/' + N);
+    await pg.waitForTimeout(1200);
+    await pg.locator('button[data-org]').first().click(); await pg.waitForTimeout(1000);
+    const full = pg.locator('button', { hasText: /FULL RESULTS/ }).first();
+    if (await full.count()) { await full.click(); await pg.waitForTimeout(800); }
+    const b = pg.locator('.fixed.inset-0 button').filter({ hasText: new RegExp('(^|[^A-Za-z])' + chip + '\\W*$', 'i') }).first();
+    if (!await b.count()) { results.push(`overlay ${chip}: chip not found  FAIL`); await ctx.close(); continue; }
+    await b.click(); await pg.waitForTimeout(1200);
+    await pg.waitForSelector('.mh-sharescale .mh-story', { timeout: 15000 }).catch(() => {});
+    const r = await pg.evaluate(() => { const st = document.querySelector('.mh-sharescale .mh-story'); if (!st) return 'no share';
+      const b = st.getBoundingClientRect(); const top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+      return location.hash + (top && top.closest('.mh-sharescale') ? ' on top' : ' COVERED by ' + (top ? top.tagName + '.' + String(top.className).slice(0, 30) : '?')); });
+    results.push(`overlay ${chip} -> ${r}` + (r.includes('nightshare/' + N + '/' + want) && r.endsWith('on top') ? '  ok' : '  FAIL'));
+    await ctx.close();
+  }
+}
+{
   // every card exports at exactly 1080x1920 through the in-app button
   const { ctx, pg, errs } = await open(true, '/#nightshare/7/lineup');
   for (const k of ['lineup', 'draw', 'tables', 'bracket', 'champions', 'points']) {

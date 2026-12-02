@@ -481,7 +481,11 @@ function generateReminderText(session, state, leaderboard) {
     # number is its date's place in the season's nights).
     for key, kind in (("groups", "draw"), ("lineup", "lineup")):
         old = {"groups": 'go:() => setShowGroupCards(true),', "lineup": 'go:() => setShowLineup(true),'}[key]
+        # Over the Heist screens the editor is an overlay (openSessionId), so a
+        # hash change alone opened the share UNDERNEATH it and the button looked
+        # dead (night one, 2 Dec). Close the editor first.
         new = ('go:() => { const n = (MH.nights || []).indexOf(session.date) + 1; '
+               'try { onClose && onClose(); } catch (e) {} '
                f'location.href = location.pathname + "#nightshare/" + (n || 1) + "/{kind}"; }},')
         s = once(s, old, new, "classic " + key + " -> night share")
     s = once(s, 'show:lineups.length > 0, warm:true },', 'show:(session.teams || []).length > 0, warm:true },', "line-up shown once there are teams")

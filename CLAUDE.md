@@ -1345,6 +1345,14 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     with `onCourtAt`, no winner) unless something in the group already is,
     passing over the pairs that just played while another fixture remains.
     The 30s undo removes the queued record with the result.
+  - **POSTS and LINE-UP looked dead from the Heist screens.** The night's
+    Organiser button opens the inherited editor as an OVERLAY
+    (`openSessionId`), and the chips only changed the hash, so the share
+    opened UNDERNEATH it. They call the editor's `onClose` first now.
+    `check-heist-nightshare.mjs` drives that path too (`overlay Posts/Line-up`,
+    asserting the share is on top by `elementFromPoint`); the old build fails
+    it, COVERED by the editor. The `?classic` path never had the fault, which
+    is why the harness was green.
   - **The tables carry P (matches played)** beside W / GD / PTS (owner, night
     one): mid-night a 4-point team on two played sits under a 3-point team on
     one, and without P that reads as a wrong table. Table PTS is 3 a win, 2 a
