@@ -355,6 +355,31 @@ function generateReminderText(session, state, leaderboard) {
     s = once(s, "  const refreshNow = React.useCallback(async () => {\n    setRefreshing(true);",
              "  const refreshNow = React.useCallback(async () => {\n    if (window.__mhDirty) return;\n    setRefreshing(true);",
              "refresh guard")
+    # A REFRESH THAT LANDS AFTER A SCORE MUST NOT TAKE IT BACK (night one, 2 Dec
+    # 2026, 19:14: the database went 4 results -> 3 four seconds later). The
+    # guard above is read when a refresh STARTS; with the server answering in
+    # 1-4s, the wall's 10s self-pull often started just before a score was
+    # locked and replaced the kiosk's state with the older copy when it landed
+    # -- and the next save then sent that copy with an up-to-date base version,
+    # so nothing merged. Now the refresh remembers the state and server version
+    # it started from: if the state moved (or the phone went dirty) while it was
+    # in flight, its answer is discarded and the version put back, so the next
+    # save is based on what this phone actually holds.
+    s = once(s, '''      const res = await apiGet("getState");
+      if (res?.ok && res.state) {
+        setState(res.state);
+        try { localStorage.setItem(LOCAL_KEY, JSON.stringify(stateForLocalCache(res.state))); } catch (e) {}
+        setSync("idle");''',
+             '''      const s0 = stateRef.current, v0 = _serverVersion;
+      const res = await apiGet("getState");
+      if (stateRef.current !== s0 || window.__mhDirty) {
+        _serverVersion = v0; setSync("idle"); setTimeout(() => setRefreshing(false), 650); return;
+      }
+      if (res?.ok && res.state) {
+        setState(res.state);
+        try { localStorage.setItem(LOCAL_KEY, JSON.stringify(stateForLocalCache(res.state))); } catch (e) {}
+        setSync("idle");''',
+             "stale refresh discarded")
     # "updated 12s ago" must mean the last time this phone heard from the server:
     # the 30s poll and every successful save count, not only a manual refresh
     s = once(s, "          setState(s => (JSON.stringify(s) !== JSON.stringify(res.state) ? res.state : s));\n          setSync(\"idle\");",
