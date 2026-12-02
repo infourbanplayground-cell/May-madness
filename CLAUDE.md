@@ -1100,6 +1100,16 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     stored as `public/lineup/epNN-<key>.jpg`, replaced/removed ones to
     `history/`. The share sheet uses it as the line-up's background (light
     wash) and links to the slot: "Use your own artwork for this match".
+  - **The SEMI and FINAL line-ups are KNOCKOUT CARDS** (owner, 2 Dec: "enhanced
+    cards posts for lineups for the semis and final"): `MhNightLineupKO` draws
+    each player as the loot card the round deals (Inside Man for a semi,
+    Getaway for the final; the winners' cards upgrade to Getaway / The Score
+    once the score is in), each pair's road (every knockout score so far,
+    `mhKoRoad`, read off the bracket) and what the match is for at the foot.
+    `MhLootCard` takes `plain` to drop the album's score line. Quarter-finals
+    and group matches keep the versus post; its names now fit (`mh-fitline`)
+    instead of being cut ("MOHAMME|"). Backgrounds avoid the posters with
+    their own lettering behind the names.
   - The new pink logo is `brand/heist/heist-logo.*` (the orange one kept as
     `heist-logo-orange.*`), cut by `ops/cut-heist-logo-v2.py`; its URL carries
     `?v=<sha256[:10]>` (`MH_LOGO_V`) because Cloudflare caches assets for hours.

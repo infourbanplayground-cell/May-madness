@@ -149,7 +149,7 @@ const mhLootSerial = c => c.serial ? `${c.serial}/${c.of}` : c.settled ? "" : "i
 // 4:5, the same proportion as a Heist portrait and the owner's champion art, so
 // an uploaded picture drops in exactly. size: "S" (album), "M", "L" (screen, story)
 const MH_LOOT_W = { S: 104, M: 168, L: 264 };
-function MhLootCard({ card, size = "L", onClick, still }) {
+function MhLootCard({ card, size = "L", onClick, still, plain }) {
   const w = MH_LOOT_W[size] || size, small = w < 140;
   const t = card.rank ? { name: card.rank.name, round: `${card.rank.need}+ pts` } : mhLootTier(card.tier);
   const body = (
@@ -172,7 +172,7 @@ function MhLootCard({ card, size = "L", onClick, still }) {
       </div>
       <div className="mh-loot-foot">
         <div className="mh-loot-tier"><span className="mh-fitline">{t.name}</span></div>
-        {small && !card.rank && (() => {
+        {small && !card.rank && !plain && (() => {
           // the album's small card carries the deciding round's score too (owner, 2 Dec)
           const r = { job: "QF", inside: "SF", getaway: "F", score: "F" }[card.tier];
           return <div className="mh-loot-sres" data-won={card.won === true ? "" : undefined} data-lost={card.won === false ? "" : undefined}>
