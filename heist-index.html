@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "f7673f0ea0cc";
+  var V = "33a6c5f78316";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -18373,8 +18373,7 @@ function MhWall({
     artBase: "assets/art/"
   }), [state, leaderboard, portraits]);
   const pin = new URLSearchParams(location.search).get("s");
-  const t0 = new Date(),
-    today = [t0.getFullYear(), String(t0.getMonth() + 1).padStart(2, "0"), String(t0.getDate()).padStart(2, "0")].join("-");
+  const today = mhwMuscat(new Date()).date;
   const sv = pin && D.sessions.find(x => x.sid === pin) || D.sessions.find(x => x.date === today) || D.sessions.find(x => x.state === "live") || D.sessions.find(x => x.state === "soon" && x.date >= today) || D.sessions.find(x => x.state === "soon") || D.sessions[D.sessions.length - 1];
   const N = sv && D.nights[sv.no] || {};
   const daysTo = sv && sv.date ? Math.round((new Date(sv.date + "T12:00:00") - new Date(today + "T12:00:00")) / 864e5) : 0;
@@ -18404,7 +18403,7 @@ function MhWall({
     return () => clearTimeout(t);
   }, [flash]);
   const panels = [];
-  if (sv && sv.state === "soon" && (N.teams || []).length) panels.push("draw");
+  if (sv && (N.teams || []).length && !N.started) panels.push("draw");
   if (groups.length && N.started) panels.push("tables");
   if (K) panels.push("bracket");
   if (N.started) panels.push("points");
@@ -18421,7 +18420,8 @@ function MhWall({
       removeEventListener("mh-wall-next", step);
     };
   }, []);
-  const which = want ? panels.includes(want) ? want : "notyet" : panels[panel % panels.length];
+  const want2 = want === "tables" && !N.started && panels.includes("draw") ? "draw" : want;
+  const which = want2 ? panels.includes(want2) ? want2 : "notyet" : panels[panel % panels.length];
   if (!sv) return React.createElement("div", {
     className: "mhw"
   }, React.createElement("div", {
@@ -18448,7 +18448,7 @@ function MhWall({
     ko: K && K.final && K.final.ta && K.final.tb ? "The final" : K && K.sf.some(m => m.ta) ? "Semi-finals" : "Knockouts",
     done: "Full time"
   }[stage];
-  const clock = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const clock = mhwMuscat(now).clock;
   const ticker = decided.slice().reverse().slice(0, 10);
   return React.createElement("div", {
     className: "mhw",
@@ -18705,6 +18705,29 @@ function MhwBracket({
   }, React.createElement("div", {
     className: "mhw-kr"
   }, "The final"), row(K.final, 0))));
+}
+function mhwMuscat(d) {
+  try {
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Muscat",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23"
+    }).formatToParts(d).map(x => [x.type, x.value]));
+    return {
+      date: `${p.year}-${p.month}-${p.day}`,
+      clock: `${p.hour}:${p.minute}`
+    };
+  } catch (e) {
+    const pad = n => String(n).padStart(2, "0");
+    return {
+      date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
+      clock: `${pad(d.getHours())}:${pad(d.getMinutes())}`
+    };
+  }
 }
 function MhwNotYet({
   want,

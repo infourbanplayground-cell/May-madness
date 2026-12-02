@@ -180,7 +180,7 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
   // created one at a time, wrong once all nine exist: on launch day the wall
   // opened on EP.09, the finale, a month early.
   const pin = new URLSearchParams(location.search).get("s");
-  const t0 = new Date(), today = [t0.getFullYear(), String(t0.getMonth() + 1).padStart(2, "0"), String(t0.getDate()).padStart(2, "0")].join("-");
+  const today = mhwMuscat(new Date()).date;
   const sv = (pin && D.sessions.find(x => x.sid === pin)) || D.sessions.find(x => x.date === today)
     || D.sessions.find(x => x.state === "live") || D.sessions.find(x => x.state === "soon" && x.date >= today)
     || D.sessions.find(x => x.state === "soon") || D.sessions[D.sessions.length - 1];
@@ -211,7 +211,10 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
   // an empty "sign-ups open" box was most of what the kiosk showed before
   // night one (owner, 29 Nov: "kiosk mode shows an empty screen").
   const panels = [];
-  if (sv && sv.state === "soon" && (N.teams || []).length) panels.push("draw");
+  // ...and on the NIGHT itself until the first result: the teams are drawn into
+  // their groups before a ball is hit, and the tables do not exist until a
+  // result does (owner, 2 Dec 2026, night one at 17:56: "I can't see the groups")
+  if (sv && (N.teams || []).length && !N.started) panels.push("draw");
   if (groups.length && N.started) panels.push("tables");
   if (K) panels.push("bracket");
   if (N.started) panels.push("points");
@@ -230,7 +233,9 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
   }, []);
   // a kiosk tab for a panel this night does not have yet says WHY, instead of
   // the tap doing nothing
-  const which = want ? (panels.includes(want) ? want : "notyet") : panels[panel % panels.length];
+  // before the first result, the TABLES tab is the draw — the groups as drawn
+  const want2 = want === "tables" && !N.started && panels.includes("draw") ? "draw" : want;
+  const which = want2 ? (panels.includes(want2) ? want2 : "notyet") : panels[panel % panels.length];
 
   if (!sv) return <div className="mhw"><div className="mhw-empty mn-display">no night scheduled</div></div>;
 
@@ -245,7 +250,7 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
   const played = all.filter(m => m.winner).length;
   const total = Math.max(all.length, played) || 1;
   const stageWord = { soon: daysTo > 1 ? `In ${daysTo} days` : daysTo === 1 ? "Tomorrow" : "Tonight", groups: "Group stage", ko: K && K.final && K.final.ta && K.final.tb ? "The final" : K && K.sf.some(m => m.ta) ? "Semi-finals" : "Knockouts", done: "Full time" }[stage];
-  const clock = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const clock = mhwMuscat(now).clock;
   const ticker = decided.slice().reverse().slice(0, 10);
 
   return (
@@ -384,6 +389,20 @@ function MhwBracket({ K }) {
       </div>
     </>
   );
+}
+
+// THE WALL KEEPS MUSCAT TIME whatever the screen is set to: the club's kiosk
+// ran its tablet on UTC and showed 13:56 at 17:56 (2 Dec 2026), and the date it
+// picks tonight's night by would roll over at 04:00 Muscat, not midnight.
+function mhwMuscat(d) {
+  try {
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Muscat", year: "numeric", month: "2-digit",
+      day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d).map(x => [x.type, x.value]));
+    return { date: `${p.year}-${p.month}-${p.day}`, clock: `${p.hour}:${p.minute}` };
+  } catch (e) {
+    const pad = n => String(n).padStart(2, "0");
+    return { date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, clock: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
+  }
 }
 
 function MhwNotYet({ want, sv }) {
