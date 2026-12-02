@@ -90,34 +90,57 @@ const mhwPair = t => t ? t.players.map(p => p.first || mhFirstOf(p.name)).join("
 // and cached by URL; anything that cannot be (cross-origin, old browser)
 // keeps the original — never worse than before.
 const mhwSmallCache = new Map();
-function mhwSmall(src) {
-  if (!src || typeof createImageBitmap !== "function" || /^data:/.test(src)) return Promise.resolve(src);
-  if (mhwSmallCache.has(src)) return mhwSmallCache.get(src);
+// Resampled to the size the face is DRAWN at (x1.25), not a fixed 320px: the
+// club's kiosk (Chrome 138, Android 10, dpr 1) draws a table face ~45px wide,
+// and 320 -> 45 on its GPU speckled exactly as 1350 -> 45 had. Halving steps
+// first, then a high-quality last step, so no single step shrinks more than 2x.
+function mhwSmall(src, px) {
+  if (!src || /^data:/.test(src) || !px) return Promise.resolve(src);
+  const key = src + "|" + px;
+  if (mhwSmallCache.has(key)) return mhwSmallCache.get(key);
   const job = new Promise(res => {
     const im = new Image();
     im.decoding = "async";
-    im.onload = async () => {
+    im.onload = () => {
       try {
-        const w = 320, h = Math.round(320 * im.naturalHeight / im.naturalWidth);
-        if (im.naturalWidth <= w * 1.2) return res(src);
-        const bmp = await createImageBitmap(im, { resizeWidth: w, resizeHeight: h, resizeQuality: "high" });
-        const c = document.createElement("canvas"); c.width = w; c.height = h;
-        c.getContext("2d").drawImage(bmp, 0, 0);
-        c.toBlob(b => res(b ? URL.createObjectURL(b) : src), "image/jpeg", 0.9);
+        let w = im.naturalWidth, h = im.naturalHeight;
+        const tw = px, th = Math.round(px * h / w);
+        if (w <= tw * 1.1) return res(src);
+        let c = document.createElement("canvas"), x;
+        c.width = w; c.height = h; x = c.getContext("2d"); x.drawImage(im, 0, 0);
+        while (w / 2 >= tw) {
+          const n = document.createElement("canvas"); n.width = Math.round(w / 2); n.height = Math.round(h / 2);
+          const nx = n.getContext("2d"); nx.imageSmoothingEnabled = true; nx.imageSmoothingQuality = "high";
+          nx.drawImage(c, 0, 0, n.width, n.height); c = n; w = n.width; h = n.height;
+        }
+        const f = document.createElement("canvas"); f.width = tw; f.height = th;
+        const fx = f.getContext("2d"); fx.imageSmoothingEnabled = true; fx.imageSmoothingQuality = "high";
+        fx.drawImage(c, 0, 0, tw, th);
+        res(f.toDataURL("image/jpeg", 0.92));
       } catch (e) { res(src); }
     };
     im.onerror = () => res(src);
     im.src = src;
   });
-  mhwSmallCache.set(src, job);
+  mhwSmallCache.set(key, job);
   return job;
 }
 function MhwFace({ p, size, ring, dim }) {
   const full = p && p.photo;
+  const box = React.useRef(null);
   const [src, setSrc] = React.useState(full);
-  React.useEffect(() => { let on = true; setSrc(full); mhwSmall(full).then(s => on && setSrc(s)); return () => { on = false; }; }, [full]);
+  React.useEffect(() => {
+    let on = true;
+    const el = box.current;
+    const w = el ? el.getBoundingClientRect().width * (window.devicePixelRatio || 1) : 0;
+    // buckets of 16px so a face that moves a pixel does not resample again
+    const px = w ? Math.min(512, Math.max(48, Math.ceil((w * 1.25) / 16) * 16)) : 0;
+    setSrc(full);
+    mhwSmall(full, px).then(s => on && setSrc(s));
+    return () => { on = false; };
+  }, [full]);
   return (
-    <div className="mn-avatar mhw-face" data-ring={ring || undefined} data-dim={dim ? "" : undefined}
+    <div ref={box} className="mn-avatar mhw-face" data-ring={ring || undefined} data-dim={dim ? "" : undefined}
       style={{ width: `calc(var(--u) * ${size})`, height: `calc(var(--u) * ${size})`, fontSize: `calc(var(--u) * ${size} * .14)` }}>
       <MhArt src={src} name={p && p.name} eager />
     </div>

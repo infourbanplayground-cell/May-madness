@@ -1330,9 +1330,12 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     unscored records).
   - **The wall keeps MUSCAT TIME** (`mhwMuscat`): the kiosk tablet runs on UTC
     and showed 13:56 at 17:56.
-  - **Small faces were pixelated** on the kiosk's Android GPU (a 1080x1350
-    portrait drawn at ~100px): `mhwSmall` resamples same-origin photos to
-    320px with `createImageBitmap(resizeQuality "high")`, cached by URL.
+  - **Small faces were pixelated** on the kiosk (Chrome 138, Android 10,
+    1080x1744 at dpr 1 — read off `/opt/heist-api/client.log`): a table face
+    is ~45px. A fixed 320px resample was not enough (320 -> 45 speckled just
+    as 1350 -> 45 had). `mhwSmall(src, px)` now resamples to the DRAWN size
+    x1.25 x dpr (16px buckets) by canvas halving steps with
+    `imageSmoothingQuality "high"`, so no browser step shrinks more than 2x.
 - **BEFORE A NIGHT THE KIOSK WAS AN EMPTY SCREEN (owner, 29 Nov).** The
   Tables / Bracket / Tonight / Rankings tabs did nothing (those panels do not
   exist until a night starts), the panel was an empty "sign-ups open" box and
