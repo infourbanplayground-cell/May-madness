@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "ad8989f99444";
+  var V = "f0e9b44cff2f";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -16258,6 +16258,7 @@ function MhShareReady({
     onClick: save
   }, "Save image")));
 }
+const MH_SCORE_PILLS = [["on", "Show score"], ["off", "No score"]];
 const MH_SHARES = [["card", "My card"], ["poster", "Campaign poster"], ["contenders", "Contenders"]];
 function MhShareSheet({
   D,
@@ -16289,6 +16290,7 @@ function MhShareSheet({
     contenders: `${MH.name || "Muscat Heist"} — the contenders.`
   }[k];
   const [ready, setReady] = React.useState(null);
+  const [score, setScore] = React.useState("on");
   const run = async () => {
     setBusy(true);
     setErr("");
@@ -16332,6 +16334,15 @@ function MhShareSheet({
     items: shares,
     value: k,
     onChange: setK
+  })), k === "loot" && !isRank && React.createElement("div", {
+    style: {
+      marginTop: 8
+    }
+  }, React.createElement(MhPills, {
+    label: "Score",
+    items: MH_SCORE_PILLS,
+    value: score,
+    onChange: setScore
   })), React.createElement("div", {
     className: "mh-sharepreview"
   }, React.createElement("div", {
@@ -16339,7 +16350,8 @@ function MhShareSheet({
     className: "mh-sharescale"
   }, k === "loot" ? React.createElement(MhStoryLoot, {
     D: D,
-    id: id
+    id: id,
+    noScore: score === "off"
   }) : k === "card" ? pre ? React.createElement(MhStoryWanted, {
     D: D,
     id: id ? id.split(".")[0] : D.meId
@@ -16615,7 +16627,8 @@ function MhLootCard({
   size = "L",
   onClick,
   still,
-  plain
+  plain,
+  noScore
 }) {
   const w = MH_LOOT_W[size] || size,
     small = w < 140;
@@ -16680,7 +16693,7 @@ function MhLootCard({
     className: "mh-loot-tier"
   }, React.createElement("span", {
     className: "mh-fitline"
-  }, t.name)), small && !card.rank && !plain && (() => {
+  }, t.name)), small && !card.rank && !plain && !noScore && (() => {
     const r = {
       job: "QF",
       inside: "SF",
@@ -16702,11 +16715,11 @@ function MhLootCard({
     className: "mh-loot-res",
     "data-won": card.won === true ? "" : undefined,
     "data-lost": card.won === false ? "" : undefined
-  }, card.score && card.won != null ? React.createElement("b", null, card.score.replace("-", "–")) : React.createElement("b", null, "VS"), React.createElement("span", {
+  }, noScore ? null : card.score && card.won != null ? React.createElement("b", null, card.score.replace("-", "–")) : React.createElement("b", null, "VS"), React.createElement("span", {
     className: "mh-fitline"
   }, card.won === false ? "lost to " : card.won ? "beat " : "v ", card.opp)), React.createElement("div", {
     className: "mh-loot-meta"
-  }, React.createElement("span", null, card.run && card.run.length ? card.run.map(x => `${x.r} ${x.score.replace("-", "–")}`).join(" · ") : t.round), React.createElement("span", null, card.rank ? card.settled ? `${card.of} hold it` : "in play" : mhLootSerial(card))))));
+  }, React.createElement("span", null, !noScore && card.run && card.run.length ? card.run.map(x => `${x.r} ${x.score.replace("-", "–")}`).join(" · ") : t.round), React.createElement("span", null, card.rank ? card.settled ? `${card.of} hold it` : "in play" : mhLootSerial(card))))));
   return onClick ? React.createElement("button", {
     type: "button",
     className: "mh-lootbtn",
@@ -16938,7 +16951,8 @@ function MhLootScreen({
 }
 function MhStoryLoot({
   D,
-  id
+  id,
+  noScore
 }) {
   const [pid, no] = String(id || "").split(".");
   const isRank = /^r-/.test(no || "");
@@ -16964,7 +16978,8 @@ function MhStoryLoot({
   }, isRank ? `Rank card · ${card.rank.need}+ season pts` : `Knockout card · ${card.code}`), React.createElement(MhLootCard, {
     card: card,
     size: 300,
-    still: true
+    still: true,
+    noScore: noScore
   }), React.createElement(MhLabel, {
     tone: "sand",
     style: {
@@ -17307,7 +17322,8 @@ function MhNightLineup({
   s,
   m,
   bg,
-  N
+  N,
+  ns
 }) {
   if (!m) return null;
   if (bg && m.round === "final") return React.createElement(MhNightLineupArt, {
@@ -17315,14 +17331,16 @@ function MhNightLineup({
     s: s,
     m: m,
     bg: bg,
-    N: N || {}
+    N: N || {},
+    ns: ns
   });
   if (m.round === "sf" || m.round === "final") return React.createElement(MhNightLineupKO, {
     D: D,
     s: s,
     m: m,
     bg: bg,
-    N: N || {}
+    N: N || {},
+    ns: ns
   });
   const decided = !!m.winner;
   const side = (t, sd, k, flip) => React.createElement("div", {
@@ -17384,7 +17402,7 @@ function MhNightLineup({
     className: "mh-nlu2"
   }, side(m.ta, m.sa, "a", false), React.createElement("div", {
     className: "mh-nvs mh-gold"
-  }, decided ? React.createElement(React.Fragment, null, React.createElement("span", null, m.ga), React.createElement("i", null, "\u2013"), React.createElement("span", null, m.gb)) : "VS"), side(m.tb, m.sb, "b", true)), React.createElement("div", {
+  }, decided && !ns ? React.createElement(React.Fragment, null, React.createElement("span", null, m.ga), React.createElement("i", null, "\u2013"), React.createElement("span", null, m.gb)) : "VS"), side(m.tb, m.sb, "b", true)), React.createElement("div", {
     className: "mh-nlufoot"
   }, React.createElement("div", {
     className: "mn-label",
@@ -17418,7 +17436,8 @@ function MhNightLineupKO({
   s,
   m,
   bg,
-  N
+  N,
+  ns
 }) {
   const decided = !!m.winner,
     [held, up] = MH_KO_TIER[m.round];
@@ -17472,7 +17491,7 @@ function MhNightLineupKO({
     className: "mh-koroad"
   }, mhKoRoad(N, m, t).map(x => React.createElement("div", {
     key: x.r
-  }, React.createElement("b", null, x.r), " ", x.score, " ", React.createElement("span", null, "v ", x.opp))))));
+  }, React.createElement("b", null, x.r), " ", ns ? "" : x.score + " ", React.createElement("span", null, "v ", x.opp))))));
   const K = N.knockout || {};
   const other = m.round === "sf" ? (K.sf || []).find(x => x.n !== m.n) : null;
   const otherWin = other && other.winner && !other.tbd ? mhPairName(other.winner === "a" ? other.ta : other.tb) : null;
@@ -17507,7 +17526,7 @@ function MhNightLineupKO({
     "data-final": m.round === "final" ? "" : undefined
   }, pair(m.ta, m.sa, "a", false), React.createElement("div", {
     className: "mh-nvs mh-gold"
-  }, decided ? React.createElement(React.Fragment, null, React.createElement("span", null, m.ga), React.createElement("i", null, "\u2013"), React.createElement("span", null, m.gb)) : "VS"), pair(m.tb, m.sb, "b", true)), React.createElement("div", {
+  }, decided && !ns ? React.createElement(React.Fragment, null, React.createElement("span", null, m.ga), React.createElement("i", null, "\u2013"), React.createElement("span", null, m.gb)) : "VS"), pair(m.tb, m.sb, "b", true)), React.createElement("div", {
     className: "mh-kostakes",
     "data-final": m.round === "final" ? "" : undefined
   }, React.createElement("div", {
@@ -17530,7 +17549,8 @@ function MhNightLineupArt({
   s,
   m,
   bg,
-  N
+  N,
+  ns
 }) {
   const decided = !!m.winner;
   const tiers = m.round === "qf" ? ["job", "inside"] : MH_KO_TIER[m.round] || [null, null];
@@ -17594,7 +17614,7 @@ function MhNightLineupArt({
     className: "mh-alu-row"
   }, side(m.ta, "a", false), React.createElement("div", {
     className: "mh-alu-vs mn-display"
-  }, decided ? React.createElement(React.Fragment, null, React.createElement("span", null, m.ga), React.createElement("i", null, "\u2013"), React.createElement("span", null, m.gb)) : "VS"), side(m.tb, "b", true)), stakes && React.createElement("div", {
+  }, decided && !ns ? React.createElement(React.Fragment, null, React.createElement("span", null, m.ga), React.createElement("i", null, "\u2013"), React.createElement("span", null, m.gb)) : "VS"), side(m.tb, "b", true)), stakes && React.createElement("div", {
     className: "mh-alu-stake"
   }, stakes))), React.createElement("div", {
     className: "mh-alu-logo"
@@ -17607,7 +17627,8 @@ function MhNightLineupArt({
 function MhNightChampions({
   D,
   s,
-  N
+  N,
+  ns
 }) {
   const C = N.champion;
   if (!C) return null;
@@ -17664,7 +17685,7 @@ function MhNightChampions({
     }
   }, "+", ptsOf(p.id), " pts tonight")))), React.createElement("div", {
     className: "mh-nchscore"
-  }, React.createElement("div", {
+  }, !ns && React.createElement("div", {
     className: "mn-display",
     style: {
       fontSize: 58,
@@ -17676,7 +17697,7 @@ function MhNightChampions({
       fontSize: 16,
       color: "var(--mn-sand)"
     }
-  }, "in the final against ", mhPairName(C.beat)), React.createElement("div", {
+  }, ns ? "beat " + mhPairName(C.beat) + " in the final" : "in the final against " + mhPairName(C.beat)), React.createElement("div", {
     className: "mn-label",
     style: {
       color: "var(--mn-sand)",
@@ -17776,6 +17797,8 @@ function MhNightShare({
     [err, setErr] = React.useState("");
   const ref = React.useRef(null);
   const m = L[Math.min(li, L.length - 1)];
+  const [score, setScore] = React.useState("on");
+  const ns = score === "off";
   const [ready, setReady] = React.useState(null);
   const [luArt, setLuArt] = React.useState({});
   React.useEffect(() => {
@@ -17807,7 +17830,8 @@ function MhNightShare({
     s: s,
     m: m,
     bg: luArt[luKey],
-    N: N
+    N: N,
+    ns: ns
   }) : k === "draw" ? React.createElement(MhNightDraw, {
     D: D,
     s: s,
@@ -17823,7 +17847,8 @@ function MhNightShare({
   }) : k === "champions" ? React.createElement(MhNightChampions, {
     D: D,
     s: s,
-    N: N
+    N: N,
+    ns: ns
   }) : React.createElement(MhNightPoints, {
     D: D,
     s: s,
@@ -17877,7 +17902,16 @@ function MhNightShare({
     "aria-label": "Next match",
     disabled: li >= L.length - 1,
     onClick: () => setLi(i => Math.min(L.length - 1, i + 1))
-  }, "\u203A")), React.createElement("div", {
+  }, "\u203A")), (k === "champions" || k === "lineup" && m && m.winner) && typeof MH_SCORE_PILLS !== "undefined" && React.createElement("div", {
+    style: {
+      marginTop: 8
+    }
+  }, React.createElement(MhPills, {
+    label: "Score",
+    items: MH_SCORE_PILLS,
+    value: score,
+    onChange: setScore
+  })), React.createElement("div", {
     className: "mh-sharepreview"
   }, React.createElement("div", {
     ref: ref,

@@ -169,11 +169,11 @@ function MhNightBracket({ D, s, N }) {
 // own artwork for THIS match when uploaded on /photos/ (key: qf1.. sf1.. final,
 // or the group and its number), else a loading poster.
 const mhMatchKey = m => !m ? "" : m.round ? (m.round === "final" ? "final" : m.round + m.n) : `g${m.group}${m.n}`;
-function MhNightLineup({ D, s, m, bg, N }) {
+function MhNightLineup({ D, s, m, bg, N, ns }) {
   if (!m) return null;
   // only THE FINAL is led by the artwork (owner, 2 Dec: "this is only for the final", "rest remain")
-  if (bg && m.round === "final") return <MhNightLineupArt D={D} s={s} m={m} bg={bg} N={N || {}} />;
-  if (m.round === "sf" || m.round === "final") return <MhNightLineupKO D={D} s={s} m={m} bg={bg} N={N || {}} />;
+  if (bg && m.round === "final") return <MhNightLineupArt D={D} s={s} m={m} bg={bg} N={N || {}} ns={ns} />;
+  if (m.round === "sf" || m.round === "final") return <MhNightLineupKO D={D} s={s} m={m} bg={bg} N={N || {}} ns={ns} />;
   const decided = !!m.winner;
   const side = (t, sd, k, flip) => (
     <div className="mh-nside2" data-flip={flip ? "" : undefined} data-win={m.winner === k ? "" : undefined} data-lose={decided && m.winner !== k ? "" : undefined}>
@@ -198,7 +198,7 @@ function MhNightLineup({ D, s, m, bg, N }) {
       </div>
       <div className="mh-nlu2">
         {side(m.ta, m.sa, "a", false)}
-        <div className="mh-nvs mh-gold">{decided ? <><span>{m.ga}</span><i>–</i><span>{m.gb}</span></> : "VS"}</div>
+        <div className="mh-nvs mh-gold">{decided && !ns ? <><span>{m.ga}</span><i>–</i><span>{m.gb}</span></> : "VS"}</div>
         {side(m.tb, m.sb, "b", true)}
       </div>
       <div className="mh-nlufoot">
@@ -227,7 +227,7 @@ function mhKoRoad(N, m, t) {
     return { r, score: mine === "a" ? `${x.ga}–${x.gb}` : `${x.gb}–${x.ga}`, opp: mhPairName(mine === "a" ? x.tb : x.ta) };
   }).filter(Boolean);
 }
-function MhNightLineupKO({ D, s, m, bg, N }) {
+function MhNightLineupKO({ D, s, m, bg, N, ns }) {
   const decided = !!m.winner, [held, up] = MH_KO_TIER[m.round];
   const card = (p, k) => ({ pid: p.id, no: s.no, tier: m.winner === k ? up : held, name: p.name, first: p.first, photo: p.photo,
     code: s.code, title: s.title, art: s.art, artPos: s.artPos, date: s.date, doubled: !!s.doublePoints, settled: true });
@@ -239,7 +239,7 @@ function MhNightLineupKO({ D, s, m, bg, N }) {
       <div className="mh-kotext">
         {sd && <div className="mn-label" style={{ color: "var(--mn-peach)" }}>{sd}</div>}
         {t && t.players.map(p => <div key={p.id} className="mn-display mh-koname" data-tone={m.winner === k ? "gold" : undefined}><span className="mh-fitline">{p.first}</span></div>)}
-        <div className="mh-koroad">{mhKoRoad(N, m, t).map(x => <div key={x.r}><b>{x.r}</b> {x.score} <span>v {x.opp}</span></div>)}</div>
+        <div className="mh-koroad">{mhKoRoad(N, m, t).map(x => <div key={x.r}><b>{x.r}</b> {ns ? "" : x.score + " "}<span>v {x.opp}</span></div>)}</div>
       </div>
     </div>
   );
@@ -263,7 +263,7 @@ function MhNightLineupKO({ D, s, m, bg, N }) {
       </div>
       <div className="mh-kolu" data-final={m.round === "final" ? "" : undefined}>
         {pair(m.ta, m.sa, "a", false)}
-        <div className="mh-nvs mh-gold">{decided ? <><span>{m.ga}</span><i>–</i><span>{m.gb}</span></> : "VS"}</div>
+        <div className="mh-nvs mh-gold">{decided && !ns ? <><span>{m.ga}</span><i>–</i><span>{m.gb}</span></> : "VS"}</div>
         {pair(m.tb, m.sb, "b", true)}
       </div>
       <div className="mh-kostakes" data-final={m.round === "final" ? "" : undefined}>
@@ -282,7 +282,7 @@ function MhNightLineupKO({ D, s, m, bg, N }) {
 // score, and one line on what is at stake.
 const MH_TIER_RIM = { job: "linear-gradient(135deg,#F6EAD3,#D9C6A5)", inside: "linear-gradient(135deg,#FFB067,#FF7A3D)",
   getaway: "linear-gradient(135deg,#FF7AB0,#FF2D78)", score: MH_RIM_GOLD };
-function MhNightLineupArt({ D, s, m, bg, N }) {
+function MhNightLineupArt({ D, s, m, bg, N, ns }) {
   const decided = !!m.winner;
   const tiers = m.round === "qf" ? ["job", "inside"] : (MH_KO_TIER[m.round] || [null, null]);
   const rim = k => tiers[0] ? MH_TIER_RIM[m.winner === k ? tiers[1] : tiers[0]] : (m.winner === k ? MH_RIM_GOLD : undefined);
@@ -314,7 +314,7 @@ function MhNightLineupArt({ D, s, m, bg, N }) {
           </div>
           <div className="mh-alu-row">
             {side(m.ta, "a", false)}
-            <div className="mh-alu-vs mn-display">{decided ? <><span>{m.ga}</span><i>–</i><span>{m.gb}</span></> : "VS"}</div>
+            <div className="mh-alu-vs mn-display">{decided && !ns ? <><span>{m.ga}</span><i>–</i><span>{m.gb}</span></> : "VS"}</div>
             {side(m.tb, "b", true)}
           </div>
           {stakes && <div className="mh-alu-stake">{stakes}</div>}
@@ -326,7 +326,7 @@ function MhNightLineupArt({ D, s, m, bg, N }) {
 }
 
 // ── CHAMPIONS ────────────────────────────────────────────────────────────
-function MhNightChampions({ D, s, N }) {
+function MhNightChampions({ D, s, N, ns }) {
   const C = N.champion; if (!C) return null;
   const T = N.tonight ? N.tonight() : [];
   const ptsOf = id => (T.find(p => p.id === id) || {}).points;
@@ -351,8 +351,8 @@ function MhNightChampions({ D, s, N }) {
         ))}
       </div>
       <div className="mh-nchscore">
-        <div className="mn-display" style={{ fontSize: 58, color: "var(--mn-gold)" }}>{C.score.replace("-", "–")}</div>
-        <div className="mn-serif" style={{ fontSize: 16, color: "var(--mn-sand)" }}>in the final against {mhPairName(C.beat)}</div>
+        {!ns && <div className="mn-display" style={{ fontSize: 58, color: "var(--mn-gold)" }}>{C.score.replace("-", "–")}</div>}
+        <div className="mn-serif" style={{ fontSize: 16, color: "var(--mn-sand)" }}>{ns ? "beat " + mhPairName(C.beat) + " in the final" : "in the final against " + mhPairName(C.beat)}</div>
         <div className="mn-label" style={{ color: "var(--mn-sand)", marginTop: 10 }}>{MH.voucher} OMR voucher each</div>
       </div>
       <div className="mh-nslogo"><MhTitleLockup size={32} center meta={false} /></div>
@@ -405,6 +405,8 @@ function MhNightShare({ D, go, no, kind }) {
   const [busy, setBusy] = React.useState(false), [err, setErr] = React.useState("");
   const ref = React.useRef(null);
   const m = L[Math.min(li, L.length - 1)];
+  const [score, setScore] = React.useState("on");      // the sharer's choice (owner, 2 Dec)
+  const ns = score === "off";
   const [ready, setReady] = React.useState(null);      // two taps: see heist-stories.jsx, MhShareReady
   // the owner's own line-up artwork, uploaded on /photos/ (heist-api /api/lineup)
   const [luArt, setLuArt] = React.useState({});
@@ -421,9 +423,9 @@ function MhNightShare({ D, go, no, kind }) {
     } catch (e) { setErr("Couldn't make the image. Try again."); }
     setBusy(false);
   };
-  const body = !k ? null : k === "lineup" ? <MhNightLineup D={D} s={s} m={m} bg={luArt[luKey]} N={N} /> : k === "draw" ? <MhNightDraw D={D} s={s} N={N} />
+  const body = !k ? null : k === "lineup" ? <MhNightLineup D={D} s={s} m={m} bg={luArt[luKey]} N={N} ns={ns} /> : k === "draw" ? <MhNightDraw D={D} s={s} N={N} />
     : k === "tables" ? <MhNightTables D={D} s={s} N={N} /> : k === "bracket" ? <MhNightBracket D={D} s={s} N={N} />
-    : k === "champions" ? <MhNightChampions D={D} s={s} N={N} /> : <MhNightPoints D={D} s={s} N={N} />;
+    : k === "champions" ? <MhNightChampions D={D} s={s} N={N} ns={ns} /> : <MhNightPoints D={D} s={s} N={N} />;
   return (
     <div className="mh-page">
       <main className="mh-body" data-bare="" style={{ padding: "56px 20px 0", display: "flex", flexDirection: "column", minHeight: "100dvh" }}>
@@ -444,6 +446,8 @@ function MhNightShare({ D, go, no, kind }) {
               <button type="button" className="mh-act" aria-label="Next match" disabled={li >= L.length - 1} onClick={() => setLi(i => Math.min(L.length - 1, i + 1))}>›</button>
             </div>
           )}
+          {(k === "champions" || (k === "lineup" && m && m.winner)) && typeof MH_SCORE_PILLS !== "undefined" &&
+            <div style={{ marginTop: 8 }}><MhPills label="Score" items={MH_SCORE_PILLS} value={score} onChange={setScore} /></div>}
           <div className="mh-sharepreview"><div ref={ref} className="mh-sharescale">{body}</div></div>
           <MhLabel style={{ textAlign: "center" }}>1080 × 1920 · Instagram story</MhLabel>
           {k === "lineup" && m && <a className="mh-luart" href={`/photos/#lineup-${s.no}-${mhMatchKey(m)}`} target="_blank" rel="noopener">

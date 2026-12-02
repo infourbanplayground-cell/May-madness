@@ -152,7 +152,7 @@ const mhLootSerial = c => c.serial ? `${c.serial}/${c.of}` : c.settled ? "" : "i
 // 4:5, the same proportion as a Heist portrait and the owner's champion art, so
 // an uploaded picture drops in exactly. size: "S" (album), "M", "L" (screen, story)
 const MH_LOOT_W = { S: 104, M: 168, L: 264 };
-function MhLootCard({ card, size = "L", onClick, still, plain }) {
+function MhLootCard({ card, size = "L", onClick, still, plain, noScore }) {
   const w = MH_LOOT_W[size] || size, small = w < 140;
   const t = card.rank ? { name: card.rank.name, round: `${card.rank.need}+ pts` } : mhLootTier(card.tier);
   const body = (
@@ -175,7 +175,7 @@ function MhLootCard({ card, size = "L", onClick, still, plain }) {
       </div>
       <div className="mh-loot-foot">
         <div className="mh-loot-tier"><span className="mh-fitline">{t.name}</span></div>
-        {small && !card.rank && !plain && (() => {
+        {small && !card.rank && !plain && !noScore && (() => {
           // the album's small card carries the deciding round's score too (owner, 2 Dec)
           const r = { job: "QF", inside: "SF", getaway: "F", score: "F" }[card.tier];
           return <div className="mh-loot-sres" data-won={card.won === true ? "" : undefined} data-lost={card.won === false ? "" : undefined}>
@@ -186,10 +186,10 @@ function MhLootCard({ card, size = "L", onClick, still, plain }) {
           <div className="mh-loot-name"><span className="mh-fitline">{card.name}</span></div>
           {card.partner && <div className="mh-loot-with">with {card.partner.first}</div>}
           {!card.rank && card.opp && <div className="mh-loot-res" data-won={card.won === true ? "" : undefined} data-lost={card.won === false ? "" : undefined}>
-            {card.score && card.won != null ? <b>{card.score.replace("-", "–")}</b> : <b>VS</b>}
+            {noScore ? null : card.score && card.won != null ? <b>{card.score.replace("-", "–")}</b> : <b>VS</b>}
             <span className="mh-fitline">{card.won === false ? "lost to " : card.won ? "beat " : "v "}{card.opp}</span>
           </div>}
-          <div className="mh-loot-meta"><span>{card.run && card.run.length ? card.run.map(x => `${x.r} ${x.score.replace("-", "–")}`).join(" · ") : t.round}</span><span>{card.rank ? (card.settled ? `${card.of} hold it` : "in play") : mhLootSerial(card)}</span></div>
+          <div className="mh-loot-meta"><span>{!noScore && card.run && card.run.length ? card.run.map(x => `${x.r} ${x.score.replace("-", "–")}`).join(" · ") : t.round}</span><span>{card.rank ? (card.settled ? `${card.of} hold it` : "in play") : mhLootSerial(card)}</span></div>
         </>}
       </div>
     </div>
@@ -320,7 +320,7 @@ function MhLootScreen({ D, go, id }) {
 }
 
 // ── the story — the share sheet's "Knockout card" ──────────────────────
-function MhStoryLoot({ D, id }) {
+function MhStoryLoot({ D, id, noScore }) {
   const [pid, no] = String(id || "").split(".");
   const isRank = /^r-/.test(no || "");
   const card = isRank ? mhRankCard(D, pid, no.slice(2)) : mhLoot(D).of(pid, no);
@@ -332,7 +332,7 @@ function MhStoryLoot({ D, id }) {
         glow={card.tier === "score" || (card.rank && card.rank.level === 5) ? "gold" : "coral"} at="50% 42%" />
       <div className="mh-lootstory">
         <MhLabel tone="peach">{isRank ? `Rank card · ${card.rank.need}+ season pts` : `Knockout card · ${card.code}`}</MhLabel>
-        <MhLootCard card={card} size={300} still />
+        <MhLootCard card={card} size={300} still noScore={noScore} />
         <MhLabel tone="sand" style={{ marginTop: 6 }}>{card.title ? card.title + " · " : ""}{mhDay(card.date)}</MhLabel>
         <div style={{ marginTop: 6 }}><MhTitleLockup size={50} center meta={false} /></div>
         <MhLabel tone="sand" style={{ marginTop: 2 }}>{(MH.stories || {}).url || MH.host}</MhLabel>

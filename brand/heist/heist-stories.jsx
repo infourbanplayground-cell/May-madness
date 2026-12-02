@@ -278,6 +278,7 @@ function MhShareReady({ ready, onClose }) {
 }
 
 // ── the share sheet ───────────────────────────────────────────────────────
+const MH_SCORE_PILLS = [["on", "Show score"], ["off", "No score"]];
 const MH_SHARES = [["card", "My card"], ["poster", "Campaign poster"], ["contenders", "Contenders"]];
 function MhShareSheet({ D, go, what = "card", id }) {
   const isRank = what === "loot" && /\.r-/.test(String(id || ""));
@@ -295,6 +296,8 @@ function MhShareSheet({ D, go, what = "card", id }) {
       : me ? `${me.name} · #${me.rank} on Most Wanted · ${me.points} pts.${handle ? " " + handle : ""}` : `${MH.name || "Muscat Heist"}.`,
     poster: `${MH.name || "Muscat Heist"} — nine nights at ${MH.venue || "Al Hail North"}.`, contenders: `${MH.name || "Muscat Heist"} — the contenders.` }[k];
   const [ready, setReady] = React.useState(null);
+  // the score is the sharer's choice (owner, 2 Dec: "what if I don't wanna show the score")
+  const [score, setScore] = React.useState("on");
   const run = async () => {
     setBusy(true); setErr("");
     try {
@@ -312,9 +315,10 @@ function MhShareSheet({ D, go, what = "card", id }) {
           <button type="button" className="mh-close mn-serif" onClick={() => go("back")}>close ✕</button>
         </div>
         <div style={{ marginTop: 10 }}><MhPills label="What to share" items={shares} value={k} onChange={setK} /></div>
+        {k === "loot" && !isRank && <div style={{ marginTop: 8 }}><MhPills label="Score" items={MH_SCORE_PILLS} value={score} onChange={setScore} /></div>}
         <div className="mh-sharepreview">
           <div ref={ref} className="mh-sharescale">
-            {k === "loot" ? <MhStoryLoot D={D} id={id} /> : k === "card" ? (pre ? <MhStoryWanted D={D} id={id ? id.split(".")[0] : D.meId} /> : <MhStoryCard D={D} id={id && id.split(".")[0]} />) : k === "poster" ? <MhStoryPoster D={D} /> : <MhStoryContenders D={D} />}
+            {k === "loot" ? <MhStoryLoot D={D} id={id} noScore={score === "off"} /> : k === "card" ? (pre ? <MhStoryWanted D={D} id={id ? id.split(".")[0] : D.meId} /> : <MhStoryCard D={D} id={id && id.split(".")[0]} />) : k === "poster" ? <MhStoryPoster D={D} /> : <MhStoryContenders D={D} />}
           </div>
         </div>
         <MhLabel style={{ textAlign: "center" }}>1080 × 1920 · Instagram story</MhLabel>

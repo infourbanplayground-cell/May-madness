@@ -66,15 +66,26 @@ input[type=range]{width:100%;accent-color:var(--coral)}
 .owed a.who small{display:block;color:var(--mist);font-size:12px}
 .champ.flash{outline:3px solid var(--gold);outline-offset:2px}
 .lucard{padding:10px}.lucard .ph{border-radius:10px;overflow:hidden}.lucard.flash{outline:3px solid var(--gold);outline-offset:2px}
+.tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;padding:10px 0;margin:6px 0 14px;background:var(--navy);border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--sand);font:600 14px var(--ui);cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--coral);border-color:var(--coral);color:#1A0A0C}
+.tabs b{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--gold);color:#1A0A0C;font-size:12px}
+[data-tab][data-off]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body><main>
 <div class="l">Urban Playground · Vol.10 · Dec 2026</div>
 <h1 class="d">Muscat <span class="band"><span>Heist</span></span> photos</h1>
-<div class="k" id="kpi" aria-live="polite"></div>
+<div class="bar" id="auth"></div>
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button type="button" role="tab" data-go="players" aria-selected="true">Players</button>
+  <button type="button" role="tab" data-go="loot" aria-selected="false">Champions<b id="owedN" hidden></b></button>
+  <button type="button" role="tab" data-go="lineup" aria-selected="false">Line-ups</button>
+</nav>
+<div class="k" id="kpi" data-tab="players" aria-live="polite"></div>
 
 <!-- who is OWED champion art: every champion of a decided final with no picture yet -->
-<section class="glass owed" id="owed" hidden aria-live="polite">
+<section class="glass owed" id="owed" data-tab="loot" hidden aria-live="polite">
   <div class="l" style="color:var(--gold)">To do · champion art</div>
   <h2 class="d" id="owedHead"></h2>
   <p class="s" style="margin:0">Each night's two champions are owed a picture for their <b>The Score</b> card. Until it is uploaded they get the automatic card. Tap a name to go to their card.</p>
@@ -85,7 +96,7 @@ input[type=range]{width:100%;accent-color:var(--coral)}
   </div>
 </section>
 
-<div class="intro">
+<div class="intro" data-tab="players">
   <section class="glass">
     <div class="l" style="color:var(--peach)">How it works</div>
     <ol>
@@ -105,8 +116,7 @@ input[type=range]{width:100%;accent-color:var(--coral)}
   </section>
 </div>
 
-<div class="bar" id="auth"></div>
-<div class="bar">
+<div class="bar" data-tab="players">
   <div class="row" role="group" aria-label="Show">
     <button type="button" class="pill" data-f="now" aria-pressed="true">Playing now</button>
     <button type="button" class="pill" data-f="need" aria-pressed="false">Still to do</button>
@@ -116,16 +126,16 @@ input[type=range]{width:100%;accent-color:var(--coral)}
   <label class="sr" for="q">Search players</label><input type="search" id="q" placeholder="Search a name" style="flex:1;min-width:180px">
   <label class="btn" id="batchBtn" hidden>Upload a batch<input type="file" id="batch" accept="image/*" multiple hidden></label>
 </div>
-<div class="log" id="batchLog" aria-live="polite"></div>
-<div class="g" id="grid" aria-live="polite"></div>
+<div class="log" id="batchLog" data-tab="players" aria-live="polite"></div>
+<div class="g" id="grid" data-tab="players" aria-live="polite"></div>
 
-<section id="loot" style="margin-top:40px">
+<section id="loot" data-tab="loot">
   <h2 class="d" style="margin:0 0 6px;font-size:34px">Knockout cards: champion artwork</h2>
   <p class="s" style="margin:0 0 12px">Everyone who reaches the knockout gets a card in the app automatically. A night's two champions hold <b>The Score</b>: upload a picture here and it replaces their card. 4:5, cut to 1080×1350 like the photos above. Remove it and the card goes back to automatic. <b>Save portrait</b> under a name gives you their Heist portrait: hand it to ChatGPT with the champion prompt (at the top of the page).</p>
   <div id="lootList"></div>
 </section>
 
-<section id="lineup" style="margin-top:40px">
+<section id="lineup" data-tab="lineup">
   <h2 class="d" style="margin:0 0 6px;font-size:34px">Line-up artwork</h2>
   <p class="s" style="margin:0 0 12px">Your own picture behind a match's <b>line-up post</b>. The app puts the two pairs, the round and the score over it, so upload the artwork <b>without text</b>. Any shape from landscape to a full story: it is kept <b>whole</b> at 1080 wide (a 3:4 picture becomes 1080×1440). Only a picture taller than a story is trimmed, top and bottom, with the slider. Remove it and the line-up goes back to the loading posters.</p>
   <label class="l" for="luNight">Night</label> <select id="luNight" style="margin:4px 0 12px"></select>
@@ -319,6 +329,7 @@ $("#copyChamp").onclick = e => copy(CHAMP, e.currentTarget);
 function drawOwed() {
   const todo = lootData.todo || [], box = $("#owed");
   box.hidden = !todo.length;
+  const n = $("#owedN"); n.hidden = !todo.length; n.textContent = todo.length;
   if (!todo.length) return;
   $("#owedHead").textContent = `${todo.length} champion${todo.length === 1 ? "" : "s"} waiting for art`;
   $("#owedList").innerHTML = todo.map(c => `<li><a class="who" href="#c-${c.no}-${c.id}" data-jump="${c.no}-${c.id}">${c.heist ? `<img src="${c.heist}" alt="">` : `<span class="ini">${esc(ini(c.name))}</span>`}
@@ -445,6 +456,17 @@ $("#luList").addEventListener("click", async e => {
   if (!r.ok) { alert(j.error || "Upload failed"); b.disabled = false; b.textContent = "Upload"; return; }
   delete luStaged[k]; loadLineup();
 });
+// ── one section at a time (owner, 2 Dec: "I don't wanna have to scroll all the way down")
+function showTab(t) {
+  document.querySelectorAll("[data-tab]").forEach(el => el.toggleAttribute("data-off", el.dataset.tab !== t));
+  document.querySelectorAll(".tabs [data-go]").forEach(b => b.setAttribute("aria-selected", b.dataset.go === t ? "true" : "false"));
+  try { localStorage.setItem("hp-tab", t); } catch (e) {}
+}
+document.querySelector(".tabs").addEventListener("click", e => {
+  const b = e.target.closest("[data-go]"); if (!b) return; showTab(b.dataset.go); window.scrollTo({ top: 0 });
+});
+showTab(/^#lineup/.test(location.hash) ? "lineup" : /^#(c-|loot|owed)/.test(location.hash) ? "loot"
+  : (() => { try { return localStorage.getItem("hp-tab") || "players"; } catch (e) { return "players"; } })());
 loadLineup().catch(() => { $("#luList").innerHTML = `<p class="s">The matches could not be loaded.</p>`; });
 drawAuth(); load().catch(() => { $("#grid").innerHTML = `<p class="s">The roster could not be loaded. Try again in a minute.</p>`; });
 </script>

@@ -1124,6 +1124,16 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     upload still wins for THE SCORE; semi and QF cards are untouched.
     Testing it: route the mocks THEN reload — a hash-only goto does not
     re-run the fetch, and the cards quietly show the portrait.
+  - **THE SCORE IS THE SHARER'S CHOICE** (owner, 2 Dec: "what if I don't
+    wanna show the score"): a `Show score / No score` pill (`MH_SCORE_PILLS`)
+    on the knockout-card share, on a decided line-up and on the champions
+    post. Off drops every number (the card's score and QF·SF·F run, the
+    VS-or-score block, the KO road's scores, the champions' 6–3) and keeps
+    the words ("beat …"). Albums always keep the score.
+  - **`/photos/` is three TABS** (Players · Champions · Line-ups, sticky,
+    last one remembered in `hp-tab`; `#lineup-*` opens Line-ups and `#c-*`
+    Champions) — owner: "I don't wanna have to scroll all the way down".
+    The Champions tab carries the to-do count as a badge.
   - **Line-up uploads are kept whole**: `/photos/` scales to 1080 wide at the
     picture's own height and `heist-api` accepts 1080 x 720-1920 (it used to
     force 1080x1920, which cut a 3:4 painting's sides). Only a picture taller
