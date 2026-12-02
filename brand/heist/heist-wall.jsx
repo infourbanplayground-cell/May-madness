@@ -463,13 +463,13 @@ function MhwTables({ groups }) {
       <div className="mhw-tables" data-n={groups.length}>
         {groups.map(([g, G]) => (
           <div className="mhw-group" key={g}>
-            <div className="mhw-ghead"><span className="mn-display">group {g.toLowerCase()}</span><em>W</em><em>GD</em><em>PTS</em></div>
+            <div className="mhw-ghead"><span className="mn-display">group {g.toLowerCase()}</span><em>P</em><em>W</em><em>GD</em><em>PTS</em></div>
             {G.standings.map(r => (
               <div className="mhw-grow" key={r.id} data-q={r.q ? "" : undefined}>
                 <span className="mhw-gpos">{r.pos}</span>
                 <MhwPairFaces t={r} size="var(--rf)" />
                 <MhwStack t={r} />
-                <em>{r.w}</em><em>{r.gd > 0 ? "+" + r.gd : r.gd}</em><em className="mhw-gpts">{r.pts}</em>
+                <em>{r.p}</em><em>{r.w}</em><em>{r.gd > 0 ? "+" + r.gd : r.gd}</em><em className="mhw-gpts">{r.pts}</em>
               </div>
             ))}
           </div>

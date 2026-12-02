@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "821435d58991";
+  var V = "e679093818e8";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -1947,11 +1947,11 @@ html.mhw-on, html.mhw-on body { overflow: hidden !important; background: var(--m
 .mhw-tables { flex: 1; min-height: 0; display: grid; gap: var(--gap); grid-template-columns: 1fr 1fr; align-content: start; }
 .mhw-tables[data-n="1"] { grid-template-columns: 1fr; }
 .mhw-group { min-width: 0; display: flex; flex-direction: column; gap: calc(var(--u)*.35); }
-.mhw-ghead { display: grid; grid-template-columns: 1fr calc(var(--u)*2.1*var(--t)) calc(var(--u)*2.7*var(--t)) calc(var(--u)*2.5*var(--t)); align-items: end; padding-bottom: calc(var(--u)*.4); border-bottom: 1px solid var(--mn-line-2); }
+.mhw-ghead { display: grid; grid-template-columns: 1fr calc(var(--u)*1.25*var(--t)) calc(var(--u)*1.4*var(--t)) calc(var(--u)*2.2*var(--t)) calc(var(--u)*2.3*var(--t)); align-items: end; column-gap: calc(var(--u)*.5); padding: 0 calc(var(--u)*.3) calc(var(--u)*.4) 0; border-bottom: 1px solid var(--mn-line-2); }
 .mhw-ghead .mn-display { line-height: 1.2; font-size: calc(var(--u)*1.7*var(--t)); color: var(--mn-sand); }
 .mhw-ghead em, .mhw-grow em { font-style: normal; text-align: right; font-family: var(--mn-font-mono); font-weight: 700; }
 .mhw-ghead em { font-size: calc(var(--u)*.95*var(--t)); color: var(--mn-dim); letter-spacing: .1em; }
-.mhw-grow { position: relative; display: grid; grid-template-columns: calc(var(--u)*1.4*var(--t)) auto 1fr calc(var(--u)*2.1*var(--t)) calc(var(--u)*2.7*var(--t)) calc(var(--u)*2.5*var(--t)); align-items: center; gap: 0 calc(var(--u)*.7);
+.mhw-grow { position: relative; display: grid; grid-template-columns: calc(var(--u)*1.4*var(--t)) auto 1fr calc(var(--u)*1.25*var(--t)) calc(var(--u)*1.4*var(--t)) calc(var(--u)*2.2*var(--t)) calc(var(--u)*2.3*var(--t)); align-items: center; gap: 0 calc(var(--u)*.5);
   padding: calc(var(--u)*.22*var(--t)) calc(var(--u)*.3) calc(var(--u)*.22*var(--t)) calc(var(--u)*.6); border-radius: calc(var(--u)*.6); }
 .mhw-tables .mhw-grow:not(:has(.mhw-gpos)) { grid-template-columns: auto 1fr; }
 .mhw-grow[data-q] { background: rgba(255,45,120,.14); }
@@ -18877,7 +18877,7 @@ function MhwTables({
     className: "mhw-ghead"
   }, React.createElement("span", {
     className: "mn-display"
-  }, "group ", g.toLowerCase()), React.createElement("em", null, "W"), React.createElement("em", null, "GD"), React.createElement("em", null, "PTS")), G.standings.map(r => React.createElement("div", {
+  }, "group ", g.toLowerCase()), React.createElement("em", null, "P"), React.createElement("em", null, "W"), React.createElement("em", null, "GD"), React.createElement("em", null, "PTS")), G.standings.map(r => React.createElement("div", {
     className: "mhw-grow",
     key: r.id,
     "data-q": r.q ? "" : undefined
@@ -18888,7 +18888,7 @@ function MhwTables({
     size: "var(--rf)"
   }), React.createElement(MhwStack, {
     t: r
-  }), React.createElement("em", null, r.w), React.createElement("em", null, r.gd > 0 ? "+" + r.gd : r.gd), React.createElement("em", {
+  }), React.createElement("em", null, r.p), React.createElement("em", null, r.w), React.createElement("em", null, r.gd > 0 ? "+" + r.gd : r.gd), React.createElement("em", {
     className: "mhw-gpts"
   }, r.pts)))))));
 }

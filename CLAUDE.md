@@ -1345,7 +1345,13 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     with `onCourtAt`, no winner) unless something in the group already is,
     passing over the pairs that just played while another fixture remains.
     The 30s undo removes the queued record with the result.
-  - **The wall keeps MUSCAT TIME** (`mhwMuscat`): the kiosk tablet runs on UTC
+  - **The tables carry P (matches played)** beside W / GD / PTS (owner, night
+    one): mid-night a 4-point team on two played sits under a 3-point team on
+    one, and without P that reads as a wrong table. Table PTS is 3 a win, 2 a
+    tie-break loss (6-5), 1 a close loss, 0 for a 6-0/6-1 — but the order is
+    wins, GD, head to head, games won; PTS only breaks a tie after those. The
+    number columns were narrowed to make room (the names were cut at 720x1280).
+- **The wall keeps MUSCAT TIME** (`mhwMuscat`): the kiosk tablet runs on UTC
     and showed 13:56 at 17:56.
   - **Small faces were pixelated** on the kiosk (Chrome 138, Android 10,
     1080x1744 at dpr 1 — read off `/opt/heist-api/client.log`): a table face
