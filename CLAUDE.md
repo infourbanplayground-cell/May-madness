@@ -1117,6 +1117,13 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     itself fills any margin) and the match as one slim strip under it: small
     cards in the tier colour, first names, VS or the score, the stakes. Other
     rounds are unchanged (art as background).
+  - **The final's artwork is ALSO the finalists' card picture** (owner, 2 Dec:
+    "this should appear in the player profiles album"): the adapter merges
+    `/api/lineup`'s `<no>/final` keys into `lootArt`, so that night's GETAWAY
+    and THE SCORE cards wear it in every album. A champion's own `/api/loot`
+    upload still wins for THE SCORE; semi and QF cards are untouched.
+    Testing it: route the mocks THEN reload — a hash-only goto does not
+    re-run the fetch, and the cards quietly show the portrait.
   - **Line-up uploads are kept whole**: `/photos/` scales to 1080 wide at the
     picture's own height and `heist-api` accepts 1080 x 720-1920 (it used to
     force 1080x1920, which cut a 3:4 painting's sides). Only a picture taller

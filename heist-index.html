@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "cf420d226935";
+  var V = "ad8989f99444";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -16506,7 +16506,7 @@ function mhLoot(D) {
         of: S.decided ? S.of : null,
         opp: opp ? opp.players.map(p => p && (p.first || mhFirstName(p.name))).join(" & ") : null,
         score: m && m.ga != null ? mine === "a" ? `${m.ga}-${m.gb}` : `${m.gb}-${m.ga}` : null,
-        custom: b.tier === "score" ? (D.lootArt || {})[`${sv.no}/${pid}`] || null : null,
+        custom: b.tier === "score" ? (D.lootArt || {})[`${sv.no}/${pid}`] || (D.lootArt || {})[`${sv.no}/final`] || null : b.tier === "getaway" ? (D.lootArt || {})[`${sv.no}/final`] || null : null,
         won: m && m.winner ? m.winner === mine : null,
         run: rounds.map(([, ms], ri) => {
           const x = ms.find(q => q && [q.ta, q.tb].some(t => t && (t.players || []).some(p => p && p.id === pid)));
@@ -20886,9 +20886,16 @@ function HeistShell(props) {
   }, []);
   React.useEffect(() => {
     let live = true;
-    const pull = () => fetch(MH_HOST_LOOT).then(r => r.json()).then(j => {
-      if (live && j.ok) setLootArt(j.art || {});
-    }).catch(() => {});
+    const pull = () => Promise.all([fetch(MH_HOST_LOOT).then(r => r.json()).catch(() => null), fetch("/api/lineup", {
+      cache: "no-store"
+    }).then(r => r.json()).catch(() => null)]).then(([l, u]) => {
+      if (!live) return;
+      const fin = Object.fromEntries(Object.entries(u && u.art || {}).filter(([k]) => /\/final$/.test(k)));
+      setLootArt({
+        ...fin,
+        ...(l && l.ok && l.art || {})
+      });
+    });
     pull();
     const t = setInterval(pull, 5 * 60000);
     return () => {

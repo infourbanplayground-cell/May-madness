@@ -85,7 +85,10 @@ function mhLoot(D) {
         settled, serial: S.decided && idx >= 0 ? idx + 1 : null, of: S.decided ? S.of : null,
         opp: opp ? opp.players.map(p => p && (p.first || mhFirstName(p.name))).join(" & ") : null,
         score: m && m.ga != null ? (mine === "a" ? `${m.ga}-${m.gb}` : `${m.gb}-${m.ga}`) : null,
-        custom: b.tier === "score" ? ((D.lootArt || {})[`${sv.no}/${pid}`] || null) : null,
+        // the champion's own art first; else the final's line-up artwork, which
+        // both finalists' cards for that night wear (owner, 2 Dec 2026)
+        custom: b.tier === "score" ? ((D.lootArt || {})[`${sv.no}/${pid}`] || (D.lootArt || {})[`${sv.no}/final`] || null)
+          : b.tier === "getaway" ? ((D.lootArt || {})[`${sv.no}/final`] || null) : null,
         // the result ON the card, as the posts print it (owner, 2 Dec: "it should
         // also show their scores"): this round's score from the player's side,
         // whether they won it, and their run through the knockout

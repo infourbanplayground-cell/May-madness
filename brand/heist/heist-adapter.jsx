@@ -400,7 +400,17 @@ function HeistShell(props) {
   // the owner's champion artwork, uploaded on /photos/ — it replaces a SCORE card
   React.useEffect(() => {
     let live = true;
-    const pull = () => fetch(MH_HOST_LOOT).then(r => r.json()).then(j => { if (live && j.ok) setLootArt(j.art || {}); }).catch(() => {});
+    // plus the FINAL's line-up artwork (key "<no>/final"), which the finalists'
+    // cards for that night wear in the album (owner, 2 Dec 2026). The loot keys
+    // are "<no>/<player id>", so the two sets cannot collide.
+    const pull = () => Promise.all([
+      fetch(MH_HOST_LOOT).then(r => r.json()).catch(() => null),
+      fetch("/api/lineup", { cache: "no-store" }).then(r => r.json()).catch(() => null),
+    ]).then(([l, u]) => {
+      if (!live) return;
+      const fin = Object.fromEntries(Object.entries((u && u.art) || {}).filter(([k]) => /\/final$/.test(k)));
+      setLootArt({ ...fin, ...((l && l.ok && l.art) || {}) });
+    });
     pull(); const t = setInterval(pull, 5 * 60000);
     return () => { live = false; clearInterval(t); };
   }, []);
