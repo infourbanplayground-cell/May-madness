@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "9d668dae583a";
+  var V = "6d81029ee0bb";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -19172,14 +19172,36 @@ function MhKiosk({
     setUndo(null);
     updateSession(u.sid, ss => ({
       ...ss,
-      groupMatches: (ss.groupMatches || []).map(x => x.id === u.mid ? u.prev : x)
+      groupMatches: u.prev ? (ss.groupMatches || []).map(x => x.id === u.mid ? u.prev : x) : (ss.groupMatches || []).filter(x => x.id !== u.mid)
     }));
   };
   const lock = (ctx, m, a, b) => {
     const r = scoreToResult(a, b);
     if (!r.winner) return;
     const sid = ctx.sv.sid;
-    if (!m.round) {
+    if (!m.round && m.fresh) {
+      const sess = (state.sessions || []).find(x => x.id === sid);
+      const dup = sess && (sess.groupMatches || []).some(x => x.winner && (x.team1Id === m.t1 && x.team2Id === m.t2 || x.team1Id === m.t2 && x.team2Id === m.t1));
+      if (dup) return setFlow(null);
+      const id = uid("m");
+      updateSession(sid, ss => ({
+        ...ss,
+        groupMatches: [...(ss.groupMatches || []), {
+          id,
+          team1Id: m.t1,
+          team2Id: m.t2,
+          ...r,
+          resultAt: Date.now()
+        }]
+      }));
+      setUndo({
+        sid,
+        mid: id,
+        prev: null,
+        until: Date.now() + MHK_UNDO * 1000,
+        label: `${a}–${b}`
+      });
+    } else if (!m.round) {
       const sess = (state.sessions || []).find(x => x.id === sid);
       const prev = sess && (sess.groupMatches || []).find(x => x.id === m.id);
       if (!prev || prev.winner) return;
@@ -19255,8 +19277,12 @@ function MhKiosk({
     className: "mhk-undo",
     onClick: takeBack
   }, "Undo ", undo.label, " ", React.createElement("small", null, undoLeft, "s")));
-  const overlay = ctx => {
-    const sess = sessFor(ctx.sv);
+  const overlay = ctx0 => {
+    const sess = sessFor(ctx0.sv);
+    const ctx = {
+      ...ctx0,
+      sess
+    };
     return React.createElement(React.Fragment, null, canScore && sess && typeof BracketTab === "function" && React.createElement("div", {
       className: "mhk-hidden",
       "aria-hidden": "true"
@@ -19295,12 +19321,41 @@ function MhKiosk({
 function mhkOpen(ctx) {
   const out = [];
   ctx.groups.forEach(([g, G]) => {
-    G.matches.filter(m => !m.winner).forEach((m, i) => out.push({
-      ...m,
-      tag: `Group ${g}`,
-      onCourt: i === 0,
-      max: 7
-    }));
+    const team = Object.fromEntries((G.standings || []).map(r => [r.id, r]));
+    const recs = Object.fromEntries(G.matches.map(m => [m.id, m]));
+    const fx = ctx.sess && typeof groupFixtures === "function" ? groupFixtures(ctx.sess, g).pairs : null;
+    if (!fx) {
+      G.matches.filter(m => !m.winner).forEach((m, i) => out.push({
+        ...m,
+        tag: `Group ${g}`,
+        onCourt: i === 0,
+        max: 7
+      }));
+      return;
+    }
+    let k = 0;
+    fx.filter(p => !p.played).forEach(p => {
+      const rec = p.match && recs[p.match.id];
+      out.push(rec ? {
+        ...rec,
+        tag: `Group ${g}`,
+        onCourt: k++ === 0,
+        max: 7
+      } : {
+        id: null,
+        fresh: true,
+        t1: p.a.id,
+        t2: p.b.id,
+        n: `${g}${p.a.id}${p.b.id}`,
+        ta: team[p.a.id],
+        tb: team[p.b.id],
+        a: (team[p.a.id] || {}).team,
+        b: (team[p.b.id] || {}).team,
+        tag: `Group ${g}`,
+        onCourt: k++ === 0,
+        max: 7
+      });
+    });
   });
   const K = ctx.K;
   if (K) [...K.qf, ...K.sf, K.final].filter(m => m && !m.winner && m.ta && m.tb).forEach(m => out.push({

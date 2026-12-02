@@ -1305,6 +1305,24 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   - Portrait packs four courts, the tables and the dock into 1920px, so a NEXT
     line with long names wraps to two lines: the faces are `--cf: 3.7` there
     to leave it room rather than cutting the names.
+- **NIGHT ONE ON THE KIOSK (2 Dec 2026), three fixes shipped mid-night with the
+  owner's go-ahead, page only:**
+  - **"It says no matches"**: group fixtures are DERIVED (`groupFixtures`),
+    not stored — a record exists only once somebody scores it. The kiosk listed
+    stored records only, so a fresh night offered nothing. `mhkOpen` now lists
+    every unplayed fixture; locking one with no record CREATES it exactly as
+    `MatchEditorModal` does (`{id, team1Id, team2Id, ...scoreToResult, resultAt}`),
+    and undo REMOVES a created record. The harnesses never saw it: their
+    states were real nights that already had records.
+  - **"I can't see the groups"**: the draw panel showed only while the night
+    was `soon`; on the night itself with no result there were neither tables
+    nor draw. It shows until the first result, and the TABLES tab is the draw
+    until then.
+  - **The wall keeps MUSCAT TIME** (`mhwMuscat`): the kiosk tablet runs on UTC
+    and showed 13:56 at 17:56.
+  - **Small faces were pixelated** on the kiosk's Android GPU (a 1080x1350
+    portrait drawn at ~100px): `mhwSmall` resamples same-origin photos to
+    320px with `createImageBitmap(resizeQuality "high")`, cached by URL.
 - **BEFORE A NIGHT THE KIOSK WAS AN EMPTY SCREEN (owner, 29 Nov).** The
   Tables / Bracket / Tonight / Rankings tabs did nothing (those panels do not
   exist until a night starts), the panel was an empty "sign-ups open" box and
