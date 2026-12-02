@@ -1647,6 +1647,10 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     file's OWN hash — the inherited value named National's copy and the file is
     cached 30 days, so a rewritten history never reached a phone.
     **Add a pair to the aliases file BEFORE merging it.**
+- **`PAGE_ONLY=1 ROOT=1 bash ops/deploy-heist.sh` ships just the page**, gzipped
+  (~370KB). The full deploy re-sends every painting and font each time; on 2 Dec
+  2026 the VPS link fell to ~16-40KB/s (Cloudflare itself 2MB/s from here) and
+  it died mid-scp nine times running while only the page had changed.
 - **Deploy: `bash ops/deploy-heist.sh`** -> `/preview/` until launch;
   `ROOT=1` puts it at the front on **Tue 1 Dec**. It refuses to run 17:00-23:00
   on a Heist night, and writes `version.txt` at the SITE ROOT (the update check

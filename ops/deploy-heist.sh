@@ -28,6 +28,18 @@ sys.exit(1 if d in nights and 17 <= int(h) < 23 else 0)
 PY
 
 echo "==> build $BID -> $DIR"
+# PAGE_ONLY=1: ship just the page, gzipped (~370KB instead of 1.4MB plus every
+# painting and font). Added 2 Dec 2026, when the VPS link fell to ~16-40KB/s and
+# the full deploy died mid-scp nine times running while only the page had changed.
+if [ "${PAGE_ONLY:-}" = 1 ]; then
+  gzip -9c "$PAGE" > /tmp/heist-page.gz
+  scp -q -C /tmp/heist-page.gz urbanpadel:/tmp/heist-page.gz
+  ssh urbanpadel "set -e; gunzip -c /tmp/heist-page.gz > $DIR/index.html.new
+    grep -q '\"$BID\"' $DIR/index.html.new
+    mv $DIR/index.html.new $DIR/index.html; echo $BID > $WEB/version.txt; chmod 644 $DIR/index.html $WEB/version.txt"
+  LIVE=$(curl -s --max-time 30 "https://$HOST/version.txt?v=$RANDOM" | tr -d '\n')
+  [ "$LIVE" = "$BID" ] && { echo "page only: live $BID"; exit 0; } || { echo "!! live says '$LIVE', want $BID"; exit 1; }
+fi
 ssh urbanpadel "mkdir -p $DIR/assets/art $DIR/assets/fonts/brand $DIR/assets/fonts/heist"
 scp -q "$PAGE" urbanpadel:$DIR/index.html.new
 scp -q brand/heist/art/*.jpg brand/heist/art/*.webp urbanpadel:$DIR/assets/art/
