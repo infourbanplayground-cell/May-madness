@@ -784,6 +784,8 @@ html:not(#mh) .mn-avatar { border-radius: 50% !important; }
 .mh-loot[data-tier="score"]   > .mh-loot-face { color: var(--mn-gold); }
 .mh-loot-face .mn-initials { font-size: 2.6em; background: rgba(15,27,43,.85); }
 .mh-loot > .mh-loot-fade { z-index: 3; background: linear-gradient(180deg, rgba(7,4,13,0) 58%, rgba(7,4,13,.86) 82%); }
+/* custom champion art is a full picture to its edges: the foot (name, score, run) needs its own ground */
+.mh-loot > .mh-loot-fade[data-custom] { background: linear-gradient(180deg, rgba(7,4,13,0) 52%, rgba(7,4,13,.72) 68%, rgba(7,4,13,.92) 84%); }
 .mh-loot > .mh-loot-foil { z-index: 4; background: var(--mh-loot-foil); background-size: 260% 100%; mix-blend-mode: overlay; animation: mn-foil 3.4s linear 3; pointer-events: none; }
 .mh-loot[data-tier="score"] > .mh-loot-foil { background-image: linear-gradient(115deg, transparent 20%, rgba(255,255,255,.55) 40%, rgba(255,231,163,.45) 48%, transparent 64%); }
 .mh-loot[data-still] > .mh-loot-foil { animation: none; background-position: 40% 0; }
@@ -800,6 +802,11 @@ html:not(#mh) .mn-avatar { border-radius: 50% !important; }
 .mh-loot[data-size="s"] .mh-loot-tier { font-size: max(14px, 1.9em); }
 .mh-loot[data-size="s"] .mh-loot-face { inset: 2.4em 1.9em 3.6em; }
 .mh-loot-name { margin-top: .3em; font-family: var(--mn-font-display); font-variation-settings: var(--mn-display-axes); font-weight: 400; text-transform: uppercase; font-size: 1.15em; line-height: 1.05; color: var(--mn-sand); }
+.mh-loot-res { display: flex; align-items: baseline; justify-content: center; gap: .4em; margin-top: .3em; min-width: 0; }
+.mh-loot-res b { font-family: var(--mn-font-display); font-variation-settings: var(--mn-display-axes); font-weight: 400; font-size: 1.7em; line-height: 1; color: var(--mn-sand); text-shadow: 0 2px 8px rgba(0,0,0,.7); flex: none; }
+.mh-loot-res[data-won] b { color: var(--mn-gold); }
+.mh-loot-res[data-lost] b { color: var(--mn-mist); }
+.mh-loot-res span { font-family: var(--mn-font-ui); font-weight: 700; font-size: max(11px, .8em); color: var(--mn-sand); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mh-loot-with { font-family: var(--mn-font-serif); font-size: max(11px, .95em); color: var(--mn-coral); margin-top: .1em; }
 .mh-loot-meta { display: flex; justify-content: space-between; margin-top: .45em; font-family: var(--mn-font-mono); font-size: max(11px, .72em);
   letter-spacing: .08em; text-transform: uppercase; color: var(--mn-mist); }

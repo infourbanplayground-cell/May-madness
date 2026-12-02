@@ -86,6 +86,16 @@ function mhLoot(D) {
         opp: opp ? opp.players.map(p => p && (p.first || mhFirstName(p.name))).join(" & ") : null,
         score: m && m.ga != null ? (mine === "a" ? `${m.ga}-${m.gb}` : `${m.gb}-${m.ga}`) : null,
         custom: b.tier === "score" ? ((D.lootArt || {})[`${sv.no}/${pid}`] || null) : null,
+        // the result ON the card, as the posts print it (owner, 2 Dec: "it should
+        // also show their scores"): this round's score from the player's side,
+        // whether they won it, and their run through the knockout
+        won: m && m.winner ? m.winner === mine : null,
+        run: rounds.map(([, ms], ri) => {
+          const x = ms.find(q => q && [q.ta, q.tb].some(t => t && (t.players || []).some(p => p && p.id === pid)));
+          if (!x || x.ga == null || !x.winner) return null;
+          const side = x.ta && x.ta.players.some(p => p && p.id === pid) ? "a" : "b";
+          return { r: ["QF", "SF", "F"][ri], score: side === "a" ? `${x.ga}-${x.gb}` : `${x.gb}-${x.ga}`, won: x.winner === side };
+        }).filter(Boolean),
       };
       (byPlayer[pid] = byPlayer[pid] || []).push(card);
     });
@@ -146,7 +156,8 @@ function MhLootCard({ card, size = "L", onClick, still }) {
     <div className="mh-loot" data-tier={card.tier} data-level={card.rank ? card.rank.level : undefined} data-size={small ? "s" : "l"} data-still={still ? "" : undefined}
       style={{ width: w, height: Math.round(w * 1.25), fontSize: w / 264 * 16 }}>
       {card.custom ? (
-        <div className="mh-loot-custom"><MhArt src={card.custom} pos="center 30%" eager={!small} /></div>
+        <><div className="mh-loot-custom"><MhArt src={card.custom} pos="center 30%" eager={!small} /></div>
+          {!small && <div className="mh-loot-fade" data-custom="" aria-hidden="true" />}</>
       ) : <>
         <div className="mh-loot-scene"><MhArt src={card.art} pos={card.artPos} sizes={small ? "120px" : "300px"} /></div>
         <div className="mh-loot-wash" aria-hidden="true" />
@@ -164,7 +175,11 @@ function MhLootCard({ card, size = "L", onClick, still }) {
         {!small && <>
           <div className="mh-loot-name"><span className="mh-fitline">{card.name}</span></div>
           {card.partner && <div className="mh-loot-with">with {card.partner.first}</div>}
-          <div className="mh-loot-meta"><span>{t.round}</span><span>{card.rank ? (card.settled ? `${card.of} hold it` : "in play") : mhLootSerial(card)}</span></div>
+          {!card.rank && card.opp && <div className="mh-loot-res" data-won={card.won === true ? "" : undefined} data-lost={card.won === false ? "" : undefined}>
+            {card.score && card.won != null ? <b>{card.score.replace("-", "–")}</b> : <b>VS</b>}
+            <span className="mh-fitline">{card.won === false ? "lost to " : card.won ? "beat " : "v "}{card.opp}</span>
+          </div>}
+          <div className="mh-loot-meta"><span>{card.run && card.run.length ? card.run.map(x => `${x.r} ${x.score.replace("-", "–")}`).join(" · ") : t.round}</span><span>{card.rank ? (card.settled ? `${card.of} hold it` : "in play") : mhLootSerial(card)}</span></div>
         </>}
       </div>
     </div>

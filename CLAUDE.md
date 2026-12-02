@@ -986,6 +986,13 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     did not win that night (champions read from the season API on 3013, nights
     from `heist-season.json`, which `deploy-heist-photos.sh` copies beside
     api.js). Replaced/removed art goes to `/opt/heist-api/history/`.
+  - **The card carries its RESULT, as the posts do** (owner, 2 Dec: "it
+    should also show their scores"): the round's score big (gold won, mist
+    lost) with "beat / lost to / v <opponents>", and the run through the
+    knockout ("QF 6-4 · SF 6-3 · F 9-8") where the round name was. Both
+    derived in `mhLoot` from the bracket (`won`, `run`), nothing stored.
+    Custom champion art gets its own darker foot fade, or the score sat on a
+    bright painting.
   - **`mhFitAll` measured whole pixels**: "inside man" was 0.34px too wide for a
     92.66px box, scrollWidth and clientWidth both read 93, and the album drew
     "inside m…". It now measures the text with the ellipsis switched off (a
