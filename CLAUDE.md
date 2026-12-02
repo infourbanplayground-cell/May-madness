@@ -1684,6 +1684,12 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     file's OWN hash — the inherited value named National's copy and the file is
     cached 30 days, so a rewritten history never reached a phone.
     **Add a pair to the aliases file BEFORE merging it.**
+  - **PENDING (2 Dec 2026, owner: same person):** old "Mohammed Amri"
+    `p_mpy21xwy_rinoq` -> `p_mqi2ahgl_cqxlc` (renamed "Mohammed Amri" live
+    during night one; was plain "Mohammed", partner Majdi). Alias added; the
+    MERGE is not run yet — do it with no night in play (`DRY=1` first), then
+    check the rename survived (a stale phone's save can revert a player name:
+    `merge.js` lets the client's player record win).
 - **`PAGE_ONLY=1 ROOT=1 bash ops/deploy-heist.sh` ships just the page**, gzipped
   (~370KB). The full deploy re-sends every painting and font each time; on 2 Dec
   2026 the VPS link fell to ~16-40KB/s (Cloudflare itself 2MB/s from here) and
