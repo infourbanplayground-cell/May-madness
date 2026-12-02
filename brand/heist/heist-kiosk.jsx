@@ -71,8 +71,12 @@ function MhKiosk({ state, leaderboard, refreshNow, updateSession, canScore, open
     if (!undo || undoLeft <= 0) return;
     const u = undo; setUndo(null);
     // a record the kiosk CREATED is removed; one it filled in goes back as it was
-    updateSession(u.sid, ss => ({ ...ss, groupMatches: u.prev ? (ss.groupMatches || []).map(x => x.id === u.mid ? u.prev : x)
-      : (ss.groupMatches || []).filter(x => x.id !== u.mid) }));
+    updateSession(u.sid, ss => {
+      let gm = u.prev ? (ss.groupMatches || []).map(x => x.id === u.mid ? u.prev : x) : (ss.groupMatches || []).filter(x => x.id !== u.mid);
+      // the match put on court automatically after this result goes too, unless it has been scored since
+      if (u.nextId) gm = gm.filter(x => !(x.id === u.nextId && !x.winner));
+      return { ...ss, groupMatches: gm };
+    });
   };
 
   const lock = (ctx, m, a, b) => {
@@ -87,15 +91,16 @@ function MhKiosk({ state, leaderboard, refreshNow, updateSession, canScore, open
       const dup = sess && (sess.groupMatches || []).some(x => x.winner &&
         ((x.team1Id === m.t1 && x.team2Id === m.t2) || (x.team1Id === m.t2 && x.team2Id === m.t1)));
       if (dup) return setFlow(null);
-      const id = uid("m");
-      updateSession(sid, ss => ({ ...ss, groupMatches: [...(ss.groupMatches || []), { id, team1Id: m.t1, team2Id: m.t2, ...r, resultAt: Date.now() }] }));
-      setUndo({ sid, mid: id, prev: null, until: Date.now() + MHK_UNDO * 1000, label: `${a}–${b}` });
+      const id = uid("m"), q = { nextId: null };
+      updateSession(sid, ss => mhkQueueNext({ ...ss, groupMatches: [...(ss.groupMatches || []), { id, team1Id: m.t1, team2Id: m.t2, ...r, resultAt: Date.now() }] }, m.t1, m.t2, q));
+      setUndo({ sid, mid: id, prev: null, nextId: q.nextId, until: Date.now() + MHK_UNDO * 1000, label: `${a}–${b}` });
     } else if (!m.round) {
       const sess = (state.sessions || []).find(x => x.id === sid);
       const prev = sess && (sess.groupMatches || []).find(x => x.id === m.id);
       if (!prev || prev.winner) return;                       // only a match with no result
-      updateSession(sid, ss => ({ ...ss, groupMatches: (ss.groupMatches || []).map(x => x.id === m.id ? { ...x, ...r, resultAt: Date.now() } : x) }));
-      setUndo({ sid, mid: m.id, prev: JSON.parse(JSON.stringify(prev)), until: Date.now() + MHK_UNDO * 1000, label: `${a}–${b}` });
+      const q = { nextId: null };
+      updateSession(sid, ss => mhkQueueNext({ ...ss, groupMatches: (ss.groupMatches || []).map(x => x.id === m.id ? { ...x, ...r, resultAt: Date.now() } : x) }, prev.team1Id, prev.team2Id, q));
+      setUndo({ sid, mid: m.id, prev: JSON.parse(JSON.stringify(prev)), nextId: q.nextId, until: Date.now() + MHK_UNDO * 1000, label: `${a}–${b}` });
     } else {
       updateSession(sid, ss => {
         const nb = { ...(ss.bracket || {}) };
@@ -166,7 +171,45 @@ function MhKiosk({ state, leaderboard, refreshNow, updateSession, canScore, open
     );
   };
 
-  return <MhWall state={state} leaderboard={leaderboard} refreshNow={refreshNow} dock={dock} want={want} renderOverlay={overlay} covered={!!flow} />;
+  // A COURT CARD ON THE MAIN SCREEN OPENS ITS SCORE PAD (owner, 2 Dec 2026)
+  const courtTap = ({ ko, g, m }) => {
+    if (!canScore) return openLogin();
+    try { mhHaptic && mhHaptic(); } catch (e) {}
+    let mm;
+    if (ko) mm = { ...m, tag: mhwRound[m.round] + (m.round !== "final" ? " " + m.n : ""), onCourt: true, max: m.round === "final" ? 9 : 7 };
+    else if (m.id) mm = { ...m, tag: `Group ${g}`, onCourt: true, max: 7 };
+    else mm = { id: null, fresh: true, t1: m.ta && m.ta.id, t2: m.tb && m.tb.id, n: `${g}${m.ta && m.ta.id}${m.tb && m.tb.id}`, ta: m.ta, tb: m.tb,
+                a: m.ta && m.ta.team, b: m.tb && m.tb.team, tag: `Group ${g}`, onCourt: true, max: 7 };
+    if (mm.fresh && !(mm.t1 && mm.t2)) return;
+    setFlow({ step: "score", m: mm, a: null, b: null });
+  };
+
+  return <MhWall state={state} leaderboard={leaderboard} refreshNow={refreshNow} dock={dock} want={want} renderOverlay={overlay} covered={!!flow} onCourtTap={courtTap} />;
+}
+
+// THE NEXT MATCH GOES ON COURT BY ITSELF (owner, 2 Dec 2026: "assign the next
+// match in the same sequence"). After a group result, if nothing else in that
+// group is on court, the next unplayed fixture in play order (mhwPlayOrder) is
+// put on court — a record with teams and onCourtAt, no winner, exactly what
+// PUT ON COURT writes. A pair that has just played is passed over while any
+// other fixture is left, so nobody walks straight back on. q.nextId reports the
+// record so the 30s undo can take it back with the result.
+function mhkQueueNext(ss, t1, t2, q) {
+  try {
+    const team = (ss.teams || []).find(t => t.id === t1);
+    const g = team && team.group;
+    if (!g || typeof groupFixtures !== "function" || typeof mhwPlayOrder !== "function") return ss;
+    const ids = new Set((ss.teams || []).filter(t => t.group === g).map(t => t.id));
+    const busy = (ss.groupMatches || []).some(x => !x.winner && ids.has(x.team1Id) && ids.has(x.team2Id));
+    if (busy) return ss;
+    const open = mhwPlayOrder(ss, g, groupFixtures(ss, g).pairs).filter(p => !p.played && !p.match);
+    if (!open.length) return ss;
+    const rested = open.find(p => ![p.a.id, p.b.id].some(x => x === t1 || x === t2));
+    const p = rested || open[0];
+    const id = uid("m");
+    q.nextId = id;
+    return { ...ss, groupMatches: [...(ss.groupMatches || []), { id, team1Id: p.a.id, team2Id: p.b.id, onCourtAt: Date.now() }] };
+  } catch (e) { return ss; }
 }
 
 // every match a player could be standing in front of: the groups' unplayed

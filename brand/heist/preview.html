@@ -1080,6 +1080,9 @@ html.mhw-on, html.mhw-on body { overflow: hidden !important; background: var(--m
 .mhw-court { min-width: 0; min-height: 0; border-radius: calc(var(--u)*1.2); padding: calc(var(--u)*.9) calc(var(--u)*1.1);
   background: linear-gradient(160deg, rgba(255,45,120,.20), rgba(255,122,61,.08) 60%, rgba(15,27,43,.4)); border: 1px solid rgba(255,244,232,.14);
   display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u)*.6*var(--t)); }
+.mhw-court[data-tap] { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s ease; }
+.mhw-court[data-tap]:active { transform: scale(.98); }
+.mhw-court[data-tap] .mhw-tapcue { color: var(--mn-peach); letter-spacing: .12em; }
 .mhw-court[data-hot] { background: linear-gradient(160deg, rgba(255,194,74,.30), rgba(255,122,61,.14) 60%, rgba(15,27,43,.4)); border-color: rgba(255,194,74,.5); }
 .mhw-court[data-done] { background: rgba(15,27,43,.35); }
 .mhw-ctag { font-family: var(--mn-font-mono); font-weight: 800; font-size: calc(var(--u)*1.05*var(--t)); letter-spacing: .22em; text-transform: uppercase; color: var(--mn-sand); display: flex; justify-content: space-between; gap: calc(var(--u)*.6); white-space: nowrap; }

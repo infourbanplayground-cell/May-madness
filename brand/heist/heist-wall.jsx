@@ -197,7 +197,7 @@ function mhwFit() {
 
 // dock / want / renderOverlay are the KIOSK's (heist-kiosk.jsx): a touch bar
 // along the foot, the panel a player picked, and the score-entry overlay.
-function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, covered }) {
+function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, covered, onCourtTap }) {
   const [portraits, setPortraits] = React.useState({});
   const [now, setNow] = React.useState(() => new Date());
   const [panel, setPanel] = React.useState(0);
@@ -382,9 +382,10 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
               <div className="mhw-label">{stage === "ko" ? "On court · knockouts" : "On court now"}</div>
               <div className="mhw-courts" data-n={stage === "ko" ? Math.min(koOpen.length, 4) : groupOpen.length}>
                 {stage === "ko"
-                  ? koOpen.slice(0, 4).map((m, i) => <MhwCourt key={i} tag={mhwRound[m.round] + (m.round !== "final" ? " " + m.n : "")} m={m} hot={m.round === "final"} />)
+                  ? koOpen.slice(0, 4).map((m, i) => <MhwCourt key={i} tag={mhwRound[m.round] + (m.round !== "final" ? " " + m.n : "")} m={m} hot={m.round === "final"}
+                      onTap={onCourtTap ? () => onCourtTap({ ko: true, m }) : null} />)
                   : groupOpen.map(o => <MhwCourt key={o.g} tag={`Group ${o.g}${o.now && o.now.court ? " · Court " + o.now.court : ""}${o.now && !o.onc ? " · up next" : ""}`} m={o.now} next={o.next}
-                      done={!o.now} left={o.left} />)}
+                      done={!o.now} left={o.left} onTap={onCourtTap && o.now ? () => onCourtTap({ ko: false, g: o.g, m: o.now }) : null} />)}
                 {stage === "ko" && !koOpen.length && <div className="mhw-wait mn-display">next round being drawn</div>}
               </div>
             </>}
@@ -421,7 +422,9 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
   );
 }
 
-function MhwCourt({ tag, m, next, done, left, hot }) {
+// onTap is the KIOSK's: a court card is the quickest way to its score pad
+// (owner, 2 Dec 2026: "click on the main page to put a score")
+function MhwCourt({ tag, m, next, done, left, hot, onTap }) {
   if (done) return (
     <div className="mhw-court" data-done="">
       <div className="mhw-ctag">{tag}</div>
@@ -429,8 +432,10 @@ function MhwCourt({ tag, m, next, done, left, hot }) {
     </div>
   );
   return (
-    <div className="mhw-court" data-hot={hot ? "" : undefined}>
-      <div className="mhw-ctag">{tag}{left > 1 && <span>{left} to play</span>}</div>
+    <div className="mhw-court" data-hot={hot ? "" : undefined} data-tap={onTap ? "" : undefined}
+      role={onTap ? "button" : undefined} tabIndex={onTap ? 0 : undefined} onClick={onTap || undefined}
+      onKeyDown={onTap ? e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); } } : undefined}>
+      <div className="mhw-ctag">{tag}{onTap ? <span className="mhw-tapcue">Tap to score</span> : left > 1 && <span>{left} to play</span>}</div>
       <div className="mhw-vs">
         <div className="mhw-side"><MhwPairFaces t={m.ta} size="var(--cf)" /><MhwStack t={m.ta} /></div>
         <div className="mhw-vsword mn-display">vs</div>

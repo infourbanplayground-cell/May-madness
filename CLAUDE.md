@@ -1337,6 +1337,14 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     refresh whose state moved while it was in flight and puts the server
     version back. `ops/check-heist-refresh-race.mjs` (3s /state, a lock
     during each pull): the old build kept 0 of 3 scores, the fix 3 of 3.
+  - **TAP A COURT CARD TO SCORE IT; THE NEXT MATCH QUEUES ITSELF** (owner,
+    "click on the main page to put a score and assign the next match in the
+    same sequence"). `MhWall`'s `onCourtTap` (kiosk only) makes every ON
+    COURT card open its score pad. After a group result `mhkQueueNext` puts
+    the group's next unplayed fixture in `mhwPlayOrder` on court (a record
+    with `onCourtAt`, no winner) unless something in the group already is,
+    passing over the pairs that just played while another fixture remains.
+    The 30s undo removes the queued record with the result.
   - **The wall keeps MUSCAT TIME** (`mhwMuscat`): the kiosk tablet runs on UTC
     and showed 13:56 at 17:56.
   - **Small faces were pixelated** on the kiosk (Chrome 138, Android 10,
