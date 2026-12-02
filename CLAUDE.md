@@ -1401,6 +1401,14 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   before night one. Figures are the leaderboard's `lifetimePts` (via
   `D.roster`/`D.players` `.allTime`), ties share a rank, top 100 with search
   over everybody.
+- **WHO ARE YOU? WAS REBUILT** (owner, 2 Dec 2026: "pick yourself should be
+  easier and more intuitive"). It opened EMPTY before night one (it listed only
+  players with season points). Now: one big search box (any word of the name,
+  from its start), tonight's players first, then the best-known names by
+  all-time points, 64px rows with 48px faces, and a tap opens IS THIS YOU?
+  with the photo — Yes saves, No goes back. `check-heist-app.mjs` drives the
+  confirm and asserts the launch-day list is not empty. The rows need
+  `display:grid !important`: the inherited skin overrides it on buttons.
 - **THE KIOSK IS HIDDEN AT THE FOOT OF HOME** (`MhSecretScreens`,
   heist-qol.jsx): tap the faint "URBAN PLAYGROUND · VOL.10" line five times for
   `Big screen · kiosk` (`/?kiosk&lite=0`) and `Big screen · wall`

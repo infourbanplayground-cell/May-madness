@@ -33,30 +33,63 @@ mhTextSize.apply(mhTextSize.on());
 // then everyone else on the roster. Search looks at everybody, always: the
 // person searching is very often the one who has not played yet.
 function MhWho({ D, go }) {
+  // REBUILT 2 Dec 2026 (owner: "pick yourself should be easier and more
+  // intuitive"). It opened on an EMPTY list before night one (it showed only
+  // players with season points), with small rows and no way back from a
+  // mis-tap. Now: one big search box, tonight's players and the best-known
+  // names already listed, any word of the name matches from its start, big
+  // faces, and a tap asks "Is this you?" with the photo before it saves.
   const [q, setQ] = React.useState("");
+  const [sel, setSel] = React.useState(null);
   const n = mhNorm(q);
-  const all = D.roster || D.players;
-  const list = (n ? all.filter(p => mhNorm(p.name).includes(n)) : all.filter(p => p.points > 0 || p.nights > 0)).slice(0, n ? 60 : 40);
+  const seen = new Set();
+  const all = [...(D.players || []), ...(D.roster || [])].filter(p => p && !seen.has(p.id) && seen.add(p.id));
+  const byId = Object.fromEntries(all.map(p => [p.id, p]));
+  const night = D.sessions.find(s => s.state === "live") || D.sessions.find(s => s.state !== "done");
+  const N = night && D.nights && D.nights[night.no];
+  const tonightIds = new Set(((N && N.teams) || []).flatMap(t => (t.players || []).filter(Boolean).map(p => p.id)));
+  const score = p => (p.points || 0) * 10 + (p.allTime || 0);
+  const match = p => { const w = mhNorm(p.name); return w.startsWith(n) || w.split(" ").some(x => x.startsWith(n)) || (n.length > 2 && w.includes(n)); };
+  const ordered = all.slice().sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name));
+  const tonight = n ? [] : ordered.filter(p => tonightIds.has(p.id));
+  const rest = n ? ordered.filter(match).slice(0, 60) : ordered.filter(p => !tonightIds.has(p.id) && score(p) > 0).slice(0, 30);
   const pick = id => { mhHaptic(); D.setMe && D.setMe(id); mhStore.set("mh-who-asked", "1"); go("home"); };
+  const row = p => (
+    <button type="button" key={p.id} className="mh-tap mh-whorow2" onClick={() => { mhHaptic(); setSel(p.id); }} data-me={p.id === D.meId ? "" : undefined}>
+      <MhAvatar player={{ name: p.name, photo: p.photo, photoPos: p.pos }} size={48} />
+      <span className="mh-whoname">{p.name}{p.id === D.meId && <span className="mn-serif"> you</span>}</span>
+      <span className="mh-whoarrow" aria-hidden="true">›</span>
+    </button>
+  );
+  const S = sel && byId[sel];
+  if (S) return (
+    <MhPage D={D} tab="me" onTab={go}>
+      <div className="mh-col mh-whoconfirm">
+        <MhTitle title="IS THIS YOU?" />
+        <div className="mh-whopic"><MhArt src={S.photo} pos={S.pos || "center 0%"} name={S.name} /></div>
+        <MhDisplay size={30} style={{ textAlign: "center", lineHeight: 1 }}>{S.name}</MhDisplay>
+        {(S.allTime || 0) > 0 && <MhSerif size={14} style={{ textAlign: "center" }}>{S.allTime} all-time points</MhSerif>}
+        <MhButton live onClick={() => pick(S.id)}>Yes, that's me</MhButton>
+        <MhButton kind="ghost" onClick={() => setSel(null)}>No, go back</MhButton>
+      </div>
+    </MhPage>
+  );
   return (
     <MhPage D={D} tab="me" onTab={go}>
       <div className="mh-col">
-        <MhTitle title="WHO ARE YOU?" aside="remembered on this phone" />
-        <MhSerif size={14}>Pick your name once and the app follows you: your rank, your rival, your cards. No PIN — that is for the scorer.</MhSerif>
-        <input className="mh-search" type="search" placeholder="Search your name" value={q} autoFocus
-          onChange={e => setQ(e.target.value)} aria-label="Search your name" />
-        <div>
-          {list.map(p => (
-            <button type="button" key={p.id} className="mh-wrow mh-tap mh-whorow" onClick={() => pick(p.id)} data-me={p.id === D.meId ? "" : undefined}>
-              <MhAvatar player={{ name: p.name, photo: p.photo, photoPos: p.pos }} size={34} />
-              <div className="mh-wname" style={{ textAlign: "left" }}>{p.name}{p.id === D.meId && <span className="mn-serif"> you</span>}</div>
-              <div className="mh-wgap">{p.points > 0 ? `${p.points} pts` : ""}</div>
-            </button>
-          ))}
-          {!list.length && <MhSerif size={14}>Nobody called "{q}" yet. Ask the organiser to add you; you will be here once you have.</MhSerif>}
-        </div>
+        <MhTitle title="WHO ARE YOU?" />
+        <MhSerif size={15}>Find your name and tap it. This phone remembers you: your rank, your rival, your cards.</MhSerif>
+        <input className="mh-search mh-whosearch" type="search" placeholder="Type your name…" value={q} autoFocus
+          autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false}
+          onChange={e => setQ(e.target.value)} aria-label="Type your name" />
+        {tonight.length > 0 && <MhLabel tone="peach">Playing {night.state === "live" ? "tonight" : night.code}</MhLabel>}
+        {tonight.length > 0 && <div className="mh-wholist">{tonight.map(row)}</div>}
+        {rest.length > 0 && <MhLabel tone="peach">{n ? `${rest.length === 60 ? "60+" : rest.length} match${rest.length === 1 ? "" : "es"}` : "Or pick from the crew"}</MhLabel>}
+        {rest.length > 0 && <div className="mh-wholist">{rest.map(row)}</div>}
+        {n && !rest.length && <MhSerif size={14}>Nobody called "{q}". Try your first name only, or ask the organiser to add you.</MhSerif>}
+        {!n && <MhSerif size={13}>Not listed? Type your name above — everyone who has ever signed up is in there.</MhSerif>}
         <div className="mh-split" style={{ marginTop: 8 }}>
-          {D.meId && D.clearMe && <MhButton kind="ghost" onClick={() => { D.clearMe(); go("home"); }}>I'm not on here — clear</MhButton>}
+          {D.meId && D.clearMe && <MhButton kind="ghost" onClick={() => { D.clearMe(); go("home"); }}>Forget me on this phone</MhButton>}
           <MhButton kind="ghost" onClick={() => { mhStore.set("mh-who-asked", "1"); go("home"); }}>Just looking</MhButton>
         </div>
       </div>

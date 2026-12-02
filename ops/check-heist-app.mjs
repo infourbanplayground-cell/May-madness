@@ -296,11 +296,25 @@ if (!process.env.ONLY || process.env.ONLY === 'mid') {
   ok(/who/.test(await p2.evaluate(() => location.hash)), 'then asks who you are: ' + await p2.evaluate(() => location.hash));
   if (SHOTS) await p2.screenshot({ path: path.join(OUT, 'qol-who.png') });
   await p2.fill('.mh-search', (NAT.players.find(p => p.id === meQ) || {}).name.split(' ')[0]); await p2.waitForTimeout(200);
-  await p2.click(`.mh-whorow >> nth=0`); await p2.waitForTimeout(400);
+  await p2.click(`.mh-whorow2 >> nth=0`); await p2.waitForTimeout(400);
+  // a tap asks "Is this you?" first; "No" goes back without saving
+  ok(await p2.locator('.mh-whoconfirm').count() === 1 && !await p2.evaluate(() => localStorage.getItem('aa-me')), 'a tap asks to confirm and saves nothing yet');
+  if (SHOTS) await p2.screenshot({ path: path.join(OUT, 'qol-who-confirm.png') });
+  await p2.click('text=No, go back'); await p2.waitForTimeout(300);
+  ok(await p2.locator('.mh-whorow2').count() > 0, 'No goes back to the list');
+  await p2.click(`.mh-whorow2 >> nth=0`); await p2.waitForTimeout(300);
+  await p2.click("text=Yes, that's me"); await p2.waitForTimeout(400);
   ok(await p2.evaluate(() => !!localStorage.getItem('aa-me')), 'the pick is remembered on the phone');
   ok(!e2.length, 'who: page errors: ' + e2.slice(0, 2).join(' | '));
   await c2.close();
 }
+{ const { ctx: c3, pg: p3, errs: e3 } = await page('launch', null, false);
+  await p3.evaluate(() => { localStorage.setItem('mh-howto-seen','1'); location.hash = '#who'; }); await p3.waitForTimeout(800);
+  const n3 = await p3.locator('.mh-whorow2').count();
+  ok(n3 >= 10, 'before night one the picker lists names without typing: ' + n3);
+  if (SHOTS) await p3.screenshot({ path: path.join(OUT, 'qol-who-launch.png') });
+  ok(!e3.length, 'who (launch): page errors: ' + e3.slice(0, 2).join(' | '));
+  await c3.close(); }
 await browser.close(); srv.close();
 if (fails.length) { console.error(`\n${fails.length} failed`); process.exit(1); }
 console.log('ok — the built app draws every screen in both scenarios, agrees with the engine, and saves a score');
