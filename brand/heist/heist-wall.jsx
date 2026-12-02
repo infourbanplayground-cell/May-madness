@@ -341,7 +341,7 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
     return { g, now: nw, next: free || list[1], left: list.length, total: fx.length, onc: !!(nw && nw.opened) };
   });
   const anyOnCourt = groupOpen.some(o => o.onc);
-  const koOpen = K ? [...K.qf, ...K.sf, K.final].filter(m => m && !m.winner && m.ta && m.tb) : [];
+  const koOpen = K ? [...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb) : [];
   const stage = !N.started && !anyOnCourt ? "soon" : N.champion ? "done" : K ? "ko" : "groups";
   const all = [...groups.flatMap(([, G]) => G.matches), ...(K ? [...K.qf, ...K.sf, K.final].filter(Boolean) : [])];
   const played = all.filter(m => m.winner).length;
@@ -353,7 +353,7 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
     ? groups.reduce((n, [g]) => n + groupFixtures(sessRaw, g).total, 0) : groups.reduce((n, [, G]) => n + G.matches.length, 0);
   const qualifiers = sessRaw && typeof getQualifyCount === "function"
     ? (groups.length === 3 ? 8 : groups.length * getQualifyCount(sessRaw)) : 0;
-  const koDrawn = K ? [...K.qf, ...K.sf, K.final].filter(Boolean).length : 0;
+  const koDrawn = K ? [...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd).length : 0;
   const koTotal = Math.max(koDrawn, qualifiers > 1 ? qualifiers - 1 : 0);
   const total = Math.max(groupTotal + koTotal, played) || 1;
   const stageWord = { soon: daysTo > 1 ? `In ${daysTo} days` : daysTo === 1 ? "Tomorrow" : "Tonight", groups: "Group stage", ko: K && K.final && K.final.ta && K.final.tb ? "The final" : K && K.sf.some(m => m.ta) ? "Semi-finals" : "Knockouts", done: "Full time" }[stage];
@@ -485,7 +485,7 @@ function MhwBracket({ K }) {
       {[["a", m.ta, m.ga, m.sa], ["b", m.tb, m.gb, m.sb]].map(([k, t, g, s]) => (
         <div className="mhw-kside" key={k} data-win={m.winner === k ? "" : undefined} data-lose={m.winner && m.winner !== k ? "" : undefined}>
           <MhwPairFaces t={t} size={m.round === "final" ? "calc(var(--rf) * 1.3)" : "var(--rf)"} />
-          <span className="mhw-kname mh-fitline">{t ? mhwPair(t) : s || "—"}</span>
+          <span className="mhw-kname mh-fitline" data-tbd={!t && m.tbd ? "" : undefined}>{t ? mhwPair(t) : (m.tbd && (k === "a" ? m.a : m.b)) || s || "—"}</span>
           <b>{g != null ? g : ""}</b>
         </div>
       ))}

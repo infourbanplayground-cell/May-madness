@@ -172,6 +172,13 @@ function MhLootCard({ card, size = "L", onClick, still }) {
       </div>
       <div className="mh-loot-foot">
         <div className="mh-loot-tier"><span className="mh-fitline">{t.name}</span></div>
+        {small && !card.rank && (() => {
+          // the album's small card carries the deciding round's score too (owner, 2 Dec)
+          const r = { job: "QF", inside: "SF", getaway: "F", score: "F" }[card.tier];
+          return <div className="mh-loot-sres" data-won={card.won === true ? "" : undefined} data-lost={card.won === false ? "" : undefined}>
+            {card.score && card.won != null ? <>{r} <b>{card.score.replace("-", "–")}</b></> : <>{r} · in play</>}
+          </div>;
+        })()}
         {!small && <>
           <div className="mh-loot-name"><span className="mh-fitline">{card.name}</span></div>
           {card.partner && <div className="mh-loot-with">with {card.partner.first}</div>}

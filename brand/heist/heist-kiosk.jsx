@@ -237,7 +237,7 @@ function mhkOpen(ctx) {
     rows.sort((x, y) => (y.onCourt ? 1 : 0) - (x.onCourt ? 1 : 0)).forEach(r => out.push(r));
   });
   const K = ctx.K;
-  if (K) [...K.qf, ...K.sf, K.final].filter(m => m && !m.winner && m.ta && m.tb).forEach(m =>
+  if (K) [...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb).forEach(m =>
     out.push({ ...m, tag: mhwRound[m.round] + (m.round !== "final" ? " " + m.n : ""), onCourt: true, max: m.round === "final" ? 9 : 7 }));
   return out;
 }

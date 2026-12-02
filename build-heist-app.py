@@ -476,6 +476,36 @@ function generateReminderText(session, state, leaderboard) {
     assert n == 1, "inherited splash markup not found"
     assert "up-logo-tight.png\" alt=\"Muscat Heist\"></div><div class=\"splash-chip\"" not in s
 
+    # A SEMI-FINAL IS DRAWN AS SOON AS ITS TWO QUARTER-FINALS ARE PLAYED (owner,
+    # night one, 2 Dec: "we don't need to wait for every semi"). The inherited
+    # rule made both semis only once all four QFs had a winner, so SF2 could not
+    # be put on court or scored while QF1 was still being played. Slots 1-2 feed
+    # SF1 and 3-4 feed SF2, as before (the halves KO_SEEDS chooses are already
+    # in the QF slot order). The final still waits for both semis: it needs both.
+    s = once(s, """    if (qfWinners.length === 4 && (b.sf?.length || 0) < 2) {
+      updateSession(s => ({ ...s, bracket: { ...s.bracket, sf: [
+        { id: uid("sf"), slot: 1, team1Id: qfWinners[0], team2Id: qfWinners[1], winner: null },
+        { id: uid("sf"), slot: 2, team1Id: qfWinners[2], team2Id: qfWinners[3], winner: null },
+      ] } }));
+    }""", """    const qfBySlot = (b.qf || []).slice().sort((x, y) => (x.slot || 0) - (y.slot || 0));
+    const qfWin = m => m && m.winner && m.team1Id !== "PLAYOFF_TBD" && m.team2Id !== "PLAYOFF_TBD" ? (m.winner === "team1" ? m.team1Id : m.team2Id) : null;
+    if (qfBySlot.length === 4) {
+      const due = [1, 2].filter(sl => !(b.sf || []).some(m => m.slot === sl) && qfWin(qfBySlot[sl * 2 - 2]) && qfWin(qfBySlot[sl * 2 - 1]));
+      if (due.length) updateSession(s => {
+        const have = (s.bracket && s.bracket.sf) || [];
+        const add = due.filter(sl => !have.some(m => m.slot === sl))
+          .map(sl => ({ id: uid("sf"), slot: sl, team1Id: qfWin(qfBySlot[sl * 2 - 2]), team2Id: qfWin(qfBySlot[sl * 2 - 1]), winner: null }));
+        return add.length ? { ...s, bracket: { ...s.bracket, sf: have.concat(add).sort((x, y) => (x.slot || 0) - (y.slot || 0)) } } : s;
+      });
+    } else if (qfWinners.length === 4 && (b.sf?.length || 0) < 2) {
+      updateSession(s => ({ ...s, bracket: { ...s.bracket, sf: [
+        { id: uid("sf"), slot: 1, team1Id: qfWinners[0], team2Id: qfWinners[1], winner: null },
+        { id: uid("sf"), slot: 2, team1Id: qfWinners[2], team2Id: qfWinners[3], winner: null },
+      ] } }));
+    }""", "a semi as soon as its two QFs are played")
+    s = once(s, "const sfWinners = (b.sf || []).filter(m => m.winner)",
+                "const sfWinners = (b.sf || []).slice().sort((x, y) => (x.slot || 0) - (y.slot || 0)).filter(m => m.winner)", "final takes SF1 then SF2")
+
     # POSTS and LINE-UP in the inherited night editor opened Vol.9's canvas
     # cards, re-coloured. They open the Heist night share now (the session's
     # number is its date's place in the season's nights).

@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "476e7eee52d4";
+  var V = "868fc98e6c75";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -1656,6 +1656,10 @@ html:not(#mh) .mn-avatar { border-radius: 50% !important; }
 .mh-loot-res[data-won] b { color: var(--mn-gold); }
 .mh-loot-res[data-lost] b { color: var(--mn-mist); }
 .mh-loot-res span { font-family: var(--mn-font-ui); font-weight: 700; font-size: max(11px, .8em); color: var(--mn-sand); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mh-loot-sres { margin-top: 3px; font-family: var(--mn-font-mono); font-weight: 700; font-size: 11px; line-height: 1; letter-spacing: .04em; color: var(--mn-sand); white-space: nowrap; text-shadow: 0 1px 4px rgba(0,0,0,.9); }
+.mh-loot-sres b { font-family: var(--mn-font-display); font-variation-settings: var(--mn-display-axes); font-weight: 400; font-size: 15px; letter-spacing: .02em; }
+.mh-loot-sres[data-won] b { color: var(--mn-gold); }
+.mh-loot-sres[data-lost] b { color: var(--mn-mist); }
 .mh-loot-with { font-family: var(--mn-font-serif); font-size: max(11px, .95em); color: var(--mn-coral); margin-top: .1em; }
 .mh-loot-meta { display: flex; justify-content: space-between; margin-top: .45em; font-family: var(--mn-font-mono); font-size: max(11px, .72em);
   letter-spacing: .08em; text-transform: uppercase; color: var(--mn-mist); }
@@ -1982,6 +1986,7 @@ html.mhw-on, html.mhw-on body { overflow: hidden !important; background: var(--m
 .mhw-kside[data-lose] { opacity: .5; }
 .mhw-kname { min-width: 0; font-weight: 800; font-size: calc(var(--u)*1.15*var(--t)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; }
 .mhw-kmatch[data-final] .mhw-kname { font-size: calc(var(--u)*1.5*var(--t)); }
+.mhw-kname[data-tbd] { color: var(--mn-dim); font-weight: 700; }
 .mhw-kside b { font-family: var(--mn-font-display); font-variation-settings: var(--mn-display-axes); font-weight: 400; font-size: calc(var(--u)*1.6*var(--t)); color: var(--mn-gold); min-width: calc(var(--u)*1.6); text-align: right; }
 .mhw-kside .mhw-pairfaces > * + * { margin-left: calc(var(--u) * -.6); }
 
@@ -16626,7 +16631,19 @@ function MhLootCard({
     className: "mh-loot-tier"
   }, React.createElement("span", {
     className: "mh-fitline"
-  }, t.name)), !small && React.createElement(React.Fragment, null, React.createElement("div", {
+  }, t.name)), small && !card.rank && (() => {
+    const r = {
+      job: "QF",
+      inside: "SF",
+      getaway: "F",
+      score: "F"
+    }[card.tier];
+    return React.createElement("div", {
+      className: "mh-loot-sres",
+      "data-won": card.won === true ? "" : undefined,
+      "data-lost": card.won === false ? "" : undefined
+    }, card.score && card.won != null ? React.createElement(React.Fragment, null, r, " ", React.createElement("b", null, card.score.replace("-", "–"))) : React.createElement(React.Fragment, null, r, " \xB7 in play"));
+  })(), !small && React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mh-loot-name"
   }, React.createElement("span", {
     className: "mh-fitline"
@@ -17164,7 +17181,7 @@ function MhNMini({
   m,
   big
 }) {
-  const row = (t, sd, g, win, lose) => React.createElement("div", {
+  const row = (t, sd, g, win, lose, label) => React.createElement("div", {
     className: "mh-nmrow",
     "data-win": win ? "" : undefined,
     "data-lose": lose ? "" : undefined
@@ -17177,13 +17194,13 @@ function MhNMini({
     className: "mh-nseed"
   }, sd), React.createElement("span", {
     className: "mh-nname"
-  }, mhPairName(t)), React.createElement("b", {
+  }, t ? mhPairName(t) : label || "TBD"), React.createElement("b", {
     className: "mn-display"
   }, g == null ? "" : g));
   return React.createElement("div", {
     className: "mh-nmini",
     "data-big": big ? "" : undefined
-  }, row(m.ta, m.sa, m.ga, m.winner === "a", m.winner === "b"), row(m.tb, m.sb, m.gb, m.winner === "b", m.winner === "a"));
+  }, row(m.ta, m.sa, m.ga, m.winner === "a", m.winner === "b", m.tbd && m.a), row(m.tb, m.sb, m.gb, m.winner === "b", m.winner === "a", m.tbd && m.b));
 }
 function MhNightBracket({
   D,
@@ -17450,7 +17467,7 @@ function MhNightPoints({
 }
 function mhLineups(N) {
   const K = N.knockout;
-  const ko = K ? [...(K.qf || []), ...(K.sf || []), ...(K.final ? [K.final] : [])].filter(m => m && m.ta && m.tb) : [];
+  const ko = K ? [...(K.qf || []), ...(K.sf || []), ...(K.final ? [K.final] : [])].filter(m => m && !m.tbd && m.ta && m.tb) : [];
   if (ko.length) return ko;
   return Object.entries(N.groups || {}).flatMap(([g, G]) => G.matches.map(m => ({
     ...m,
@@ -18664,13 +18681,13 @@ function MhWall({
     };
   });
   const anyOnCourt = groupOpen.some(o => o.onc);
-  const koOpen = K ? [...K.qf, ...K.sf, K.final].filter(m => m && !m.winner && m.ta && m.tb) : [];
+  const koOpen = K ? [...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb) : [];
   const stage = !N.started && !anyOnCourt ? "soon" : N.champion ? "done" : K ? "ko" : "groups";
   const all = [...groups.flatMap(([, G]) => G.matches), ...(K ? [...K.qf, ...K.sf, K.final].filter(Boolean) : [])];
   const played = all.filter(m => m.winner).length;
   const groupTotal = sessRaw && typeof groupFixtures === "function" ? groups.reduce((n, [g]) => n + groupFixtures(sessRaw, g).total, 0) : groups.reduce((n, [, G]) => n + G.matches.length, 0);
   const qualifiers = sessRaw && typeof getQualifyCount === "function" ? groups.length === 3 ? 8 : groups.length * getQualifyCount(sessRaw) : 0;
-  const koDrawn = K ? [...K.qf, ...K.sf, K.final].filter(Boolean).length : 0;
+  const koDrawn = K ? [...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd).length : 0;
   const koTotal = Math.max(koDrawn, qualifiers > 1 ? qualifiers - 1 : 0);
   const total = Math.max(groupTotal + koTotal, played) || 1;
   const stageWord = {
@@ -18936,8 +18953,9 @@ function MhwBracket({
     t: t,
     size: m.round === "final" ? "calc(var(--rf) * 1.3)" : "var(--rf)"
   }), React.createElement("span", {
-    className: "mhw-kname mh-fitline"
-  }, t ? mhwPair(t) : s || "—"), React.createElement("b", null, g != null ? g : ""))));
+    className: "mhw-kname mh-fitline",
+    "data-tbd": !t && m.tbd ? "" : undefined
+  }, t ? mhwPair(t) : m.tbd && (k === "a" ? m.a : m.b) || s || "—"), React.createElement("b", null, g != null ? g : ""))));
   return React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mhw-label"
   }, "The knockout"), React.createElement("div", {
@@ -19687,7 +19705,7 @@ function mhkOpen(ctx) {
     rows.sort((x, y) => (y.onCourt ? 1 : 0) - (x.onCourt ? 1 : 0)).forEach(r => out.push(r));
   });
   const K = ctx.K;
-  if (K) [...K.qf, ...K.sf, K.final].filter(m => m && !m.winner && m.ta && m.tb).forEach(m => out.push({
+  if (K) [...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb).forEach(m => out.push({
     ...m,
     tag: mhwRound[m.round] + (m.round !== "final" ? " " + m.n : ""),
     onCourt: true,
@@ -20152,9 +20170,47 @@ function heistData(state, o) {
     const hasKo = (B.qf || []).length || (B.sf || []).length || B.final;
     const K = hasKo ? {
       qf: (B.qf || []).map((m, i) => ko(m, "qf", i + 1)),
-      sf: (B.sf || []).map((m, i) => ko(m, "sf", i + 1)),
+      sf: (B.sf || []).map((m, i) => ko(m, "sf", m.slot || i + 1)),
       final: ko(B.final, "final", 1)
     } : null;
+    if (K && K.qf.length === 4) {
+      const won = m => m && m.winner ? {
+        t: m.winner === "a" ? m.ta : m.tb,
+        name: m.winner === "a" ? m.a : m.b
+      } : null;
+      const proj = (round, n, m1, m2, l1, l2) => {
+        const w1 = won(m1),
+          w2 = won(m2);
+        return w1 || w2 ? {
+          id: null,
+          tbd: true,
+          round,
+          n,
+          ta: w1 && w1.t,
+          tb: w2 && w2.t,
+          a: w1 ? w1.name : "Winner " + l1,
+          b: w2 ? w2.name : "Winner " + l2,
+          ga: null,
+          gb: null,
+          sa: null,
+          sb: null,
+          score: null,
+          winner: null
+        } : null;
+      };
+      [1, 2].forEach(sl => {
+        if (!K.sf.some(m => m.n === sl)) {
+          const p = proj("sf", sl, K.qf[sl * 2 - 2], K.qf[sl * 2 - 1], "QF" + (sl * 2 - 1), "QF" + sl * 2);
+          if (p) K.sf.push(p);
+        }
+      });
+      K.sf.sort((x, y) => x.n - y.n);
+      if (!K.final) {
+        const s1 = K.sf.find(m => m.n === 1 && !m.tbd),
+          s2 = K.sf.find(m => m.n === 2 && !m.tbd);
+        K.final = proj("final", 1, s1, s2, "SF1", "SF2");
+      }
+    }
     const champ = K && K.final && K.final.winner ? {
       team: K.final.winner === "a" ? K.final.ta : K.final.tb,
       beat: K.final.winner === "a" ? K.final.tb : K.final.ta,
@@ -29927,7 +29983,28 @@ function BracketTab({
       }));
     }
     const qfWinners = b.qf.filter(m => m.winner && m.team1Id !== "PLAYOFF_TBD" && m.team2Id !== "PLAYOFF_TBD").map(m => m.winner === "team1" ? m.team1Id : m.team2Id);
-    if (qfWinners.length === 4 && (b.sf?.length || 0) < 2) {
+    const qfBySlot = (b.qf || []).slice().sort((x, y) => (x.slot || 0) - (y.slot || 0));
+    const qfWin = m => m && m.winner && m.team1Id !== "PLAYOFF_TBD" && m.team2Id !== "PLAYOFF_TBD" ? m.winner === "team1" ? m.team1Id : m.team2Id : null;
+    if (qfBySlot.length === 4) {
+      const due = [1, 2].filter(sl => !(b.sf || []).some(m => m.slot === sl) && qfWin(qfBySlot[sl * 2 - 2]) && qfWin(qfBySlot[sl * 2 - 1]));
+      if (due.length) updateSession(s => {
+        const have = s.bracket && s.bracket.sf || [];
+        const add = due.filter(sl => !have.some(m => m.slot === sl)).map(sl => ({
+          id: uid("sf"),
+          slot: sl,
+          team1Id: qfWin(qfBySlot[sl * 2 - 2]),
+          team2Id: qfWin(qfBySlot[sl * 2 - 1]),
+          winner: null
+        }));
+        return add.length ? {
+          ...s,
+          bracket: {
+            ...s.bracket,
+            sf: have.concat(add).sort((x, y) => (x.slot || 0) - (y.slot || 0))
+          }
+        } : s;
+      });
+    } else if (qfWinners.length === 4 && (b.sf?.length || 0) < 2) {
       updateSession(s => ({
         ...s,
         bracket: {
@@ -29948,7 +30025,7 @@ function BracketTab({
         }
       }));
     }
-    const sfWinners = (b.sf || []).filter(m => m.winner).map(m => m.winner === "team1" ? m.team1Id : m.team2Id);
+    const sfWinners = (b.sf || []).slice().sort((x, y) => (x.slot || 0) - (y.slot || 0)).filter(m => m.winner).map(m => m.winner === "team1" ? m.team1Id : m.team2Id);
     if (sfWinners.length === 2 && !b.final) {
       updateSession(s => ({
         ...s,

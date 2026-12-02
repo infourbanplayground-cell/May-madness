@@ -183,7 +183,20 @@ function heistData(state, o) {
       ta: m.team1Id ? teamOf(m.team1Id) : null, tb: m.team2Id ? teamOf(m.team2Id) : null, ga: side(m, "a"), gb: side(m, "b"),
       sa: m.s1, sb: m.s2, score: mhScore(m), winner: m.winner === "team1" ? "a" : m.winner === "team2" ? "b" : null };
     const hasKo = (B.qf || []).length || (B.sf || []).length || B.final;
-    const K = hasKo ? { qf: (B.qf || []).map((m, i) => ko(m, "qf", i + 1)), sf: (B.sf || []).map((m, i) => ko(m, "sf", i + 1)), final: ko(B.final, "final", 1) } : null;
+    const K = hasKo ? { qf: (B.qf || []).map((m, i) => ko(m, "qf", i + 1)), sf: (B.sf || []).map((m, i) => ko(m, "sf", m.slot || i + 1)), final: ko(B.final, "final", 1) } : null;
+    // WHO PLAYS WHO, AHEAD OF THE RESULTS (owner, 2 Dec): a semi or the final not
+    // drawn yet is shown with the side that is known and "winner QF1" for the
+    // other. tbd: display only — nothing scores, queues or shares one; it becomes
+    // a real match the moment the engine draws it.
+    if (K && K.qf.length === 4) {
+      const won = m => m && m.winner ? { t: m.winner === "a" ? m.ta : m.tb, name: m.winner === "a" ? m.a : m.b } : null;
+      const proj = (round, n, m1, m2, l1, l2) => { const w1 = won(m1), w2 = won(m2);
+        return (w1 || w2) ? { id: null, tbd: true, round, n, ta: w1 && w1.t, tb: w2 && w2.t, a: w1 ? w1.name : "Winner " + l1, b: w2 ? w2.name : "Winner " + l2,
+          ga: null, gb: null, sa: null, sb: null, score: null, winner: null } : null; };
+      [1, 2].forEach(sl => { if (!K.sf.some(m => m.n === sl)) { const p = proj("sf", sl, K.qf[sl * 2 - 2], K.qf[sl * 2 - 1], "QF" + (sl * 2 - 1), "QF" + (sl * 2)); if (p) K.sf.push(p); } });
+      K.sf.sort((x, y) => x.n - y.n);
+      if (!K.final) { const s1 = K.sf.find(m => m.n === 1 && !m.tbd), s2 = K.sf.find(m => m.n === 2 && !m.tbd); K.final = proj("final", 1, s1, s2, "SF1", "SF2"); }
+    }
     const champ = K && K.final && K.final.winner ? {
       team: K.final.winner === "a" ? K.final.ta : K.final.tb, beat: K.final.winner === "a" ? K.final.tb : K.final.ta,
       score: K.final.winner === "a" ? `${K.final.ga}-${K.final.gb}` : `${K.final.gb}-${K.final.ga}` } : null;

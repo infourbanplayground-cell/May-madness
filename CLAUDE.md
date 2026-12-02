@@ -1360,6 +1360,16 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     asserting the share is on top by `elementFromPoint`); the old build fails
     it, COVERED by the editor. The `?classic` path never had the fault, which
     is why the harness was green.
+  - **A SEMI-FINAL IS DRAWN AS SOON AS ITS TWO QUARTER-FINALS ARE PLAYED**
+    (owner: "we don't need to wait for every semi"). The inherited BracketTab
+    effect made both semis only once all four QFs had a winner, so SF2 could
+    not be scored while QF1 was on. Spliced in `build-heist-app.py` (slots 1-2
+    feed SF1, 3-4 feed SF2, sf kept in slot order); the final still waits for
+    both semis. The adapter numbers semis by `slot` and fills a round not drawn
+    yet with a `tbd` match ("Winner QF1 v <known pair>", "Winner SF1 v ...") on
+    the wall, the session's Knockout tab and the bracket post; `tbd` matches are
+    excluded from the kiosk's pick list, the wall's ON COURT and the line-up
+    share. The album's SMALL loot cards carry the deciding score ("SF 5-6").
   - **The tables carry P (matches played)** beside W / GD / PTS (owner, night
     one): mid-night a 4-point team on two played sits under a 3-point team on
     one, and without P that reads as a wrong table. Table PTS is 3 a win, 2 a

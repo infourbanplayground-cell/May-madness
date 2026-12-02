@@ -129,18 +129,18 @@ function MhNightTables({ D, s, N }) {
 
 // ── THE BRACKET ───────────────────────────────────────────────────────────
 function MhNMini({ m, big }) {
-  const row = (t, sd, g, win, lose) => (
+  const row = (t, sd, g, win, lose, label) => (
     <div className="mh-nmrow" data-win={win ? "" : undefined} data-lose={lose ? "" : undefined}>
       {big && <MhNCards t={t} w={26} dim={lose} gold={win} />}
       {sd && <span className="mh-nseed">{sd}</span>}
-      <span className="mh-nname">{mhPairName(t)}</span>
+      <span className="mh-nname">{t ? mhPairName(t) : label || "TBD"}</span>
       <b className="mn-display">{g == null ? "" : g}</b>
     </div>
   );
   return (
     <div className="mh-nmini" data-big={big ? "" : undefined}>
-      {row(m.ta, m.sa, m.ga, m.winner === "a", m.winner === "b")}
-      {row(m.tb, m.sb, m.gb, m.winner === "b", m.winner === "a")}
+      {row(m.ta, m.sa, m.ga, m.winner === "a", m.winner === "b", m.tbd && m.a)}
+      {row(m.tb, m.sb, m.gb, m.winner === "b", m.winner === "a", m.tbd && m.b)}
     </div>
   );
 }
@@ -269,7 +269,7 @@ function MhNightPoints({ D, s, N }) {
 // before it — the group matches still to play.
 function mhLineups(N) {
   const K = N.knockout;
-  const ko = K ? [...(K.qf || []), ...(K.sf || []), ...(K.final ? [K.final] : [])].filter(m => m && m.ta && m.tb) : [];
+  const ko = K ? [...(K.qf || []), ...(K.sf || []), ...(K.final ? [K.final] : [])].filter(m => m && !m.tbd && m.ta && m.tb) : [];
   if (ko.length) return ko;
   return Object.entries(N.groups || {}).flatMap(([g, G]) => G.matches.map(m => ({ ...m, group: g }))).filter(m => m.ta && m.tb);
 }

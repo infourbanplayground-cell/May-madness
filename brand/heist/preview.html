@@ -814,6 +814,10 @@ html:not(#mh) .mn-avatar { border-radius: 50% !important; }
 .mh-loot-res[data-won] b { color: var(--mn-gold); }
 .mh-loot-res[data-lost] b { color: var(--mn-mist); }
 .mh-loot-res span { font-family: var(--mn-font-ui); font-weight: 700; font-size: max(11px, .8em); color: var(--mn-sand); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mh-loot-sres { margin-top: 3px; font-family: var(--mn-font-mono); font-weight: 700; font-size: 11px; line-height: 1; letter-spacing: .04em; color: var(--mn-sand); white-space: nowrap; text-shadow: 0 1px 4px rgba(0,0,0,.9); }
+.mh-loot-sres b { font-family: var(--mn-font-display); font-variation-settings: var(--mn-display-axes); font-weight: 400; font-size: 15px; letter-spacing: .02em; }
+.mh-loot-sres[data-won] b { color: var(--mn-gold); }
+.mh-loot-sres[data-lost] b { color: var(--mn-mist); }
 .mh-loot-with { font-family: var(--mn-font-serif); font-size: max(11px, .95em); color: var(--mn-coral); margin-top: .1em; }
 .mh-loot-meta { display: flex; justify-content: space-between; margin-top: .45em; font-family: var(--mn-font-mono); font-size: max(11px, .72em);
   letter-spacing: .08em; text-transform: uppercase; color: var(--mn-mist); }
@@ -1140,6 +1144,7 @@ html.mhw-on, html.mhw-on body { overflow: hidden !important; background: var(--m
 .mhw-kside[data-lose] { opacity: .5; }
 .mhw-kname { min-width: 0; font-weight: 800; font-size: calc(var(--u)*1.15*var(--t)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; }
 .mhw-kmatch[data-final] .mhw-kname { font-size: calc(var(--u)*1.5*var(--t)); }
+.mhw-kname[data-tbd] { color: var(--mn-dim); font-weight: 700; }
 .mhw-kside b { font-family: var(--mn-font-display); font-variation-settings: var(--mn-display-axes); font-weight: 400; font-size: calc(var(--u)*1.6*var(--t)); color: var(--mn-gold); min-width: calc(var(--u)*1.6); text-align: right; }
 .mhw-kside .mhw-pairfaces > * + * { margin-left: calc(var(--u) * -.6); }
 
@@ -3852,6 +3857,13 @@ function MhLootCard({ card, size = "L", onClick, still }) {
       </div>
       <div className="mh-loot-foot">
         <div className="mh-loot-tier"><span className="mh-fitline">{t.name}</span></div>
+        {small && !card.rank && (() => {
+          // the album's small card carries the deciding round's score too (owner, 2 Dec)
+          const r = { job: "QF", inside: "SF", getaway: "F", score: "F" }[card.tier];
+          return <div className="mh-loot-sres" data-won={card.won === true ? "" : undefined} data-lost={card.won === false ? "" : undefined}>
+            {card.score && card.won != null ? <>{r} <b>{card.score.replace("-", "–")}</b></> : <>{r} · in play</>}
+          </div>;
+        })()}
         {!small && <>
           <div className="mh-loot-name"><span className="mh-fitline">{card.name}</span></div>
           {card.partner && <div className="mh-loot-with">with {card.partner.first}</div>}
