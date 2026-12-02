@@ -1130,6 +1130,13 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     post. Off drops every number (the card's score and QF·SF·F run, the
     VS-or-score block, the KO road's scores, the champions' 6–3) and keeps
     the words ("beat …") and does NOT dim the losing side. Albums always keep the score.
+  - **THE CHAMPIONS POST CAN LEAD WITH A PAIR PHOTO** (owner, 2 Dec: "can we
+    do both, so I can post on insta"): line-up key `champions` (offered by
+    `/api/lineup?nights` once the final has a winner, under Line-ups →
+    "Champions post · both of them"). With it, `MhNightChampionsArt` shows the
+    picture whole with one gold strip (cards, names, score or "beat …", the
+    voucher, tonight's points). The per-player The Score art is separate and
+    unchanged — one picture each for the cards, one of both for the post.
   - **`/photos/` is three TABS** (Players · Champions · Line-ups, sticky,
     last one remembered in `hp-tab`; `#lineup-*` opens Line-ups and `#c-*`
     Champions) — owner: "I don't wanna have to scroll all the way down".

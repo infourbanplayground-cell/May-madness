@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "8a49e568af9f";
+  var V = "48d16dcedef2";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2315,6 +2315,10 @@ html:not(#mh) .mh-tcard, html:not(#mh) .mh-tcimg { border-radius: inherit; }
 .mh-story .mh-alu-strip[data-final] { border-top-color: rgba(255,194,74,.85); }
 .mh-alu-head { display: flex; align-items: center; gap: 8px; }
 .mh-alu-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; margin-top: 8px; }
+.mh-alu-champ { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.mh-story .mh-alu-champ .mh-alu-names .mn-display { font-size: 26px; }
+.mh-alu-cline { font-size: 13px; color: var(--mn-sand); margin-top: 3px; }
+.mh-alu-cline b { color: var(--mn-gold); font-size: 16px; margin-right: 2px; }
 .mh-alu-side { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .mh-alu-side[data-flip] { flex-direction: row-reverse; text-align: right; }
 .mh-alu-side[data-lose] { opacity: .5; }
@@ -17624,14 +17628,89 @@ function MhNightLineupArt({
     meta: false
   })));
 }
+function MhNightChampionsArt({
+  D,
+  s,
+  N,
+  ns,
+  bg
+}) {
+  const C = N.champion,
+    T = N.tonight ? N.tonight() : [];
+  const ptsOf = id => (T.find(p => p.id === id) || {}).points;
+  return React.createElement(MhStoryFrame, {
+    label: `${MH.name} champions: ${mhPairName(C.team)}`
+  }, React.createElement("div", {
+    className: "mh-alu-fill",
+    "aria-hidden": "true"
+  }, React.createElement("img", {
+    src: bg,
+    alt: ""
+  })), React.createElement("div", {
+    className: "mh-alu"
+  }, React.createElement("div", {
+    className: "mh-alu-pic"
+  }, React.createElement("img", {
+    src: bg,
+    alt: ""
+  })), React.createElement("div", {
+    className: "mh-alu-strip",
+    "data-final": ""
+  }, React.createElement("div", {
+    className: "mh-alu-head"
+  }, React.createElement(MhSceneTag, null, "Champions"), s.doublePoints && React.createElement("span", {
+    className: "mh-n2x"
+  }, "2X"), React.createElement("span", {
+    className: "mn-label",
+    style: {
+      color: "var(--mn-sand)",
+      marginLeft: "auto"
+    }
+  }, mhMission(s), " \xB7 ", mhDay(s.date))), React.createElement("div", {
+    className: "mh-alu-champ"
+  }, React.createElement("div", {
+    className: "mh-alu-cards"
+  }, C.team.players.map((p, i) => React.createElement(MhNCard, {
+    key: p.id,
+    p: p,
+    w: 46,
+    tilt: i ? 5 : -5,
+    rim: MH_RIM_GOLD
+  }))), React.createElement("div", {
+    className: "mh-alu-names"
+  }, React.createElement("div", {
+    className: "mn-display",
+    "data-tone": "gold"
+  }, React.createElement("span", {
+    className: "mh-fitline"
+  }, C.team.players.map(p => p.first).join(" & "))), React.createElement("div", {
+    className: "mh-alu-cline"
+  }, ns ? "beat " : React.createElement(React.Fragment, null, React.createElement("b", null, C.score.replace("-", "–")), " v "), mhPairName(C.beat), ns ? " in the final" : ""))), React.createElement("div", {
+    className: "mh-alu-stake"
+  }, "Mission passed \xB7 ", React.createElement("b", null, MH.voucher, " OMR voucher"), " each", C.team.players.every(p => ptsOf(p.id) != null) ? ` · +${ptsOf(C.team.players[0].id)} pts tonight` : ""))), React.createElement("div", {
+    className: "mh-alu-logo"
+  }, React.createElement(MhTitleLockup, {
+    size: 26,
+    center: true,
+    meta: false
+  })));
+}
 function MhNightChampions({
   D,
   s,
   N,
-  ns
+  ns,
+  bg
 }) {
   const C = N.champion;
   if (!C) return null;
+  if (bg) return React.createElement(MhNightChampionsArt, {
+    D: D,
+    s: s,
+    N: N,
+    ns: ns,
+    bg: bg
+  });
   const T = N.tonight ? N.tonight() : [];
   const ptsOf = id => (T.find(p => p.id === id) || {}).points;
   return React.createElement(MhStoryFrame, {
@@ -17848,7 +17927,8 @@ function MhNightShare({
     D: D,
     s: s,
     N: N,
-    ns: ns
+    ns: ns,
+    bg: luArt[`${s.no}/champions`]
   }) : React.createElement(MhNightPoints, {
     D: D,
     s: s,
@@ -17925,7 +18005,12 @@ function MhNightShare({
     href: `/photos/#lineup-${s.no}-${mhMatchKey(m)}`,
     target: "_blank",
     rel: "noopener"
-  }, luArt[luKey] ? "Change this match's artwork" : "Use your own artwork for this match", " \u2192"), err && React.createElement(MhSerif, {
+  }, luArt[luKey] ? "Change this match's artwork" : "Use your own artwork for this match", " \u2192"), k === "champions" && React.createElement("a", {
+    className: "mh-luart",
+    href: `/photos/#lineup-${s.no}-champions`,
+    target: "_blank",
+    rel: "noopener"
+  }, luArt[`${s.no}/champions`] ? "Change the champions' photo" : "Use your own photo of the champions", " \u2192"), err && React.createElement(MhSerif, {
     size: 14,
     tone: "coral",
     style: {

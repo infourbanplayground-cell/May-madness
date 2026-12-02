@@ -320,7 +320,7 @@ app.delete("/api/loot/:no/:id", (req, res) => {
 // the score over it. 1080x1920 (a story), cut in the page like the photos.
 const LINEUP = "/var/www/heist.urbanpadel.om/public/lineup";
 fs.mkdirSync(LINEUP, { recursive: true });
-const LU_KEY = /^(qf[1-4]|sf[12]|final|g[A-H]\d{1,2})$/;
+const LU_KEY = /^(qf[1-4]|sf[12]|final|champions|g[A-H]\d{1,2})$/;   // champions: the pair photo for the Champions post
 const luFile = (no, key) => path.join(LINEUP, `ep${String(no).padStart(2, "0")}-${key}.jpg`);
 function lineupArt() {
   const art = {};
@@ -349,6 +349,7 @@ async function lineupMatches() {
     (B.qf || []).forEach((m, k) => out.push({ key: `qf${k + 1}`, label: `Quarter-final ${k + 1}`, a: pair(s, m.team1Id), b: pair(s, m.team2Id) }));
     (B.sf || []).forEach((m, k) => out.push({ key: `sf${k + 1}`, label: `Semi-final ${k + 1}`, a: pair(s, m.team1Id), b: pair(s, m.team2Id) }));
     if (B.final) out.push({ key: "final", label: "The final", a: pair(s, B.final.team1Id), b: pair(s, B.final.team2Id) });
+    if (B.final && B.final.winner) out.push({ key: "champions", label: "Champions post · both of them", a: pair(s, B.final.winner === "team1" ? B.final.team1Id : B.final.team2Id), b: "" });
     const ep = eps[i] || {};
     return { no: i + 1, date, code: ep.code || `EP.${String(i + 1).padStart(2, "0")}`, title: ep.title || "", matches: out };
   });

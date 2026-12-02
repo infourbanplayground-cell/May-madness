@@ -132,6 +132,7 @@ input[type=range]{width:100%;accent-color:var(--coral)}
 <section id="loot" data-tab="loot">
   <h2 class="d" style="margin:0 0 6px;font-size:34px">Knockout cards: champion artwork</h2>
   <p class="s" style="margin:0 0 12px">Everyone who reaches the knockout gets a card in the app automatically. A night's two champions hold <b>The Score</b>: upload a picture here and it replaces their card. 4:5, cut to 1080×1350 like the photos above. Remove it and the card goes back to automatic. <b>Save portrait</b> under a name gives you their Heist portrait: hand it to ChatGPT with the champion prompt (at the top of the page).</p>
+  <p class="s" style="margin:0 0 12px">A photo of <b>both champions together</b> for Instagram goes under <a href="#lineup" data-gotab="lineup" style="color:var(--gold)">Line-ups → Champions post</a> (any shape, kept whole). It leads the night's Champions post; these cards stay one per player.</p>
   <div id="lootList"></div>
 </section>
 
@@ -423,7 +424,7 @@ function drawLineup() {
   if (!n || !n.matches.length) { $("#luList").innerHTML = `<p class="s">No matches for this night yet: the draw is made on the night. Knockout matches appear once the bracket is drawn.</p>`; return; }
   $("#luList").innerHTML = `<div class="g">` + n.matches.map(m => {
     const k = `${no}/${m.key}`, art = luData.art[k], st = luStaged[k];
-    return `<div class="card lucard" id="lu-${no}-${m.key}"><div class="l">${esc(m.label)}</div><div class="s" style="margin:2px 0 8px">${esc(m.a)} v ${esc(m.b)}</div>
+    return `<div class="card lucard" id="lu-${no}-${m.key}"><div class="l">${esc(m.label)}</div><div class="s" style="margin:2px 0 8px">${m.b ? `${esc(m.a)} v ${esc(m.b)}` : esc(m.a)}</div>
       <div class="ph" id="luph-${no}-${m.key}" style="aspect-ratio:9/16">${art && !st ? `<img src="${art}" alt="" style="width:100%;height:100%;object-fit:contain">` : st ? "" : `<span class="s">automatic</span>`}</div>
       ${st ? `<input type="range" min="0" max="100" value="${st.pos}" data-lupos="${k}" aria-label="Crop" style="width:100%">` : ""}
       <div class="row" style="margin-top:8px">${can ? (st
@@ -465,6 +466,7 @@ function showTab(t) {
 document.querySelector(".tabs").addEventListener("click", e => {
   const b = e.target.closest("[data-go]"); if (!b) return; showTab(b.dataset.go); window.scrollTo({ top: 0 });
 });
+document.addEventListener("click", e => { const a = e.target.closest("[data-gotab]"); if (!a) return; e.preventDefault(); showTab(a.dataset.gotab); window.scrollTo({ top: 0 }); });
 showTab(/^#lineup/.test(location.hash) ? "lineup" : /^#(c-|loot|owed)/.test(location.hash) ? "loot"
   : (() => { try { return localStorage.getItem("hp-tab") || "players"; } catch (e) { return "players"; } })());
 loadLineup().catch(() => { $("#luList").innerHTML = `<p class="s">The matches could not be loaded.</p>`; });

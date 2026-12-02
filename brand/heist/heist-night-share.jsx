@@ -326,8 +326,40 @@ function MhNightLineupArt({ D, s, m, bg, N, ns }) {
 }
 
 // ── CHAMPIONS ────────────────────────────────────────────────────────────
-function MhNightChampions({ D, s, N, ns }) {
+// THE CHAMPIONS ON THE OWNER'S OWN PAIR PHOTO (owner, 2 Dec 2026: "can we do
+// both, so I can post on insta"): each champion keeps their own card art, and a
+// picture of the two together leads this post, shown WHOLE with one slim strip.
+function MhNightChampionsArt({ D, s, N, ns, bg }) {
+  const C = N.champion, T = N.tonight ? N.tonight() : [];
+  const ptsOf = id => (T.find(p => p.id === id) || {}).points;
+  return (
+    <MhStoryFrame label={`${MH.name} champions: ${mhPairName(C.team)}`}>
+      <div className="mh-alu-fill" aria-hidden="true"><img src={bg} alt="" /></div>
+      <div className="mh-alu">
+        <div className="mh-alu-pic"><img src={bg} alt="" /></div>
+        <div className="mh-alu-strip" data-final="">
+          <div className="mh-alu-head">
+            <MhSceneTag>Champions</MhSceneTag>
+            {s.doublePoints && <span className="mh-n2x">2X</span>}
+            <span className="mn-label" style={{ color: "var(--mn-sand)", marginLeft: "auto" }}>{mhMission(s)} · {mhDay(s.date)}</span>
+          </div>
+          <div className="mh-alu-champ">
+            <div className="mh-alu-cards">{C.team.players.map((p, i) => <MhNCard key={p.id} p={p} w={46} tilt={i ? 5 : -5} rim={MH_RIM_GOLD} />)}</div>
+            <div className="mh-alu-names">
+              <div className="mn-display" data-tone="gold"><span className="mh-fitline">{C.team.players.map(p => p.first).join(" & ")}</span></div>
+              <div className="mh-alu-cline">{ns ? "beat " : <><b>{C.score.replace("-", "–")}</b> v </>}{mhPairName(C.beat)}{ns ? " in the final" : ""}</div>
+            </div>
+          </div>
+          <div className="mh-alu-stake">Mission passed · <b>{MH.voucher} OMR voucher</b> each{C.team.players.every(p => ptsOf(p.id) != null) ? ` · +${ptsOf(C.team.players[0].id)} pts tonight` : ""}</div>
+        </div>
+      </div>
+      <div className="mh-alu-logo"><MhTitleLockup size={26} center meta={false} /></div>
+    </MhStoryFrame>
+  );
+}
+function MhNightChampions({ D, s, N, ns, bg }) {
   const C = N.champion; if (!C) return null;
+  if (bg) return <MhNightChampionsArt D={D} s={s} N={N} ns={ns} bg={bg} />;
   const T = N.tonight ? N.tonight() : [];
   const ptsOf = id => (T.find(p => p.id === id) || {}).points;
   return (
@@ -425,7 +457,7 @@ function MhNightShare({ D, go, no, kind }) {
   };
   const body = !k ? null : k === "lineup" ? <MhNightLineup D={D} s={s} m={m} bg={luArt[luKey]} N={N} ns={ns} /> : k === "draw" ? <MhNightDraw D={D} s={s} N={N} />
     : k === "tables" ? <MhNightTables D={D} s={s} N={N} /> : k === "bracket" ? <MhNightBracket D={D} s={s} N={N} />
-    : k === "champions" ? <MhNightChampions D={D} s={s} N={N} ns={ns} /> : <MhNightPoints D={D} s={s} N={N} />;
+    : k === "champions" ? <MhNightChampions D={D} s={s} N={N} ns={ns} bg={luArt[`${s.no}/champions`]} /> : <MhNightPoints D={D} s={s} N={N} />;
   return (
     <div className="mh-page">
       <main className="mh-body" data-bare="" style={{ padding: "56px 20px 0", display: "flex", flexDirection: "column", minHeight: "100dvh" }}>
@@ -452,6 +484,8 @@ function MhNightShare({ D, go, no, kind }) {
           <MhLabel style={{ textAlign: "center" }}>1080 × 1920 · Instagram story</MhLabel>
           {k === "lineup" && m && <a className="mh-luart" href={`/photos/#lineup-${s.no}-${mhMatchKey(m)}`} target="_blank" rel="noopener">
             {luArt[luKey] ? "Change this match's artwork" : "Use your own artwork for this match"} →</a>}
+          {k === "champions" && <a className="mh-luart" href={`/photos/#lineup-${s.no}-champions`} target="_blank" rel="noopener">
+            {luArt[`${s.no}/champions`] ? "Change the champions' photo" : "Use your own photo of the champions"} →</a>}
           {err && <MhSerif size={14} tone="coral" style={{ textAlign: "center" }}>{err}</MhSerif>}
           <div className="mh-momentfoot" style={{ padding: "12px 0 26px" }}>
             <MhButton live onClick={run} disabled={busy}>{busy ? "Making the image…" : "Share image"}</MhButton>
