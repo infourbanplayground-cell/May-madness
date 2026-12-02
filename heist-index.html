@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "17a4397b5c6f";
+  var V = "015a78f9a8de";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -18754,7 +18754,9 @@ function MhwCourt({
     t: m.tb
   }))), next && React.createElement("div", {
     className: "mhw-next"
-  }, React.createElement("b", null, "Next"), " ", React.createElement("span", null, mhwPair(next.ta), " ", React.createElement("i", null, "v"), " ", mhwPair(next.tb))));
+  }, React.createElement("b", null, "Next"), " ", React.createElement("span", {
+    className: "mhw-fit"
+  }, mhwPair(next.ta), " ", React.createElement("i", null, "v"), " ", mhwPair(next.tb))));
 }
 function MhwTables({
   groups

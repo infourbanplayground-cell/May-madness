@@ -436,7 +436,7 @@ function MhwCourt({ tag, m, next, done, left, hot }) {
         <div className="mhw-vsword mn-display">vs</div>
         <div className="mhw-side"><MhwPairFaces t={m.tb} size="var(--cf)" /><MhwStack t={m.tb} /></div>
       </div>
-      {next && <div className="mhw-next"><b>Next</b> <span>{mhwPair(next.ta)} <i>v</i> {mhwPair(next.tb)}</span></div>}
+      {next && <div className="mhw-next"><b>Next</b> <span className="mhw-fit">{mhwPair(next.ta)} <i>v</i> {mhwPair(next.tb)}</span></div>}
     </div>
   );
 }
