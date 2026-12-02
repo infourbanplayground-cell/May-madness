@@ -325,6 +325,37 @@ const MH_SEG = [["groupWins", "Group wins", "var(--mn-teal)"], ["lossPts", "Loss
 function MhMe({ D, go }) {
   const X = mhDerive(D);
   const me = X.me;
+  // PICKED BUT NO SEASON POINTS YET (owner, 2 Dec 2026: "Me should show the
+  // profile even if they haven't played any match"): the card, all-time points,
+  // tonight's group and match if they are in it, and the album — not an empty box.
+  const mine = D.meId && !(me && me.points) && ((D.roster || []).find(r => r.id === D.meId) || X.byId[D.meId]);
+  if (mine) {
+    const live = D.sessions.find(s => s.state === "live");
+    const rep = mhRepAt(0, Math.max(1, X.nightsPlayed));
+    return (
+      <MhPage D={D} tab="me" onTab={go}>
+        <div className="mh-col">
+          <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+            <MhCrewCard player={{ name: mine.name, photo: mine.photo, photoPos: mine.meCardPos || mine.pos }} rank={null}
+              points={0} rep={rep} size="S" foil={false} onClick={() => go("card", mine.id)} />
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 6, minWidth: 0 }}>
+              <MhLabel>Your season</MhLabel>
+              <MhDisplay size={56} style={{ lineHeight: .85 }}>0</MhDisplay>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                {(mine.allTime || 0) > 0 && <span className="mh-chip">{mine.allTime} ALL-TIME</span>}
+                <span className="mh-chip">NO MATCH YET</span>
+              </div>
+              <MhSerif size={14}>Your first result puts you on Most Wanted.</MhSerif>
+            </div>
+          </div>
+          {live && typeof MhLiveMine === "function" && <MhLiveMine D={D} live={live} go={go} />}
+          <MhButton kind="ghost" onClick={() => go("card", mine.id)}>Open my crew card</MhButton>
+          {typeof MhAlbum === "function" && <MhAlbum D={D} pid={mine.id} go={go} title="Your loot" />}
+          {typeof MhSettings === "function" && <MhSettings D={D} go={go} />}
+        </div>
+      </MhPage>
+    );
+  }
   if (!me || !me.points) {
     return (
       <MhPage D={D} tab="me" onTab={go}>
