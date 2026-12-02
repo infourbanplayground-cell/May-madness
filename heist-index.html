@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "a5dfbd76b5d8";
+  var V = "17a4397b5c6f";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -1933,7 +1933,9 @@ html.mhw-on, html.mhw-on body { overflow: hidden !important; background: var(--m
 .mhw-next { font-size: calc(var(--u)*1.05*var(--t)); line-height: 1.25; color: var(--mn-mist); display: flex; align-items: baseline; gap: calc(var(--u)*.6); min-width: 0; }
 .mhw-next i { font-style: normal; color: var(--mn-coral); font-weight: 800; }
 .mhw-next b { font-family: var(--mn-font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--mn-peach); flex: none; }
-.mhw-next span { min-width: 0; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* NEXT is ONE line (owner, 2 Dec 2026: "the names are spilling"): two lines
+   ran out of the card's foot on the kiosk and clipped their first letters */
+.mhw-next span { min-width: 0; font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mhw-cdone { margin: auto; font-size: calc(var(--u)*2); color: var(--mn-dim); }
 
 /* tables + the draw */
@@ -2123,7 +2125,11 @@ html:not(#mh) .mhw-fslab, html:not(#mh) .mhw-fslab img { border-radius: 0 !impor
    takeover and in the tables, and an upright panel has no room for both */
 .mhw[data-kiosk] .mhw-foot { display: none; }
 @media (max-aspect-ratio: 1/1) {
-  .mhw[data-kiosk] { --cf: 3.7; }
+  /* bigger faces, smaller names: NEXT no longer takes two lines, so the
+     room goes to the pictures (owner, 2 Dec 2026) */
+  .mhw[data-kiosk] { --cf: 4.6; }
+  .mhw[data-kiosk] .mhw-court .mhw-side .mhw-stack span { font-size: calc(var(--u)*1.1*var(--t)); }
+  .mhw[data-kiosk] .mhw-next { font-size: calc(var(--u)*.95*var(--t)); }
   .mhk-tab { font-size: calc(var(--u)*1.15*var(--t)) !important; letter-spacing: .02em; }
   .mhk-go { font-size: calc(var(--u)*1.8*var(--t)) !important; }
 }
