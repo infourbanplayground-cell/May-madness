@@ -82,11 +82,44 @@ const mhwIsPortrait = p => !!(p && p.photo && /\/players\//.test(p.photo));
 const mhwRound = { qf: "Quarter-final", sf: "Semi-final", final: "The final" };
 const mhwPair = t => t ? t.players.map(p => p.first || mhFirstOf(p.name)).join(" & ") : "—";
 
+// SMALL FACES ARE DOWNSCALED HERE, ONCE, WITH A HIGH-QUALITY FILTER (owner,
+// 2 Dec 2026: "the screen pixelated small pictures, large are fine"). A
+// 1080x1350 portrait drawn at ~100px was shrunk by the kiosk's Android GPU
+// with a cheap filter and came out speckled and posterised. A same-origin
+// photo is resampled to 320px via createImageBitmap(resizeQuality "high")
+// and cached by URL; anything that cannot be (cross-origin, old browser)
+// keeps the original — never worse than before.
+const mhwSmallCache = new Map();
+function mhwSmall(src) {
+  if (!src || typeof createImageBitmap !== "function" || /^data:/.test(src)) return Promise.resolve(src);
+  if (mhwSmallCache.has(src)) return mhwSmallCache.get(src);
+  const job = new Promise(res => {
+    const im = new Image();
+    im.decoding = "async";
+    im.onload = async () => {
+      try {
+        const w = 320, h = Math.round(320 * im.naturalHeight / im.naturalWidth);
+        if (im.naturalWidth <= w * 1.2) return res(src);
+        const bmp = await createImageBitmap(im, { resizeWidth: w, resizeHeight: h, resizeQuality: "high" });
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        c.getContext("2d").drawImage(bmp, 0, 0);
+        c.toBlob(b => res(b ? URL.createObjectURL(b) : src), "image/jpeg", 0.9);
+      } catch (e) { res(src); }
+    };
+    im.onerror = () => res(src);
+    im.src = src;
+  });
+  mhwSmallCache.set(src, job);
+  return job;
+}
 function MhwFace({ p, size, ring, dim }) {
+  const full = p && p.photo;
+  const [src, setSrc] = React.useState(full);
+  React.useEffect(() => { let on = true; setSrc(full); mhwSmall(full).then(s => on && setSrc(s)); return () => { on = false; }; }, [full]);
   return (
     <div className="mn-avatar mhw-face" data-ring={ring || undefined} data-dim={dim ? "" : undefined}
       style={{ width: `calc(var(--u) * ${size})`, height: `calc(var(--u) * ${size})`, fontSize: `calc(var(--u) * ${size} * .14)` }}>
-      <MhArt src={p && p.photo} name={p && p.name} eager />
+      <MhArt src={src} name={p && p.name} eager />
     </div>
   );
 }
