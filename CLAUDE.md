@@ -1192,6 +1192,17 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     (`heist-holding.html`) with the app's own head tags, so a link shared before
     Tue 1 Dec unfurls with the picture. deploy-heist.sh refreshes it only while
     the root is NOT the app.
+  - **A NIGHT COMPLETES ITSELF 5 MINUTES AFTER THE FINAL** (owner, 3 Dec:
+    "once the champions are crowned wait 5 mins then complete it
+    automatically"). `ops/heist-autocomplete.js`, run every minute by
+    `/etc/cron.d/heist-autocomplete` from `/opt/heist-season-api` (log
+    `/var/log/heist-autocomplete.log`), saves THROUGH the API (scorer PIN,
+    `baseVersion`) and stamps `autoCompletedAt`, so it completes a night ONCE:
+    re-open it to correct something and it stays open. The inherited phone
+    effect that closed the night the instant the final was locked is switched
+    off in `build-heist-app.py` — night one was closed by it and a later save
+    re-opened it (`autoClosed: true, completed: false`), and the morning posts
+    refused to run. `NOW=1` completes a decided final at once, `DRY=1` previews.
   - **The morning after every night**, `node ops/heist-night-posts.mjs [night]`
     exports the champions, tonight's points, group tables, bracket and the
     champions' knockout cards through the app's own Share button, plus

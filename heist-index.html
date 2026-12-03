@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "48d16dcedef2";
+  var V = "bc1eef5f2c97";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -27572,7 +27572,7 @@ function SessionDetail({
   const sessionPhotos = session.photos || [];
   const finalWinner = session.bracket && session.bracket.final && session.bracket.final.winner || null;
   useEffect(() => {
-    if (!canScore || !finalWinner || session.autoClosed) return;
+    return;
     updateSession(s => {
       const next = {
         ...s,

@@ -476,6 +476,16 @@ function generateReminderText(session, state, leaderboard) {
     assert n == 1, "inherited splash markup not found"
     assert "up-logo-tight.png\" alt=\"Muscat Heist\"></div><div class=\"splash-chip\"" not in s
 
+    # THE NIGHT COMPLETES FIVE MINUTES AFTER THE FINAL, ON THE SERVER (owner,
+    # 3 Dec: "once the champions are crowned wait 5 mins then complete it
+    # automatically"). The inherited effect closed the night the instant the
+    # final was locked, and only on a phone that had the editor open; night one
+    # was closed that way and a later save re-opened it. ops/heist-autocomplete.js
+    # (cron, every minute) does it now, so the phone's version is switched off.
+    s = once(s, "    if (!canScore || !finalWinner || session.autoClosed) return;",
+             "    return; // completed by the server 5 min after the final (ops/heist-autocomplete.js)",
+             "client auto-close")
+
     # A SEMI-FINAL IS DRAWN AS SOON AS ITS TWO QUARTER-FINALS ARE PLAYED (owner,
     # night one, 2 Dec: "we don't need to wait for every semi"). The inherited
     # rule made both semis only once all four QFs had a winner, so SF2 could not
