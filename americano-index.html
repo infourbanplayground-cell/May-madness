@@ -402,10 +402,89 @@
   }
   nav.bottom button{
     flex:1;background:transparent;border:0;cursor:pointer;padding:13px 4px 14px;
-    font-size:9.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted2);
+    font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+    min-height:54px;
     position:relative;transition:color .16s ease;
   }
   nav.bottom button.on{color:var(--volt);}
+  /* ── kiosk (?kiosk) ─────────────────────────── */
+  .kio{position:fixed;inset:0;display:flex;flex-direction:column;background:#06060A;color:var(--cream);
+    --k:min(1vh,1.6vw);font-size:calc(var(--k)*2.2);overflow:hidden;}
+  .kio-top{display:flex;align-items:center;gap:calc(var(--k)*1.6);padding:calc(var(--k)*1.6) calc(var(--k)*2.4);
+    border-bottom:1px solid var(--line);font-size:calc(var(--k)*2.4);}
+  .kio-top b{font-weight:900;letter-spacing:.12em;color:var(--volt);}
+  .kio-mark{color:var(--volt);}
+  .kio-round{color:var(--cream);font-weight:700;}
+  .kio-2x{background:var(--warn);color:#0B0B0F;font-weight:900;padding:.1em .5em;}
+  .kio-clock{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .kio-signin{margin:calc(var(--k)*1.2) calc(var(--k)*2.4) 0;padding:calc(var(--k)*1.4);background:var(--warn);color:#0B0B0F;
+    border:0;font-weight:900;font-size:calc(var(--k)*2.2);cursor:pointer;}
+  .kio-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:calc(var(--k)*2);
+    padding:calc(var(--k)*2) calc(var(--k)*2.4);}
+  @media (orientation:portrait){.kio-body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);} .kio{--k:min(0.8vh,1.3vw);}}
+  .kio-courts{display:flex;flex-direction:column;gap:calc(var(--k)*1.4);min-height:0;overflow:auto;}
+  .kio-court{display:block;width:100%;text-align:left;background:#0E0E16;border:2px solid var(--line);color:inherit;
+    padding:calc(var(--k)*1.6) calc(var(--k)*2);cursor:pointer;font:inherit;}
+  .kio-court.top{border-color:rgba(var(--volt-rgb),.55);}
+  .kio-court:not(.done):active{transform:scale(.99);}
+  .kio-court.done{opacity:.72;cursor:default;}
+  .kio-ch{display:flex;justify-content:space-between;align-items:center;font-weight:900;letter-spacing:.14em;
+    text-transform:uppercase;font-size:calc(var(--k)*1.9);color:var(--volt);}
+  .kio-stake{color:var(--muted);letter-spacing:.06em;font-weight:700;}
+  .kio-match{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:calc(var(--k)*1.6);
+    margin-top:calc(var(--k)*1);}
+  .kio-side{display:flex;flex-direction:column;font-weight:800;font-size:calc(var(--k)*2.8);line-height:1.15;min-width:0;}
+  .kio-side span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .kio-side.r{text-align:right;}
+  .kio-side.win{color:var(--volt);} .kio-side.lose{color:var(--muted);}
+  .kio-vs{font-weight:900;font-size:calc(var(--k)*3.6);color:var(--cream);font-variant-numeric:tabular-nums;}
+  .kio-vs i{font-style:normal;color:var(--muted2);margin:0 .15em;}
+  .kio-cta{margin-top:calc(var(--k)*1);font-size:calc(var(--k)*1.7);font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--orange-br, #FF8A3D);}
+  .kio-court.done .kio-cta{color:var(--muted2);}
+  .kio-rest,.kio-prog,.kio-over{font-size:calc(var(--k)*1.9);color:var(--muted);}
+  .kio-over{color:var(--volt);font-weight:800;}
+  .kio-table{background:#0B0B12;border:1px solid var(--line);padding:calc(var(--k)*1.6);min-height:0;overflow:auto;}
+  .kio-th{font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--volt);font-size:calc(var(--k)*1.8);margin-bottom:calc(var(--k)*1);}
+  .kio-tr{display:grid;grid-template-columns:calc(var(--k)*3.4) minmax(0,1fr) auto auto;gap:calc(var(--k)*1);align-items:center;
+    padding:calc(var(--k)*.7) 0;border-bottom:1px solid var(--line2, rgba(255,255,255,.06));font-size:calc(var(--k)*2.2);}
+  .kio-tr.lead .kio-nm,.kio-tr.lead .kio-pt{color:var(--volt);}
+  .kio-pos{color:var(--muted);font-weight:800;}
+  .kio-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;}
+  .kio-ct{color:var(--muted);font-size:.8em;}
+  .kio-pt{font-weight:900;font-variant-numeric:tabular-nums;}
+  .kio-modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:grid;place-items:center;z-index:80;}
+  .kio-pad{width:min(92vw,900px);background:#0E0E16;border:2px solid var(--volt);padding:calc(var(--k)*3);
+    display:flex;flex-direction:column;gap:calc(var(--k)*2);}
+  .kio-ph{font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--volt);font-size:calc(var(--k)*2.2);}
+  .kio-q{font-size:calc(var(--k)*3);font-weight:700;line-height:1.25;}
+  .kio-two{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--k)*1.6);}
+  .kio-wbtn,.kio-num,.kio-lock,.kio-back,.kio-cancel{font:inherit;cursor:pointer;border:2px solid var(--line);background:#14141F;color:var(--cream);
+    font-weight:900;min-height:64px;}
+  .kio-wbtn{padding:calc(var(--k)*3) calc(var(--k)*1.6);font-size:calc(var(--k)*3);}
+  .kio-wbtn:active,.kio-num:active{background:var(--volt);color:#0B0B0F;}
+  .kio-nums{display:grid;grid-template-columns:repeat(6,1fr);gap:calc(var(--k)*1.2);}
+  .kio-num{font-size:calc(var(--k)*4);padding:calc(var(--k)*1.4) 0;}
+  .kio-confirm{text-align:center;font-size:calc(var(--k)*9);font-weight:900;color:var(--volt);line-height:1;}
+  .kio-lock{background:var(--volt);color:#0B0B0F;border-color:var(--volt);font-size:calc(var(--k)*3);}
+  .kio-back,.kio-cancel{font-size:calc(var(--k)*2.4);}
+  .kio-cancel{align-self:flex-start;padding:0 calc(var(--k)*3);}
+  .kio-toast{position:fixed;left:50%;bottom:calc(var(--k)*4);transform:translateX(-50%);background:var(--volt);color:#0B0B0F;
+    font-weight:900;padding:calc(var(--k)*1.6) calc(var(--k)*3);font-size:calc(var(--k)*2.6);z-index:90;max-width:90vw;text-align:center;}
+  .kio-toast.bad{background:var(--warn);}
+  .kio-idle .kio-hero{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 calc(var(--k)*6);gap:calc(var(--k)*2);}
+  .kio-kick{color:var(--uv, #8B7CFF);font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:calc(var(--k)*2.2);}
+  .kio-big{font-weight:900;font-style:italic;text-transform:uppercase;font-size:calc(var(--k)*10);line-height:.9;}
+  .kio-big em{color:var(--volt);font-style:inherit;}
+  .kio-when{font-size:calc(var(--k)*3.4);font-weight:800;color:var(--volt);}
+  .kio-last{font-size:calc(var(--k)*2.4);color:var(--muted);}
+
+  .threeup{display:flex;flex-direction:column;gap:12px;margin-top:14px;}
+  .threeup > div{display:flex;gap:14px;align-items:center;padding:14px 16px;border:1px solid var(--line);
+    background:rgba(var(--volt-rgb),.04);}
+  .threeup b{flex:0 0 34px;height:34px;display:grid;place-items:center;border:1px solid var(--volt);
+    color:var(--volt);font-weight:900;font-size:16px;}
+  .threeup span{font-size:17px;line-height:1.35;color:var(--cream);font-weight:600;}
+  .threeup em{font-style:normal;color:var(--volt);}
   nav.bottom button.on::before{
     content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
     width:30px;height:2px;background:var(--volt);box-shadow:0 0 14px rgba(var(--volt-rgb),.8);
@@ -2077,6 +2156,16 @@ function fairRoundCounts(n, courts, limit) {
 }
 
 // ── atoms ───────────────────────────────────────────────────────
+// DATES READ "Fri 20 Nov" (owner, 3 Dec 2026). Nights were named with
+// toLocaleDateString(), which on the scoring phones is US order — "Uprising
+// 11/20/2026" in History and on every standings header. Old names are
+// reformatted for display; new nights are named this way to begin with.
+const AM_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const AM_MONS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function amDay(d) { d = d instanceof Date ? d : new Date(d); return AM_DAYS[d.getDay()] + " " + d.getDate() + " " + AM_MONS[d.getMonth()]; }
+function amNiceName(n) {
+  return String(n || "").replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/, (m, a, b, y) => amDay(new Date(+y, +a - 1, +b)));
+}
 function Eyebrow({ children }) { return <div className="eyebrow"><i /> {children}</div>; }
 function Ava({ p, on, lg }) {
   return (
@@ -2100,7 +2189,7 @@ function Sheet({ title, onClose, children }) {
 }
 
 // ── setup ───────────────────────────────────────────────────────
-function Setup({ people, canEdit, cfg, setCfg, sel, setSel, onStart, onAddGuest }) {
+function Setup({ people, canEdit, cfg, setCfg, sel, setSel, onStart, onAddGuest, regulars = {} }) {
   const selCount = Object.values(sel).filter(Boolean).length;
   const suggested = selCount >= 4 ? (selCount % 2 === 0 ? selCount - 1 : selCount) : 0;
   const needed = selCount >= 4 ? maxCourtsFor(selCount) : 0;
@@ -2112,15 +2201,23 @@ function Setup({ people, canEdit, cfg, setCfg, sel, setSel, onStart, onAddGuest 
   // it: a filter, and everyone already checked in pinned to the top so the
   // scorer can see who they have without scrolling back up.
   const [q, setQ] = useState("");
+  // THE LIST WAS 315 NAMES — the setup screen ran to 12.8 phone screens. With
+  // no search typed it now shows who is checked in and the REGULARS (anyone
+  // who played one of the last six nights, most nights first); search still
+  // looks at everybody, and "Show all" is one tap away.
+  const [showAll, setShowAll] = useState(false);
   const roster = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return people.slice()
-      .filter(p => !needle || p.name.toLowerCase().includes(needle))
+      .filter(p => needle ? p.name.toLowerCase().includes(needle) : (showAll || sel[p.id] || regulars[p.id]))
       .sort((a, b) => {
         const sa = sel[a.id] ? 0 : 1, sb = sel[b.id] ? 0 : 1;
-        return sa !== sb ? sa - sb : a.name.localeCompare(b.name);
+        if (sa !== sb) return sa - sb;
+        const ra = regulars[a.id] || 0, rb = regulars[b.id] || 0;
+        return ra !== rb ? rb - ra : a.name.localeCompare(b.name);
       });
-  }, [people, q, sel]);
+  }, [people, q, sel, showAll, regulars]);
+  const hiddenCount = q.trim() ? 0 : people.length - roster.length;
 
   const hint = selCount < 4
     ? "Check in at least 4 players to start."
@@ -2496,7 +2593,7 @@ function Setup({ people, canEdit, cfg, setCfg, sel, setSel, onStart, onAddGuest 
               {q && <button className="btn ghost" style={{ padding: "5px 10px" }} onClick={() => setQ("")}>Clear</button>}
             </div>
             <div className="note" style={{ marginBottom: 12, display: "flex", justifyContent: "space-between", gap: 10 }}>
-              <span>Tap everyone who showed up. Checked-in players stay at the top.</span>
+              <span>Tap everyone who showed up. Regulars are listed; search finds anybody.</span>
               {selCount > 0 && (
                 <button className="btn ghost" style={{ flex: "0 0 auto", padding: "5px 10px" }}
                   onClick={() => setSel({})}>Clear all</button>
@@ -2543,6 +2640,11 @@ function Setup({ people, canEdit, cfg, setCfg, sel, setSel, onStart, onAddGuest 
                 </button>
               ))}
             </div>
+            {hiddenCount > 0 && (
+              <button className="btn ghost" style={{ width: "100%", marginTop: 12 }} onClick={() => setShowAll(true)}>
+                Show all {people.length} players
+              </button>
+            )}
           </div>
 
           {/* Disabling the button says why before the tap; the alert that used
@@ -2753,6 +2855,7 @@ function Board({ t, byId, canEdit, roundIdx, setRoundIdx, drafts, setDrafts, edi
           <div style={{ display: "flex", gap: 8 }}>
             <button className="btn small" onClick={onOpenCourts}>Change courts</button>
             <button className="btn small" onClick={onOpenRounds}>Rounds</button>
+            <a className="btn small ghost" href="/?kiosk" title="Open on the big screen by the courts">Kiosk</a>
           </div>
         </div>
       )}
@@ -2996,8 +3099,8 @@ function Standings({ t, byId, onPodium, onReceipt }) {
   const isUp = !!t && t.format === "uprising";
   if (!t) return (
     <div className="screen">
-      <div><Eyebrow>Standings</Eyebrow><div className="display">No <em>session</em></div>
-        <p className="lede">Start a session and scores will show up here.</p></div>
+      <div><Eyebrow>Standings</Eyebrow><div className="display">No <em>nights</em> yet</div>
+        <p className="lede">The table fills in as soon as the first score is in.</p></div>
     </div>
   );
   const table = calcStandings(t, byId);
@@ -3009,7 +3112,7 @@ function Standings({ t, byId, onPodium, onReceipt }) {
   return (
     <div className="screen">
       <div>
-        <Eyebrow>{t.name}</Eyebrow>
+        <Eyebrow>{amNiceName(t.name)}{t.status === "completed" ? " · final" : ""}</Eyebrow>
         <div className="display">The <em>Standings</em></div>
       </div>
       {byAvg && (
@@ -3231,9 +3334,9 @@ function Home({ cfg }) {
         <Eyebrow>{UP_NEXT.cadence} · Urban Playground</Eyebrow>
         <div className="display">Climb to <em>Court One</em></div>
         <p className="lede">
-          <b style={{ color: "var(--cream)" }}>Come on your own.</b> {C} courts, one ladder — win
-          your match and you move up a court, lose it and you move down. You play with a different
-          partner almost every round, and the court you are standing on is your position.
+          <b style={{ color: "var(--cream)" }}>Like an Americano: come alone, new partner every round.</b>{" "}
+          The twist: {C} courts, one ladder — win your match and you move up a court, lose it and you
+          move down. The court you are standing on is your position.
         </p>
       </div>
 
@@ -3363,12 +3466,24 @@ function Rules({ t, cfg }) {
         <Eyebrow>How it works</Eyebrow>
         <div className="display">Climb to <em>Court One</em></div>
         <p className="lede">
-          Come alone. You play with a different partner almost every round, and the court you
-          are standing on is your position — there is no table to follow.
+          Like an Americano: <b style={{ color: "var(--cream)" }}>come alone, new partner every round</b>.
+          The twist is that the {C} courts are a ladder.
         </p>
       </div>
 
+      {/* THE WHOLE FORMAT IN THREE LINES, before any detail (owner, 3 Dec:
+          the screen opened on a paragraph about shuffle margins). */}
+      <div className="hair">
+        <div className="sect">In three lines</div>
+        <div className="threeup">
+          <div><b>1</b><span>Win your match, <em>go up a court</em>. Lose it, go down.</span></div>
+          <div><b>2</b><span>The higher the court, the more a win is worth.</span></div>
+          <div><b>3</b><span>Most points at the end of the night wins{dbl ? " — and the last round counts double" : ""}.</span></div>
+        </div>
+      </div>
+
       <div className="hair" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <div className="sect">The detail</div>
         {shuffle && (
           <Rule n="1" head="Round one is the shuffle">
             Courts are drawn, you play one match, and it scores <b>nothing</b> — but the{" "}
@@ -3378,7 +3493,7 @@ function Rules({ t, cfg }) {
             the draw and you open on Court 1; scrape {target}-{target - 2} from the top and you
             will not.
             {resting > 0 && ` Anyone resting the shuffle has no margin, so they start in the middle.`}
-            {" "}The draw decides nothing — measured, it is worth a 1.00x swing.
+            {" "}The draw decides nothing.
           </Rule>
         )}
         <Rule n={shuffle ? "2" : "1"} head="Win and you go up. Lose and you go down.">
@@ -3481,9 +3596,9 @@ function History({ tournaments, byId, onOpen }) {
                 <button key={tt.id} className="row" onClick={() => onOpen(tt.id)}
                   style={{ background: "transparent", border: 0, borderBottom: "1px solid var(--line2)", cursor: "pointer", color: "inherit", textAlign: "left", width: "100%" }}>
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span className="truncate" style={{ display: "block", fontWeight: 800, fontSize: 16 }}>{tt.name}</span>
+                    <span className="truncate" style={{ display: "block", fontWeight: 800, fontSize: 16 }}>{amNiceName(tt.name)}</span>
                     <span className="label" style={{ letterSpacing: ".12em" }}>
-                      {new Date(tt.createdAt).toLocaleDateString()} · {tt.playerIds.length} players · {tt.rounds.length} rounds
+                      {/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d/.test(amNiceName(tt.name)) ? "" : amDay(tt.createdAt) + " · "}{tt.playerIds.length} players · {tt.rounds.length} rounds
                     </span>
                   </span>
                   <span style={{ textAlign: "right" }}>
@@ -3495,6 +3610,181 @@ function History({ tournaments, byId, onOpen }) {
             })}
           </div>
         )}
+    </div>
+  );
+}
+
+
+// ── THE KIOSK (?kiosk) ──────────────────────────────────────────────────────
+// Players enter their own results on a big screen by the courts (owner, 3 Dec
+// 2026: "the same kiosk style input your own results ... that's what we use
+// now"), as Muscat Heist's kiosk does. The court cards of the round being
+// played, tap your court, tap who won, tap what the other pair got, confirm.
+// Scores go through commitScore with onlyIfOpen, so a court somebody already
+// entered on another device is refused rather than overwritten, and a
+// correction stays the scorer's job on the phone (it re-deals later rounds).
+// Needs the scorer PIN once on the device (the token lasts 30 days); signed
+// out, tapping a court opens the sign-in instead.
+const AM_KIOSK = typeof location !== "undefined" && /[?&]kiosk\b/.test(location.search);
+function Kiosk({ t, byId, canEdit, onCommit, onLogin, lastDone, people }) {
+  const [pick, setPick] = useState(null);   // { ri, mi, w, l }
+  const [busy, setBusy] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [clock, setClock] = useState(Date.now());
+  useEffect(() => { const i = setInterval(() => setClock(Date.now()), 15000); return () => clearInterval(i); }, []);
+  useEffect(() => { if (!toast) return; const i = setTimeout(() => setToast(null), 4500); return () => clearTimeout(i); }, [toast]);
+  const nameOf = id => (byId[id] && byId[id].name) || "?";
+  const first = id => nameOf(id).split(" ")[0];
+  const hhmm = new Date(clock).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Muscat" });
+
+  if (!t) {
+    const champ = lastDone ? calcStandings(lastDone, byId)[0] : null;
+    const nd = UP_NEXT.date ? amDay(new Date(UP_NEXT.date + "T12:00:00")) : "";
+    return (
+      <div className="kio kio-idle">
+        <div className="kio-top"><span className="kio-mark">▲</span><b>UPRISING</b><span className="kio-clock">{hhmm}</span></div>
+        <div className="kio-hero">
+          <div className="kio-kick">Americano style · {UP_NEXT.cadence}</div>
+          <div className="kio-big">Climb to <em>Court One</em></div>
+          {nd && <div className="kio-when">Next night · {nd}{UP_NEXT.start ? " · " + UP_NEXT.start : ""}</div>}
+          {champ && <div className="kio-last">Last champion: <b>{champ.name}</b> · {amNiceName(lastDone.name)}</div>}
+        </div>
+      </div>
+    );
+  }
+
+  const isUp = t.format === "uprising";
+  const ri = t.rounds.length - 1;
+  const round = t.rounds[ri];
+  const pts = isUp ? (t.pointsPerMatch || UP.TARGET) : (t.pointsPerMatch || 32);
+  const dbl = isUp && upDoubleFinal(t) && round.roundNum === upRoundsTotal(t);
+  const shuffle = isUp && !upScoringRound(t, round.roundNum);
+  const table = calcStandings(t, byId);
+  const byAvg = !isEvenSchedule(t);
+  const scored = round.courts.filter(m => m.score1 != null && m.score2 != null).length;
+  const over = t.rounds.every(r => r.courts.every(m => m.score1 != null && m.score2 != null))
+    && (!isUp || t.rounds.length === upRoundsTotal(t));
+  const m = pick ? round.courts[pick.mi] : null;
+
+  const tap = (mi) => {
+    const c = round.courts[mi];
+    if (c.score1 != null && c.score2 != null) return;
+    if (!isUp) { setToast({ bad: true, text: "Enter Americano scores on the scorer's phone." }); return; }
+    if (!canEdit) { onLogin(); return; }
+    setPick({ ri, mi, w: 0, l: null });
+  };
+  const lock = async () => {
+    if (!pick || !pick.w || pick.l == null) return;
+    const s1 = pick.w === 1 ? pts : pick.l, s2 = pick.w === 2 ? pts : pick.l;
+    setBusy(true);
+    const r = await onCommit(pick.ri, pick.mi, s1, s2, pick.ri + "-" + pick.mi, true);
+    setBusy(false);
+    const court = round.courts[pick.mi].court;
+    setPick(null);
+    if (r === "taken") setToast({ bad: true, text: `Court ${court} was already entered on another device — showing it now.` });
+    else if (r === "ok") setToast({ text: `Court ${court} · ${s1}–${s2} locked ✓` });
+    else setToast({ bad: true, text: "That round has moved on — check the board." });
+  };
+
+  return (
+    <div className="kio">
+      <div className="kio-top">
+        <span className="kio-mark">▲</span><b>UPRISING</b>
+        <span className="kio-round">{shuffle ? "The shuffle · no points" : `Round ${round.roundNum} of ${upRoundsTotal(t)}`}</span>
+        {dbl && <span className="kio-2x">2X</span>}
+        <span className="kio-clock">{hhmm}</span>
+      </div>
+      {!canEdit && (
+        <button className="kio-signin" onClick={onLogin}>Scorer sign-in needed on this screen · tap</button>
+      )}
+      <div className="kio-body">
+        <div className="kio-courts">
+          {over && <div className="kio-over">Every match is in — the scorer finishes the night on their phone.</div>}
+          {round.courts.map((c, mi) => {
+            const done = c.score1 != null && c.score2 != null;
+            const w1 = done && c.score1 > c.score2;
+            return (
+              <button key={mi} className={"kio-court" + (done ? " done" : "") + (c.court === 1 ? " top" : "")} onClick={() => tap(mi)}>
+                <div className="kio-ch">
+                  <span>Court {c.court}</span>
+                  {isUp && !shuffle && <span className="kio-stake">Win {upRoundPoints(c.court, true, dbl)} · Lose {upRoundPoints(c.court, false, dbl)}</span>}
+                </div>
+                <div className="kio-match">
+                  <div className={"kio-side" + (done && w1 ? " win" : done ? " lose" : "")}>{c.team1.map(id => <span key={id}>{nameOf(id)}</span>)}</div>
+                  <div className="kio-vs">{done ? <Fragment>{c.score1}<i>–</i>{c.score2}</Fragment> : "VS"}</div>
+                  <div className={"kio-side r" + (done && !w1 ? " win" : done ? " lose" : "")}>{c.team2.map(id => <span key={id}>{nameOf(id)}</span>)}</div>
+                </div>
+                <div className="kio-cta">{done ? "Locked" : canEdit ? "Tap to enter your score" : "Sign-in needed"}</div>
+              </button>
+            );
+          })}
+          {(round.sitOuts || []).length > 0 && (
+            <div className="kio-rest">Resting: {(round.sitOuts || []).map(nameOf).join(" · ")}</div>
+          )}
+          <div className="kio-prog">{scored} of {round.courts.length} courts in this round</div>
+        </div>
+        <div className="kio-table">
+          <div className="kio-th">The table{byAvg ? " · per round" : ""}</div>
+          {table.slice(0, 12).map((r, i) => (
+            <div key={r.id} className={"kio-tr" + (i === 0 ? " lead" : "")}>
+              <span className="kio-pos">{i + 1}</span>
+              <span className="kio-nm">{r.name}</span>
+              {isUp && r.court && <span className="kio-ct">C{r.court}</span>}
+              <span className="kio-pt">{byAvg ? (r.avg || 0).toFixed(1) : r.points}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {pick && m && (
+        <div className="kio-modal" onClick={e => { if (e.target === e.currentTarget && !busy) setPick(null); }}>
+          <div className="kio-pad">
+            <div className="kio-ph">Court {m.court}{dbl ? " · double points" : ""}</div>
+            {!pick.w && (
+              <Fragment>
+                <div className="kio-q">Who won?</div>
+                <div className="kio-two">
+                  {[1, 2].map(side => (
+                    <button key={side} className="kio-wbtn" onClick={() => setPick(p => ({ ...p, w: side }))}>
+                      {(side === 1 ? m.team1 : m.team2).map(nameOf).join(" & ")}
+                    </button>
+                  ))}
+                </div>
+              </Fragment>
+            )}
+            {pick.w > 0 && pick.l == null && (
+              <Fragment>
+                <div className="kio-q">{(pick.w === 1 ? m.team1 : m.team2).map(first).join(" & ")} won {pts}. What did{" "}
+                  {(pick.w === 1 ? m.team2 : m.team1).map(first).join(" & ")} get?</div>
+                <div className="kio-nums">
+                  {Array.from({ length: pts }, (_, i) => i).map(v => (
+                    <button key={v} className="kio-num" onClick={() => setPick(p => ({ ...p, l: v }))}>{v}</button>
+                  ))}
+                </div>
+              </Fragment>
+            )}
+            {pick.w > 0 && pick.l != null && (() => {
+              const W = (pick.w === 1 ? m.team1 : m.team2).map(nameOf).join(" & ");
+              const L = (pick.w === 1 ? m.team2 : m.team1).map(nameOf).join(" & ");
+              const up = shuffle ? "" : m.court === 1 ? " · hold Court 1" : ` · up to Court ${m.court - 1}`;
+              return (
+                <Fragment>
+                  <div className="kio-confirm"><b>{pts}–{pick.l}</b></div>
+                  <div className="kio-q" style={{ textAlign: "center" }}><b>{W}</b> beat {L}{up}</div>
+                  <div className="kio-two">
+                    <button className="kio-back" disabled={busy} onClick={() => setPick(p => ({ ...p, l: null }))}>Back</button>
+                    <button className="kio-lock" disabled={busy} onClick={lock}>{busy ? "Saving…" : "Lock it"}</button>
+                  </div>
+                </Fragment>
+              );
+            })()}
+            {!(pick.w > 0 && pick.l != null) && (
+              <button className="kio-cancel" onClick={() => pick.w ? setPick(p => ({ ...p, w: 0 })) : setPick(null)}>{pick.w ? "Back" : "Cancel"}</button>
+            )}
+          </div>
+        </div>
+      )}
+      {toast && <div className={"kio-toast" + (toast.bad ? " bad" : "")}>{toast.text}</div>}
     </div>
   );
 }
@@ -3517,7 +3807,7 @@ function App() {
   const [sel, setSel] = useState({});
   const [cfg, setCfg] = useState({ name: "", points: 32, rounds: 7, courts: 2,
                                    upcourts: UP_NEXT.courts || UP.COURTS, uppoints: UP.TARGET, uprounds: "",
-                                   upshuffle: true, upfinish: 0, format: "americano" });
+                                   upshuffle: true, upfinish: 0, format: "uprising" });
   const [roundIdx, setRoundIdx] = useState(0);
   const [receipt, setReceipt] = useState(null);
   const [drafts, setDrafts] = useState({});
@@ -3542,6 +3832,28 @@ function App() {
   const retryRef = useRef(null);
 
   useEffect(() => { dataRef.current = data; }, [data]);
+
+  // EVERY SCREEN FOLLOWS THE NIGHT. Nothing here ever re-read the server: a
+  // player's phone showed the board as it was when they opened it, and with a
+  // kiosk scoring too, a scorer's phone would hold a copy a court behind.
+  // Pulled every 12s (6s on the kiosk) while the page is visible — never while
+  // this device has a change waiting to send, and a pull that lands after
+  // this device changed something mid-flight is thrown away, not applied.
+  useEffect(() => {
+    const every = AM_KIOSK ? 6000 : 12000;
+    const id = setInterval(() => {
+      if (document.hidden || LS.get("am-pending") === "1") return;
+      const before = dataRef.current;
+      fetch("/state", { cache: "no-store" }).then(r => r.json()).then(r => {
+        if (!r || !r.ok || !r.state) return;
+        if (dataRef.current !== before || LS.get("am-pending") === "1") return;
+        if (JSON.stringify(r.state.tournaments || []) === JSON.stringify(before.tournaments || [])
+            && JSON.stringify(r.state.guests || []) === JSON.stringify(before.guests || [])) return;
+        setData(d => ({ ...d, ...r.state, players: r.state.players && r.state.players.length ? r.state.players : d.players }));
+      }).catch(() => {});
+    }, every);
+    return () => clearInterval(id);
+  }, []);
 
   // A failed save retries on its own. The API was down for thirteen minutes on
   // 17 Oct while the box rebooted; with this, that heals by itself instead of
@@ -3594,6 +3906,12 @@ function App() {
   const byId = useMemo(() => { const m = {}; people.forEach(p => { m[p.id] = p; }); return m; }, [people]);
   const tournaments = data.tournaments || [];
   const active = tournaments.find(t => t.status === "active");
+  const regulars = useMemo(() => {
+    const n = {};
+    tournaments.filter(t => t.status === "completed").sort((a, b) => b.createdAt - a.createdAt).slice(0, 6)
+      .forEach(t => (t.playerIds || []).forEach(id => { n[id] = (n[id] || 0) + 1; }));
+    return n;
+  }, [tournaments]);
 
   // The tabs appear when there is a night to follow. Before one starts there
   // is nothing behind four of the five — a Board and Standings of nothing, an
@@ -3727,7 +4045,7 @@ function App() {
       };
       nt = {
         ...seedT,
-        name: cfg.name.trim() || "Uprising " + new Date().toLocaleDateString(),
+        name: cfg.name.trim() || "Uprising " + amDay(new Date()),
         // The target is the organiser's: first to 16 is the default because it
         // lands an UPRISING round at about eleven minutes, but a shorter night
         // wants 11 and a longer one 21. Nothing in the ladder depends on it —
@@ -3741,7 +4059,7 @@ function App() {
     } else {
       nt = {
         id: uid("t"), format: "americano",
-        name: cfg.name.trim() || "Americano " + new Date().toLocaleDateString(),
+        name: cfg.name.trim() || "Americano " + amDay(new Date()),
         createdAt: Date.now(), pointsPerMatch: Number(cfg.points) || 32,
         playerIds: ids, numRounds: rounds, courtCount: courts,
         rounds: generateSchedule(ids, rounds, courts), status: "active"
@@ -3750,8 +4068,34 @@ function App() {
     persist({ ...data, tournaments: [...tournaments, nt] });
     setRoundIdx(0); setView("board");
   }
-  function commitScore(ri, mi, s1, s2, key) {
-    if (!active) return;
+  // TWO DEVICES NOW ENTER SCORES — the kiosk by the courts and the scorer's
+  // phone (owner, 3 Dec 2026) — and the API stores the night as ONE blob with
+  // no merge: whichever saves last wins, whole. So a score is applied onto the
+  // SERVER'S latest copy, not this device's memory, and saved straight back.
+  // Unless this device holds work the server never got (am-pending): then its
+  // own copy is the newer one and is used, exactly as before.
+  // `onlyIfOpen` (the kiosk) refuses a court somebody else has already scored.
+  async function commitScore(ri, mi, s1, s2, key, onlyIfOpen) {
+    if (!active) return "none";
+    let base = data;
+    if (LS.get("am-pending") !== "1") {
+      try {
+        const r = await fetch("/state", { cache: "no-store" }).then(x => x.json());
+        if (r && r.ok && r.state) base = { players: [], guests: [], tournaments: [], ...r.state };
+      } catch (e) { /* offline: this device's copy is all there is */ }
+    }
+    const act = (base.tournaments || []).find(x => x.id === active.id && x.status === "active");
+    if (!act) { base = data; }
+    const night = act || active;
+    const cell = night.rounds[ri] && night.rounds[ri].courts[mi];
+    if (!cell) { setData(base); return "moved"; }
+    if (onlyIfOpen && cell.score1 != null && cell.score2 != null) { setData(base); return "taken"; }
+    const res = applyScore(night, ri, mi, s1, s2);
+    persist({ ...base, tournaments: (base.tournaments || []).map(x => x.id === res.id ? res : x) });
+    setEditing(e => ({ ...e, [key]: false }));
+    return "ok";
+  }
+  function applyScore(active, ri, mi, s1, s2) {
     let rounds = active.rounds.map((r, i) => i !== ri ? r : {
       ...r, courts: r.courts.map((mm, j) => j !== mi ? mm : { ...mm, score1: s1, score2: s2 })
     });
@@ -3771,8 +4115,7 @@ function App() {
         catch (e) { console.warn("could not build the next round:", e.message); }
       }
     }
-    saveT({ ...active, rounds });
-    setEditing(e => ({ ...e, [key]: false }));
+    return { ...active, rounds };
   }
   function finishSession() {
     if (!active) return;
@@ -3825,11 +4168,12 @@ function App() {
 
   if (!loaded) return <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", color: "var(--muted2)" }}>Loading…</div>;
 
-  const shownT = historyId ? tournaments.find(x => x.id === historyId) : active;
+  const lastDone = tournaments.filter(x => x.status === "completed").sort((a, b) => b.createdAt - a.createdAt)[0];
+  const shownT = historyId ? tournaments.find(x => x.id === historyId) : (active || lastDone);
   const podiumT = podiumId ? tournaments.find(x => x.id === podiumId) : shownT;
   const navDefs = [
     { id: "board", label: active ? "Board" : "Setup" },
-    { id: "standings", label: "Standings" },
+    { id: "standings", label: "Table" },
     { id: "players", label: "Players" },
     { id: "history", label: "History" },
     { id: "rules", label: "Rules" }
@@ -3849,10 +4193,32 @@ function App() {
   // "Guest view" is scorer-speak for "you are nobody", printed under the
   // wordmark on the one screen the public actually lands on.
   const headerSub = active
-    ? active.name.replace(new RegExp("^" + headerName + "\\s+", "i"), "")
-    : (canEdit ? "Ready to set up" : UP_NEXT.cadence);
+    ? amNiceName(active.name).replace(new RegExp("^" + headerName + "\\s+", "i"), "")
+    : (canEdit ? (UP_NEXT.date ? "Next · " + amDay(new Date(UP_NEXT.date + "T12:00:00")) : "Ready to set up") : UP_NEXT.cadence);
 
   const savedAgo = saveErr ? Math.max(0, Math.round((Date.now() - saveErr.at) / 60000)) : 0;
+
+  if (AM_KIOSK) return (
+    <Fragment>
+      {saveErr && (
+        <div role="alert" onClick={() => { if (saveErr.status === 401) { setModal("login"); setPin(""); setLoginErr(false); } }}
+          style={{ background: "var(--warn)", color: "#0B0B0F", padding: "12px 16px", fontWeight: 800, fontSize: 15,
+                   position: "fixed", top: 0, left: 0, right: 0, zIndex: 95 }}>
+          {saveErr.status === 401 ? "NOT SAVING — signed out. Tap to enter the scorer PIN." : "NOT SAVING — still trying. Tell the organiser."}
+        </div>
+      )}
+      <Kiosk t={active} byId={byId} canEdit={canEdit} onCommit={commitScore} lastDone={lastDone} people={people}
+        onLogin={() => { setModal("login"); setPin(""); setLoginErr(false); }} />
+      {modal === "login" && (
+        <Sheet title="Scorer sign-in" onClose={() => setModal(null)}>
+          <input className="field big" type="password" inputMode="numeric" placeholder="PIN" value={pin} autoFocus
+            onChange={e => setPin(e.target.value)} onKeyDown={e => e.key === "Enter" && submitLogin()} />
+          {loginErr && <div className="note" style={{ color: "var(--red)", marginTop: 10 }}>Wrong PIN.</div>}
+          <button className="btn" style={{ width: "100%", marginTop: 18 }} onClick={submitLogin}>Sign in</button>
+        </Sheet>
+      )}
+    </Fragment>
+  );
 
   return (
     <Fragment>
@@ -3933,7 +4299,7 @@ function App() {
               onOpenJoin={() => setModal("join")}
               onAbandon={() => setModal("abandon")} />
           : (canEdit
-            ? <Setup people={people} canEdit={canEdit} cfg={cfg} setCfg={setCfg} sel={sel} setSel={setSel}
+            ? <Setup people={people} canEdit={canEdit} cfg={cfg} setCfg={setCfg} sel={sel} setSel={setSel} regulars={regulars}
                 onStart={startSession} onAddGuest={addGuestNamed} />
             : <Home cfg={cfg} />))}
 

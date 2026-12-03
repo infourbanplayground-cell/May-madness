@@ -140,6 +140,35 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   - **UPRISING** — a court ladder. 4 courts, 9 rounds, nobody sits out, winners
     up and losers down, points worth more higher up, last round double. The
     reasoning and the simulations behind every number are in `UPRISING.md`.
+- **THE KIOSK (`?kiosk`) — players enter their own results** (owner, 3 Dec
+  2026, the Muscat Heist way). The round being played as big court cards and
+  the table beside them; tap your court → who won → what the other pair got →
+  "11–7, X & Y beat … · up to Court 2" → Lock. Needs the scorer PIN once on
+  the device (30-day token); signed out, a tap opens the sign-in. Corrections
+  stay on the scorer's phone (they re-deal later rounds). The Board carries a
+  `Kiosk` link for scorers.
+  - **TWO DEVICES NOW SCORE, AND THE API HAS NO MERGE** — `/save` replaces the
+    whole blob, last write wins. So `commitScore` is READ-MERGE-WRITE: it
+    fetches `/state`, applies the score to the server's copy (`applyScore`,
+    same engine path as before) and saves that — unless this device holds
+    unsent work (`am-pending`), in which case its own copy is newer and used.
+    The kiosk passes `onlyIfOpen`: a court somebody else scored while the pad
+    was open is refused with a message, never overwritten.
+  - **Every screen now follows the night**: the app polls `/state` every 12s
+    (6s on the kiosk) while visible, skips while a change is waiting to send,
+    and drops a pull that lands after this device changed something.
+  - `node ops/check-uprising-kiosk.mjs` (`SHOTS=1`): a mock API that replaces
+    the blob like the real one, a mid-night UPRISING; kiosk lock reaches /save,
+    another device's score appears by itself, the kiosk's next save keeps it,
+    a court scored elsewhere is refused, the round completes and is dealt,
+    signed-out asks for the PIN and saves nothing; plus the phone screens.
+- **UI pass, 3 Dec 2026** (owner: "do all 5 now"): setup opens on UPRISING
+  and the check-in list shows REGULARS (anyone in the last six nights) with
+  "Show all N" — 10,818px -> 2,799px; nav labels 11.5px and "Table" for
+  Standings; the Table with nothing running shows the last night instead of
+  "No session"; dates read "Fri 20 Nov" (`amDay`, `amNiceName` reformats old
+  "Uprising 11/20/2026" names on display); Rules opens with IN THREE LINES and
+  the "1.00x swing" jargon is gone; home and Rules say "Like an Americano".
 - **The UPRISING rules live in `uprising-engine.js` and nowhere else.**
   `build-americano-app.py` inlines that file into the page between two markers
   and refuses to build if the engine declares a name the app already has — the
