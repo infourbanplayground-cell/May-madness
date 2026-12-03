@@ -47,7 +47,9 @@
 .pad{padding:60px 64px 54px;}
   .top{justify-content:space-between;}
   .top .sub{margin-left:0;}
-  .kick{font-size:13px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--uv);}
+  .kick{font-size:13px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--uv);display:flex;align-items:center;gap:18px;}
+  /* 'Americano style' is the word people already know (owner, 3 Dec): a pill, not a footnote */
+  .kick .style{font-size:24px;letter-spacing:.14em;color:var(--volt);border:2px solid var(--volt);border-radius:999px;padding:.35em .9em .3em;box-shadow:0 0 24px rgba(var(--volt-rgb),.25);}
   /* The name is the hero. It is set to fill the width rather than to a fixed
      size, so a longer name would shrink instead of running off the card. */
   h1.wordmark{white-space:nowrap;font-size:184px;line-height:.84;margin-top:24px;color:var(--volt);
@@ -66,11 +68,11 @@
 <div class="pad">
   <div class="top"><span class="mark"><svg viewBox="0 0 100 100" width="24" height="24"><path d="M18 64 L50 32 L82 64" fill="none" stroke="#00F5C8" stroke-width="13" stroke-linecap="square"/></svg></span><span class="sub">Urban Playground</span></div>
   <div>
-    <div class="kick mono">New · Every Friday</div>
+    <div class="kick mono"><span class="style">Americano style</span>Every Friday</div>
     <h1 class="disp wordmark" data-fit>UPRISING</h1>
     <div class="strap disp">Climb to Court One.</div>
-    <p class="lede">A new padel social. <b>Come on your own</b> — you play with a different
-       partner almost every round, and the court you are standing on is your position.</p>
+    <p class="lede">Like an Americano: <b>come on your own</b>, new partner every round.
+       The twist: the courts are a ladder. Win and you go up one, lose and you go down.</p>
   </div>
   <div class="when">
     <div class="day disp">TOMORROW</div>

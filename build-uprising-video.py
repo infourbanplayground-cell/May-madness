@@ -188,6 +188,8 @@ def main():
         name=S["name"], tagline=S["tagline"].upper(), promise=S["promise"],
         urgent=urgent, datestamp=datestamp, cadence=S["cadenceLine"].upper(),
         courts=F["courts"], courtword=WORDS.get(F["courts"], str(F["courts"])),
+        courtword_lc=WORDS.get(F["courts"], str(F["courts"])).lower(),
+        style=S.get("style", "THE NIGHT").upper(),
         cap=S["cap"], rounds=F["rounds"], matches=F["matches"],
         target=F["target"], runtime=runtime, ladder=ladder,
         topwin=F["win"]["1"], botwin=F["win"][str(F["courts"])],
@@ -316,13 +318,13 @@ body{{font-family:'Archivo',sans-serif;color:{cream};-webkit-font-smoothing:anti
 
   <!-- 2 · the shape of the night -->
   <div class="scene" id="s2">
-    <div class="kick ctr" style="top:438px;font-size:24px" id="s2k">THE NIGHT</div>
-    <div class="disp ctr" style="top:494px;font-size:100px" id="s2t">{courtword} COURTS.
-ONE LADDER.</div>
+    <div class="kick ctr" style="top:438px;font-size:24px" id="s2k">{style}</div>
+    <div class="disp ctr" style="top:494px;font-size:100px" id="s2t">LIKE AN
+AMERICANO.</div>
     <div style="position:absolute;left:140px;right:140px;top:790px;height:3px;background:rgba(242,240,247,.14)" id="s2r"></div>
     <div class="ctr" style="top:842px;font-size:42px" id="s2a">
-      <b style="color:{volt}">{cap} players</b> — and nobody sits out.</div>
-    <div class="ctr" style="top:928px;font-size:42px;color:{dim}" id="s2b">Come alone. You are never short of a partner.</div>
+      Come alone. <b style="color:{volt}">New partner every round.</b></div>
+    <div class="ctr" style="top:928px;font-size:42px;color:{dim}" id="s2b">The twist: {courtword_lc} courts, one ladder.</div>
   </div>
 
   <!-- 3 · the shuffle -->

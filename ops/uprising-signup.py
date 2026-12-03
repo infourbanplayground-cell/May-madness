@@ -87,7 +87,7 @@ def main():
     L.append("📍 Urban Playground")
     L.append(f"💸 {S['entry']} {CUR}  ·  🏆 {CHAMP}")
     L.append(f"🪜 {F['courts']} courts  ·  {F['matches']} matches each")
-    L.append("🤝 *Come alone* — no partner needed")
+    L.append(f"🤝 *{S['style']}* — come alone, new partner every round")
     L.append("")
     L.append(f"👇 What it is: https://{S['host']}")
     L.append("")

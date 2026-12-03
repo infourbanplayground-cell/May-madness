@@ -262,11 +262,11 @@ LADDER_CSS = """
 page("post-1-hero.html", 1080, 1350, "60px 64px 54px", f"""
   <div class="top">{MARK}<span class="sub">Urban Playground</span></div>
   <div>
-    <div class="kick mono">New · {S['cadenceLine']}</div>
+    <div class="kick mono"><span class="style">{S['style']}</span>{S['cadenceLine']}</div>
     <h1 class="disp wordmark" data-fit>{S['name']}</h1>
     <div class="strap disp">{S['tagline']}</div>
-    <p class="lede">A new padel social. <b>Come on your own</b> — you play with a different
-       partner almost every round, and the court you are standing on is your position.</p>
+    <p class="lede">Like an Americano: <b>come on your own</b>, new partner every round.
+       The twist: the courts are a ladder. Win and you go up one, lose and you go down.</p>
   </div>
   <div class="when">
     <div class="day disp">{WHEN}</div>
@@ -283,7 +283,9 @@ page("post-1-hero.html", 1080, 1350, "60px 64px 54px", f"""
 """, """
   .top{justify-content:space-between;}
   .top .sub{margin-left:0;}
-  .kick{font-size:13px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--uv);}
+  .kick{font-size:13px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--uv);display:flex;align-items:center;gap:18px;}
+  /* 'Americano style' is the word people already know (owner, 3 Dec): a pill, not a footnote */
+  .kick .style{font-size:24px;letter-spacing:.14em;color:var(--volt);border:2px solid var(--volt);border-radius:999px;padding:.35em .9em .3em;box-shadow:0 0 24px rgba(var(--volt-rgb),.25);}
   /* The name is the hero. It is set to fill the width rather than to a fixed
      size, so a longer name would shrink instead of running off the card. */
   h1.wordmark{white-space:nowrap;font-size:184px;line-height:.84;margin-top:24px;color:var(--volt);
@@ -473,7 +475,9 @@ STORY_CSS = LADDER_CSS + """
   .top{justify-content:space-between;}
   .top .sub{margin-left:0;font-size:13px;}
   .top .nm{font-size:34px;}
-  .kick{font-size:14px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--uv);}
+  .kick{font-size:14px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--uv);display:flex;align-items:center;gap:18px;}
+  /* 'Americano style' is the word people already know (owner, 3 Dec): a pill, not a footnote */
+  .kick .style{font-size:30px;letter-spacing:.14em;color:var(--volt);border:2px solid var(--volt);border-radius:999px;padding:.35em .9em .3em;box-shadow:0 0 24px rgba(var(--volt-rgb),.25);}
   h1.wordmark{white-space:nowrap;font-size:176px;line-height:.84;color:var(--volt);
     text-shadow:0 0 70px rgba(var(--volt-rgb),.45);letter-spacing:-.005em;}
   /* 84, not 96: at 96 the longest line a story headline carries ("CLIMB A
@@ -506,11 +510,11 @@ def story(name, body, extra=""):
 story("story-1-name.html", f"""
   <div class="top">{MARK}<span class="sub">Urban Playground</span></div>
   <div>
-    <div class="kick mono">New · {S['cadenceLine']}</div>
+    <div class="kick mono"><span class="style">{S['style']}</span>{S['cadenceLine']}</div>
     <h1 class="disp wordmark" data-fit style="margin-top:26px">{S['name']}</h1>
     <div class="strap">{S['tagline']}</div>
-    <p class="lede">A new padel social. <b>Come on your own</b> — four courts, one ladder,
-       and a different partner almost every round.</p>
+    <p class="lede">Like an Americano: <b>come on your own</b>, new partner every round.
+       The twist: {F['courts']} courts, one ladder. Win and you climb.</p>
   </div>
   <div class="when">
     <div class="day disp">{WHEN}</div>
@@ -694,9 +698,9 @@ OG_END = "<!-- ═══ END UPRISING LINK PREVIEW"
 # WhatsApp truncates a description at roughly 150 characters and shows the rest
 # to nobody, so the sentence that explains the format comes first and the three
 # figures that decide whether somebody replies come second.
-OG_DESC = (f"Come alone, no partner needed. {F['courts']} courts, one ladder: win and "
-           f"you go up a court, lose and you go down. {DATE_SHORT.title()} · "
-           f"{S['entry']} {CUR} · up to {S['cap']} places.")
+OG_DESC = (f"{S['style']}: come alone, new partner every round. Win and you go up a "
+           f"court, lose and you go down. {DATE_SHORT.title()} · "
+           f"{S['entry']} {CUR} · {S['cap']} places.")
 OG = "\n".join([
     OG_START,
     '<meta property="og:site_name" content="Urban Playground" />',
@@ -890,7 +894,8 @@ Be there by {DOORS_12}, racket in hand for {START_12}. 🔺
 WHATSAPP 4 — the answer to "what even is it?"
 {HR}
 
-It is not an Americano and it is not a league. 🪜
+Think Americano — you come alone and get a new partner every round. 🪜
+The one twist: the courts are a ladder.
 
 Four courts ranked 1 to 4. You win your match, you move up a court. You
 lose it, you move down. Every round you get a new partner on whatever

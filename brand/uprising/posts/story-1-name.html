@@ -66,7 +66,9 @@
   .top{justify-content:space-between;}
   .top .sub{margin-left:0;font-size:13px;}
   .top .nm{font-size:34px;}
-  .kick{font-size:14px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--uv);}
+  .kick{font-size:14px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--uv);display:flex;align-items:center;gap:18px;}
+  /* 'Americano style' is the word people already know (owner, 3 Dec): a pill, not a footnote */
+  .kick .style{font-size:30px;letter-spacing:.14em;color:var(--volt);border:2px solid var(--volt);border-radius:999px;padding:.35em .9em .3em;box-shadow:0 0 24px rgba(var(--volt-rgb),.25);}
   h1.wordmark{white-space:nowrap;font-size:176px;line-height:.84;color:var(--volt);
     text-shadow:0 0 70px rgba(var(--volt-rgb),.45);letter-spacing:-.005em;}
   /* 84, not 96: at 96 the longest line a story headline carries ("CLIMB A
@@ -97,11 +99,11 @@
 <div class="pad">
   <div class="top"><span class="mark"><svg viewBox="0 0 100 100" width="24" height="24"><path d="M18 64 L50 32 L82 64" fill="none" stroke="#00F5C8" stroke-width="13" stroke-linecap="square"/></svg></span><span class="sub">Urban Playground</span></div>
   <div>
-    <div class="kick mono">New · Every Friday</div>
+    <div class="kick mono"><span class="style">Americano style</span>Every Friday</div>
     <h1 class="disp wordmark" data-fit style="margin-top:26px">UPRISING</h1>
     <div class="strap">Climb to Court One.</div>
-    <p class="lede">A new padel social. <b>Come on your own</b> — four courts, one ladder,
-       and a different partner almost every round.</p>
+    <p class="lede">Like an Americano: <b>come on your own</b>, new partner every round.
+       The twist: 4 courts, one ladder. Win and you climb.</p>
   </div>
   <div class="when">
     <div class="day disp">TOMORROW</div>

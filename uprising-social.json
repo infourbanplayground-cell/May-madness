@@ -41,6 +41,13 @@
 
   "name": "UPRISING",
   "tagline": "Climb to Court One.",
+  "style": "Americano style",
+  "_style": ["Owner, 3 Dec 2026: 'call it americano style so people can relate'.",
+    "Everybody here has played an Americano: come alone, new partner every round.",
+    "UPRISING is that plus a ladder, so the posts lead with the familiar word and",
+    "then give the one twist (win and you go up a court). Printed as the kicker",
+    "on the hero cards, the opening of the link preview, the sign-up list, the",
+    "'what even is it?' message and the film."],
   "promise": "Come alone. Leave with eleven.",
   "host": "americano.urbanpadel.om",
 
