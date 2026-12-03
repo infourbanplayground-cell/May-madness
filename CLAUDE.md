@@ -1791,12 +1791,17 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     file's OWN hash — the inherited value named National's copy and the file is
     cached 30 days, so a rewritten history never reached a phone.
     **Add a pair to the aliases file BEFORE merging it.**
-  - **PENDING (2 Dec 2026, owner: same person):** old "Mohammed Amri"
-    `p_mpy21xwy_rinoq` -> `p_mqi2ahgl_cqxlc` (renamed "Mohammed Amri" live
-    during night one; was plain "Mohammed", partner Majdi). Alias added; the
-    MERGE is not run yet — do it with no night in play (`DRY=1` first), then
-    check the rename survived (a stale phone's save can revert a player name:
-    `merge.js` lets the client's player record win).
+  - **DONE 3 Dec 2026: "Mohammed Amri"** `p_mpy21xwy_rinoq` ->
+    `p_mqi2ahgl_cqxlc` in he (owner: same person). **This pair was a SPLIT
+    history, not a copy** — the two ids played different nights with
+    different partners (June Fury 3 + 6 matches, July Heat 3 + 4) — so the
+    MAX rule in merge-players.js would have dropped 10 points. July Heat was
+    recomputed by `build-roster-merge.py heist` + the sync (11 -> 16, both
+    records' matches under the alias); June Fury exists only as stored totals
+    and was set by hand to 9 + 5 = 14. The live rename had been reverted to
+    "Mohammed" by a stale save and was put back. **Before merging the next
+    pair, check whether the two ids ever played: copies take the max, a
+    split history takes the sum.**
 - **`PAGE_ONLY=1 ROOT=1 bash ops/deploy-heist.sh` ships just the page**, gzipped
   (~370KB). The full deploy re-sends every painting and font each time; on 2 Dec
   2026 the VPS link fell to ~16-40KB/s (Cloudflare itself 2MB/s from here) and

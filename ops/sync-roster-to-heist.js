@@ -22,7 +22,7 @@ const DRY = process.env.DRY === "1";
 const ONLY_PLAYED = process.env.ONLY_PLAYED === "1";
 // one person, two records (ops/player-aliases.json): the duplicate's matches count
 // for the kept id, and the duplicate is never put back into the roster
-const ALIAS = {"p_mrcbedrc_y5ioq": "p_mtu5d6t0_agbyk", "p_mw9axk6h_qfbnq": "p_mqf8rb1i_seau4", "p_mptqpbkf_xftrh": "p_mu198buc_73ypj", "p_mu198buc_nocna": "p_mptqpbkf_qg46s", "p_mu44czhy_lyoc7": "p_mptqpbkf_otdue", "p_mptqpbkf_6ww7z": "p_ms386li9_kbs4v", "p_mq82cxdf_fthk5": "p_mpu6i7pi_8oe0x", "p_mrcb09m6_p06qo": "p_mrcb80mb_vwfqw"};
+const ALIAS = {"p_mrcbedrc_y5ioq": "p_mtu5d6t0_agbyk", "p_mw9axk6h_qfbnq": "p_mqf8rb1i_seau4", "p_mptqpbkf_xftrh": "p_mu198buc_73ypj", "p_mu198buc_nocna": "p_mptqpbkf_qg46s", "p_mu44czhy_lyoc7": "p_mptqpbkf_otdue", "p_mptqpbkf_6ww7z": "p_ms386li9_kbs4v", "p_mq82cxdf_fthk5": "p_mpu6i7pi_8oe0x", "p_mrcb09m6_p06qo": "p_mrcb80mb_vwfqw", "p_mpy21xwy_rinoq": "p_mqi2ahgl_cqxlc"};
 const canon = id => ALIAS[id] || id;
 
 const calc_jh = (function () {
