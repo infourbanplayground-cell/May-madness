@@ -571,6 +571,18 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     one round everybody was watching.
   - With nobody resting nothing fires: every player's last appearance is the
     round just played and every move is exactly one court.
+- **THE CAP MUST NOT RUN AFTER THE SHUFFLE — 4 DEC 2026, found live.** The
+  one-court cap above assumed every move is one step, which is never true out
+  of the shuffle: the margin ladder SETS the courts and jumps are its point.
+  Capped, Ahmed & Musaab (won by 3 on Court 3) were held on Court 2 and the
+  pair that LOST Court 2 (Said Habsi & Faisal) went UP to Court 1 to fill the
+  gap — and flipping Court 2's score just moved the other pair up instead.
+  `upBuildRound` now skips the cap when the round just played was a shuffle
+  (`afterShuffle`). Round 2 of 4 Dec was re-dealt on the server from the fixed
+  engine before it was played (backup `/root/americano_state-before-redeal-*`).
+  **The fix is in the repo, NOT deployed** (no deploys into a live night): the
+  live page still has the bug until the next `build-americano-app.py` +
+  deploy, so a corrected SHUFFLE score re-deals round 2 wrongly until then.
 - **A REST NEVER MOVES YOU — TRIED, AND WITHDRAWN MID-NIGHT ON 24 OCT 2026.**
   Whenever anybody rests there are more claims on the seats than seats, so
   somebody who did not lose a match goes down every round and the overflow
