@@ -1380,7 +1380,13 @@ function upBuildRound(night) {
     (m.score1 > m.score2 ? m.team1 : m.team2).forEach(p => justWon.add(p));
   });
   const seats = Array.from({ length: C }, (_, c) => playing.slice(c * 4, c * 4 + 4));
-  const tooFar = (p, court) =>
+  // NOT AFTER A SHUFFLE ROUND. The shuffle SETS the ladder by margin — a
+  // big win from Court 3 opens on Court 1 by design — so a jump out of the
+  // shuffle is the rule, not an overflow. Capped, it was undone: on 4 Dec
+  // 2026 Ahmed & Musaab (won by 3 on Court 3) were held on Court 2 and the
+  // pair that LOST Court 2 was moved up to Court 1 to make room.
+  const afterShuffle = !!last && !upScoringRound(night, last.roundNum);
+  const tooFar = (p, court) => !afterShuffle &&
     lastPlayed[p] !== undefined && Math.abs(court - lastPlayed[p]) > 1;
 
   for (let pass = 0; pass < 2 * C; pass++) {

@@ -580,9 +580,8 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   `upBuildRound` now skips the cap when the round just played was a shuffle
   (`afterShuffle`). Round 2 of 4 Dec was re-dealt on the server from the fixed
   engine before it was played (backup `/root/americano_state-before-redeal-*`).
-  **The fix is in the repo, NOT deployed** (no deploys into a live night): the
-  live page still has the bug until the next `build-americano-app.py` +
-  deploy, so a corrected SHUFFLE score re-deals round 2 wrongly until then.
+  Deployed the same night at the owner's request ("fix it quickly"); open
+  pages keep the old build until reopened (the version check runs on load).
 - **A REST NEVER MOVES YOU — TRIED, AND WITHDRAWN MID-NIGHT ON 24 OCT 2026.**
   Whenever anybody rests there are more claims on the seats than seats, so
   somebody who did not lose a match goes down every round and the overflow
