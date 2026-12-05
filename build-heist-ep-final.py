@@ -44,7 +44,7 @@ OUTDIR = os.path.join(HERE, "brand", "heist", "nights", "ep02")
 MDIR = os.path.join(OUTDIR, "movie")
 W, H, FPS = 1080, 1920, 30
 SR = 44100
-CAST = ["Zak S", "Eathar", "Faris Namaani", "Mohammed Siyabi", "Nawaf Wahaibi"]
+CAST = ["Zak S", "Eathar", "Faris Namaani", "Mohammed Siyabi"]   # the featured four; the rest pile in after
 TIER = {"final": "GETAWAY", "sf": "INSIDE MAN", "qf": "THE JOB"}
 TINTS = ["#FF2D78", "#FF7A2F", "#FFC24A", "#8B5CF6", "#FF4F8B"]
 
@@ -55,7 +55,7 @@ SEGS = [("arrival", "c1", 0.6, 3.0, 0.42, "d", 1.0),
         ("marks", "still:shot-2-plan", 0, 1.8, 0.5, "c", 1.0),
         ("phone", "c3", 0.4, 1.5, 0.5, "d", 1.0),
         ("call", "c5", 4.4, 3.4, 0.5, "c", 1.0),
-        ("roll", "still:shot-4-lockers", 0, 3.1, 0.5, "c", 1.0),
+        ("roll", "still:shot-4-lockers", 0, 4.7, 0.5, "c", 1.0),
         ("walk", "c6", 1.2, 4.2, 0.5, "c", 1.0),
         ("black", "black", 0, 0.18, 0.5, "c", 1.0),
         ("ask", "c4", 0.2, 3.4, 0.45, "c", 0.8)]
@@ -155,7 +155,7 @@ def base(tl, dur):
 
 
 # ── 2 · TITLES ──────────────────────────────────────────────────────────────
-def titles(tl, dur, S, ep, pep, prev, nights, nxt, crew, champs, lines):
+def titles(tl, dur, S, ep, pep, prev, nights, nxt, crew, champs, lines, rest, crowd):
     when = datetime.date.fromisoformat(nxt).strftime("%a %-d %b").upper()
     pwhen = datetime.date.fromisoformat(prev).strftime("%a %-d %b").upper()
     hh, mm = map(int, S["time"].split(":"))
@@ -167,6 +167,25 @@ def titles(tl, dur, S, ep, pep, prev, nights, nxt, crew, champs, lines):
     pol = "".join(f'<div class="pola" id="pola{j}" style="left:{110 + 330 * j}px;top:{560 + 90 * j}px;--r:{-8 + 15 * j}deg">'
                   f'<div class="pp" style="background-image:url({u})"></div><div class="pn">{esc(n)}</div></div>'
                   for j, (n, u) in enumerate(champs))
+    # the wall the challengers pile into, back row first: three staggered rows
+    def rows_html(ids_imgs, cls, tops, widths, counts):
+        out, k = "", 0
+        for r, (top, w, n) in enumerate(zip(tops, widths, counts)):
+            step = (W + w * 0.35 - w) / max(1, n - 1)
+            for j in range(n):
+                if k >= len(ids_imgs):
+                    break
+                out += (f'<div class="{cls}" data-k="{k}" data-row="{r}" style="left:{-w * 0.175 + j * step:.0f}px;'
+                        f'top:{top}px;width:{w}px;height:{round(w * 1.1)}px;z-index:{4 + r};'
+                        f'background-image:url({ids_imgs[k]})"></div>')
+                k += 1
+        return out
+    nr = len(rest)
+    wall = rows_html([x["img"] for x in rest], "wl", [700, 900, 1120], [240, 300, 370],
+                     [nr // 3 + (nr % 3 > 0), nr // 3 + (nr % 3 > 1), nr // 3])
+    nc = len(crowd)
+    crowdh = rows_html(crowd, "cr", [1000, 1170, 1370], [230, 290, 360],
+                       [nc // 3 + (nc % 3 > 0), nc // 3 + (nc % 3 > 1), nc // 3])
     sub = lambda ids: "".join(f'<div class="blk c sub" id="{b}">{esc(t)}</div>' for b, t, a, z in lines if b in ids)
     style = f"""
 {bundle()}
@@ -211,10 +230,13 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:transparent;color
   clip-path:polygon(0 30%,100% 0,100% 70%,0 100%)}}
 #s6t{{top:1600px}}
 #s7k{{top:220px}} #s7b{{top:270px;font-size:190px}}
-#s9logo{{top:200px}} #s9logo img{{width:560px}}
-#s9k{{top:1040px}} #s9d{{top:1100px;font-size:150px}}
-#s9c{{top:1260px;font-size:32px;color:var(--peach)}}
-#s9p{{top:1360px}} #s9f{{top:1520px;font-size:32px;letter-spacing:.12em}}
+#s9logo{{top:170px}} #s9logo img{{width:480px}}
+#s9k{{top:560px}} #s9d{{top:610px;font-size:150px}}
+#s9c{{top:770px;font-size:32px;color:var(--peach)}}
+#s9p{{top:850px}} #s9f{{top:1600px;font-size:32px;letter-spacing:.12em}}
+.wl,.cr{{position:absolute;background-repeat:no-repeat;background-size:100% auto;background-position:center top;
+  opacity:0;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}}
+#s6n{{top:250px;font-size:130px;opacity:0}}
 """
     body = f"""
 <div class="scene" id="sc_arrival"><div class="shade top"></div>
@@ -230,12 +252,15 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:transparent;color
   <div class="blk c mono kick" id="s6k">The challengers</div>
   <div class="blk c h" id="s6big"><span class="fitspan" id="s6bn">{esc(crew[0]['name'])}</span></div>
   <div id="hero"></div>
+  {wall}
+  <div class="blk c h" id="s6n"><span class="fitspan" id="s6nn">0 CHALLENGERS</span></div>
   <div class="blk c" id="s6t"><span class="pill" id="s6tp">{esc(crew[0]['tag'])}</span></div></div>
 <div class="scene" id="sc_walk"><div class="shade top"></div>
   <div class="blk c mono kick" id="s7k">{esc(ep['code'])} of {len(nights):02d}</div>
   <div class="blk c h" id="s7b"><span class="fitspan">{esc(ep['title'].upper())}</span></div></div>
 <div class="scene" id="sc_black"></div>
-<div class="scene" id="sc_ask"><div class="shade top"></div><div class="shade bot" style="height:1000px"></div>
+<div class="scene" id="sc_ask"><div class="shade top" style="height:1100px;background:linear-gradient(180deg,rgba(7,4,13,.8),rgba(7,4,13,.35) 70%,rgba(7,4,13,0))"></div>
+  {crowdh}<div class="shade bot" style="height:420px;z-index:6"></div>
   <div class="blk" id="s9logo"><img class="logo" src="{logo}" alt="Urban Playground Muscat Heist"></div>
   <div class="blk c mono kick" id="s9k">{esc(ep['code'])} · {esc(ep['title'])}</div>
   <div class="blk c h" id="s9d"><span class="fitspan">{when}</span></div>
@@ -245,12 +270,15 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:transparent;color
 <div class="bar" id="bt"></div><div class="bar" id="bb"></div>
 """
     roll0 = seg["roll"]["start"] + 0.15
-    ROLL = [round(roll0 + 0.58 * k, 3) for k in range(len(crew))]
+    ROLL = [round(roll0 + 0.55 * k, 3) for k in range(len(crew))]
+    # then the rest pile in, faster and faster
+    p0, p1 = ROLL[-1] + 0.55, seg["roll"]["start"] + seg["roll"]["dur"] - 0.75
+    PILE = [round(p0 + (p1 - p0) * (i / max(1, len(rest) - 1)) ** 0.62, 3) for i in range(len(rest))]
     marks0 = seg["marks"]["start"]
     DROPS = [round(marks0 + 0.15, 3), round(marks0 + 0.6, 3)]
     js = """
 <script>
-const TL=%(tl)s, DUR=%(dur)s, CREW=%(crew)s, ROLL=%(roll)s, DROPS=%(drops)s, LINES=%(lines)s;
+const PILE=%(pile)s, RESTN=%(restn)s, NTOT=%(ntot)s; const TL=%(tl)s, DUR=%(dur)s, CREW=%(crew)s, ROLL=%(roll)s, DROPS=%(drops)s, LINES=%(lines)s;
 window.__dur=DUR; window.__scenes=TL.map(s=>s.start);
 const E=id=>document.getElementById(id);
 const clamp=(x,a,b)=>x<a?a:x>b?b:x;
@@ -267,6 +295,7 @@ function fitAll(){const sc=[...document.querySelectorAll('.scene')];sc.forEach(e
     if(s.id==='s6bn'){window.__crewPx=CREW.map(c=>{s.textContent=c.name;let p=250;tgt.style.fontSize=p+'px';
       while(s.getBoundingClientRect().width>room&&p>10){p-=2;tgt.style.fontSize=p+'px';}return p;});
       s.textContent=keep;px=window.__crewPx[0];tgt.style.fontSize=px+'px';}
+    if(s.id==='s6nn')s.textContent=NTOT+' CHALLENGERS';
     while(s.getBoundingClientRect().width>room&&px>10){px-=2;tgt.style.fontSize=px+'px';}
     s.textContent=keep;s.style.letterSpacing='';if(px<=10)throw new Error('fit floor '+box.id);}
   sc.forEach(el=>el.style.display='none');}
@@ -291,28 +320,41 @@ window.__seek=function(t){
       const sh=E('shard');sh.style.background=c.tint;sh.style.opacity=(0.8*clamp(u*2.5,0,1)).toFixed(3);
       sh.style.transform='translateX('+(dir*60*(1-ease(u))).toFixed(1)+'px) rotate('+(dir*-4)+'deg)';
       const w=E('wash');w.style.background=c.tint;w.style.opacity='0.22';
-      E('s6tp').textContent=c.tag;E('s6t').style.opacity=clamp(u*2,0,1).toFixed(3);}}
+      E('s6tp').textContent=c.tag;E('s6t').style.opacity=clamp(u*2,0,1).toFixed(3);}
+    // the pile-in: the featured four give way to everybody else
+    let q=0;for(const p of PILE)if(t>=p)q++;
+    const piling=t>=PILE[0]-0.05;
+    for(const el of document.querySelectorAll('.wl')){const k=+el.dataset.k,u=(t-PILE[k])/0.18;
+      el.style.opacity=clamp(u*3,0,1).toFixed(3);el.style.transform='translateY('+((1-ease(u))*-70).toFixed(1)+'px) scale('+(1+0.35*(1-ease(u))).toFixed(4)+')';}
+    if(piling){const fade=clamp((t-PILE[0]+0.05)/0.2,0,1);
+      ['s6big','hero','shard'].forEach(x=>E(x).style.opacity=(1-fade).toFixed(3));
+      E('s6n').style.opacity=fade.toFixed(3);E('s6nn').textContent=(CREW.length+q)+' CHALLENGERS';
+      if(q>0){E('s6tp').textContent=q>=RESTN.length?'ALL COMING FOR THE SCORE':RESTN[q-1];}}
+    else{E('s6n').style.opacity='0';}}
   if(seg.name==='walk'){enter(E('s7k'),(S-1.4)/0.6,14);enter(E('s7b'),(S-1.7)/0.9,30,true);}
   if(seg.name==='ask'){const lu=ease(S/1.0);E('s9logo').style.opacity=clamp(S/0.5,0,1).toFixed(3);
     E('s9logo').style.transform='scale('+(1.06-0.06*lu).toFixed(4)+')';
     enter(E('s9k'),(S-0.3)/0.5,14);enter(E('s9d'),(S-0.5)/0.6,30,true);enter(E('s9c'),(S-0.9)/0.5,14);
-    enter(E('s9p'),(S-1.2)/0.5,18);enter(E('s9f'),(S-1.5)/0.5,14);}
+    enter(E('s9p'),(S-1.2)/0.5,18);enter(E('s9f'),(S-1.5)/0.5,14);
+    for(const el of document.querySelectorAll('.cr')){const r=+el.dataset.row,k=+el.dataset.k,u=(S-0.2-r*0.15-(k%%5)*0.04)/0.35;
+      el.style.opacity=clamp(u*2.5,0,1).toFixed(3);el.style.transform='translateY('+((1-ease(u))*80).toFixed(1)+'px)';}}
 };
 document.querySelectorAll('.scene').forEach(el=>el.style.display='block');
 Promise.all([...document.fonts].map(f=>f.load().catch(()=>0))).then(()=>document.fonts.ready).then(()=>{fitAll();window.__seek(0);window.__ready=true;});
 window.__seek(0);
 </script>
 """ % {"tl": json.dumps(tl), "dur": dur, "crew": json.dumps(crew), "roll": json.dumps(ROLL),
-       "drops": json.dumps(DROPS), "lines": json.dumps(lines)}
+       "drops": json.dumps(DROPS), "lines": json.dumps(lines), "pile": json.dumps(PILE),
+       "restn": json.dumps([x["name"] for x in rest]), "ntot": len(rest) + len(crew)}
     page = os.path.join(SP, "heist-ep-final.html")
     open(page, "w", encoding="utf-8").write(
         "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Muscat Heist — EP.02</title><style>"
         + style + "</style></head><body>" + body + js + "</body></html>")
-    return page, ROLL, DROPS
+    return page, ROLL, DROPS, PILE
 
 
 # ── 3 · SOUND ───────────────────────────────────────────────────────────────
-def sound(tl, dur, roll, drops, score):
+def sound(tl, dur, roll, drops, score, pile=()):
     N = int(SR * dur)
     T = np.arange(N) / SR
     rng = np.random.default_rng(10)
@@ -359,10 +401,22 @@ def sound(tl, dur, roll, drops, score):
         n = int(dur_ * SR)
         return smooth(sum(saw(f, n) for f in fs) / len(fs), fc) * env(n, 0.006, d)
 
-    # the clips' own ambience, placed with the picture
+    # The clips' own audio is NOT used: the generators put garbled AI "speech" in
+    # it (owner, 5 Dec). The ambience is built here instead: night air under
+    # everything, an engine for the arrival, a room tone for the lockers.
     seg = {s["name"]: s for s in tl}
+    air = smooth(rng.standard_normal(N), 260)
+    amb += 0.35 * air / max(1e-9, np.max(np.abs(air)))
+    eng = (np.sin(2 * np.pi * 42 * T) + 0.5 * np.sin(2 * np.pi * 84 * T)) * (0.7 + 0.3 * np.sin(2 * np.pi * 7 * T))
+    a0 = seg["arrival"]
+    amb += 0.18 * eng * np.clip(T / 0.8, 0, 1) * np.clip((a0["start"] + 2.5 - T) / 0.3, 0, 1)
+    for nm_ in ("phone", "call", "roll"):
+        s_ = seg[nm_]
+        hum = np.sin(2 * np.pi * 100 * T) * 0.5 + np.sin(2 * np.pi * 50 * T)
+        win = np.clip((T - s_["start"]) / 0.1, 0, 1) * np.clip((s_["start"] + s_["dur"] - T) / 0.1, 0, 1)
+        amb += 0.05 * hum * win
     for (name, src, a, d, cx, tr, sp), s in zip(SEGS, tl):
-        if not src.startswith("c"):
+        if True:
             continue
         wav = os.path.join(WORK, f"a_{name}.wav")
         run(["ffmpeg", "-y", "-v", "error", "-ss", str(a), "-i", os.path.join(CLIPS, src + ".mov"), "-t", str(d / sp),
@@ -386,6 +440,8 @@ def sound(tl, dur, roll, drops, score):
         t = np.arange(n) / SR
         bz = smooth(np.sign(np.sin(2 * np.pi * 165 * t)) * (0.6 + 0.4 * np.sin(2 * np.pi * 30 * t)), 1400)
         add(fx, bz * np.minimum(1, t / 0.01) * np.minimum(1, (0.34 - t) / 0.02), b, 0.28)
+    for p_ in pile:                        # every challenger piling in: a short thud, quickening
+        add(fx, boom(170, 70, 0.25, 0.05), p_, 0.45)
     for k, r in enumerate(roll):           # a hit on every name
         add(fx, boom(150, 55, 0.6, 0.12), r, 0.8)
         add(fx, noise(0.2, 5000, 0.0005, 0.05), r, 0.25)
@@ -471,14 +527,22 @@ def main():
              ("sub2", f"{champ_line}. {score_words}.", seg["marks"]["start"] + 0.75, seg["marks"]["start"] + 1.75),
              ("sub3", "— They're coming for the score Monday.", C + 0.15, C + 1.65),
              ("sub4", "— Then we need a crew.", C + 1.8, C + 3.3)]
-    page, roll, drops = titles(tl, dur, S, ep, pep, prev, nights, nxt, crew, champs, lines)
+    featured = {byname[n.lower()] for n in CAST}
+    champ_ids = {ct["p1Id"], ct["p2Id"]}
+    rest = [{"img": cut(os.path.join(cdir, pid + ".png"), 380), "name": first(nm(pid)).upper()}
+            for t in sorted(sess["teams"], key=lambda t: t["id"]) for pid in (t["p1Id"], t["p2Id"])
+            if pid not in featured and pid not in champ_ids]
+    import random
+    random.Random(7).shuffle(rest)
+    crowd = [cut(os.path.join(cdir, pid + ".png"), 360) for t in sess["teams"] for pid in (t["p1Id"], t["p2Id"])]
+    page, roll, drops, pile = titles(tl, dur, S, ep, pep, prev, nights, nxt, crew, champs, lines, rest, crowd)
     print(f"timeline {dur}s: " + ", ".join(f"{s['name']}@{s['start']}" for s in tl))
     if os.environ.get("PAGE_ONLY"):
         return
     b = base(tl, dur)
     frames = os.path.join(WORK, "frames")
     run(["node", os.path.join(HERE, "ops", "render-overlay-frames.mjs"), page, frames, str(FPS), str(dur)])
-    sfx, score = sound(tl, dur, roll, drops, False), sound(tl, dur, roll, drops, True)
+    sfx, score = sound(tl, dur, roll, drops, False, pile), sound(tl, dur, roll, drops, True, pile)
     for wav, name in ((sfx, "ep02-teaser-final-NO-MUSIC.mp4"), (score, "ep02-teaser-final-temp-score.mp4")):
         run(["ffmpeg", "-y", "-v", "error", "-i", b, "-framerate", str(FPS), "-i", os.path.join(frames, "f%05d.png"),
              "-i", wav, "-filter_complex", "[0:v][1:v]overlay=0:0:format=auto,format=yuv420p[v]",
