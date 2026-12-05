@@ -235,7 +235,7 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:transparent;color
 #s9logo{{top:170px}} #s9logo img{{width:480px}}
 #s9k{{top:560px}} #s9d{{top:610px;font-size:150px}}
 #s9c{{top:770px;font-size:32px;color:var(--peach)}}
-#s9p{{top:850px}} #s9f{{top:1600px;font-size:32px;letter-spacing:.12em}}
+#s9p{{top:850px}} #s9f{{top:945px;font-size:32px;letter-spacing:.12em}}
 .wl,.cr{{position:absolute;background-repeat:no-repeat;background-size:100% auto;background-position:center top;
   opacity:0;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}}
 #s6n{{top:250px;font-size:130px;opacity:0}}
