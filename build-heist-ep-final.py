@@ -52,7 +52,8 @@ TINTS = ["#FF2D78", "#FF7A2F", "#FFC24A", "#8B5CF6", "#FF4F8B"]
 # fraction of the slack, transition INTO the next ('d' dissolve / 'c' cut), speed)
 SEGS = [("arrival", "c1", 0.6, 3.0, 0.42, "d", 1.0),
         ("plan", "c2", 0.0, 2.9, 0.30, "c", 1.0),
-        ("marks", "still:shot-2-plan", 0, 1.8, 0.5, "c", 1.0),
+        ("champs", "still:champ-pair", 0, 1.7, 0.5, "c", 1.0),
+        ("marks", "still:shot-2-plan", 0, 1.5, 0.5, "c", 1.0),
         ("phone", "c3", 0.4, 1.5, 0.5, "d", 1.0),
         ("call", "c5", 4.4, 3.4, 0.5, "c", 1.0),
         ("roll", "still:shot-4-lockers", 0, 4.7, 0.5, "c", 1.0),
@@ -214,6 +215,7 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:transparent;color
 .sub{{top:1520px;font-size:48px;font-weight:600;font-stretch:100%;font-style:italic;color:#FFF6E6;
   text-shadow:0 2px 6px rgba(0,0,0,.95),0 0 30px rgba(0,0,0,.8);opacity:0}}
 .logo{{display:block;margin:0 auto;height:auto}}
+.pill.gold{{background:var(--gold)}}
 .pill{{display:inline-flex;align-items:center;padding:14px 30px;border-radius:999px;background:var(--pink);
   color:var(--ink);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:30px;letter-spacing:.14em;text-transform:uppercase}}
 .pola{{position:absolute;width:330px;padding:18px 18px 0;background:#F3EEE4;box-shadow:0 22px 50px rgba(0,0,0,.6);
@@ -243,7 +245,9 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:transparent;color
   <div class="blk hud" id="hud1">{pwhen} · {esc(S['venue'])}</div>
   <div class="blk hud" id="hud2" style="top:244px;color:var(--peach)">Night one</div></div>
 <div class="scene" id="sc_plan"><div class="shade bot"></div>{sub(("sub1",))}</div>
-<div class="scene" id="sc_marks"><div class="shade bot"></div>{pol}{sub(("sub2",))}</div>
+<div class="scene" id="sc_champs"><div class="shade top"></div><div class="shade bot"></div>
+  <div class="blk c" id="s3p" style="top:200px"><span class="pill gold">{esc(pep['code'])} · The Score</span></div>{sub(("sub2",))}</div>
+<div class="scene" id="sc_marks"><div class="shade bot"></div>{pol}</div>
 <div class="scene" id="sc_phone"><div class="shade top"></div>
   <div class="blk hud" id="hud3">Incoming call</div>
   <div class="blk hud" id="hud4" style="top:244px;color:var(--pink)">Unknown number</div></div>
@@ -275,7 +279,7 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:transparent;color
     p0, p1 = ROLL[-1] + 0.55, seg["roll"]["start"] + seg["roll"]["dur"] - 0.75
     PILE = [round(p0 + (p1 - p0) * (i / max(1, len(rest) - 1)) ** 0.62, 3) for i in range(len(rest))]
     marks0 = seg["marks"]["start"]
-    DROPS = [round(marks0 + 0.15, 3), round(marks0 + 0.6, 3)]
+    DROPS = [round(marks0 + 0.1, 3), round(marks0 + 0.5, 3)]
     js = """
 <script>
 const PILE=%(pile)s, RESTN=%(restn)s, NTOT=%(ntot)s; const TL=%(tl)s, DUR=%(dur)s, CREW=%(crew)s, ROLL=%(roll)s, DROPS=%(drops)s, LINES=%(lines)s;
@@ -307,6 +311,7 @@ window.__seek=function(t){
   DROPS.forEach((d,j)=>{const el=E('pola'+j),u=(t-d)/0.28;el.style.opacity=clamp(u*3,0,1).toFixed(3);
     el.style.transform='rotate(var(--r)) translateY('+(-(1-ease(u))*80).toFixed(1)+'px) scale('+(1+0.3*(1-ease(u))).toFixed(4)+')';});
   if(seg.name==='arrival'){typed('hud1',(S-0.3)/0.8);typed('hud2',(S-1.2)/0.4);}
+  if(seg.name==='champs'){enter(E('s3p'),(S-0.1)/0.4,16);}
   if(seg.name==='phone'){typed('hud3',(S-0.1)/0.35);typed('hud4',(S-0.45)/0.4);}
   if(seg.name==='roll'){let m=-1;for(let k=0;k<ROLL.length;k++)if(t>=ROLL[k])m=k;
     const els=['s6k','s6big','hero','s6t','shard'];
@@ -514,7 +519,10 @@ def main():
                      "tag": f"{pep['code']} · " + (tier.get(t["id"]) or f"GROUP {t.get('group')}"),
                      "tint": TINTS[i % len(TINTS)]})
     ct = next(t for t in sess["teams"] if t["id"] == (f["team1Id"] if f["winner"] == "team1" else f["team2Id"]))
-    champs = [(first(nm(p)), pic(os.path.join(pdir, p + ".jpg"))) for p in (ct["p1Id"], ct["p2Id"])]
+    adir = os.environ.get("CHAMP_ART") or os.path.join(SP, "champart")
+    art = lambda p: next((x for x in (os.path.join(adir, f"ep{k:02d}-{p}.jpg"), os.path.join(pdir, p + ".jpg"))
+                          if os.path.exists(x)))
+    champs = [(first(nm(p)), pic(art(p), 520)) for p in (ct["p1Id"], ct["p2Id"])]
     champ_line = " and ".join(n for n, _ in champs)
     sc = f.get("score") or {}
     words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
@@ -524,7 +532,7 @@ def main():
     seg = {s["name"]: s for s in tl}
     P, C = seg["plan"]["start"], seg["call"]["start"]
     lines = [("sub1", "Night one, they cracked it.", P + 0.5, P + 2.6),
-             ("sub2", f"{champ_line}. {score_words}.", seg["marks"]["start"] + 0.75, seg["marks"]["start"] + 1.75),
+             ("sub2", f"{champ_line}. {score_words}.", seg["champs"]["start"] + 0.3, seg["champs"]["start"] + 1.6),
              ("sub3", "— They're coming for the score Monday.", C + 0.15, C + 1.65),
              ("sub4", "— Then we need a crew.", C + 1.8, C + 3.3)]
     featured = {byname[n.lower()] for n in CAST}
