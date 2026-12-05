@@ -191,6 +191,7 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:transparent;color
 .kick{{font-size:28px;color:var(--peach);text-shadow:0 1px 4px rgba(7,4,13,.95)}}
 .hud{{font-family:'JetBrains Mono',monospace;font-size:28px;letter-spacing:.16em;color:var(--sand);
   text-transform:uppercase;text-shadow:0 1px 5px rgba(7,4,13,1)}}
+#hud1,#hud3{{top:196px}}
 .sub{{top:1520px;font-size:48px;font-weight:600;font-stretch:100%;font-style:italic;color:#FFF6E6;
   text-shadow:0 2px 6px rgba(0,0,0,.95),0 0 30px rgba(0,0,0,.8);opacity:0}}
 .logo{{display:block;margin:0 auto;height:auto}}
