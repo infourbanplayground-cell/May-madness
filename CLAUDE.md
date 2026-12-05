@@ -1277,6 +1277,18 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   BACKGROUND push-in, never a transform on the frame — the recorder read the
   slide-in as 22px of clipped content. Output `brand/heist/nights/epNN/epNN-live-now.mp4`
   + `LIVE-CAPTION.txt`.
+- **THE NEXT-EPISODE TEASER is `build-heist-ep-teaser.py`** (owner, 5 Dec
+  2026: "Episode 2 teaser — not about the rankings, focus on players, different
+  pictures, cutout"). 19.5s, no table and no points: the next episode's title
+  and date, the last night's champions CUT OUT side by side, ten players one a
+  beat (name huge behind them, the knockout card they were dealt or their
+  group), everyone who played assembling as a team photo ("32 IN."), the ask.
+  Cut-outs by `ops/heist-cutouts.py` (ISNet onnx, python3.13); the builder
+  crops the portrait's painted name banner and fades the feet, or a row of
+  cut-outs shows hard waist edges. `CAST=` picks the ten by name. Paintings
+  are ones no earlier Heist film used; never the clubhouse poster behind type.
+  Score is `build-heist-audio.py` off its cut JSON. EP.02's is
+  `brand/heist/nights/ep02/ep02-teaser.mp4` + `TEASER-CAPTION.txt`.
 - **PRIZE-GIVING CERTIFICATES: `build-heist-certificates.py` ->
   `render-heist-certificates.mjs` -> `pack-heist-certificate-pdfs.py`**, the
   BLANK set (names by hand on 30 Dec) in `brand/certificates-heist/`. Navy,
