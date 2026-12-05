@@ -41,24 +41,31 @@ SP = ("/tmp/claude-0/-home-user-May-madness/"
 OUT = os.path.join(SP, "heist-ep-movie.html")
 CUTJ = os.path.join(SP, "heist-ep-movie.cut.json")
 W, H = 1080, 1920
-BPM = 120.0
-SPB = 60.0 / BPM
-SCENES = [0.0, 2.0, 4.5, 8.5, 12.0]
-DUR = 15.0
-ROLL = [6.0, 6.5, 7.0, 7.5, 8.0]            # one crew cut-out a beat
-MONTAGE = [3.4] + ROLL
-BEATS = [round(k * SPB, 3) for k in range(int(DUR / SPB))]
+DUR = 17.0
+# text scenes (for the recorder's checks): arrival, plan+phone, call+roll call, walk, ask
+SCENES = [0.0, 2.6, 6.0, 11.0, 14.15]
+ROLL = [7.6, 8.2, 8.8, 9.4, 10.0]           # the roll call, one name a beat at 100bpm
+CUES = {"door": 2.25, "ball": 3.7, "buzz": [5.1, 5.65], "answer": 6.0, "roll": ROLL,
+        "riser": 10.4, "drop": 11.0, "stop": 14.0, "hit": 14.15}
 CAST = ["Zak S", "Eathar", "Faris Namaani", "Mohammed Siyabi", "Nawaf Wahaibi"]
 TIER = {"final": "GETAWAY", "sf": "INSIDE MAN", "qf": "THE JOB"}
 TINTS = ["#FF2D78", "#FF7A2F", "#FFC24A", "#8B5CF6", "#FF4F8B"]
-# (file, from, to, background-position, fit?, push direction)
-SHOTS = [("shot-1-arrival", 0.0, 2.0, "72% 60%", False, 1),
-         ("shot-2-plan", 2.0, 3.4, "55% 50%", False, -1),
-         ("shot-3a-phone", 3.4, 4.5, "45% 60%", False, 1),
-         ("shot-3b-call", 4.5, 6.0, "50% 30%", False, -1),
-         ("shot-4-lockers", 6.0, 8.5, "50% 50%", False, 0),
-         ("shot-5-walk", 8.5, 12.0, "50% 40%", True, 0),
-         ("shot-6-ask", 12.0, 15.0, "45% 50%", False, 1)]
+# (file, in, out, fade-in s, transform-origin, scale from, scale to, fit?)
+# One steady camera move per picture, nothing on the beat. Dissolves where the
+# story flows (arrival -> plan, phone -> call); hard cuts where it jolts (the
+# buzz, the beat kicking in, the drop); black before the ask.
+SHOTS = [("shot-1-arrival", 0.0, 2.9, 0.0, "78% 70%", 1.08, 1.24, False),
+         ("shot-2-plan", 2.6, 5.0, 0.30, "72% 42%", 1.06, 1.20, False),
+         ("shot-3a-phone", 5.0, 6.25, 0.0, "50% 72%", 1.04, 1.12, False),
+         ("shot-3b-call", 6.0, 7.6, 0.25, "50% 25%", 1.04, 1.11, False),
+         ("shot-4-lockers", 7.6, 11.0, 0.0, "50% 45%", 1.03, 1.09, False),
+         ("shot-5-walk", 11.0, 14.0, 0.0, "50% 40%", 1.00, 1.07, True),
+         ("shot-6-ask", 14.15, 17.0, 0.12, "45% 55%", 1.05, 1.13, False)]
+LINES = [  # subtitles: (block id, text, from, to)
+    ("sub1", "The Briefing went clean.", 2.85, 3.85),
+    ("sub2", "Monday, we go bigger.", 3.95, 4.9),
+    ("sub3", "\u2014 We need a crew.", 6.25, 6.95),
+    ("sub4", "\u2014 Already on it.", 7.0, 7.55)]
 
 
 def durl(path, mime):
@@ -140,30 +147,30 @@ def main():
     logo = durl(os.path.join(HERE, "brand", "heist", "heist-logo.webp"), "image/webp")
     shots = []
     stage = ""
-    for i, (name, a, b, pos, fit, d) in enumerate(SHOTS):
+    for i, (name, a, b, fi, org, z0, z1, fit) in enumerate(SHOTS):
         u = pic(os.path.join(mdir, name + ".jpg"))
         if fit:
             stage += (f'<div class="under" id="u{i}" style="background-image:url({u})"></div>')
         stage += (f'<div class="plate{" fit" if fit else ""}" id="p{i}" style="background-image:url({u});'
-                  f'background-position:{pos}"></div>')
-        shots.append({"a": a, "b": b, "fit": fit, "d": d})
+                  f'background-position:{org};transform-origin:{org}"></div>')
+        shots.append({"a": a, "b": b, "fi": fi, "z0": z0, "z1": z1})
 
     style = f"""
 {bundle()}
 :root{{--navy:#0F1B2B;--ink:#07040D;--sand:#F6EAD3;--peach:#FFB36B;--pink:#FF2D78;--gold:#FFC24A}}
 *{{margin:0;padding:0;box-sizing:border-box}}
-html,body{{width:{W}px;height:{H}px;overflow:hidden;background:var(--ink);color:var(--sand);
+html,body{{width:{W}px;height:{H}px;overflow:hidden;background:#000;color:var(--sand);
   font-family:'Archivo',sans-serif;-webkit-font-smoothing:antialiased}}
 #stage{{position:absolute;inset:0;overflow:hidden;z-index:0}}
 .plate{{position:absolute;inset:0;background-size:cover;opacity:0;will-change:transform,opacity}}
 .plate.fit{{background-size:100% auto;background-repeat:no-repeat;background-position:50% 380px !important}}
 .under{{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(38px) brightness(.55) saturate(1.2);opacity:0}}
 #scrim{{position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:linear-gradient(180deg,rgba(7,4,13,.70) 0,rgba(7,4,13,.18) 22%,rgba(7,4,13,0) 45%,
-  rgba(7,4,13,.30) 62%,rgba(7,4,13,.88) 88%,rgba(7,4,13,.95) 100%)}}
+  background:linear-gradient(180deg,rgba(7,4,13,.62) 0,rgba(7,4,13,.12) 20%,rgba(7,4,13,0) 45%,
+  rgba(7,4,13,.28) 64%,rgba(7,4,13,.86) 88%,rgba(7,4,13,.94) 100%)}}
 #tint{{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;mix-blend-mode:color}}
-#flash{{position:absolute;inset:0;z-index:2;background:#FFF6E6;opacity:0;pointer-events:none}}
-.bar{{position:absolute;left:0;right:0;height:0;background:#000;z-index:8}}
+/* the frame of a film: thin bars that stay put, never on the beat */
+.bar{{position:absolute;left:0;right:0;height:64px;background:#000;z-index:8}}
 #bt{{top:0}} #bb{{bottom:0}}
 #grain{{position:absolute;inset:-40px;z-index:7;opacity:.10;mix-blend-mode:overlay;pointer-events:none;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>")}}
@@ -176,13 +183,15 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:var(--ink);color:
 .h em{{font-style:normal;color:var(--pink)}}
 .fitspan{{display:inline-block;white-space:nowrap}}
 .kick{{font-size:28px;color:var(--peach);text-shadow:0 1px 4px rgba(7,4,13,.95)}}
+.hud{{font-family:'JetBrains Mono',monospace;font-size:26px;letter-spacing:.16em;color:var(--sand);
+  text-transform:uppercase;text-shadow:0 1px 4px rgba(7,4,13,.95)}}
+.sub{{top:1520px;font-size:46px;font-weight:600;font-stretch:100%;font-style:italic;color:#FFF6E6;
+  text-shadow:0 2px 6px rgba(0,0,0,.95),0 0 30px rgba(0,0,0,.8);opacity:0}}
 .logo{{display:block;margin:0 auto;height:auto}}
 .pill{{display:inline-flex;align-items:center;padding:14px 30px;border-radius:999px;background:var(--pink);
   color:var(--ink);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:30px;letter-spacing:.14em;text-transform:uppercase}}
 .co{{position:absolute;background-repeat:no-repeat;background-size:100% auto;background-position:center top}}
-#s1k{{top:250px}} #s1b{{top:310px;font-size:150px}}
-#s2a{{top:240px;font-size:130px}} #s2b{{top:370px;font-size:130px}}
-#s3a{{top:1420px;font-size:110px}} #s3b{{top:1530px;font-size:140px}}
+#s1a{{top:190px}} #s1b{{top:234px}}
 #s3k{{top:200px}}
 #s3big{{top:250px;font-size:250px;line-height:.86;z-index:2;color:transparent;
   -webkit-text-stroke:3px rgba(246,234,211,.9);text-shadow:none}}
@@ -196,20 +205,17 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:var(--ink);color:
 #s5c{{top:1280px;font-size:32px;color:var(--peach)}}
 #s5p{{top:1380px}} #s5f{{top:1540px;font-size:32px;letter-spacing:.12em}}
 """
+    sub = lambda i: "".join(f'<div class="blk c sub" id="{b}">{esc(t)}</div>' for b, t, a, z in LINES if b in i)
     body = f"""
 <div id="stage">{stage}</div>
-<div id="scrim"></div><div id="tint"></div><div id="flash"></div>
+<div id="scrim"></div><div id="tint"></div>
 <div class="scene" id="sc1">
-  <div class="blk c mono kick" id="s1k">Muscat Heist · {esc(ep['code'])}</div>
-  <div class="blk c h" id="s1b"><span class="fitspan">{when}</span></div>
+  <div class="blk hud" id="s1a">{esc(S['venue'])} · Muscat</div>
+  <div class="blk hud" id="s1b" style="color:var(--peach)">Before the next job</div>
 </div>
-<div class="scene" id="sc2">
-  <div class="blk c h" id="s2a"><span class="fitspan">{esc(pep['title'].upper())}</span></div>
-  <div class="blk c h" id="s2b"><span class="fitspan"><em>IS OVER.</em></span></div>
-</div>
+<div class="scene" id="sc2">{sub(("sub1", "sub2"))}</div>
 <div class="scene" id="sc3">
-  <div class="blk c h" id="s3a"><span class="fitspan">NOW THEY NEED</span></div>
-  <div class="blk c h" id="s3b"><span class="fitspan"><em>A CREW.</em></span></div>
+  {sub(("sub3", "sub4"))}
   <div id="s3shard"></div>
   <div class="blk c mono kick" id="s3k">The crew</div>
   <div class="blk c h" id="s3big"><span class="fitspan" id="s3bn">{esc(crew[0]['name'])}</span></div>
@@ -232,19 +238,18 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:var(--ink);color:
 """
     js = """
 <script>
-const DUR=%(dur)s, SCENES=%(scenes)s, BEATS=%(beats)s, MONT=%(mont)s, ROLL=%(roll)s, SHOTS=%(shots)s, CREW=%(crew)s;
+const DUR=%(dur)s, SCENES=%(scenes)s, ROLL=%(roll)s, SHOTS=%(shots)s, CREW=%(crew)s, LINES=%(lines)s;
 window.__dur=DUR; window.__scenes=SCENES;
 const E=id=>document.getElementById(id);
 const clamp=(x,a,b)=>x<a?a:x>b?b:x;
 const ease=u=>1-Math.pow(1-clamp(u,0,1),3);
-const back=u=>{u=clamp(u,0,1);const c=1.5;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2);};
+const smooth=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
 const TRACK=0.06;
 function enter(el,u,rise,track){const e=ease(u);el.style.opacity=clamp(u*1.6,0,1).toFixed(3);
   el.style.transform='translateY('+((1-e)*(rise===undefined?30:rise)).toFixed(2)+'px)';
   if(track)for(const s of el.querySelectorAll('.fitspan'))s.style.letterSpacing=((1-e)*TRACK).toFixed(4)+'em';}
 function hide(...ids){for(const i of ids)E(i).style.opacity='0';}
-function energy(t){let e=0;for(const b of BEATS){const u=(t-(b-0.02))/0.28;
-  if(u>=0&&u<=1)e=Math.max(e,Math.pow(1-u,3)*(SCENES.includes(b)||MONT.includes(b)?1:0.4));}return clamp(e,0,1);}
+function typed(el,txt,u){el.textContent=txt.slice(0,Math.round(txt.length*clamp(u,0,1)));el.style.opacity=u>0?'1':'0';}
 function fitAll(){const sc=[...document.querySelectorAll('.scene')];sc.forEach(el=>el.style.display='block');
   for(const s of document.querySelectorAll('.fitspan')){const box=s.closest('.blk'),room=box.clientWidth,tgt=s.parentElement;
     let px=parseFloat(getComputedStyle(tgt).fontSize);const keep=s.textContent;s.style.letterSpacing=TRACK+'em';
@@ -255,55 +260,56 @@ function fitAll(){const sc=[...document.querySelectorAll('.scene')];sc.forEach(e
     s.textContent=keep;s.style.letterSpacing='';if(px<=10)throw new Error('fit floor '+box.id);}
   sc.forEach(el=>el.style.display='none');}
 function sceneAt(t){let i=0;for(let k=0;k<SCENES.length;k++)if(t>=SCENES[k])i=k;return i;}
+const HUD=[E('s1a').textContent,E('s1b').textContent];
 window.__seek=function(t){
-  t=clamp(t,0,DUR);const i=sceneAt(t),S=t-SCENES[i],e=energy(t);
+  t=clamp(t,0,DUR);const i=sceneAt(t),S=t-SCENES[i];
   document.querySelectorAll('.scene').forEach((el,k)=>el.style.display=k===i?'block':'none');
-  SHOTS.forEach((s,k)=>{const p=E('p'+k),on=t>=s.a&&(t<s.b||(k===SHOTS.length-1));
-    p.style.opacity=on?'1':'0';const un=E('u'+k);if(un)un.style.opacity=on?'1':'0';if(!on)return;
+  // one steady camera move per picture; opacity is the only thing a cut or dissolve touches
+  SHOTS.forEach((s,k)=>{const p=E('p'+k),un=E('u'+k);
+    let o=0;if(t>=s.a&&t<=s.b){o=s.fi>0?smooth((t-s.a)/s.fi):1;}
+    if(k===SHOTS.length-1&&t>=s.a)o=s.fi>0?smooth((t-s.a)/s.fi):1;
+    // a dissolve: the outgoing shot stays under the incoming one until it is fully in
+    const nx=SHOTS[k+1];if(nx&&nx.fi>0&&t>=nx.a&&t<=nx.a+nx.fi&&t<=s.b+nx.fi)o=1;
+    p.style.opacity=o.toFixed(3);p.style.zIndex=String(k);if(un){un.style.opacity=o.toFixed(3);}
     const u=clamp((t-s.a)/(s.b-s.a),0,1);
-    const z=(s.fit?1.0:1.05)+0.08*u+0.012*e;
-    p.style.transform='scale('+z.toFixed(4)+') translateX('+(s.d*22*u).toFixed(2)+'px)';});
-  const cutAge=Math.min(...[...SCENES,...MONT].map(c=>t>=c?t-c:99));
-  E('flash').style.opacity=(cutAge<0.067?0.28*(1-cutAge/0.067):0).toFixed(3);
-  E('bt').style.height=E('bb').style.height=((i===0?140*(1-ease(S/1.4)):0)+20*e).toFixed(1)+'px';
+    p.style.transform='scale('+(s.z0+(s.z1-s.z0)*u).toFixed(4)+')';});
   E('grain').style.transform='translate('+((t*137)%%40-20).toFixed(1)+'px,'+((t*91)%%40-20).toFixed(1)+'px)';
   E('tint').style.opacity='0';
-  if(i===0){enter(E('s1k'),(S-0.35)/0.5,14);enter(E('s1b'),(S-0.6)/0.6,36,true);}
-  else if(i===1){enter(E('s2a'),(S-0.1)/0.5,30,true);enter(E('s2b'),(S-0.45)/0.5,30,true);}
+  for(const [id,tx,a,z] of LINES){const el=E(id);if(!el)continue;
+    el.style.opacity=(t<a||t>z)?'0':Math.min(clamp((t-a)/0.15,0,1),clamp((z-t)/0.12,0,1)).toFixed(3);}
+  if(i===0){typed(E('s1a'),HUD[0],(S-0.3)/0.8);typed(E('s1b'),HUD[1],(S-1.1)/0.7);}
   else if(i===2){
     let m=-1;for(let k=0;k<ROLL.length;k++)if(t>=ROLL[k])m=k;
-    if(m<0){enter(E('s3a'),(S-0.15)/0.5,30,true);enter(E('s3b'),(S-0.5)/0.5,30,true);
-      hide('s3k','s3big','hero','s3t','s3shard');}
-    else{hide('s3a','s3b');const c=CREW[m],u=(t-ROLL[m])/0.30,pe=back(u),dir=(m%%2)?1:-1,big=E('s3big');
+    if(m<0){hide('s3k','s3big','hero','s3t','s3shard');}
+    else{const c=CREW[m],u=(t-ROLL[m])/0.30,dir=(m%%2)?1:-1,big=E('s3big'),age=t-ROLL[m];
       E('s3k').style.opacity='1';E('s3k').style.transform='none';
       E('s3bn').textContent=c.name;big.style.fontSize=window.__crewPx[m]+'px';
       big.style.opacity=clamp(u*2,0,1).toFixed(3);
-      big.style.transform='translateX('+(dir*(40*(1-ease(u))-10*(t-ROLL[m]))).toFixed(1)+'px)';
+      big.style.transform='translateX('+(dir*(50*(1-ease(u))-8*age)).toFixed(1)+'px)';
       const h=E('hero');h.style.backgroundImage='url('+c.img+')';h.style.opacity=clamp(u*3,0,1).toFixed(3);
-      h.style.transform='translateX('+(-dir*(160*(1-pe)-16*(t-ROLL[m]))).toFixed(1)+'px) scale('+(1.04-0.04*ease(u)+0.01*e).toFixed(4)+')';
+      h.style.transform='translateX('+(-dir*(140*(1-ease(u))-12*age)).toFixed(1)+'px)';
       const sh=E('s3shard');sh.style.background=c.tint;sh.style.opacity=(0.8*clamp(u*2.5,0,1)).toFixed(3);
       sh.style.transform='translateX('+(dir*60*(1-ease(u))).toFixed(1)+'px) rotate('+(dir*-4)+'deg)';
-      E('tint').style.background=c.tint;E('tint').style.opacity='0.30';
+      E('tint').style.background=c.tint;E('tint').style.opacity='0.28';
       E('s3tp').textContent=c.tag;E('s3t').style.opacity=clamp(u*2,0,1).toFixed(3);
       E('s3t').style.transform='translateY('+((1-ease(u))*18).toFixed(1)+'px)';}}
-  else if(i===3){enter(E('s4k'),(S-0.5)/0.5,14);enter(E('s4b'),(S-0.7)/0.7,36,true);}
-  else{const lu=ease(S/0.9);E('s5logo').style.opacity=clamp(S/0.5,0,1).toFixed(3);
-    E('s5logo').style.transform='scale('+(1.08-0.08*lu+0.015*e).toFixed(4)+')';
-    enter(E('s5k'),(S-0.3)/0.5,14);enter(E('s5d'),(S-0.5)/0.6,36,true);enter(E('s5c'),(S-0.9)/0.5,14);
-    enter(E('s5p'),(S-1.2)/0.5,18);E('s5p').firstChild.style.transform='scale('+(1+0.05*e).toFixed(4)+')';
-    enter(E('s5f'),(S-1.5)/0.5,14);}
+  else if(i===3){enter(E('s4k'),(S-0.6)/0.6,14);enter(E('s4b'),(S-0.9)/0.9,30,true);}
+  else if(i===4){const lu=ease(S/1.0);E('s5logo').style.opacity=clamp(S/0.6,0,1).toFixed(3);
+    E('s5logo').style.transform='scale('+(1.06-0.06*lu).toFixed(4)+')';
+    enter(E('s5k'),(S-0.4)/0.5,14);enter(E('s5d'),(S-0.6)/0.6,30,true);enter(E('s5c'),(S-1.0)/0.5,14);
+    enter(E('s5p'),(S-1.3)/0.5,18);enter(E('s5f'),(S-1.6)/0.5,14);}
 };
 document.querySelectorAll('.scene').forEach(el=>el.style.display='block');
 Promise.all([...document.fonts].map(f=>f.load().catch(()=>0))).then(()=>document.fonts.ready).then(()=>{fitAll();window.__seek(0);window.__ready=true;});
 window.__seek(0);
 </script>
-""" % {"dur": DUR, "scenes": json.dumps(SCENES), "beats": json.dumps(BEATS), "mont": json.dumps(MONTAGE),
-       "roll": json.dumps(ROLL), "shots": json.dumps(shots), "crew": json.dumps(crew)}
+""" % {"dur": DUR, "scenes": json.dumps(SCENES), "roll": json.dumps(ROLL), "shots": json.dumps(shots),
+       "crew": json.dumps(crew), "lines": json.dumps(LINES)}
     page = ("<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Muscat Heist — the crew</title>"
             "<style>" + style + "</style></head><body>" + body + js + "</body></html>")
     open(OUT, "w", encoding="utf-8").write(page)
-    json.dump({"dur": DUR, "bpm": BPM, "scenes": SCENES, "beats": BEATS, "hero": SCENES,
-               "montage": MONTAGE, "wav": os.path.join(SP, "video", "heist-ep-movie.wav")}, open(CUTJ, "w"))
+    json.dump({"dur": DUR, "scenes": SCENES, "cues": CUES,
+               "wav": os.path.join(SP, "video", "heist-ep-movie.wav")}, open(CUTJ, "w"))
     print(f"built {OUT}  {len(page)/1024:.0f}KB · {ep['code']} {ep['title']} · {when}")
 
 
