@@ -5,7 +5,7 @@ the plot"). Every sound is placed on a cue the picture writes into its cut
 JSON:
 
   arrival   no beat — night air, an engine idling in, the car door at `door`
-  the plan  a clock ticking; a wooden knock as the ball is placed at `ball`
+  the plan  a clock ticking; a slap as each champion's polaroid lands (`drops`)
   the phone the clock STOPS; the phone buzzes twice (`buzz`) in near silence
   the call  `answer`: a low swell, a pulse creeping in under the dialogue
   roll call the beat starts: a kick and a hit on every name (`roll`)
@@ -139,7 +139,7 @@ def door():
 
 
 D1, D2, F2, A2, Bb1, C3, D3, F3, A3, D4 = 36.71, 73.42, 87.31, 110.0, 58.27, 130.81, 146.83, 174.61, 220.0, 293.66
-door_t, ball_t, (b1, b2), ans = Q["door"], Q["ball"], Q["buzz"], Q["answer"]
+door_t, drops, (b1, b2), ans = Q["door"], Q["drops"], Q["buzz"], Q["answer"]
 roll, riser_t, drop, stop, hit = Q["roll"], Q["riser"], Q["drop"], Q["stop"], Q["hit"]
 
 # ── night air: a low wind bed under everything before the drop ──────────────
@@ -159,7 +159,9 @@ while t < b1 - 0.1:
     add(tick(k % 2 == 0), t, 0.35)
     t += 0.5
     k += 1
-add(knock(), ball_t, 0.6)
+for d in drops:  # the champions' polaroids slap down on the plan
+    add(knock(), d, 0.55)
+    add(noise(0.12, 2500, 0.0005, 0.03), d, 0.3)
 # a low drone under the plan, the first music
 dr = (np.sin(2 * np.pi * D2 * T) + 0.4 * np.sin(2 * np.pi * A2 * T * 1.002)) * np.clip((T - 2.6) / 1.5, 0, 1)
 mix += 0.07 * dr * np.where((T > 2.6) & (T < b1), 1.0, 0.0)

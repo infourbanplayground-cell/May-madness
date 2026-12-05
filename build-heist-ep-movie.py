@@ -41,12 +41,16 @@ SP = ("/tmp/claude-0/-home-user-May-madness/"
 OUT = os.path.join(SP, "heist-ep-movie.html")
 CUTJ = os.path.join(SP, "heist-ep-movie.cut.json")
 W, H = 1080, 1920
-DUR = 17.0
-# text scenes (for the recorder's checks): arrival, plan+phone, call+roll call, walk, ask
-SCENES = [0.0, 2.6, 6.0, 11.0, 14.15]
-ROLL = [7.6, 8.2, 8.8, 9.4, 10.0]           # the roll call, one name a beat at 100bpm
-CUES = {"door": 2.25, "ball": 3.7, "buzz": [5.1, 5.65], "answer": 6.0, "roll": ROLL,
-        "riser": 10.4, "drop": 11.0, "stop": 14.0, "hit": 14.15}
+DUR = 18.0
+# THE STORY (owner, 5 Dec: "story could be better"): a rivalry, not a recruiting
+# drive. Night one's champions are the marks; everybody is coming for them.
+# text scenes (for the recorder's checks): night one, the marks + the phone,
+# the call + the challengers, the walk, the ask
+SCENES = [0.0, 2.6, 6.6, 12.0, 15.15]
+ROLL = [8.6, 9.2, 9.8, 10.4, 11.0]          # the challengers, one a beat at 100bpm
+DROPS = [3.15, 3.65]                        # the champions' polaroids land on the plan
+CUES = {"door": 2.25, "drops": DROPS, "buzz": [5.75, 6.25], "answer": 6.6, "roll": ROLL,
+        "riser": 11.4, "drop": 12.0, "stop": 15.0, "hit": 15.15}
 CAST = ["Zak S", "Eathar", "Faris Namaani", "Mohammed Siyabi", "Nawaf Wahaibi"]
 TIER = {"final": "GETAWAY", "sf": "INSIDE MAN", "qf": "THE JOB"}
 TINTS = ["#FF2D78", "#FF7A2F", "#FFC24A", "#8B5CF6", "#FF4F8B"]
@@ -55,17 +59,17 @@ TINTS = ["#FF2D78", "#FF7A2F", "#FFC24A", "#8B5CF6", "#FF4F8B"]
 # story flows (arrival -> plan, phone -> call); hard cuts where it jolts (the
 # buzz, the beat kicking in, the drop); black before the ask.
 SHOTS = [("shot-1-arrival", 0.0, 2.9, 0.0, "78% 70%", 1.08, 1.24, False),
-         ("shot-2-plan", 2.6, 5.0, 0.30, "72% 42%", 1.06, 1.20, False),
-         ("shot-3a-phone", 5.0, 6.25, 0.0, "50% 72%", 1.04, 1.12, False),
-         ("shot-3b-call", 6.0, 7.6, 0.25, "50% 25%", 1.04, 1.11, False),
-         ("shot-4-lockers", 7.6, 11.0, 0.0, "50% 45%", 1.03, 1.09, False),
-         ("shot-5-walk", 11.0, 14.0, 0.0, "50% 40%", 1.00, 1.07, True),
-         ("shot-6-ask", 14.15, 17.0, 0.12, "45% 55%", 1.05, 1.13, False)]
+         ("shot-2-plan", 2.6, 5.6, 0.30, "72% 42%", 1.06, 1.16, False),
+         ("shot-3a-phone", 5.6, 6.85, 0.0, "50% 72%", 1.04, 1.12, False),
+         ("shot-3b-call", 6.6, 8.6, 0.25, "50% 25%", 1.04, 1.11, False),
+         ("shot-4-lockers", 8.6, 12.0, 0.0, "50% 45%", 1.03, 1.09, False),
+         ("shot-5-walk", 12.0, 15.0, 0.0, "50% 40%", 1.00, 1.07, True),
+         ("shot-6-ask", 15.15, 18.0, 0.12, "45% 55%", 1.05, 1.13, False)]
 LINES = [  # subtitles: (block id, text, from, to)
-    ("sub1", "The Briefing went clean.", 2.85, 3.85),
-    ("sub2", "Monday, we go bigger.", 3.95, 4.9),
-    ("sub3", "\u2014 We need a crew.", 6.25, 6.95),
-    ("sub4", "\u2014 Already on it.", 7.0, 7.55)]
+    ("sub1", "Night one, they cracked it.", 2.95, 4.2),
+    ("sub2", "{champs}. Six\u2013three.", 4.3, 5.5),
+    ("sub3", "\u2014 They're coming for the score Monday.", 6.9, 7.9),
+    ("sub4", "\u2014 Then we need a crew.", 8.0, 8.55)]
 
 
 def durl(path, mime):
@@ -139,6 +143,19 @@ def main():
                      "tint": TINTS[i % len(TINTS)]})
     if len(crew) != len(ROLL):
         raise SystemExit(f"the roll call needs {len(ROLL)} players")
+    # the marks: last night's champions, as polaroids dropped on the plan
+    ct = next(t for t in sess["teams"] if t["id"] == (f["team1Id"] if f["winner"] == "team1" else f["team2Id"]))
+    pdir = os.environ.get("PORTRAITS") or os.path.join(SP, "portraits2")
+    champs = [(first(nm(pid)), pic(os.path.join(pdir, pid + ".jpg"), 420)) for pid in (ct["p1Id"], ct["p2Id"])]
+    champ_line = " and ".join(n.title() if n.islower() else n for n, _ in champs)
+    sc = f.get("score") or {}
+    words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+    score_words = (f"{words[max(sc['t1'], sc['t2'])].capitalize()}\u2013{words[min(sc['t1'], sc['t2'])]}"
+                   if sc else "")
+    lines = [(b, t.replace("{champs}", champ_line).replace("Six\u2013three", score_words or "Clean"), a, z)
+             for b, t, a, z in LINES]
+    pwhen = datetime.date.fromisoformat(prev).strftime("%a %-d %b").upper()
+    kau = durl(os.path.join(HERE, "brand", "heist", "fonts", "KaushanScript-normal-400-latin.woff2"), "font/woff2")
 
     when = datetime.date.fromisoformat(nxt).strftime("%a %-d %b").upper()
     hh, mm = map(int, S["time"].split(":"))
@@ -151,8 +168,14 @@ def main():
         u = pic(os.path.join(mdir, name + ".jpg"))
         if fit:
             stage += (f'<div class="under" id="u{i}" style="background-image:url({u})"></div>')
+        inner = ""
+        if name == "shot-2-plan":   # the polaroids ride the plate's own camera move
+            for j, (cn, cu) in enumerate(champs):
+                inner += (f'<div class="pola" id="pola{j}" style="left:{70 + 320 * j}px;top:{880 + 60 * j}px;'
+                          f'--r:{-9 + 15 * j}deg"><div class="pp" style="background-image:url({cu})"></div>'
+                          f'<div class="pn">{esc(cn.title() if cn.islower() else cn)}</div></div>')
         stage += (f'<div class="plate{" fit" if fit else ""}" id="p{i}" style="background-image:url({u});'
-                  f'background-position:{org};transform-origin:{org}"></div>')
+                  f'background-position:{org};transform-origin:{org}">{inner}</div>')
         shots.append({"a": a, "b": b, "fi": fi, "z0": z0, "z1": z1})
 
     style = f"""
@@ -192,6 +215,12 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:#000;color:var(--
   color:var(--ink);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:30px;letter-spacing:.14em;text-transform:uppercase}}
 .co{{position:absolute;background-repeat:no-repeat;background-size:100% auto;background-position:center top}}
 #s1a{{top:190px}} #s1b{{top:234px}}
+@font-face{{font-family:'Kaushan Script';src:url({kau}) format('woff2')}}
+.pola{{position:absolute;width:300px;padding:16px 16px 0;background:#F3EEE4;box-shadow:0 18px 40px rgba(0,0,0,.55);
+  transform:rotate(var(--r));opacity:0}}
+.pp{{width:268px;height:300px;background-size:cover;background-position:50% 12%;filter:saturate(.85) contrast(1.05)}}
+.pn{{font-family:'Kaushan Script',cursive;font-size:40px;color:#B3123E;text-align:center;padding:6px 0 10px;line-height:1.1}}
+#s2h{{top:190px}} #s2u{{top:234px;color:var(--pink)}}
 #s3k{{top:200px}}
 #s3big{{top:250px;font-size:250px;line-height:.86;z-index:2;color:transparent;
   -webkit-text-stroke:3px rgba(246,234,211,.9);text-shadow:none}}
@@ -205,19 +234,22 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:#000;color:var(--
 #s5c{{top:1280px;font-size:32px;color:var(--peach)}}
 #s5p{{top:1380px}} #s5f{{top:1540px;font-size:32px;letter-spacing:.12em}}
 """
-    sub = lambda i: "".join(f'<div class="blk c sub" id="{b}">{esc(t)}</div>' for b, t, a, z in LINES if b in i)
+    sub = lambda i: "".join(f'<div class="blk c sub" id="{b}">{esc(t)}</div>' for b, t, a, z in lines if b in i)
     body = f"""
 <div id="stage">{stage}</div>
 <div id="scrim"></div><div id="tint"></div>
 <div class="scene" id="sc1">
-  <div class="blk hud" id="s1a">{esc(S['venue'])} · Muscat</div>
-  <div class="blk hud" id="s1b" style="color:var(--peach)">Before the next job</div>
+  <div class="blk hud" id="s1a">{pwhen} · {esc(S['venue'])}</div>
+  <div class="blk hud" id="s1b" style="color:var(--peach)">Night one</div>
 </div>
-<div class="scene" id="sc2">{sub(("sub1", "sub2"))}</div>
+<div class="scene" id="sc2">{sub(("sub1", "sub2"))}
+  <div class="blk hud" id="s2h">Incoming call</div>
+  <div class="blk hud" id="s2u">Unknown number</div>
+</div>
 <div class="scene" id="sc3">
   {sub(("sub3", "sub4"))}
   <div id="s3shard"></div>
-  <div class="blk c mono kick" id="s3k">The crew</div>
+  <div class="blk c mono kick" id="s3k">The challengers</div>
   <div class="blk c h" id="s3big"><span class="fitspan" id="s3bn">{esc(crew[0]['name'])}</span></div>
   <div class="co" id="hero"></div>
   <div class="blk c" id="s3t"><span class="pill" id="s3tp">{esc(crew[0]['tag'])}</span></div>
@@ -231,14 +263,14 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:#000;color:var(--
   <div class="blk c mono kick" id="s5k">{esc(ep['code'])} · {esc(ep['title'])}</div>
   <div class="blk c h" id="s5d"><span class="fitspan">{when}</span></div>
   <div class="blk c mono" id="s5c">{clock} · {esc(S['venue'])}</div>
-  <div class="blk c" id="s5p"><span class="pill">Bring a partner</span></div>
+  <div class="blk c" id="s5p"><span class="pill">Take the score</span></div>
   <div class="blk c mono" id="s5f">{esc(S['host'])}</div>
 </div>
 <div class="bar" id="bt"></div><div class="bar" id="bb"></div><div id="grain"></div>
 """
     js = """
 <script>
-const DUR=%(dur)s, SCENES=%(scenes)s, ROLL=%(roll)s, SHOTS=%(shots)s, CREW=%(crew)s, LINES=%(lines)s;
+const DROPS=%(drops)s, BUZZ=%(buzz)s; const DUR=%(dur)s, SCENES=%(scenes)s, ROLL=%(roll)s, SHOTS=%(shots)s, CREW=%(crew)s, LINES=%(lines)s;
 window.__dur=DUR; window.__scenes=SCENES;
 const E=id=>document.getElementById(id);
 const clamp=(x,a,b)=>x<a?a:x>b?b:x;
@@ -260,7 +292,7 @@ function fitAll(){const sc=[...document.querySelectorAll('.scene')];sc.forEach(e
     s.textContent=keep;s.style.letterSpacing='';if(px<=10)throw new Error('fit floor '+box.id);}
   sc.forEach(el=>el.style.display='none');}
 function sceneAt(t){let i=0;for(let k=0;k<SCENES.length;k++)if(t>=SCENES[k])i=k;return i;}
-const HUD=[E('s1a').textContent,E('s1b').textContent];
+const HUD=[E('s1a').textContent,E('s1b').textContent,E('s2h').textContent,E('s2u').textContent];
 window.__seek=function(t){
   t=clamp(t,0,DUR);const i=sceneAt(t),S=t-SCENES[i];
   document.querySelectorAll('.scene').forEach((el,k)=>el.style.display=k===i?'block':'none');
@@ -277,7 +309,13 @@ window.__seek=function(t){
   E('tint').style.opacity='0';
   for(const [id,tx,a,z] of LINES){const el=E(id);if(!el)continue;
     el.style.opacity=(t<a||t>z)?'0':Math.min(clamp((t-a)/0.15,0,1),clamp((z-t)/0.12,0,1)).toFixed(3);}
-  if(i===0){typed(E('s1a'),HUD[0],(S-0.3)/0.8);typed(E('s1b'),HUD[1],(S-1.1)/0.7);}
+  // the polaroids drop onto the plan, each landing on a knock in the score
+  DROPS.forEach((d,j)=>{const el=E('pola'+j),u=(t-d)/0.28;el.style.opacity=clamp(u*3,0,1).toFixed(3);
+    el.style.transform='rotate(var(--r)) translateY('+(-(1-ease(u))*60).toFixed(1)+'px) scale('+(1+0.25*(1-ease(u))).toFixed(4)+')';});
+  if(i===0){typed(E('s1a'),HUD[0],(S-0.3)/0.8);typed(E('s1b'),HUD[1],(S-1.1)/0.5);}
+  else if(i===1){const on=t>=SHOTS[2].a;
+    if(on){typed(E('s2h'),HUD[2],(t-BUZZ[0]+0.1)/0.35);typed(E('s2u'),HUD[3],(t-BUZZ[0]-0.25)/0.35);}
+    else hide('s2h','s2u');}
   else if(i===2){
     let m=-1;for(let k=0;k<ROLL.length;k++)if(t>=ROLL[k])m=k;
     if(m<0){hide('s3k','s3big','hero','s3t','s3shard');}
@@ -304,7 +342,8 @@ Promise.all([...document.fonts].map(f=>f.load().catch(()=>0))).then(()=>document
 window.__seek(0);
 </script>
 """ % {"dur": DUR, "scenes": json.dumps(SCENES), "roll": json.dumps(ROLL), "shots": json.dumps(shots),
-       "crew": json.dumps(crew), "lines": json.dumps(LINES)}
+       "crew": json.dumps(crew), "lines": json.dumps(lines), "drops": json.dumps(DROPS),
+       "buzz": json.dumps(CUES["buzz"])}
     page = ("<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Muscat Heist — the crew</title>"
             "<style>" + style + "</style></head><body>" + body + js + "</body></html>")
     open(OUT, "w", encoding="utf-8").write(page)
