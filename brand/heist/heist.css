@@ -1484,3 +1484,26 @@ html:not(#mh) .mh-tcard, html:not(#mh) .mh-tcimg { border-radius: inherit; }
 .mh-alu-stake { margin-top: 8px; text-align: center; font-family: var(--mn-font-ui); font-weight: 600; font-size: 13px; color: var(--mn-sand); }
 .mh-alu-stake b { color: var(--mn-peach); font-weight: 800; }
 .mh-alu-strip[data-final] .mh-alu-stake b { color: var(--mn-gold); }
+
+/* THE CALL-UP (6 Dec 2026): NEXT ON COURT, both pairs big */
+.mhw-call .mhw-flashbg { background: radial-gradient(70% 45% at 50% 45%, rgba(255,122,61,.5), rgba(15,27,43,0) 70%), linear-gradient(180deg, #0D1726, #07040D); }
+.mhw-callh { font-size: calc(var(--u)*7); color: #fff; line-height: .95; animation: mhwSlam .55s .2s cubic-bezier(.2,1.4,.4,1) backwards; }
+.mhw-callvs { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)*1.2); width: 100%; animation: mhwRise .8s .3s cubic-bezier(.2,.9,.3,1.25) backwards; }
+.mhw-callside { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)*.8); width: 100%; min-width: 0; }
+.mhw-callside .mhw-pairfaces > * + * { margin-left: calc(var(--u)*-2); }
+.mhw-callside .mhw-fname { font-size: calc(var(--u)*4.4); max-width: 100%; }
+.mhw-callword { font-size: calc(var(--u)*4); color: var(--mn-gold); }
+@media (orientation: landscape) {
+  .mhw-callvs { flex-direction: row; justify-content: center; }
+  .mhw-callside { width: 40%; }
+}
+/* FIX A SCORE (6 Dec 2026): the PIN pad and the list of played matches */
+.mhk-fix { flex: none; padding: 0 calc(var(--u)*1.4); border-radius: calc(var(--u)*1.2); background: rgba(12,20,34,.78) !important; color: var(--mn-sand) !important;
+  border: 1px solid rgba(255,179,107,.5) !important; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; font-size: calc(var(--u)*1.2*var(--t)) !important; }
+.mhk-pin { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)*1.6); margin-top: calc(var(--u)*2); }
+.mhk-pindots { font-family: var(--mn-font-mono); font-size: calc(var(--u)*5); letter-spacing: .3em; color: var(--mn-gold); min-height: 1.2em; }
+.mhk-pinpad { display: grid; grid-template-columns: repeat(3, calc(var(--u)*9)); gap: calc(var(--u)*1.2); }
+.mhk-pinpad button { height: calc(var(--u)*8); border-radius: calc(var(--u)*1.4); background: rgba(255,244,232,.1) !important; color: #fff !important;
+  font-size: calc(var(--u)*3.4) !important; font-weight: 800; border: 1px solid rgba(255,244,232,.2) !important; }
+.mhk-pinerr { color: #FF6B8B; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; font-size: calc(var(--u)*1.6); min-height: 1.2em; }
+.mhk-was { font-family: var(--mn-font-mono); font-weight: 800; color: var(--mn-gold); font-size: calc(var(--u)*2.2); }

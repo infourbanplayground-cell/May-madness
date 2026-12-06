@@ -1484,6 +1484,26 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     tie-break loss (6-5), 1 a close loss, 0 for a 6-0/6-1 — but the order is
     wins, GD, head to head, games won; PTS only breaks a tie after those. The
     number columns were narrowed to make room (the names were cut at 720x1280).
+- **THE CALL-UP AND FIX A SCORE (owner, 6 Dec 2026, before EP.02)**, deployed
+  the night before (build 2c046656199d):
+  - **Call-up**: a match newly put on court (by hand, by the queue after a
+    result, or a knockout tie just drawn) takes the wall over for 6s —
+    NEXT ON COURT · Group X, YOUR MATCH IS UP, both pairs' faces, HEAD TO THE
+    COURT — queued after any result takeover (`mhwCalls`, `MhwCall`,
+    `MHW_CALL`). A two-tone chime plays on a kiosk once the screen has been
+    touched (browsers lock audio until then); a wall nobody touches is silent.
+  - **Fix a score**: a dock button on a signed-in kiosk. It asks for the scorer
+    PIN AGAIN, checked by the server's own `/login` (nothing compared or kept
+    on the screen), then lists every played GROUP result newest first; the pad
+    opens on the score already there, refuses the same score, and the confirm
+    says what it replaces (and, once the knockout has started, that it changes
+    the table, not the bracket). The record keeps its id and `resultAt` and
+    gains `fixedAt`, so the wall does not announce it as a new result; 30s
+    undo. Knockout scores stay the organiser's.
+  - `check-heist-kiosk.mjs` covers both (its mock `/login` takes PIN 2468):
+    a match put on court from "another device" is called up and gives the
+    wall back; a wrong PIN is refused; the fix reaches /save as the new score
+    with no result added or removed and no takeover; signed out, no FIX.
 - **The wall keeps MUSCAT TIME** (`mhwMuscat`): the kiosk tablet runs on UTC
     and showed 13:56 at 17:56.
   - **Small faces were pixelated** on the kiosk (Chrome 138, Android 10,

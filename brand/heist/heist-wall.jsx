@@ -72,6 +72,7 @@
 const MHW_POLL = 10;          // seconds between pulls of /state
 const MHW_ROTATE = 16;        // seconds a panel stays up
 const MHW_FLASH = 8;          // seconds a result holds the wall
+const MHW_CALL = 6;           // seconds a call-up ("next on court") holds the wall
 const MHW_SCENE = 24;         // seconds a painting holds the background
 const MHW_SPOT = 5.4;         // seconds one face holds the crew spotlight
 
@@ -165,6 +166,44 @@ function mhwDecided(N) {
   });
   return out;
 }
+// THE CALL-UP (owner, 6 Dec 2026): every match that has just been put on court
+// — by hand on the kiosk, by the queue after a result, or a knockout tie just
+// drawn — keyed so a new one can be told from one already announced. A group
+// match is "on court" when its record has onCourtAt and no winner (the meaning
+// the organiser's editor and the wall's ON COURT already give it).
+function mhwCalls(N, raw) {
+  const out = [];
+  const on = new Set(((raw && raw.groupMatches) || []).filter(x => x.onCourtAt && !x.winner).map(x => x.id));
+  Object.entries(N.groups || {}).forEach(([g, G]) => G.matches.forEach(m => {
+    if (on.has(m.id) && m.ta && m.tb) out.push({ key: "c:" + m.id, kind: "call", label: "Group " + g, m });
+  }));
+  const K = N.knockout;
+  if (K) [...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb).forEach(m =>
+    out.push({ key: `kc:${m.round}:${m.n}`, kind: "call", ko: m.round, label: mhwRound[m.round] + (m.round !== "final" ? " " + m.n : ""), m }));
+  return out;
+}
+// a two-tone chime for a call-up. Browsers keep audio locked until the screen
+// is touched once, so the context is resumed on the first touch; on a wall
+// nobody touches it simply stays silent.
+let mhwAudio = null;
+function mhwChime() {
+  try {
+    if (!mhwAudio) return;
+    const c = mhwAudio, t = c.currentTime;
+    [[784, 0], [1046.5, 0.22]].forEach(([f, d]) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(0.25, t + d + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.9);
+      o.connect(g).connect(c.destination); o.start(t + d); o.stop(t + d + 1);
+    });
+  } catch (e) {}
+}
+try {
+  addEventListener("pointerdown", () => {
+    try { if (!mhwAudio) mhwAudio = new (window.AudioContext || window.webkitAudioContext)(); mhwAudio.resume && mhwAudio.resume(); } catch (e) {}
+  }, true);
+} catch (e) {}
+
 // what a result did, in one line, read off the tables it changed
 function mhwWhat(N, r) {
   const w = r.m.winner === "a" ? r.m.ta : r.m.tb;
@@ -246,19 +285,24 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
   const groups = Object.entries(N.groups || {});
   const K = N.knockout;
   const decided = sv ? mhwDecided(N) : [];
+  const calls = sv ? mhwCalls(N, (state.sessions || []).find(x => x.id === sv.sid)) : [];
 
-  // a result that was not there on the last pull takes the wall over
+  // a result that was not there on the last pull takes the wall over; a match
+  // newly put on court is called up after it (the result first, then who is next)
   React.useEffect(() => {
-    const keys = new Set(decided.map(r => r.key));
+    const keys = new Set(decided.map(r => r.key)), ckeys = new Set(calls.map(r => r.key));
     if (seen.current && seen.current.sid === (sv && sv.sid)) {
-      const fresh = decided.filter(r => !seen.current.keys.has(r.key));
-      if (fresh.length) { queue.current.push(...fresh.map(r => ({ ...r, what: mhwWhat(N, r) }))); if (!flash) setFlash(queue.current.shift()); }
+      const fresh = decided.filter(r => !seen.current.keys.has(r.key)).map(r => ({ ...r, what: mhwWhat(N, r) }));
+      const called = calls.filter(r => !seen.current.ckeys.has(r.key));
+      if (fresh.length || called.length) { queue.current.push(...fresh, ...called); if (!flash) setFlash(queue.current.shift()); }
     }
-    seen.current = { sid: sv && sv.sid, keys };
+    seen.current = { sid: sv && sv.sid, keys, ckeys };
   }, [state]);
   React.useEffect(() => {
     if (!flash) return;
-    const t = setTimeout(() => setFlash(queue.current.shift() || null), (flash.kind === "final" ? 1.5 : 1) * MHW_FLASH * 1000);
+    if (flash.kind === "call") mhwChime();
+    const hold = flash.kind === "call" ? MHW_CALL : (flash.kind === "final" ? 1.5 : 1) * MHW_FLASH;
+    const t = setTimeout(() => setFlash(queue.current.shift() || null), hold * 1000);
     return () => clearTimeout(t);
   }, [flash]);
 
@@ -427,7 +471,7 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
       </div>
 
       {renderOverlay && renderOverlay({ D, sv, N, groups, K, panels, which })}
-      {flash && <MhwFlash key={flash.key} r={flash} N={N} sv={sv} />}
+      {flash && (flash.kind === "call" ? <MhwCall key={flash.key} r={flash} sv={sv} /> : <MhwFlash key={flash.key} r={flash} N={N} sv={sv} />)}
     </div>
   );
 }
@@ -700,6 +744,26 @@ function MhwCrew({ crew, turn }) {
         </div>
       </div>
     </>
+  );
+}
+
+// the call-up: NEXT ON COURT, both pairs big, so the players at the bar know
+function MhwCall({ r, sv }) {
+  React.useLayoutEffect(mhwFit, []);
+  const final = r.ko === "final";
+  return (
+    <div className="mhw-flash mhw-call" data-final={final ? "" : undefined} role="status" aria-live="assertive">
+      <div className="mhw-flashbg" aria-hidden="true" />
+      <div className="mhw-fkick">Next on court · {r.label}</div>
+      <div className="mn-display mhw-callh">{final ? "The final is on" : "Your match is up"}</div>
+      <div className="mhw-callvs">
+        <div className="mhw-callside"><MhwPairFaces t={r.m.ta} size={13} ring="gold" /><div className="mn-display mhw-fname mhw-fit">{mhwPair(r.m.ta)}</div></div>
+        <div className="mn-display mhw-callword">vs</div>
+        <div className="mhw-callside"><MhwPairFaces t={r.m.tb} size={13} ring="gold" /><div className="mn-display mhw-fname mhw-fit">{mhwPair(r.m.tb)}</div></div>
+      </div>
+      <div className="mhw-fwhat">Head to the court</div>
+      {sv && sv.doublePoints && <div className="mhw-f2x">2X night · points count double</div>}
+    </div>
   );
 }
 

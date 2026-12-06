@@ -20,6 +20,11 @@
 //   - Seeding the quarter-finals and moving winners up is NOT done here: the
 //     inherited BracketTab is mounted out of sight, and its own effects do it
 //     exactly as they do when the organiser has the bracket open.
+//   - FIX A SCORE (owner, 6 Dec 2026): any played GROUP result can be corrected
+//     from the dock after the scorer PIN is typed in again — checked against
+//     the server's own /login, never stored or compared on the screen — so a
+//     passer-by at a signed-in kiosk cannot rewrite a table. A knockout result
+//     stays the organiser's (the bracket has moved the winner on).
 //   - A group score can be taken back for 30 seconds. A knockout score cannot:
 //     the bracket may already have moved the winner up, so it is the
 //     organiser's to correct.
@@ -83,6 +88,16 @@ function MhKiosk({ state, leaderboard, refreshNow, updateSession, canScore, open
     const r = scoreToResult(a, b);
     if (!r.winner) return;
     const sid = ctx.sv.sid;
+    if (m.fix) {
+      // a correction: the record keeps its id and resultAt, so the wall does not
+      // announce it as a new result; the tables and the draw follow from it
+      const sess = (state.sessions || []).find(x => x.id === sid);
+      const prev = sess && (sess.groupMatches || []).find(x => x.id === m.id);
+      if (!prev || !prev.winner) return setFlow(null);
+      updateSession(sid, ss => ({ ...ss, groupMatches: (ss.groupMatches || []).map(x => x.id === m.id ? { ...x, ...r, fixedAt: Date.now() } : x) }));
+      setUndo({ sid, mid: m.id, prev: JSON.parse(JSON.stringify(prev)), nextId: null, until: Date.now() + MHK_UNDO * 1000, label: `fix ${a}–${b}` });
+      return setFlow(null);
+    }
     if (!m.round && m.fresh) {
       // a fixture nobody has opened yet: create its record the way the
       // organiser's MatchEditorModal does ({ id, team1Id, team2Id, ...result,
@@ -137,6 +152,7 @@ function MhKiosk({ state, leaderboard, refreshNow, updateSession, canScore, open
         ? <button type="button" className="mhk-go" onClick={() => { setFlow({ step: "pick" }); try { mhHaptic && mhHaptic(); } catch (e) {} }}>
             <span className="mhk-goicon" aria-hidden="true">●</span>Enter a score</button>
         : <button type="button" className="mhk-go" data-off="" onClick={() => openLogin()}>Scorer sign-in needed · tap</button>}
+      {canScore && <button type="button" className="mhk-fix" onClick={() => setFlow({ step: "fixpin", pin: "", err: "" })}>Fix a score</button>}
       <div className="mhk-tabs">
         {[["tables", "Tables"], ["bracket", "Bracket"], ["points", "Tonight"], ["rankings", "Rankings"], ["crew", "Crew"]].map(([k, l]) => (
           <button type="button" key={k} className="mhk-tab" data-on={want === k ? "" : undefined}
@@ -250,8 +266,8 @@ function MhkFlow({ ctx, flow, setFlow, onLock, onCourt }) {
     <div className="mhk-flow" role="dialog" aria-modal="true" aria-label="Enter a score">
       <div className="mhk-flowhead">
         <div>
-          <div className="mhw-label">{ctx.sv.code} · {flow.step === "pick" ? "Which match?" : flow.step === "score" ? "Tap the games each side won" : "Check it"}</div>
-          <div className="mn-display mhk-h1">{flow.step === "pick" ? "Enter a score" : flow.step === "score" ? flow.m.tag : "Lock this result?"}</div>
+          <div className="mhw-label">{ctx.sv.code} · {{ pick: "Which match?", score: "Tap the games each side won", fixpin: "Scorer PIN", fixpick: "Which result is wrong?" }[flow.step] || "Check it"}</div>
+          <div className="mn-display mhk-h1">{{ pick: "Enter a score", fixpin: "Fix a score", fixpick: "Fix a score" }[flow.step] || (flow.step === "score" ? flow.m.tag : flow.m && flow.m.fix ? "Correct this result?" : "Lock this result?")}</div>
         </div>
         <button type="button" className="mhk-x" onClick={close} aria-label="Close">✕</button>
       </div>
@@ -274,6 +290,28 @@ function MhkFlow({ ctx, flow, setFlow, onLock, onCourt }) {
         ) : <div className="mhw-wait mn-display">no match waiting for a score</div>
       )}
 
+      {flow.step === "fixpin" && <MhkPin flow={flow} setFlow={setFlow} />}
+      {flow.step === "fixpick" && (() => {
+        const raw = ctx.sess && Object.fromEntries((ctx.sess.groupMatches || []).map(x => [x.id, x]));
+        const done = [];
+        ctx.groups.forEach(([g, G]) => G.matches.forEach(m => { if (m.winner && m.id) done.push({ ...m, tag: `Group ${g}`, at: (raw && raw[m.id] && raw[m.id].resultAt) || 0 }); }));
+        done.sort((x, y) => y.at - x.at);
+        return done.length ? (
+          <div className="mhk-picks">
+            {done.map(m => (
+              <button type="button" key={m.id} className="mhk-pick"
+                onClick={() => setFlow({ step: "score", m: { ...m, fix: true, tag: `Fix · ${m.tag}`, max: 7, was: `${m.ga}–${m.gb}` }, a: m.ga, b: m.gb })}>
+                <div className="mhw-ctag">{m.tag}<span className="mhk-was">{m.ga}–{m.gb}</span></div>
+                <div className="mhk-pickvs">
+                  <div className="mhw-side"><MhwPairFaces t={m.ta} size="var(--kf)" /><MhwStack t={m.ta} /></div>
+                  <div className="mhw-vsword mn-display">vs</div>
+                  <div className="mhw-side"><MhwPairFaces t={m.tb} size="var(--kf)" /><MhwStack t={m.tb} /></div>
+                </div>
+              </button>
+            ))}
+          </div>
+        ) : <div className="mhw-wait mn-display">no group result to fix yet</div>;
+      })()}
       {flow.step === "score" && <MhkScore flow={flow} setFlow={setFlow} onCourt={onCourt} />}
 
       {flow.step === "confirm" && (() => {
@@ -284,9 +322,12 @@ function MhkFlow({ ctx, flow, setFlow, onLock, onCourt }) {
             <MhwPairFaces t={w} size="var(--kc)" ring="gold" />
             <div className="mn-display mhk-cscore">{Math.max(a, b)}<span>–</span>{Math.min(a, b)}</div>
             <div className="mhk-cline"><b>{mhwPair(w)}</b> beat {mhwPair(l)}</div>
-            <div className="mhk-cnote">{m.round ? "A knockout result moves the winners on — get it right." : "Wrong? You can undo it for 30 seconds."}</div>
+            <div className="mhk-cnote">{m.fix
+              ? `Replaces ${m.was}. ` + (ctx.K && [...ctx.K.qf, ...ctx.K.sf, ctx.K.final].some(x => x && x.winner)
+                  ? "The knockout has started — this changes the table, not the bracket." : "The tables and the draw update.")
+              : m.round ? "A knockout result moves the winners on — get it right." : "Wrong? You can undo it for 30 seconds."}</div>
             <div className="mhk-cbtns">
-              <button type="button" className="mhk-yes" onClick={() => onLock(m, a, b)}>Yes, lock it</button>
+              <button type="button" className="mhk-yes" onClick={() => onLock(m, a, b)}>{m.fix ? "Yes, correct it" : "Yes, lock it"}</button>
               <button type="button" className="mhk-no" onClick={() => setFlow({ ...flow, step: "score" })}>No, fix it</button>
             </div>
           </div>
@@ -299,10 +340,11 @@ function MhkFlow({ ctx, flow, setFlow, onLock, onCourt }) {
 function MhkScore({ flow, setFlow, onCourt }) {
   const { m, a, b } = flow;
   const nums = Array.from({ length: m.max + 1 }, (_, i) => i);
-  const valid = a != null && b != null && a !== b && Math.max(a, b) >= 6;
+  const valid = a != null && b != null && a !== b && Math.max(a, b) >= 6 && !(m.fix && m.was === `${a}–${b}`);
   const why = a == null || b == null ? "Tap a score for both pairs"
     : a === b ? "A set cannot end level"
-    : Math.max(a, b) < 6 ? "Not finished yet: a set is first to 6" : "";
+    : Math.max(a, b) < 6 ? "Not finished yet: a set is first to 6"
+    : m.fix && m.was === `${a}–${b}` ? "That is the score already there" : "";
   const side = (k, t, v) => (
     <div className="mhk-side" data-win={valid && ((k === "a" && a > b) || (k === "b" && b > a)) ? "" : undefined}>
       <MhwPairFaces t={t} size="var(--ks)" />
@@ -324,11 +366,44 @@ function MhkScore({ flow, setFlow, onCourt }) {
         {side("b", m.tb, b)}
       </div>
       <div className="mhk-scorefoot">
-        <button type="button" className="mhk-no" onClick={() => setFlow({ step: "pick" })}>Back</button>
+        <button type="button" className="mhk-no" onClick={() => setFlow({ step: m.fix ? "fixpick" : "pick" })}>Back</button>
         {onCourt && !m.round && m.fresh && a == null && b == null
           ? <button type="button" className="mhk-no mhk-court" onClick={() => onCourt(m)}>▶ Put on court</button>
           : <div className="mhk-why">{why}</div>}
         <button type="button" className="mhk-yes" disabled={!valid} onClick={() => setFlow({ ...flow, step: "confirm" })}>Lock result</button>
+      </div>
+    </div>
+  );
+}
+
+// the PIN, typed again before a correction, checked by the server's own /login
+// (the same call the sign-in sheet makes). Nothing is compared or kept here.
+function MhkPin({ flow, setFlow }) {
+  const [busy, setBusy] = React.useState(false);
+  const pin = flow.pin || "";
+  const press = d => setFlow({ ...flow, pin: (pin + d).slice(0, 8), err: "" });
+  const check = async () => {
+    if (!pin || busy) return;
+    setBusy(true);
+    let ok = false;
+    try {
+      const base = typeof WORKER_URL === "string" ? WORKER_URL : "";
+      const r = await fetch(base + "/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin }) });
+      const j = r.ok ? await r.json().catch(() => ({})) : {};
+      ok = !!(j.ok && (j.role === "admin" || j.role === "scorer"));
+    } catch (e) {}
+    setBusy(false);
+    setFlow(ok ? { step: "fixpick" } : { ...flow, pin: "", err: "Wrong PIN" });
+  };
+  return (
+    <div className="mhk-pin">
+      <div className="mhk-pindots" aria-label={`${pin.length} digits entered`}>{pin ? "●".repeat(pin.length) : "····"}</div>
+      <div className="mhk-pinerr" role="alert">{flow.err || ""}</div>
+      <div className="mhk-pinpad">
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => <button type="button" key={d} onClick={() => press(String(d))}>{d}</button>)}
+        <button type="button" onClick={() => setFlow({ ...flow, pin: pin.slice(0, -1), err: "" })} aria-label="Delete">⌫</button>
+        <button type="button" onClick={() => press("0")}>0</button>
+        <button type="button" className="mhk-yes" disabled={!pin || busy} onClick={check}>{busy ? "…" : "OK"}</button>
       </div>
     </div>
   );

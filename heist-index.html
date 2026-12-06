@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "e8371d775c55";
+  var V = "2c046656199d";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2333,6 +2333,29 @@ html:not(#mh) .mh-tcard, html:not(#mh) .mh-tcimg { border-radius: inherit; }
 .mh-alu-stake { margin-top: 8px; text-align: center; font-family: var(--mn-font-ui); font-weight: 600; font-size: 13px; color: var(--mn-sand); }
 .mh-alu-stake b { color: var(--mn-peach); font-weight: 800; }
 .mh-alu-strip[data-final] .mh-alu-stake b { color: var(--mn-gold); }
+
+/* THE CALL-UP (6 Dec 2026): NEXT ON COURT, both pairs big */
+.mhw-call .mhw-flashbg { background: radial-gradient(70% 45% at 50% 45%, rgba(255,122,61,.5), rgba(15,27,43,0) 70%), linear-gradient(180deg, #0D1726, #07040D); }
+.mhw-callh { font-size: calc(var(--u)*7); color: #fff; line-height: .95; animation: mhwSlam .55s .2s cubic-bezier(.2,1.4,.4,1) backwards; }
+.mhw-callvs { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)*1.2); width: 100%; animation: mhwRise .8s .3s cubic-bezier(.2,.9,.3,1.25) backwards; }
+.mhw-callside { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)*.8); width: 100%; min-width: 0; }
+.mhw-callside .mhw-pairfaces > * + * { margin-left: calc(var(--u)*-2); }
+.mhw-callside .mhw-fname { font-size: calc(var(--u)*4.4); max-width: 100%; }
+.mhw-callword { font-size: calc(var(--u)*4); color: var(--mn-gold); }
+@media (orientation: landscape) {
+  .mhw-callvs { flex-direction: row; justify-content: center; }
+  .mhw-callside { width: 40%; }
+}
+/* FIX A SCORE (6 Dec 2026): the PIN pad and the list of played matches */
+.mhk-fix { flex: none; padding: 0 calc(var(--u)*1.4); border-radius: calc(var(--u)*1.2); background: rgba(12,20,34,.78) !important; color: var(--mn-sand) !important;
+  border: 1px solid rgba(255,179,107,.5) !important; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; font-size: calc(var(--u)*1.2*var(--t)) !important; }
+.mhk-pin { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)*1.6); margin-top: calc(var(--u)*2); }
+.mhk-pindots { font-family: var(--mn-font-mono); font-size: calc(var(--u)*5); letter-spacing: .3em; color: var(--mn-gold); min-height: 1.2em; }
+.mhk-pinpad { display: grid; grid-template-columns: repeat(3, calc(var(--u)*9)); gap: calc(var(--u)*1.2); }
+.mhk-pinpad button { height: calc(var(--u)*8); border-radius: calc(var(--u)*1.4); background: rgba(255,244,232,.1) !important; color: #fff !important;
+  font-size: calc(var(--u)*3.4) !important; font-weight: 800; border: 1px solid rgba(255,244,232,.2) !important; }
+.mhk-pinerr { color: #FF6B8B; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; font-size: calc(var(--u)*1.6); min-height: 1.2em; }
+.mhk-was { font-family: var(--mn-font-mono); font-weight: 800; color: var(--mn-gold); font-size: calc(var(--u)*2.2); }
 
 </style>
 <style id="heist-classic">
@@ -18738,6 +18761,7 @@ function MhCheckIn({
 const MHW_POLL = 10;
 const MHW_ROTATE = 16;
 const MHW_FLASH = 8;
+const MHW_CALL = 6;
 const MHW_SCENE = 24;
 const MHW_SPOT = 5.4;
 const mhwIsPortrait = p => !!(p && p.photo && /\/players\//.test(p.photo));
@@ -18878,6 +18902,55 @@ function mhwDecided(N) {
   });
   return out;
 }
+function mhwCalls(N, raw) {
+  const out = [];
+  const on = new Set((raw && raw.groupMatches || []).filter(x => x.onCourtAt && !x.winner).map(x => x.id));
+  Object.entries(N.groups || {}).forEach(([g, G]) => G.matches.forEach(m => {
+    if (on.has(m.id) && m.ta && m.tb) out.push({
+      key: "c:" + m.id,
+      kind: "call",
+      label: "Group " + g,
+      m
+    });
+  }));
+  const K = N.knockout;
+  if (K) [...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb).forEach(m => out.push({
+    key: `kc:${m.round}:${m.n}`,
+    kind: "call",
+    ko: m.round,
+    label: mhwRound[m.round] + (m.round !== "final" ? " " + m.n : ""),
+    m
+  }));
+  return out;
+}
+let mhwAudio = null;
+function mhwChime() {
+  try {
+    if (!mhwAudio) return;
+    const c = mhwAudio,
+      t = c.currentTime;
+    [[784, 0], [1046.5, 0.22]].forEach(([f, d]) => {
+      const o = c.createOscillator(),
+        g = c.createGain();
+      o.type = "sine";
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0, t + d);
+      g.gain.linearRampToValueAtTime(0.25, t + d + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.9);
+      o.connect(g).connect(c.destination);
+      o.start(t + d);
+      o.stop(t + d + 1);
+    });
+  } catch (e) {}
+}
+try {
+  addEventListener("pointerdown", () => {
+    try {
+      if (!mhwAudio) mhwAudio = new (window.AudioContext || window.webkitAudioContext)();
+      mhwAudio.resume && mhwAudio.resume();
+    } catch (e) {}
+  }, true);
+} catch (e) {}
 function mhwWhat(N, r) {
   const w = r.m.winner === "a" ? r.m.ta : r.m.tb;
   if (r.kind === "final") return "tonight's champions";
@@ -18972,26 +19045,32 @@ function MhWall({
   const groups = Object.entries(N.groups || {});
   const K = N.knockout;
   const decided = sv ? mhwDecided(N) : [];
+  const calls = sv ? mhwCalls(N, (state.sessions || []).find(x => x.id === sv.sid)) : [];
   React.useEffect(() => {
-    const keys = new Set(decided.map(r => r.key));
+    const keys = new Set(decided.map(r => r.key)),
+      ckeys = new Set(calls.map(r => r.key));
     if (seen.current && seen.current.sid === (sv && sv.sid)) {
-      const fresh = decided.filter(r => !seen.current.keys.has(r.key));
-      if (fresh.length) {
-        queue.current.push(...fresh.map(r => ({
-          ...r,
-          what: mhwWhat(N, r)
-        })));
+      const fresh = decided.filter(r => !seen.current.keys.has(r.key)).map(r => ({
+        ...r,
+        what: mhwWhat(N, r)
+      }));
+      const called = calls.filter(r => !seen.current.ckeys.has(r.key));
+      if (fresh.length || called.length) {
+        queue.current.push(...fresh, ...called);
         if (!flash) setFlash(queue.current.shift());
       }
     }
     seen.current = {
       sid: sv && sv.sid,
-      keys
+      keys,
+      ckeys
     };
   }, [state]);
   React.useEffect(() => {
     if (!flash) return;
-    const t = setTimeout(() => setFlash(queue.current.shift() || null), (flash.kind === "final" ? 1.5 : 1) * MHW_FLASH * 1000);
+    if (flash.kind === "call") mhwChime();
+    const hold = flash.kind === "call" ? MHW_CALL : (flash.kind === "final" ? 1.5 : 1) * MHW_FLASH;
+    const t = setTimeout(() => setFlash(queue.current.shift() || null), hold * 1000);
     return () => clearTimeout(t);
   }, [flash]);
   const panels = [];
@@ -19238,12 +19317,16 @@ function MhWall({
     K,
     panels,
     which
-  }), flash && React.createElement(MhwFlash, {
+  }), flash && (flash.kind === "call" ? React.createElement(MhwCall, {
+    key: flash.key,
+    r: flash,
+    sv: sv
+  }) : React.createElement(MhwFlash, {
     key: flash.key,
     r: flash,
     N: N,
     sv: sv
-  }));
+  })));
 }
 function MhwCourt({
   tag,
@@ -19672,6 +19755,50 @@ function MhwCrew({
     eager: true
   }))))));
 }
+function MhwCall({
+  r,
+  sv
+}) {
+  React.useLayoutEffect(mhwFit, []);
+  const final = r.ko === "final";
+  return React.createElement("div", {
+    className: "mhw-flash mhw-call",
+    "data-final": final ? "" : undefined,
+    role: "status",
+    "aria-live": "assertive"
+  }, React.createElement("div", {
+    className: "mhw-flashbg",
+    "aria-hidden": "true"
+  }), React.createElement("div", {
+    className: "mhw-fkick"
+  }, "Next on court \xB7 ", r.label), React.createElement("div", {
+    className: "mn-display mhw-callh"
+  }, final ? "The final is on" : "Your match is up"), React.createElement("div", {
+    className: "mhw-callvs"
+  }, React.createElement("div", {
+    className: "mhw-callside"
+  }, React.createElement(MhwPairFaces, {
+    t: r.m.ta,
+    size: 13,
+    ring: "gold"
+  }), React.createElement("div", {
+    className: "mn-display mhw-fname mhw-fit"
+  }, mhwPair(r.m.ta))), React.createElement("div", {
+    className: "mn-display mhw-callword"
+  }, "vs"), React.createElement("div", {
+    className: "mhw-callside"
+  }, React.createElement(MhwPairFaces, {
+    t: r.m.tb,
+    size: 13,
+    ring: "gold"
+  }), React.createElement("div", {
+    className: "mn-display mhw-fname mhw-fit"
+  }, mhwPair(r.m.tb)))), React.createElement("div", {
+    className: "mhw-fwhat"
+  }, "Head to the court"), sv && sv.doublePoints && React.createElement("div", {
+    className: "mhw-f2x"
+  }, "2X night \xB7 points count double"));
+}
 function MhwFlash({
   r,
   N,
@@ -19829,6 +19956,28 @@ function MhKiosk({
     const r = scoreToResult(a, b);
     if (!r.winner) return;
     const sid = ctx.sv.sid;
+    if (m.fix) {
+      const sess = (state.sessions || []).find(x => x.id === sid);
+      const prev = sess && (sess.groupMatches || []).find(x => x.id === m.id);
+      if (!prev || !prev.winner) return setFlow(null);
+      updateSession(sid, ss => ({
+        ...ss,
+        groupMatches: (ss.groupMatches || []).map(x => x.id === m.id ? {
+          ...x,
+          ...r,
+          fixedAt: Date.now()
+        } : x)
+      }));
+      setUndo({
+        sid,
+        mid: m.id,
+        prev: JSON.parse(JSON.stringify(prev)),
+        nextId: null,
+        until: Date.now() + MHK_UNDO * 1000,
+        label: `fix ${a}–${b}`
+      });
+      return setFlow(null);
+    }
     if (!m.round && m.fresh) {
       const sess = (state.sessions || []).find(x => x.id === sid);
       const dup = sess && (sess.groupMatches || []).some(x => x.winner && (x.team1Id === m.t1 && x.team2Id === m.t2 || x.team1Id === m.t2 && x.team2Id === m.t1));
@@ -19938,7 +20087,15 @@ function MhKiosk({
     className: "mhk-go",
     "data-off": "",
     onClick: () => openLogin()
-  }, "Scorer sign-in needed \xB7 tap"), React.createElement("div", {
+  }, "Scorer sign-in needed \xB7 tap"), canScore && React.createElement("button", {
+    type: "button",
+    className: "mhk-fix",
+    onClick: () => setFlow({
+      step: "fixpin",
+      pin: "",
+      err: ""
+    })
+  }, "Fix a score"), React.createElement("div", {
     className: "mhk-tabs"
   }, [["tables", "Tables"], ["bracket", "Bracket"], ["points", "Tonight"], ["rankings", "Rankings"], ["crew", "Crew"]].map(([k, l]) => React.createElement("button", {
     type: "button",
@@ -20130,9 +20287,18 @@ function MhkFlow({
     className: "mhk-flowhead"
   }, React.createElement("div", null, React.createElement("div", {
     className: "mhw-label"
-  }, ctx.sv.code, " \xB7 ", flow.step === "pick" ? "Which match?" : flow.step === "score" ? "Tap the games each side won" : "Check it"), React.createElement("div", {
+  }, ctx.sv.code, " \xB7 ", {
+    pick: "Which match?",
+    score: "Tap the games each side won",
+    fixpin: "Scorer PIN",
+    fixpick: "Which result is wrong?"
+  }[flow.step] || "Check it"), React.createElement("div", {
     className: "mn-display mhk-h1"
-  }, flow.step === "pick" ? "Enter a score" : flow.step === "score" ? flow.m.tag : "Lock this result?")), React.createElement("button", {
+  }, {
+    pick: "Enter a score",
+    fixpin: "Fix a score",
+    fixpick: "Fix a score"
+  }[flow.step] || (flow.step === "score" ? flow.m.tag : flow.m && flow.m.fix ? "Correct this result?" : "Lock this result?"))), React.createElement("button", {
     type: "button",
     className: "mhk-x",
     onClick: close,
@@ -20175,7 +20341,64 @@ function MhkFlow({
     t: m.tb
   })))))) : React.createElement("div", {
     className: "mhw-wait mn-display"
-  }, "no match waiting for a score")), flow.step === "score" && React.createElement(MhkScore, {
+  }, "no match waiting for a score")), flow.step === "fixpin" && React.createElement(MhkPin, {
+    flow: flow,
+    setFlow: setFlow
+  }), flow.step === "fixpick" && (() => {
+    const raw = ctx.sess && Object.fromEntries((ctx.sess.groupMatches || []).map(x => [x.id, x]));
+    const done = [];
+    ctx.groups.forEach(([g, G]) => G.matches.forEach(m => {
+      if (m.winner && m.id) done.push({
+        ...m,
+        tag: `Group ${g}`,
+        at: raw && raw[m.id] && raw[m.id].resultAt || 0
+      });
+    }));
+    done.sort((x, y) => y.at - x.at);
+    return done.length ? React.createElement("div", {
+      className: "mhk-picks"
+    }, done.map(m => React.createElement("button", {
+      type: "button",
+      key: m.id,
+      className: "mhk-pick",
+      onClick: () => setFlow({
+        step: "score",
+        m: {
+          ...m,
+          fix: true,
+          tag: `Fix · ${m.tag}`,
+          max: 7,
+          was: `${m.ga}–${m.gb}`
+        },
+        a: m.ga,
+        b: m.gb
+      })
+    }, React.createElement("div", {
+      className: "mhw-ctag"
+    }, m.tag, React.createElement("span", {
+      className: "mhk-was"
+    }, m.ga, "\u2013", m.gb)), React.createElement("div", {
+      className: "mhk-pickvs"
+    }, React.createElement("div", {
+      className: "mhw-side"
+    }, React.createElement(MhwPairFaces, {
+      t: m.ta,
+      size: "var(--kf)"
+    }), React.createElement(MhwStack, {
+      t: m.ta
+    })), React.createElement("div", {
+      className: "mhw-vsword mn-display"
+    }, "vs"), React.createElement("div", {
+      className: "mhw-side"
+    }, React.createElement(MhwPairFaces, {
+      t: m.tb,
+      size: "var(--kf)"
+    }), React.createElement(MhwStack, {
+      t: m.tb
+    })))))) : React.createElement("div", {
+      className: "mhw-wait mn-display"
+    }, "no group result to fix yet");
+  })(), flow.step === "score" && React.createElement(MhkScore, {
     flow: flow,
     setFlow: setFlow,
     onCourt: onCourt
@@ -20199,13 +20422,13 @@ function MhkFlow({
       className: "mhk-cline"
     }, React.createElement("b", null, mhwPair(w)), " beat ", mhwPair(l)), React.createElement("div", {
       className: "mhk-cnote"
-    }, m.round ? "A knockout result moves the winners on — get it right." : "Wrong? You can undo it for 30 seconds."), React.createElement("div", {
+    }, m.fix ? `Replaces ${m.was}. ` + (ctx.K && [...ctx.K.qf, ...ctx.K.sf, ctx.K.final].some(x => x && x.winner) ? "The knockout has started — this changes the table, not the bracket." : "The tables and the draw update.") : m.round ? "A knockout result moves the winners on — get it right." : "Wrong? You can undo it for 30 seconds."), React.createElement("div", {
       className: "mhk-cbtns"
     }, React.createElement("button", {
       type: "button",
       className: "mhk-yes",
       onClick: () => onLock(m, a, b)
-    }, "Yes, lock it"), React.createElement("button", {
+    }, m.fix ? "Yes, correct it" : "Yes, lock it"), React.createElement("button", {
       type: "button",
       className: "mhk-no",
       onClick: () => setFlow({
@@ -20228,8 +20451,8 @@ function MhkScore({
   const nums = Array.from({
     length: m.max + 1
   }, (_, i) => i);
-  const valid = a != null && b != null && a !== b && Math.max(a, b) >= 6;
-  const why = a == null || b == null ? "Tap a score for both pairs" : a === b ? "A set cannot end level" : Math.max(a, b) < 6 ? "Not finished yet: a set is first to 6" : "";
+  const valid = a != null && b != null && a !== b && Math.max(a, b) >= 6 && !(m.fix && m.was === `${a}–${b}`);
+  const why = a == null || b == null ? "Tap a score for both pairs" : a === b ? "A set cannot end level" : Math.max(a, b) < 6 ? "Not finished yet: a set is first to 6" : m.fix && m.was === `${a}–${b}` ? "That is the score already there" : "";
   const side = (k, t, v) => React.createElement("div", {
     className: "mhk-side",
     "data-win": valid && (k === "a" && a > b || k === "b" && b > a) ? "" : undefined
@@ -20266,7 +20489,7 @@ function MhkScore({
     type: "button",
     className: "mhk-no",
     onClick: () => setFlow({
-      step: "pick"
+      step: m.fix ? "fixpick" : "pick"
     })
   }, "Back"), onCourt && !m.round && m.fresh && a == null && b == null ? React.createElement("button", {
     type: "button",
@@ -20283,6 +20506,76 @@ function MhkScore({
       step: "confirm"
     })
   }, "Lock result")));
+}
+function MhkPin({
+  flow,
+  setFlow
+}) {
+  const [busy, setBusy] = React.useState(false);
+  const pin = flow.pin || "";
+  const press = d => setFlow({
+    ...flow,
+    pin: (pin + d).slice(0, 8),
+    err: ""
+  });
+  const check = async () => {
+    if (!pin || busy) return;
+    setBusy(true);
+    let ok = false;
+    try {
+      const base = typeof WORKER_URL === "string" ? WORKER_URL : "";
+      const r = await fetch(base + "/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          pin
+        })
+      });
+      const j = r.ok ? await r.json().catch(() => ({})) : {};
+      ok = !!(j.ok && (j.role === "admin" || j.role === "scorer"));
+    } catch (e) {}
+    setBusy(false);
+    setFlow(ok ? {
+      step: "fixpick"
+    } : {
+      ...flow,
+      pin: "",
+      err: "Wrong PIN"
+    });
+  };
+  return React.createElement("div", {
+    className: "mhk-pin"
+  }, React.createElement("div", {
+    className: "mhk-pindots",
+    "aria-label": `${pin.length} digits entered`
+  }, pin ? "●".repeat(pin.length) : "····"), React.createElement("div", {
+    className: "mhk-pinerr",
+    role: "alert"
+  }, flow.err || ""), React.createElement("div", {
+    className: "mhk-pinpad"
+  }, [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => React.createElement("button", {
+    type: "button",
+    key: d,
+    onClick: () => press(String(d))
+  }, d)), React.createElement("button", {
+    type: "button",
+    onClick: () => setFlow({
+      ...flow,
+      pin: pin.slice(0, -1),
+      err: ""
+    }),
+    "aria-label": "Delete"
+  }, "\u232B"), React.createElement("button", {
+    type: "button",
+    onClick: () => press("0")
+  }, "0"), React.createElement("button", {
+    type: "button",
+    className: "mhk-yes",
+    disabled: !pin || busy,
+    onClick: check
+  }, busy ? "…" : "OK")));
 }
 const MH_HOST_PHOTOS = "/api/roster";
 const MH_HOST_LOOT = "/api/loot";

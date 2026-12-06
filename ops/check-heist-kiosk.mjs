@@ -49,6 +49,9 @@ const srv = http.createServer((q, r) => {
   if (u === '/version.txt') { r.writeHead(200); return r.end(BID + '\n'); }
   if (u === '/state') return json({ ok: true, state: cur, version: 1 });
   if (u === '/save') { let b = ''; q.on('data', c => b += c); q.on('end', () => { try { const j = JSON.parse(b); saves.push(j); if (j.state) cur = j.state; } catch (e) {} json({ ok: true, version: 2 }); }); return; }
+  // the scorer PIN, as the real /login answers it (Fix a score asks for it again)
+  if (u === '/login') { let b = ''; q.on('data', c => b += c); q.on('end', () => { let pin = ''; try { pin = JSON.parse(b).pin; } catch (e) {}
+    json(pin === '2468' ? { ok: true, token: 'scorer.9999999999.sig', role: 'scorer' } : { ok: false }); }); return; }
   if (u === '/photos') return json(PHOTOS);
   if (u === '/session-photos') return json({ ok: true, photos: {} });
   // the owner's real portraits (PORTRAITS=<dir of <id>.jpg>, default <scratch>/portraits): the
@@ -205,12 +208,72 @@ for (const vp of [{ width: 1920, height: 1080 }, { width: 1080, height: 1920 }])
   ok(!o2.errs.length, `${tag} ko: page error ${o2.errs.join(' | ')}`);
   await o2.ctx.close();
 
+  // ── the CALL-UP: a match put on court from another device is announced ──
+  cur = clone(groups); saves.length = 0;
+  const o4 = await open(vp, ids[6]);
+  await o4.pg.waitForTimeout(1500);
+  {
+    const n = cur.sessions[6];
+    const T = n.teams.filter(t => t.group === n.teams[0].group);
+    const played = p => n.groupMatches.some(m => (m.team1Id === p[0] && m.team2Id === p[1]) || (m.team1Id === p[1] && m.team2Id === p[0]));
+    let pair = null;
+    for (let i = 0; i < T.length && !pair; i++) for (let j = i + 1; j < T.length && !pair; j++) if (!played([T[i].id, T[j].id])) pair = [T[i].id, T[j].id];
+    if (!pair) { const m = n.groupMatches.find(m => m.winner); pair = [m.team1Id, m.team2Id]; n.groupMatches = n.groupMatches.filter(x => x !== m); }
+    cur = clone(cur); cur.sessions[6].groupMatches.push({ id: 'callme', team1Id: pair[0], team2Id: pair[1], onCourtAt: Date.now() });
+  }
+  await o4.pg.evaluate(() => dispatchEvent(new Event('mh-wall-poll'))); await o4.pg.waitForTimeout(1800);
+  ok(await o4.pg.locator('.mhw-call').count() === 1, `${tag}: a match put on court was not called up`);
+  ok(/next on court/i.test(await o4.pg.locator('.mhw-call').innerText().catch(() => '')), `${tag}: the call-up does not say NEXT ON COURT`);
+  const a4 = await audit(o4.pg); ok(!a4.bad.filter(x => !/overlap/.test(x)).length, `${tag} call: ${a4.bad.slice(0, 5).join('; ')}`);
+  await shot(o4.pg, `${tag}-callup`);
+  await o4.pg.waitForTimeout(6800);
+  ok(await o4.pg.locator('.mhw-call').count() === 0, `${tag}: the call-up did not give the wall back`);
+  ok(!o4.errs.length, `${tag} call: page error ${o4.errs.join(' | ')}`);
+  await o4.ctx.close();
+
+  // ── FIX A SCORE: the PIN again, then any played group result ──
+  cur = clone(groups); saves.length = 0;
+  const o5 = await open(vp, ids[6]);
+  const done0 = cur.sessions[6].groupMatches.filter(m => m.winner).length;
+  ok(await o5.pg.locator('.mhk-fix').count() === 1, `${tag}: no FIX A SCORE on a signed-in kiosk`);
+  await tap(o5.pg, '.mhk-fix'); await o5.pg.waitForTimeout(300);
+  for (const d of '1111') await o5.pg.locator('.mhk-pinpad button', { hasText: new RegExp('^' + d + '$') }).click();
+  await o5.pg.locator('.mhk-pinpad .mhk-yes').click(); await o5.pg.waitForTimeout(500);
+  ok(/wrong pin/i.test(await o5.pg.locator('.mhk-pinerr').innerText()), `${tag}: a wrong PIN was not refused`);
+  ok(await o5.pg.locator('.mhk-pick').count() === 0, `${tag}: a wrong PIN still opened the results`);
+  for (const d of '2468') await o5.pg.locator('.mhk-pinpad button', { hasText: new RegExp('^' + d + '$') }).click();
+  await shot(o5.pg, `${tag}-fixpin`);
+  await o5.pg.locator('.mhk-pinpad .mhk-yes').click(); await o5.pg.waitForTimeout(600);
+  const fp = await o5.pg.locator('.mhk-pick').count();
+  ok(fp === done0 && fp > 0, `${tag}: ${fp} results offered to fix, the night has ${done0}`);
+  const a5 = await audit(o5.pg); ok(!a5.bad.filter(x => !/overlap/.test(x)).length, `${tag} fix: ${a5.bad.slice(0, 5).join('; ')}`);
+  await shot(o5.pg, `${tag}-fixpick`);
+  await o5.pg.locator('.mhk-pick').first().click(); await o5.pg.waitForTimeout(300);
+  const was = (await o5.pg.locator('.mhk-big').allInnerTexts()).map(x => x.trim());
+  ok(was.every(x => /^\d$/.test(x)), `${tag}: the fix pad does not open on the score already there (${was})`);
+  // flip it: whoever lost now wins 6-0
+  const loser = +was[0] < +was[1] ? 0 : 1;
+  await o5.pg.locator('.mhk-side').nth(loser).locator('.mhk-num', { hasText: /^6$/ }).click();
+  await o5.pg.locator('.mhk-side').nth(1 - loser).locator('.mhk-num', { hasText: /^0$/ }).click();
+  await tap(o5.pg, '.mhk-yes'); await o5.pg.waitForTimeout(300);
+  ok(/replaces/i.test(await o5.pg.locator('.mhk-cnote').innerText()), `${tag}: the fix confirm does not say what it replaces`);
+  await shot(o5.pg, `${tag}-fixconfirm`);
+  await tap(o5.pg, '.mhk-yes', /correct it/i); await o5.pg.waitForTimeout(4200);
+  const s5 = lastSession(ids[6]); const fx = s5 && s5.groupMatches.find(m => m.fixedAt);
+  ok(fx && fx.winner === (loser === 0 ? 'team1' : 'team2') && fx.score && Math.max(fx.score.t1, fx.score.t2) === 6 && Math.min(fx.score.t1, fx.score.t2) === 0,
+     `${tag}: the corrected score did not reach /save (${JSON.stringify(fx && { w: fx.winner, s: fx.score })})`);
+  ok(s5 && s5.groupMatches.filter(m => m.winner).length === done0, `${tag}: a fix added or removed a result`);
+  ok(await o5.pg.locator('.mhw-flash').count() === 0, `${tag}: a correction took the wall over as if it were a new result`);
+  ok(!o5.errs.length, `${tag} fix: page error ${o5.errs.join(' | ')}`);
+  await o5.ctx.close();
+
   // ── signed out: nobody can score, the bar opens the sign-in ──
   cur = clone(groups);
   const o3 = await open(vp, ids[6], false);
   ok(/sign-in/i.test(await o3.pg.locator('.mhk-go').innerText()), `${tag}: signed out, the bar still offers scoring`);
   await tap(o3.pg, '.mhk-go'); await o3.pg.waitForTimeout(500);
   ok(await o3.pg.locator('.mhk-flow').count() === 0, `${tag}: signed out, the score overlay opened`);
+  ok(await o3.pg.locator('.mhk-fix').count() === 0, `${tag}: signed out, FIX A SCORE is offered`);
   await shot(o3.pg, `${tag}-signedout`);
   await o3.ctx.close();
 }
