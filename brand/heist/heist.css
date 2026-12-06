@@ -1514,9 +1514,10 @@ html:not(#mh) .mh-tcard, html:not(#mh) .mh-tcimg { border-radius: inherit; }
    width. The score pad's keys grow into the room the big number gave up. */
 @media (max-aspect-ratio: 1/1) {
   .mhk-dock { flex-wrap: wrap; row-gap: calc(var(--u)*.9); min-height: 0; }
-  .mhk-dock > .mhk-go { flex: 1 1 0; min-height: calc(var(--u)*6.6); }
-  .mhk-dock > .mhk-fix, .mhk-dock > .mhk-undo { min-height: calc(var(--u)*6.6); }
-  .mhk-dock > .mhk-tabs { order: 3; flex: 1 0 100%; min-height: calc(var(--u)*5.2); }
+  .mhk-dock > .mhk-go { flex: 1 1 0; min-height: calc(var(--u)*5.8); }
+  .mhk-dock > .mhk-fix, .mhk-dock > .mhk-undo { min-height: calc(var(--u)*5.8); }
+  .mhw[data-kiosk] { --cf: 4.2; }
+  .mhk-dock > .mhk-tabs { order: 3; flex: 1 0 100%; min-height: calc(var(--u)*4.6); }
   .mhk-tab { font-size: calc(var(--u)*1.35*var(--t)) !important; }
   .mhk-fix { font-size: calc(var(--u)*1.35*var(--t)) !important; padding: 0 calc(var(--u)*2.2); }
   .mhw .mhk-num { min-height: calc(var(--u)*8.6); font-size: calc(var(--u)*4.2*var(--t)); }

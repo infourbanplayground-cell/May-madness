@@ -265,6 +265,19 @@ for (const vp of [{ width: 1920, height: 1080 }, { width: 1080, height: 1920 }])
   ok(s5 && s5.groupMatches.filter(m => m.winner).length === done0, `${tag}: a fix added or removed a result`);
   ok(await o5.pg.locator('.mhw-flash').count() === 0, `${tag}: a correction took the wall over as if it were a new result`);
   ok(!o5.errs.length, `${tag} fix: page error ${o5.errs.join(' | ')}`);
+  // ── the tables: a team that changed place slides there and is lit once ──
+  await tap(o5.pg, '.mhk-tab', 'Tables'); await o5.pg.waitForTimeout(1200);
+  const fl = await o5.pg.evaluate(() => {
+    const box = document.querySelector('.mhw-tables'); const row = box && box.querySelector('.mhw-grow[data-k]');
+    if (!row || typeof MHW_ROWPOS !== 'object') return { err: 'no keyed rows or no MHW_ROWPOS' };
+    const k = row.getAttribute('data-k'); MHW_ROWPOS[k] = 3;   // pretend it stood 4th before the result
+    mhwFlipRows(box);
+    const a = row.getAnimations().find(x => x.effect && x.effect.getKeyframes()[0].transform);
+    return { moved: row.hasAttribute('data-moved'), from: a && a.effect.getKeyframes()[0].transform, k };
+  });
+  ok(fl.moved && /translateY\(\d/.test(fl.from || ''), `${tag}: the table row did not slide up from its old place (${JSON.stringify(fl)})`);
+  await o5.pg.waitForTimeout(1400);
+  ok(await o5.pg.evaluate(() => getComputedStyle(document.querySelector('.mhw-grow[data-k]')).transform === 'none'), `${tag}: the row did not land`);
   await o5.ctx.close();
 
   // ── signed out: nobody can score, the bar opens the sign-in ──
