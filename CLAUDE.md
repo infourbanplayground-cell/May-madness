@@ -1504,6 +1504,16 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     a match put on court from "another device" is called up and gives the
     wall back; a wrong PIN is refused; the fix reaches /save as the new score
     with no result added or removed and no takeover; signed out, no FIX.
+- **LAYOUT PASS, 7 Dec 2026 (the kiosk is PORTRAIT, 1080x1920)**: the dock
+    is two rows there — ENTER A SCORE / FIX / undo, then the five tabs full
+    width (one row ran the labels together once FIX was added); score keys are
+    8.6u tall; `--cf` 4.2 so each court's NEXT line clears its card. The
+    tables FLIP: `MHW_ROWPOS` remembers every row's place ACROSS MOUNTS (the
+    panel rotates away and back, and the table coming back after a result is
+    the moment worth showing), rows slide by transform from the old place and
+    the mover gets one gold sweep (`data-moved`); none of it in lite mode or
+    reduced motion. `check-heist-kiosk.mjs` drives `mhwFlipRows` and asserts
+    the slide and the landing.
 - **The wall keeps MUSCAT TIME** (`mhwMuscat`): the kiosk tablet runs on UTC
     and showed 13:56 at 17:56.
   - **Small faces were pixelated** on the kiosk (Chrome 138, Android 10,
