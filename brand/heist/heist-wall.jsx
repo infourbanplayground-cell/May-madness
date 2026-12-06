@@ -500,16 +500,40 @@ function MhwCourt({ tag, m, next, done, left, hot, onTap }) {
   );
 }
 
+// Where every row last stood, kept across mounts: the panel rotates away and
+// back, and the moment worth showing is the table COMING BACK after a result
+// with the teams sliding to their new places (FLIP, transform only).
+const MHW_ROWPOS = {};
+function mhwFlipRows(box) {
+  if (!box) return;
+  const still = document.documentElement.classList.contains("mhw-lite") ||
+    (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  box.querySelectorAll(".mhw-group").forEach(G => {
+    const rows = [...G.querySelectorAll(".mhw-grow[data-k]")];
+    const pitch = rows.length > 1 ? rows[1].offsetTop - rows[0].offsetTop : 0;
+    rows.forEach((el, i) => {
+      const k = el.getAttribute("data-k"), was = MHW_ROWPOS[k];
+      MHW_ROWPOS[k] = i;
+      if (was == null || was === i || still || !pitch || !el.animate) return;
+      el.animate([{ transform: `translateY(${(was - i) * pitch}px)` }, { transform: "none" }],
+        { duration: 800, delay: 350, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+      el.setAttribute("data-moved", "");
+      setTimeout(() => el.removeAttribute("data-moved"), 2400);
+    });
+  });
+}
 function MhwTables({ groups }) {
+  const box = React.useRef(null);
+  React.useLayoutEffect(() => mhwFlipRows(box.current));
   return (
     <>
       <div className="mhw-label">The tables<span className="mhw-key"><i /> qualifying right now</span></div>
-      <div className="mhw-tables" data-n={groups.length}>
+      <div className="mhw-tables" data-n={groups.length} ref={box}>
         {groups.map(([g, G]) => (
           <div className="mhw-group" key={g}>
             <div className="mhw-ghead"><span className="mn-display">group {g.toLowerCase()}</span><em>P</em><em>W</em><em>GD</em><em>PTS</em></div>
             {G.standings.map(r => (
-              <div className="mhw-grow" key={r.id} data-q={r.q ? "" : undefined}>
+              <div className="mhw-grow" key={r.id} data-k={g + ":" + r.id} data-q={r.q ? "" : undefined}>
                 <span className="mhw-gpos">{r.pos}</span>
                 <MhwPairFaces t={r} size="var(--rf)" />
                 <MhwStack t={r} />

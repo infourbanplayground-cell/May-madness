@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "2c046656199d";
+  var V = "3125fc780fda";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2356,6 +2356,29 @@ html:not(#mh) .mh-tcard, html:not(#mh) .mh-tcimg { border-radius: inherit; }
   font-size: calc(var(--u)*3.4) !important; font-weight: 800; border: 1px solid rgba(255,244,232,.2) !important; }
 .mhk-pinerr { color: #FF6B8B; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; font-size: calc(var(--u)*1.6); min-height: 1.2em; }
 .mhk-was { font-family: var(--mn-font-mono); font-weight: 800; color: var(--mn-gold); font-size: calc(var(--u)*2.2); }
+/* LAYOUT PASS (7 Dec 2026, owner: "enhancement on the layout and animation").
+   Portrait: the dock is TWO ROWS. One row held ENTER A SCORE, FIX, undo and
+   five tabs in 1080px and the tab labels ran into each other
+   ("BRACKETTONIGHT"). Top row = actions, bottom row = the five tabs, full
+   width. The score pad's keys grow into the room the big number gave up. */
+@media (max-aspect-ratio: 1/1) {
+  .mhk-dock { flex-wrap: wrap; row-gap: calc(var(--u)*.9); min-height: 0; }
+  .mhk-dock > .mhk-go { flex: 1 1 0; min-height: calc(var(--u)*6.6); }
+  .mhk-dock > .mhk-fix, .mhk-dock > .mhk-undo { min-height: calc(var(--u)*6.6); }
+  .mhk-dock > .mhk-tabs { order: 3; flex: 1 0 100%; min-height: calc(var(--u)*5.2); }
+  .mhk-tab { font-size: calc(var(--u)*1.35*var(--t)) !important; }
+  .mhk-fix { font-size: calc(var(--u)*1.35*var(--t)) !important; padding: 0 calc(var(--u)*2.2); }
+  .mhw .mhk-num { min-height: calc(var(--u)*8.6); font-size: calc(var(--u)*4.2*var(--t)); }
+  .mhk-big { font-size: calc(var(--u)*12); }
+}
+/* A result that moves a team in the table: rows SLIDE to their new place
+   (FLIP, set by MhwTables) and the team that moved catches the light once. */
+.mhw-grow[data-moved]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,214,102,0), rgba(255,214,102,.38), rgba(255,214,102,0));
+  animation: mhwMoved 1.6s ease-out 1 both; }
+@keyframes mhwMoved { 0% { opacity: 0; transform: translateX(-30%); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateX(30%); } }
+html.mhw-lite .mhw-grow[data-moved]::after { animation: none; display: none; }
+@media (prefers-reduced-motion: reduce) { .mhw-grow[data-moved]::after { animation: none; display: none; } }
 
 </style>
 <style id="heist-classic">
@@ -19386,16 +19409,46 @@ function MhwCourt({
     className: "mhw-fit"
   }, mhwPair(next.ta), " ", React.createElement("i", null, "v"), " ", mhwPair(next.tb))));
 }
+const MHW_ROWPOS = {};
+function mhwFlipRows(box) {
+  if (!box) return;
+  const still = document.documentElement.classList.contains("mhw-lite") || window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  box.querySelectorAll(".mhw-group").forEach(G => {
+    const rows = [...G.querySelectorAll(".mhw-grow[data-k]")];
+    const pitch = rows.length > 1 ? rows[1].offsetTop - rows[0].offsetTop : 0;
+    rows.forEach((el, i) => {
+      const k = el.getAttribute("data-k"),
+        was = MHW_ROWPOS[k];
+      MHW_ROWPOS[k] = i;
+      if (was == null || was === i || still || !pitch || !el.animate) return;
+      el.animate([{
+        transform: `translateY(${(was - i) * pitch}px)`
+      }, {
+        transform: "none"
+      }], {
+        duration: 800,
+        delay: 350,
+        easing: "cubic-bezier(.2,.8,.2,1)",
+        fill: "backwards"
+      });
+      el.setAttribute("data-moved", "");
+      setTimeout(() => el.removeAttribute("data-moved"), 2400);
+    });
+  });
+}
 function MhwTables({
   groups
 }) {
+  const box = React.useRef(null);
+  React.useLayoutEffect(() => mhwFlipRows(box.current));
   return React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mhw-label"
   }, "The tables", React.createElement("span", {
     className: "mhw-key"
   }, React.createElement("i", null), " qualifying right now")), React.createElement("div", {
     className: "mhw-tables",
-    "data-n": groups.length
+    "data-n": groups.length,
+    ref: box
   }, groups.map(([g, G]) => React.createElement("div", {
     className: "mhw-group",
     key: g
@@ -19406,6 +19459,7 @@ function MhwTables({
   }, "group ", g.toLowerCase()), React.createElement("em", null, "P"), React.createElement("em", null, "W"), React.createElement("em", null, "GD"), React.createElement("em", null, "PTS")), G.standings.map(r => React.createElement("div", {
     className: "mhw-grow",
     key: r.id,
+    "data-k": g + ":" + r.id,
     "data-q": r.q ? "" : undefined
   }, React.createElement("span", {
     className: "mhw-gpos"
