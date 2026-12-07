@@ -50,25 +50,46 @@ FIVE_GROUP_SEED = """    if (N === 5) {
         wins: s[rank].wins, gd: s[rank].gd || 0, gf: s[rank].gf || 0 } : null);
       const W = tier(0), R = tier(1);
       if (W.some(x => !x) || R.some(x => !x)) { if (!silent) alert("Need the top 2 in every group first"); return; }
-      W.sort(compareThirds); R.sort(compareThirds);
-      const direct = R[0], po = [[R[1], R[4]], [R[2], R[3]]];
-      // W1 takes the play-off without its own group's runner-up in it
-      const hasMate = (pair, w) => pair.some(x => x.group === w.group);
-      const poFor1 = hasMate(po[0], W[0]) ? 1 : 0;
-      // the best runner-up never meets its own group winner in a quarter-final
-      let w3 = W[2], w4 = W[3], w5 = W[4];
-      if (direct.group === w3.group) { const t = w3; w3 = w4; w4 = t; }
-      const r16 = po.map((pr, i) => ({ id: uid("r16"), slot: i + 1, team1Id: pr[0].id, s1: pr[0].seed, team2Id: pr[1].id, s2: pr[1].seed, winner: null }));
-      const tbd = k => ({ team2Id: `R16_TBD_${k}`, s2: `PO${k}`, r16Slot: k });
-      const qf = [
-        { id: uid("qf"), slot: 1, team1Id: W[0].id, s1: W[0].seed, ...tbd(poFor1 + 1), winner: null },
-        { id: uid("qf"), slot: 2, team1Id: w4.id, s1: w4.seed, team2Id: w5.id, s2: w5.seed, winner: null },
-        { id: uid("qf"), slot: 3, team1Id: w3.id, s1: w3.seed, team2Id: direct.id, s2: direct.seed, winner: null },
-        { id: uid("qf"), slot: 4, team1Id: W[1].id, s1: W[1].seed, ...tbd(2 - poFor1), winner: null },
-      ];
+      const d = mhFiveGroupDraw(W, R);
+      const r16 = d.po.map((pr, i) => ({ id: uid("r16"), slot: i + 1, team1Id: pr[0].id, s1: pr[0].seed, team2Id: pr[1].id, s2: pr[1].seed, winner: null }));
+      const qf = d.qf.map(([a, b], i) => ({ id: uid("qf"), slot: i + 1, team1Id: a.id, s1: a.seed,
+        ...(b.po ? { team2Id: `R16_TBD_${b.po}`, s2: `PO${b.po}`, r16Slot: b.po } : { team2Id: b.id, s2: b.seed }), winner: null }));
       applyBracket({ r16, qf, sf: [], final: null });
       return;
     }
+"""
+# THE FIVE-GROUP DRAW, top level so a harness can throw every table at it.
+# No play-off and no quarter-final may be a rematch of a group match (owner,
+# 7 Dec 2026). A play-off is two runners-up, always from different groups. A
+# quarter-final against a play-off winner must hold neither team in that
+# play-off from the winner's own group, since either can come through. Every
+# arrangement is tried; the cheapest wins: the seeded play-offs (2v5, 3v4)
+# first, the top two winners in opposite halves, then each winner as close to
+# the seeded slot (QF1 W1 v PO, QF2 W4 v W5, QF3 W3 v best runner-up, QF4 W2
+# v PO) as the rule allows. One always exists: give QF1 a mate of the OTHER
+# play-off, QF4 likewise, and QF3 anyone but the best runner-up's own winner.
+FIVE_GROUP_DRAW = """
+function mhFiveGroupDraw(W0, R0) {
+  const W = W0.slice().sort(compareThirds), R = R0.slice().sort(compareThirds);
+  const direct = R[0], rest = R.slice(1);
+  const pairings = [[[0, 3], [1, 2]], [[0, 2], [1, 3]], [[0, 1], [2, 3]]];
+  const perms = a => a.length < 2 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
+  const want = [0, 3, 4, 2, 1];                     // QF1 a, QF2 b c, QF3 d, QF4 e  (indexes into W)
+  let best = null;
+  pairings.forEach((pg, pi) => {
+    const po = pg.map(([x, y]) => [rest[x], rest[y]]);
+    [[0, 1], [1, 0]].forEach(([pa, pe]) => perms([0, 1, 2, 3, 4]).forEach(o => {
+      const [a, b, c, d, e] = o.map(k => W[k]);
+      const meets = (w, pr) => pr.some(x => x.group === w.group);
+      if (meets(a, po[pa]) || meets(e, po[pe]) || d.group === direct.group) return;
+      const halves = [[o[0], o[1], o[2]], [o[3], o[4]]];
+      const split = halves.some(h => h.includes(0) && h.includes(1)) ? 1 : 0;
+      const cost = pi * 1000 + split * 100 + o.reduce((t, k, i) => t + Math.abs(k - want[i]), 0) + (pa ? 0.5 : 0);
+      if (!best || cost < best.cost) best = { cost, po, qf: [[a, { po: pa + 1 }], [b, c], [d, direct], [e, { po: pe + 1 }]] };
+    }));
+  });
+  return best;
+}
 """
 
 def once(s, a, b, what):
@@ -315,6 +336,7 @@ def main():
     # No automatic bracket for five groups: 5 winners + 5 runners-up go to a
     # play-off round the inherited seeding does not know. Until that is built
     # the organiser draws the quarter-finals by hand.
+    s = once(s, "function compareThirds(a, b) {", FIVE_GROUP_DRAW.lstrip() + "function compareThirds(a, b) {", "five-group draw")
     s = once(s, "    if (qCount === 2 && (N === 2 || N === 4)) {", FIVE_GROUP_SEED + "    if (qCount === 2 && (N === 2 || N === 4)) {", "five groups: seeding")
     # the round before the quarter-finals is this volume's PLAY-OFFS
     s = s.replace('"ROUND OF 16"', '"PLAY-OFFS"')

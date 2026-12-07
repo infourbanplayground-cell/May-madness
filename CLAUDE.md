@@ -1540,11 +1540,19 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
       it (`r16Slot`, `R16_TBD_<n>`), the organiser's bracket shows and edits
       them (relabelled PLAY-OFFS), and they score NO season points
       (`calcPlayerStats` counts qf/sf/final only).
-    - QF1 W1 v play-off winner, QF2 W4 v W5, QF3 W3 v best runner-up, QF4 W2 v
-      play-off winner: the top two winners in opposite halves, and QF2/QF3 go
-      on court beside the two play-offs (four courts). W1 takes the play-off
-      without its own group's runner-up; W3 and W4 swap if the best runner-up
-      is W3's group-mate. The season's S1/S2 halves rule is NOT applied here.
+    - **NO PLAY-OFF OR QUARTER-FINAL MAY BE A GROUP REMATCH** (owner, 7 Dec).
+      `mhFiveGroupDraw` (top level) tries every arrangement and keeps the
+      cheapest: seeded play-offs (2v5, 3v4) first, the top two winners in
+      opposite halves, then each winner nearest its seeded slot (QF1 W1 v PO,
+      QF2 W4 v W5, QF3 W3 v best runner-up, QF4 W2 v PO). A QF against a
+      play-off winner must hold NEITHER play-off team from the winner's own
+      group, since either can come through. One always exists.
+      `node ops/check-heist-5g-draw.mjs 20000`: 0 rematches, the seeded draw
+      used whenever it is clean, top two split every time; removing the rule
+      goes red (2983 of 3000). The season's S1/S2 halves rule is NOT applied.
+    - **A stale organiser phone put groupCount back to 4** minutes after it was
+      set (its copy predated the change). Reload every device after changing a
+      night on the server, and re-read the live state before relying on it.
     - The wall and kiosk carry a `po` round (`K.po`, "Play-off N"); five court
       cards sit three over two (`.mhw-courts[data-n="5"]`).
     - `node ops/check-heist-5g.mjs` (`SHOTS=1`): five groups drawn, 30 matches
