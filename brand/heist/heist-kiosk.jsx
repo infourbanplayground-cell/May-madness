@@ -212,7 +212,13 @@ function MhKiosk({ state, leaderboard, refreshNow, updateSession, canScore, open
 // PUT ON COURT writes. A pair that has just played is passed over while any
 // other fixture is left, so nobody walks straight back on. q.nextId reports the
 // record so the 30s undo can take it back with the result.
+// NO AUTOMATIC QUEUE (owner, 7 Dec 2026, mid-night: "don't auto assign who's
+// on court, let me decide after a match ends"). A result no longer puts the
+// group's next fixture on court; the organiser does it with PUT ON COURT. The
+// wall still SHOWS the next fixture as "up next", which assigns nothing.
+const MHK_AUTO_QUEUE = false;
 function mhkQueueNext(ss, t1, t2, q) {
+  if (!MHK_AUTO_QUEUE) return ss;
   try {
     const team = (ss.teams || []).find(t => t.id === t1);
     const g = team && team.group;

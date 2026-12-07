@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "fcab895c391b";
+  var V = "2707e4504751";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -20309,7 +20309,9 @@ function MhKiosk({
     onCourtTap: courtTap
   });
 }
+const MHK_AUTO_QUEUE = false;
 function mhkQueueNext(ss, t1, t2, q) {
+  if (!MHK_AUTO_QUEUE) return ss;
   try {
     const team = (ss.teams || []).find(t => t.id === t1);
     const g = team && team.group;
