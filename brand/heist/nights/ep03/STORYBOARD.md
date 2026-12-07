@@ -29,14 +29,14 @@ so the likeness holds. Every other shot shows no recognisable face.
 
 | # | Time | Shot | Text laid on in the edit |
 |---|------|------|--------------------------|
-| 1 | 0.0–2.5 | **Cold open.** A figure on a rooftop at dusk, binoculars on the floodlit courts | EP.03 · THE RECON |
-| 2 | 2.5–5.0 | **The last job.** Omer & Qusai, champions, gold light, confetti | THE LAST JOB → OMER & QUSAI |
-| 3 | 5.0–6.5 | **The score.** A ball smashing into the back glass, the glass flexing | 9–5 |
-| 4 | 6.5–8.5 | **So close.** Aamir & Hamed walking off court, one looking back | AAMIR & HAMED CAME THIS CLOSE. |
-| 5 | 8.5–9.5 | **6–5.** A ball clipping the top of the net, frozen | 6–5 · OMER & QUSAI v TALAL & JAMAL |
-| 6 | 9.5–10.5 | **6–5.** Two rackets meeting at the net in a volley exchange | 6–5 · HASSAN & WATHAB v NAWAF & MAJDI |
-| 7 | 10.5–11.5 | **6–5.** A player diving full stretch for a ball at the glass | 6–5 · FAISAL & MOHAMMED v ABDULMALIK & ASIM |
-| 8 | 11.5–12.5 | **6–5.** Close-up, a sweat-soaked grip squeezing a racket handle | 6–5 · AAMIR & HAMED v AMJAD & A10 |
+| 1 | 5s | 2.5s | 0.0–2.5 | **Cold open.** A figure on a rooftop at dusk, binoculars on the floodlit courts | EP.03 · THE RECON |
+| 2 | 5s | 2.5s | 2.5–5.0 | **The last job.** Omer & Qusai, champions, gold light, confetti | THE LAST JOB → OMER & QUSAI |
+| 3 | 5s | 1.5s | 5.0–6.5 | **The score.** A ball smashing into the back glass, the glass flexing | 9–5 |
+| 4 | 5s | 2s | 6.5–8.5 | **So close.** Aamir & Hamed walking off court, one looking back | AAMIR & HAMED CAME THIS CLOSE. |
+| 5 | 5s | 1s | 8.5–9.5 | **6–5.** A ball clipping the top of the net, frozen | 6–5 · OMER & QUSAI v TALAL & JAMAL |
+| 6 | 5s | 1s | 9.5–10.5 | **6–5.** Two rackets meeting at the net in a volley exchange | 6–5 · HASSAN & WATHAB v NAWAF & MAJDI |
+| 7 | 5s | 1s | 10.5–11.5 | **6–5.** A player diving full stretch for a ball at the glass | 6–5 · FAISAL & MOHAMMED v ABDULMALIK & ASIM |
+| 8 | 5s | 1s | 11.5–12.5 | **6–5.** Close-up, a sweat-soaked grip squeezing a racket handle | 6–5 · AAMIR & HAMED v AMJAD & A10 |
 | 9a | 12.5–16.0 | **The board.** A surveillance wall: pinned photos, red string, a desk lamp. CUT-OUTS of all 40 players pinned on, row by row | FOUR WENT TO 6–5. 40 WALKED IN. |
 | 9b | 16.0–19.5 | Same wall, the camera pulls back; one empty pin with a "?" card | WHO'S NEXT? · WED 9 DEC · 5:30 PM · BRING A PARTNER · heist.urbanpadel.om |
 
@@ -112,8 +112,11 @@ A detective's surveillance wall in a dark room at night, seen straight on: a lar
 Keep every move slow and single: one camera move, one action. No new people,
 no text appearing, faces stay as they are in the image.
 
-| Shot | Prompt |
-|---|---|
+Generate each clip at the length in **Generate**; I cut the part in **Used** (the
+best moment of a slow-motion clip, or the move's middle).
+
+| Shot | Generate | Used | Prompt |
+|---|---|---|---|
 | 1 | Slow push in over the figure's shoulder toward the floodlit courts below. The figure lowers the binoculars slightly. Haze drifts, floodlights flicker faintly. Camera steady, no cuts. |
 | 2 | Slow push in on the two champions. Gold confetti and sparks fall and drift. The raised racket lifts a little higher; both keep smiling. Faces stay exactly as in the image. Floodlights shimmer. |
 | 3 | Ultra slow motion: the ball hits the glass, the glass ripples outward, dust and light burst from the impact point, then the ball begins to rebound. Camera locked off. |
@@ -122,7 +125,7 @@ no text appearing, faces stay as they are in the image.
 | 6 | Ultra slow motion: the ball compresses on the racket face and springs off; both rackets follow through. Slight camera shake on impact. |
 | 7 | Slow motion: the player stretches the last few centimetres and the racket strings just reach the ball. Sweat droplets hang in the air. Camera holds low and steady. |
 | 8 | Very slow push in on the hand as the grip tightens; the sweat drop falls from the handle. Background floodlights pulse faintly. |
-| 9 | Slow pull back from the blank card at the top of the board to reveal the whole wall and the desk. The lamp light flickers once. The red string trembles slightly. Camera move only, no people. |
+| 9 | 10s | 7s | Slow pull back from the blank card at the top of the board to reveal the whole wall and the desk. The lamp light flickers once. The red string trembles slightly. Camera move only, no people. |
 
 ---
 
