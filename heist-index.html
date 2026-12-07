@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "6dc2d9c0eaa3";
+  var V = "d04f2305cf37";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2388,6 +2388,16 @@ html.mhw-lite .mhw-grow[data-moved]::after { animation: none; display: none; }
 .mhw .mhk-tgt { min-height: calc(var(--u)*5); padding: 0 calc(var(--u)*2); border-radius: calc(var(--u)*1.2); cursor: pointer;
   background: rgba(12,20,34,.78); color: var(--mn-sand); border: 1px solid rgba(255,244,232,.25); font: inherit; }
 .mhw .mhk-tgt[data-on] { background: var(--mn-sand); color: var(--mn-navy); border-color: var(--mn-sand); }
+/* FIVE GROUPS (7 Dec 2026): five courts in two rows, three over two, so the
+   ON COURT panel keeps its height on a portrait kiosk */
+.mhw-courts[data-n="5"] { grid-template-columns: repeat(6, minmax(0, 1fr)); --cf: 3.1; }
+.mhw-courts[data-n="5"] > :nth-child(-n+3) { grid-column: span 2; }
+.mhw-courts[data-n="5"] > :nth-child(n+4) { grid-column: span 3; }
+.mhw-courts[data-n="5"] .mhw-stack span { font-size: calc(var(--u)*.95*var(--t)) !important; }
+.mhw-courts[data-n="5"] .mhw-next { font-size: calc(var(--u)*.8*var(--t)) !important; }
+.mhw-courts[data-n="5"] .mhw-vsword { font-size: calc(var(--u)*2.2*var(--t)) !important; }
+.mhw-courts[data-n="5"] .mhw-ctag { font-size: calc(var(--u)*.8*var(--t)) !important; letter-spacing: .1em !important; }
+.mhw-courts[data-n="5"] > :nth-child(-n+3) .mhw-tapcue { display: none; }
 
 </style>
 <style id="heist-classic">
@@ -2793,7 +2803,7 @@ async function apiPost(body) {
   };
 }
 const SEED_PLAYERS = ["Hassan Al Salhi", "Faisal Al Harthi", "Talal Al Awadi"];
-const GROUPS = ["A", "B", "C", "D"];
+const GROUPS = ["A", "B", "C", "D", "E"];
 const DOUBLE_FROM_SESSION = 8;
 const SESSIONS_TOTAL = 9;
 const SEASON_PRIZES = [75, 50, 35];
@@ -30527,6 +30537,7 @@ function BracketTab({
       });
       return;
     }
+    if (N === 5) return;
     if (qCount === 2 && (N === 2 || N === 4)) {
       const mkTier = rank => standings.map((s, i) => s[rank]?.team?.id ? {
         id: s[rank].team.id,

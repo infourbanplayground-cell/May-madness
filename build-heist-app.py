@@ -273,6 +273,14 @@ def main():
 
     # ── the season ──
     s = const(s, "SESSIONS_TOTAL", str(S["sessions"]))
+    # FIVE GROUPS (owner, 7 Dec 2026: 20 teams as 5 groups of 4). A night uses
+    # GROUPS.slice(0, groupCount), so 16-team nights (groupCount 4) never see E.
+    s = const(s, "GROUPS", '["A", "B", "C", "D", "E"]')
+    # No automatic bracket for five groups: 5 winners + 5 runners-up go to a
+    # play-off round the inherited seeding does not know. Until that is built
+    # the organiser draws the quarter-finals by hand.
+    s = once(s, "    if (qCount === 2 && (N === 2 || N === 4)) {",
+             "    if (N === 5) return;\n    if (qCount === 2 && (N === 2 || N === 4)) {", "five groups: no auto bracket")
     s = const(s, "SEASON_PRIZES", json.dumps(S["seasonPrizes"]))
     s = const(s, "DOUBLE_NIGHTS", json.dumps(S["doubleNights"]))
     s = const(s, "SEASON_NIGHTS", json.dumps(S["nights"]))
