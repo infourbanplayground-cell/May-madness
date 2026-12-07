@@ -13,7 +13,16 @@ const PORT = process.env.PORT || 3013, BASE = `http://127.0.0.1:${PORT}`;
   if (!s) throw new Error("no night on " + date);
   console.log(s.name, "teams", (s.teams || []).length, "results", (s.groupMatches || []).filter(m => m.winner).length, "target", s.gameTarget || 6, "->", target || "-", "groups", s.groupCount || 4, "->", groups || "-");
   if (process.env.DRY) return;
-  const next = { ...state, sessions: state.sessions.map(x => x.id === s.id ? { ...x, ...(target ? { gameTarget: target } : {}), ...(groups ? { groupCount: groups } : {}) } : x) };
+  // REDEAL=1: deal the night's teams round the groups again, in the order they
+  // were entered (the partner draw's own order) — refused once a result exists
+  let teams = s.teams || [];
+  if (process.env.REDEAL) {
+    if ((s.groupMatches || []).some(m => m.winner)) throw new Error("results already entered — not re-dealing");
+    const G = ["A", "B", "C", "D", "E"].slice(0, groups || s.groupCount || 4);
+    teams = teams.map((t, i) => ({ ...t, group: G[i % G.length] }));
+    console.log("re-dealt:", G.map(g => g + teams.filter(t => t.group === g).length).join(" "));
+  }
+  const next = { ...state, sessions: state.sessions.map(x => x.id === s.id ? { ...x, teams, ...(target ? { gameTarget: target } : {}), ...(groups ? { groupCount: groups } : {}) } : x) };
   const login = await (await fetch(BASE + "/login", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ pin: process.env.SCORER_PIN || process.env.ADMIN_PIN }) })).json();
   if (!login.ok) throw new Error("login refused");
