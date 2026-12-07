@@ -252,7 +252,7 @@ body{{font-family:'Barlow',sans-serif;color:#F6EAD3;-webkit-font-smoothing:antia
 #t11 .when{{font-family:'Archivo',sans-serif;font-variation-settings:'wdth' 80,'wght' 900;font-size:96px;line-height:1}}
 #t11 .clock{{font-weight:800;font-size:46px;letter-spacing:.14em;margin-top:16px;color:#FF8A3D}}
 #t11 .bring{{font-weight:800;font-size:40px;letter-spacing:.2em;margin-top:44px}}
-#t12{{top:1430px}} #t12 img{{display:block;margin:0 auto;width:420px}}
+#t12{{top:1330px}} #t12 img{{display:block;margin:0 auto;width:380px}}
 #t12 .url{{font-weight:700;font-size:36px;letter-spacing:.12em;margin-top:18px;text-align:center}}
 """
     body = f"""
