@@ -92,13 +92,13 @@ def facts():
     fin = b["final"]
     w, l = (fin["team1Id"], fin["team2Id"]) if fin["winner"] == "team1" else (fin["team2Id"], fin["team1Id"])
     hi, lo = max(fin["score"]["t1"], fin["score"]["t2"]), min(fin["score"]["t1"], fin["score"]["t2"])
-    rounds = [("PLAY-OFF", m) for m in b.get("r16") or []] + [("QF", m) for m in b["qf"]] + [("SF", m) for m in b["sf"]]
+    rounds = [("PLAY-OFF", m) for m in b.get("r16") or []] + [("QUARTER-FINAL", m) for m in b["qf"]] + [("SEMI-FINAL", m) for m in b["sf"]]
     close = []
     for lab, m in rounds:
         sc = m.get("score") or {}
         if m.get("winner") and abs(sc.get("t1", 0) - sc.get("t2", 0)) == 1 and max(sc["t1"], sc["t2"]) == 6:
             a, c = (m["team1Id"], m["team2Id"]) if m["winner"] == "team1" else (m["team2Id"], m["team1Id"])
-            close.append((lab + (f" {m['slot']}" if lab != "PLAY-OFF" else ""), pair(a), pair(c)))
+            close.append((lab, pair(a), pair(c)))
     players = [pid for t in s["teams"] for pid in (t["p1Id"], t["p2Id"])]
     return {"champ": pair(w), "runner": pair(l), "final": f"{hi}–{lo}", "close": close,
             "players": players, "names": {pid: first(pid) for pid in players}, "nights": st}
@@ -191,9 +191,9 @@ def page():
     for i, pid in enumerate(F["players"]):
         r, c = divmod(i, cols)
         x = 70 + c * 190 + (12 if r % 2 else 0)
-        y = 560 + r * 132
+        y = 520 + r * 138
         rot = ((i * 37) % 11 - 5) * 0.9
-        land = 13.0 + r * 0.38 + c * 0.05
+        land = 15.0 + r * 0.17 + c * 0.03     # once the board has stopped moving
         pins.append(f'<div class="pin" data-in="{land:.2f}" style="left:{x}px;top:{y}px;--r:{rot:.1f}deg">'
                     f'<img src="{photo(pid)}" alt=""><b>{esc(F["names"][pid])}</b><i></i></div>')
 
@@ -241,7 +241,7 @@ body{{font-family:'Barlow',sans-serif;color:#F6EAD3;-webkit-font-smoothing:antia
 #t9{{top:230px}} #t9 .h{{font-size:150px}}
 .pin{{position:absolute;width:150px;padding:8px 8px 6px;background:#F3EBDD;border-radius:3px;opacity:0;
   box-shadow:0 10px 22px rgba(0,0,0,.55);transform:rotate(var(--r))}}
-.pin img{{display:block;width:134px;height:124px;object-fit:cover;object-position:center 8%}}
+.pin img{{display:block;width:134px;height:96px;object-fit:cover;object-position:center 12%}}
 .pin b{{display:block;font-family:'Kaushan',cursive;font-weight:400;font-size:21px;line-height:1.15;color:#1A0F14;
   text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip}}
 .pin i{{position:absolute;top:-9px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;
