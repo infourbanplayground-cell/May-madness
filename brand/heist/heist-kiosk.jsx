@@ -120,7 +120,8 @@ function MhKiosk({ state, leaderboard, refreshNow, updateSession, canScore, open
       updateSession(sid, ss => {
         const nb = { ...(ss.bracket || {}) };
         const put = x => (x && x.id === m.id && !x.winner ? { ...x, ...r, resultAt: Date.now() } : x);
-        if (m.round === "qf") nb.qf = (nb.qf || []).map(put);
+        if (m.round === "po") nb.r16 = (nb.r16 || []).map(put);
+        else if (m.round === "qf") nb.qf = (nb.qf || []).map(put);
         else if (m.round === "sf") nb.sf = (nb.sf || []).map(put);
         else if (m.round === "final") nb.final = put(nb.final);
         return { ...ss, bracket: nb };
@@ -254,7 +255,7 @@ function mhkOpen(ctx) {
     rows.sort((x, y) => (y.onCourt ? 1 : 0) - (x.onCourt ? 1 : 0)).forEach(r => out.push(r));
   });
   const K = ctx.K;
-  if (K) [...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb).forEach(m =>
+  if (K) [...(K.po || []), ...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb).forEach(m =>
     out.push({ ...m, tag: mhwRound[m.round] + (m.round !== "final" ? " " + m.n : ""), onCourt: true, max: m.round === "final" ? 9 : 7 }));
   return out;
 }
@@ -337,7 +338,7 @@ function MhkFlow({ ctx, flow, setFlow, onLock, onCourt, onTarget }) {
             <div className="mn-display mhk-cscore">{Math.max(a, b)}<span>–</span>{Math.min(a, b)}</div>
             <div className="mhk-cline"><b>{mhwPair(w)}</b> beat {mhwPair(l)}</div>
             <div className="mhk-cnote">{m.fix
-              ? `Replaces ${m.was}. ` + (ctx.K && [...ctx.K.qf, ...ctx.K.sf, ctx.K.final].some(x => x && x.winner)
+              ? `Replaces ${m.was}. ` + (ctx.K && [...(ctx.K.po || []), ...ctx.K.qf, ...ctx.K.sf, ctx.K.final].some(x => x && x.winner)
                   ? "The knockout has started — this changes the table, not the bracket." : "The tables and the draw update.")
               : m.round ? "A knockout result moves the winners on — get it right." : "Wrong? You can undo it for 30 seconds."}</div>
             <div className="mhk-cbtns">

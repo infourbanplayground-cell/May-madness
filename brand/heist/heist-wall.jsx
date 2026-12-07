@@ -80,7 +80,7 @@ const MHW_SPOT = 5.4;         // seconds one face holds the crew spotlight
 // volume's snapshot, which is a full-body action shot and crops badly large
 const mhwIsPortrait = p => !!(p && p.photo && /\/players\//.test(p.photo));
 
-const mhwRound = { qf: "Quarter-final", sf: "Semi-final", final: "The final" };
+const mhwRound = { po: "Play-off", qf: "Quarter-final", sf: "Semi-final", final: "The final" };
 const mhwPair = t => t ? t.players.map(p => p.first || mhFirstOf(p.name)).join(" & ") : "—";
 
 // SMALL FACES ARE DOWNSCALED HERE, ONCE, WITH A HIGH-QUALITY FILTER (owner,
@@ -161,7 +161,7 @@ function mhwDecided(N) {
     if (m.winner) out.push({ key: "g:" + m.id, kind: "group", group: g, m, label: "Group " + g });
   }));
   const K = N.knockout;
-  if (K) [...K.qf, ...K.sf, K.final].filter(Boolean).forEach(m => {
+  if (K) [...(K.po || []), ...K.qf, ...K.sf, K.final].filter(Boolean).forEach(m => {
     if (m.winner) out.push({ key: `k:${m.round}:${m.n}`, kind: m.round, m, label: mhwRound[m.round] + (m.round !== "final" ? " " + m.n : "") });
   });
   return out;
@@ -178,7 +178,7 @@ function mhwCalls(N, raw) {
     if (on.has(m.id) && m.ta && m.tb) out.push({ key: "c:" + m.id, kind: "call", label: "Group " + g, m });
   }));
   const K = N.knockout;
-  if (K) [...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb).forEach(m =>
+  if (K) [...(K.po || []), ...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb).forEach(m =>
     out.push({ key: `kc:${m.round}:${m.n}`, kind: "call", ko: m.round, label: mhwRound[m.round] + (m.round !== "final" ? " " + m.n : ""), m }));
   return out;
 }
@@ -385,9 +385,9 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
     return { g, now: nw, next: free || list[1], left: list.length, total: fx.length, onc: !!(nw && nw.opened) };
   });
   const anyOnCourt = groupOpen.some(o => o.onc);
-  const koOpen = K ? [...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb) : [];
+  const koOpen = K ? [...(K.po || []), ...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb) : [];
   const stage = !N.started && !anyOnCourt ? "soon" : N.champion ? "done" : K ? "ko" : "groups";
-  const all = [...groups.flatMap(([, G]) => G.matches), ...(K ? [...K.qf, ...K.sf, K.final].filter(Boolean) : [])];
+  const all = [...groups.flatMap(([, G]) => G.matches), ...(K ? [...(K.po || []), ...K.qf, ...K.sf, K.final].filter(Boolean) : [])];
   const played = all.filter(m => m.winner).length;
   // THE NIGHT'S REAL SIZE, not the records so far (owner, 2 Dec 2026: "why does
   // it say 9 / 13 matches"): every group fixture (groupFixtures — a record only
@@ -397,7 +397,7 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
     ? groups.reduce((n, [g]) => n + groupFixtures(sessRaw, g).total, 0) : groups.reduce((n, [, G]) => n + G.matches.length, 0);
   const qualifiers = sessRaw && typeof getQualifyCount === "function"
     ? (groups.length === 3 ? 8 : groups.length * getQualifyCount(sessRaw)) : 0;
-  const koDrawn = K ? [...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd).length : 0;
+  const koDrawn = K ? [...(K.po || []), ...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd).length : 0;
   const koTotal = Math.max(koDrawn, qualifiers > 1 ? qualifiers - 1 : 0);
   const total = Math.max(groupTotal + koTotal, played) || 1;
   const stageWord = { soon: daysTo > 1 ? `In ${daysTo} days` : daysTo === 1 ? "Tomorrow" : "Tonight", groups: "Group stage", ko: K && K.final && K.final.ta && K.final.tb ? "The final" : K && K.sf.some(m => m.ta) ? "Semi-finals" : "Knockouts", done: "Full time" }[stage];
@@ -563,6 +563,7 @@ function MhwBracket({ K }) {
     <>
       <div className="mhw-label">The knockout</div>
       <div className="mhw-bracket">
+        {(K.po || []).length > 0 && <div className="mhw-kround"><div className="mhw-kr">Play-offs</div><div className="mhw-kgrid" data-two="">{K.po.map(row)}</div></div>}
         {K.qf.length > 0 && <div className="mhw-kround"><div className="mhw-kr">Quarter-finals</div><div className="mhw-kgrid">{K.qf.map(row)}</div></div>}
         {K.sf.length > 0 && <div className="mhw-kround"><div className="mhw-kr">Semi-finals</div><div className="mhw-kgrid" data-two="">{K.sf.map(row)}</div></div>}
         {K.final && <div className="mhw-kround"><div className="mhw-kr">The final</div>{row(K.final, 0)}</div>}

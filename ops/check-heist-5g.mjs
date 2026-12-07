@@ -172,6 +172,56 @@ for (const vp of [{ width: 1080, height: 1920 }, { width: 1920, height: 1080 }])
   await shot(pg, `${tag}-after`);
   await ctx.close(); cur = t5; cur.sessions[6].groupMatches = [];
 }
+// ── the knockout: every group played, the play-offs and quarter-finals drawn ──
+{ const k5 = clone(t5); const n = k5.sessions[6]; n.groupMatches = []; n.bracket = {};
+  let seq = 0;
+  'ABCDE'.split('').forEach(g => { const ts = n.teams.filter(t => t.group === g);
+    for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) {
+      // the lower index always wins, by a margin that differs per group so the ranks are clear
+      const lose = (g.charCodeAt(0) + i + j) % 5;
+      n.groupMatches.push({ id: 'gm' + (seq++), team1Id: ts[i].id, team2Id: ts[j].id, winner: 'team1', score: { t1: 6, t2: lose },
+        lossType: lose <= 1 ? 'blowout' : lose === 5 ? 'tiebreak' : 'competitive', resultAt: Date.now() - 600000 });
+    } });
+  cur = k5; saves.length = 0;
+  const { ctx, pg, errs } = await open({ width: 1080, height: 1920 }, ids[6]);
+  await pg.waitForTimeout(5500);
+  const s0 = lastSession(ids[6]) || cur.sessions[6]; const b0 = s0.bracket || {};
+  ok((b0.r16 || []).length === 2, `ko: ${(b0.r16 || []).length} play-offs drawn, wanted 2`);
+  ok((b0.qf || []).length === 4, `ko: ${(b0.qf || []).length} quarter-finals drawn, wanted 4`);
+  const tbdQ = (b0.qf || []).filter(q => String(q.team2Id).startsWith('R16_TBD_'));
+  ok(tbdQ.length === 2 && tbdQ.every(q => q.r16Slot), `ko: ${tbdQ.length} quarter-finals waiting on a play-off, wanted 2`);
+  const winners = new Set('ABCDE'.split('').map(g => n.teams.filter(t => t.group === g)[0].id));
+  const inQF = (b0.qf || []).flatMap(q => [q.team1Id, q.team2Id]);
+  ok([...winners].every(w => inQF.includes(w)), 'ko: a group winner is missing from the quarter-finals');
+  const sameGroup = (b0.qf || []).filter(q => { const g = id => (n.teams.find(t => t.id === id) || {}).group; return g(q.team1Id) && g(q.team1Id) === g(q.team2Id); });
+  ok(!sameGroup.length, 'ko: a quarter-final repeats a group match');
+  await shot(pg, '5g-ko-drawn');
+  // the kiosk offers the two play-offs and the two quarter-finals that do not wait on them
+  await pg.waitForTimeout(8000);
+  await tap(pg, '.mhk-go'); await pg.waitForTimeout(500);
+  const offered = await pg.locator('.mhk-pick').allInnerTexts();
+  ok(offered.filter(t => /play-off/i.test(t)).length === 2, `ko: ${offered.filter(t => /play-off/i.test(t)).length} play-offs offered on the kiosk`);
+  ok(offered.filter(t => /quarter-final/i.test(t)).length === 2, `ko: ${offered.filter(t => /quarter-final/i.test(t)).length} quarter-finals offered, wanted the 2 that are ready`);
+  await shot(pg, '5g-ko-pick');
+  await pg.locator('.mhk-pick', { hasText: /play-off 1/i }).first().click(); await pg.waitForTimeout(400);
+  const sides = pg.locator('.mhk-side');
+  await sides.nth(0).locator('.mhk-num', { hasText: /^6$/ }).click();
+  await sides.nth(1).locator('.mhk-num', { hasText: /^4$/ }).click();
+  await tap(pg, '.mhk-yes'); await pg.waitForTimeout(400);
+  await tap(pg, '.mhk-yes', /lock it/i); await pg.waitForTimeout(6500);
+  const s1 = lastSession(ids[6]); const b1 = s1.bracket;
+  const po1 = b1.r16.find(m => m.slot === 1);
+  ok(po1 && po1.winner === 'team1', 'ko: play-off 1 result not saved');
+  const q1 = b1.qf.find(q => q.r16Slot === 1);
+  ok(q1 && q1.team2Id === po1.team1Id, `ko: the play-off winner did not reach its quarter-final (${q1 && q1.team2Id})`);
+  // play-offs are worth no season points
+  const pts = await pg.evaluate(([sess, pid]) => calcPlayerStats(pid, [sess]).breakdown.knockoutPts, [s1, n.teams.find(t => t.id === po1.team2Id).p1Id]);
+  ok(pts === 0, `ko: the play-off loser has ${pts} knockout points, wanted 0`);
+  const a2 = await audit(pg); ok(!a2.bad.filter(x => !/overlap/.test(x)).length, `ko: ${a2.bad.slice(0, 5).join('; ')}`);
+  ok(!errs.length, `ko: page error ${errs.join(' | ')}`);
+  await pg.waitForTimeout(9000); await shot(pg, '5g-ko-after');
+  const a3 = await audit(pg); ok(!a3.bad.length, `ko wall: ${a3.bad.slice(0, 5).join('; ')}`);
+  await ctx.close(); }
 await browser.close(); srv.close();
 console.log(fails.length ? `\n${fails.length} FAILED` : 'five groups: all clear');
 process.exit(fails.length ? 1 : 0);

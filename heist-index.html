@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "d04f2305cf37";
+  var V = "367dbf66b5b5";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -18808,6 +18808,7 @@ const MHW_SCENE = 24;
 const MHW_SPOT = 5.4;
 const mhwIsPortrait = p => !!(p && p.photo && /\/players\//.test(p.photo));
 const mhwRound = {
+  po: "Play-off",
   qf: "Quarter-final",
   sf: "Semi-final",
   final: "The final"
@@ -18934,7 +18935,7 @@ function mhwDecided(N) {
     });
   }));
   const K = N.knockout;
-  if (K) [...K.qf, ...K.sf, K.final].filter(Boolean).forEach(m => {
+  if (K) [...(K.po || []), ...K.qf, ...K.sf, K.final].filter(Boolean).forEach(m => {
     if (m.winner) out.push({
       key: `k:${m.round}:${m.n}`,
       kind: m.round,
@@ -18956,7 +18957,7 @@ function mhwCalls(N, raw) {
     });
   }));
   const K = N.knockout;
-  if (K) [...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb).forEach(m => out.push({
+  if (K) [...(K.po || []), ...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb).forEach(m => out.push({
     key: `kc:${m.round}:${m.n}`,
     kind: "call",
     ko: m.round,
@@ -19200,13 +19201,13 @@ function MhWall({
     };
   });
   const anyOnCourt = groupOpen.some(o => o.onc);
-  const koOpen = K ? [...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb) : [];
+  const koOpen = K ? [...(K.po || []), ...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb) : [];
   const stage = !N.started && !anyOnCourt ? "soon" : N.champion ? "done" : K ? "ko" : "groups";
-  const all = [...groups.flatMap(([, G]) => G.matches), ...(K ? [...K.qf, ...K.sf, K.final].filter(Boolean) : [])];
+  const all = [...groups.flatMap(([, G]) => G.matches), ...(K ? [...(K.po || []), ...K.qf, ...K.sf, K.final].filter(Boolean) : [])];
   const played = all.filter(m => m.winner).length;
   const groupTotal = sessRaw && typeof groupFixtures === "function" ? groups.reduce((n, [g]) => n + groupFixtures(sessRaw, g).total, 0) : groups.reduce((n, [, G]) => n + G.matches.length, 0);
   const qualifiers = sessRaw && typeof getQualifyCount === "function" ? groups.length === 3 ? 8 : groups.length * getQualifyCount(sessRaw) : 0;
-  const koDrawn = K ? [...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd).length : 0;
+  const koDrawn = K ? [...(K.po || []), ...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd).length : 0;
   const koTotal = Math.max(koDrawn, qualifiers > 1 ? qualifiers - 1 : 0);
   const total = Math.max(groupTotal + koTotal, played) || 1;
   const stageWord = {
@@ -19514,7 +19515,14 @@ function MhwBracket({
     className: "mhw-label"
   }, "The knockout"), React.createElement("div", {
     className: "mhw-bracket"
-  }, K.qf.length > 0 && React.createElement("div", {
+  }, (K.po || []).length > 0 && React.createElement("div", {
+    className: "mhw-kround"
+  }, React.createElement("div", {
+    className: "mhw-kr"
+  }, "Play-offs"), React.createElement("div", {
+    className: "mhw-kgrid",
+    "data-two": ""
+  }, K.po.map(row))), K.qf.length > 0 && React.createElement("div", {
     className: "mhw-kround"
   }, React.createElement("div", {
     className: "mhw-kr"
@@ -20110,7 +20118,7 @@ function MhKiosk({
           ...r,
           resultAt: Date.now()
         } : x;
-        if (m.round === "qf") nb.qf = (nb.qf || []).map(put);else if (m.round === "sf") nb.sf = (nb.sf || []).map(put);else if (m.round === "final") nb.final = put(nb.final);
+        if (m.round === "po") nb.r16 = (nb.r16 || []).map(put);else if (m.round === "qf") nb.qf = (nb.qf || []).map(put);else if (m.round === "sf") nb.sf = (nb.sf || []).map(put);else if (m.round === "final") nb.final = put(nb.final);
         return {
           ...ss,
           bracket: nb
@@ -20337,7 +20345,7 @@ function mhkOpen(ctx) {
     rows.sort((x, y) => (y.onCourt ? 1 : 0) - (x.onCourt ? 1 : 0)).forEach(r => out.push(r));
   });
   const K = ctx.K;
-  if (K) [...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb).forEach(m => out.push({
+  if (K) [...(K.po || []), ...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb).forEach(m => out.push({
     ...m,
     tag: mhwRound[m.round] + (m.round !== "final" ? " " + m.n : ""),
     onCourt: true,
@@ -20512,7 +20520,7 @@ function MhkFlow({
       className: "mhk-cline"
     }, React.createElement("b", null, mhwPair(w)), " beat ", mhwPair(l)), React.createElement("div", {
       className: "mhk-cnote"
-    }, m.fix ? `Replaces ${m.was}. ` + (ctx.K && [...ctx.K.qf, ...ctx.K.sf, ctx.K.final].some(x => x && x.winner) ? "The knockout has started — this changes the table, not the bracket." : "The tables and the draw update.") : m.round ? "A knockout result moves the winners on — get it right." : "Wrong? You can undo it for 30 seconds."), React.createElement("div", {
+    }, m.fix ? `Replaces ${m.was}. ` + (ctx.K && [...(ctx.K.po || []), ...ctx.K.qf, ...ctx.K.sf, ctx.K.final].some(x => x && x.winner) ? "The knockout has started — this changes the table, not the bracket." : "The tables and the draw update.") : m.round ? "A knockout result moves the winners on — get it right." : "Wrong? You can undo it for 30 seconds."), React.createElement("div", {
       className: "mhk-cbtns"
     }, React.createElement("button", {
       type: "button",
@@ -20935,14 +20943,15 @@ function heistData(state, o) {
       };
     });
     const B = s.bracket || {};
+    const poWait = id => typeof id === "string" && id.startsWith("R16_TBD_");
     const ko = (m, round, n) => m && {
       id: m.id,
       round,
       n,
-      a: m.team1Id ? mhTeamNames(s, m.team1Id, byId) : null,
-      b: m.team2Id ? mhTeamNames(s, m.team2Id, byId) : null,
-      ta: m.team1Id ? teamOf(m.team1Id) : null,
-      tb: m.team2Id ? teamOf(m.team2Id) : null,
+      a: m.team1Id ? poWait(m.team1Id) ? "Winner play-off " + m.team1Id.slice(8) : mhTeamNames(s, m.team1Id, byId) : null,
+      b: m.team2Id ? poWait(m.team2Id) ? "Winner play-off " + m.team2Id.slice(8) : mhTeamNames(s, m.team2Id, byId) : null,
+      ta: m.team1Id && !poWait(m.team1Id) ? teamOf(m.team1Id) : null,
+      tb: m.team2Id && !poWait(m.team2Id) ? teamOf(m.team2Id) : null,
       ga: side(m, "a"),
       gb: side(m, "b"),
       sa: m.s1,
@@ -20950,8 +20959,9 @@ function heistData(state, o) {
       score: mhScore(m),
       winner: m.winner === "team1" ? "a" : m.winner === "team2" ? "b" : null
     };
-    const hasKo = (B.qf || []).length || (B.sf || []).length || B.final;
+    const hasKo = (B.r16 || []).length || (B.qf || []).length || (B.sf || []).length || B.final;
     const K = hasKo ? {
+      po: (B.r16 || []).map((m, i) => ko(m, "po", m.slot || i + 1)),
       qf: (B.qf || []).map((m, i) => ko(m, "qf", i + 1)),
       sf: (B.sf || []).map((m, i) => ko(m, "sf", m.slot || i + 1)),
       final: ko(B.final, "final", 1)
@@ -30537,7 +30547,88 @@ function BracketTab({
       });
       return;
     }
-    if (N === 5) return;
+    if (N === 5) {
+      const tier = rank => standings.map((s, gi) => s[rank]?.team?.id ? {
+        id: s[rank].team.id,
+        group: groups[gi],
+        seed: groups[gi] + (rank + 1),
+        wins: s[rank].wins,
+        gd: s[rank].gd || 0,
+        gf: s[rank].gf || 0
+      } : null);
+      const W = tier(0),
+        R = tier(1);
+      if (W.some(x => !x) || R.some(x => !x)) {
+        if (!silent) alert("Need the top 2 in every group first");
+        return;
+      }
+      W.sort(compareThirds);
+      R.sort(compareThirds);
+      const direct = R[0],
+        po = [[R[1], R[4]], [R[2], R[3]]];
+      const hasMate = (pair, w) => pair.some(x => x.group === w.group);
+      const poFor1 = hasMate(po[0], W[0]) ? 1 : 0;
+      let w3 = W[2],
+        w4 = W[3],
+        w5 = W[4];
+      if (direct.group === w3.group) {
+        const t = w3;
+        w3 = w4;
+        w4 = t;
+      }
+      const r16 = po.map((pr, i) => ({
+        id: uid("r16"),
+        slot: i + 1,
+        team1Id: pr[0].id,
+        s1: pr[0].seed,
+        team2Id: pr[1].id,
+        s2: pr[1].seed,
+        winner: null
+      }));
+      const tbd = k => ({
+        team2Id: `R16_TBD_${k}`,
+        s2: `PO${k}`,
+        r16Slot: k
+      });
+      const qf = [{
+        id: uid("qf"),
+        slot: 1,
+        team1Id: W[0].id,
+        s1: W[0].seed,
+        ...tbd(poFor1 + 1),
+        winner: null
+      }, {
+        id: uid("qf"),
+        slot: 2,
+        team1Id: w4.id,
+        s1: w4.seed,
+        team2Id: w5.id,
+        s2: w5.seed,
+        winner: null
+      }, {
+        id: uid("qf"),
+        slot: 3,
+        team1Id: w3.id,
+        s1: w3.seed,
+        team2Id: direct.id,
+        s2: direct.seed,
+        winner: null
+      }, {
+        id: uid("qf"),
+        slot: 4,
+        team1Id: W[1].id,
+        s1: W[1].seed,
+        ...tbd(2 - poFor1),
+        winner: null
+      }];
+      applyBracket({
+        r16,
+        qf,
+        sf: [],
+        final: null
+      });
+      return;
+    }
     if (qCount === 2 && (N === 2 || N === 4)) {
       const mkTier = rank => standings.map((s, i) => s[rank]?.team?.id ? {
         id: s[rank].team.id,
@@ -31683,7 +31774,7 @@ function BracketEditModal({
     return `${p1} & ${p2}`;
   };
   const titles = {
-    r16: "ROUND OF 16",
+    r16: "PLAY-OFFS",
     qf: "QUARTERFINAL",
     sf: "SEMIFINAL",
     final: "FINAL",

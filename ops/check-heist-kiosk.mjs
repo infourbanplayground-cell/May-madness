@@ -276,8 +276,8 @@ for (const vp of [{ width: 1920, height: 1080 }, { width: 1080, height: 1920 }])
     return { moved: row.hasAttribute('data-moved'), from: a && a.effect.getKeyframes()[0].transform, k };
   });
   ok(fl.moved && /translateY\(\d/.test(fl.from || ''), `${tag}: the table row did not slide up from its old place (${JSON.stringify(fl)})`);
-  await o5.pg.waitForTimeout(1400);
-  ok(await o5.pg.evaluate(() => getComputedStyle(document.querySelector('.mhw-grow[data-k]')).transform === 'none'), `${tag}: the row did not land`);
+  ok(await o5.pg.evaluate(async () => { const r = document.querySelector('.mhw-grow[data-k]'); await Promise.all(r.getAnimations().map(a => a.finished.catch(() => 0)));
+    return getComputedStyle(r).transform === 'none'; }), `${tag}: the row did not land`);
   await o5.ctx.close();
 
   // ── signed out: nobody can score, the bar opens the sign-in ──

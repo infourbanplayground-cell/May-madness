@@ -179,11 +179,15 @@ function heistData(state, o) {
       };
     });
     const B = s.bracket || {};
-    const ko = (m, round, n) => m && { id: m.id, round, n, a: m.team1Id ? mhTeamNames(s, m.team1Id, byId) : null, b: m.team2Id ? mhTeamNames(s, m.team2Id, byId) : null,
-      ta: m.team1Id ? teamOf(m.team1Id) : null, tb: m.team2Id ? teamOf(m.team2Id) : null, ga: side(m, "a"), gb: side(m, "b"),
+    // a quarter-final waiting on a play-off holds "R16_TBD_<n>" (the inherited shape)
+    const poWait = id => typeof id === "string" && id.startsWith("R16_TBD_");
+    const ko = (m, round, n) => m && { id: m.id, round, n,
+      a: m.team1Id ? (poWait(m.team1Id) ? "Winner play-off " + m.team1Id.slice(8) : mhTeamNames(s, m.team1Id, byId)) : null,
+      b: m.team2Id ? (poWait(m.team2Id) ? "Winner play-off " + m.team2Id.slice(8) : mhTeamNames(s, m.team2Id, byId)) : null,
+      ta: m.team1Id && !poWait(m.team1Id) ? teamOf(m.team1Id) : null, tb: m.team2Id && !poWait(m.team2Id) ? teamOf(m.team2Id) : null, ga: side(m, "a"), gb: side(m, "b"),
       sa: m.s1, sb: m.s2, score: mhScore(m), winner: m.winner === "team1" ? "a" : m.winner === "team2" ? "b" : null };
-    const hasKo = (B.qf || []).length || (B.sf || []).length || B.final;
-    const K = hasKo ? { qf: (B.qf || []).map((m, i) => ko(m, "qf", i + 1)), sf: (B.sf || []).map((m, i) => ko(m, "sf", m.slot || i + 1)), final: ko(B.final, "final", 1) } : null;
+    const hasKo = (B.r16 || []).length || (B.qf || []).length || (B.sf || []).length || B.final;
+    const K = hasKo ? { po: (B.r16 || []).map((m, i) => ko(m, "po", m.slot || i + 1)), qf: (B.qf || []).map((m, i) => ko(m, "qf", i + 1)), sf: (B.sf || []).map((m, i) => ko(m, "sf", m.slot || i + 1)), final: ko(B.final, "final", 1) } : null;
     // WHO PLAYS WHO, AHEAD OF THE RESULTS (owner, 2 Dec): a semi or the final not
     // drawn yet is shown with the side that is known and "winner QF1" for the
     // other. tbd: display only — nothing scores, queues or shares one; it becomes

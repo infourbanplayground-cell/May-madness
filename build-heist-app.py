@@ -35,6 +35,42 @@ MODULES = ["heist-components.jsx", "heist-screens.jsx", "heist-night.jsx", "heis
            "heist-stories.jsx", "heist-loot.jsx", "heist-night-share.jsx", "heist-qol.jsx", "heist-wall.jsx", "heist-kiosk.jsx", "heist-adapter.jsx"]
 
 
+# FIVE GROUPS OF FOUR (owner, 7 Dec 2026). Ten qualify: the five winners and
+# the best runner-up go straight to the quarter-finals; the other four
+# runners-up play two PLAY-OFFS (2nd v 5th best, 3rd v 4th), stored as the
+# inherited r16 round, whose winners the inherited effect moves into the
+# quarter-final slot that names them (r16Slot). The play-offs score no season
+# points: calcPlayerStats counts qf / sf / final only.
+#   QF1 W1 v play-off winner   QF2 W4 v W5      (SF1 = QF1 v QF2)
+#   QF3 W3 v best runner-up    QF4 W2 v play-off winner   (SF2 = QF3 v QF4)
+# so the top two winners are in opposite halves, and QF2/QF3 can be played
+# while the play-offs are on (four courts).
+FIVE_GROUP_SEED = """    if (N === 5) {
+      const tier = rank => standings.map((s, gi) => s[rank]?.team?.id ? { id: s[rank].team.id, group: groups[gi], seed: groups[gi] + (rank + 1),
+        wins: s[rank].wins, gd: s[rank].gd || 0, gf: s[rank].gf || 0 } : null);
+      const W = tier(0), R = tier(1);
+      if (W.some(x => !x) || R.some(x => !x)) { if (!silent) alert("Need the top 2 in every group first"); return; }
+      W.sort(compareThirds); R.sort(compareThirds);
+      const direct = R[0], po = [[R[1], R[4]], [R[2], R[3]]];
+      // W1 takes the play-off without its own group's runner-up in it
+      const hasMate = (pair, w) => pair.some(x => x.group === w.group);
+      const poFor1 = hasMate(po[0], W[0]) ? 1 : 0;
+      // the best runner-up never meets its own group winner in a quarter-final
+      let w3 = W[2], w4 = W[3], w5 = W[4];
+      if (direct.group === w3.group) { const t = w3; w3 = w4; w4 = t; }
+      const r16 = po.map((pr, i) => ({ id: uid("r16"), slot: i + 1, team1Id: pr[0].id, s1: pr[0].seed, team2Id: pr[1].id, s2: pr[1].seed, winner: null }));
+      const tbd = k => ({ team2Id: `R16_TBD_${k}`, s2: `PO${k}`, r16Slot: k });
+      const qf = [
+        { id: uid("qf"), slot: 1, team1Id: W[0].id, s1: W[0].seed, ...tbd(poFor1 + 1), winner: null },
+        { id: uid("qf"), slot: 2, team1Id: w4.id, s1: w4.seed, team2Id: w5.id, s2: w5.seed, winner: null },
+        { id: uid("qf"), slot: 3, team1Id: w3.id, s1: w3.seed, team2Id: direct.id, s2: direct.seed, winner: null },
+        { id: uid("qf"), slot: 4, team1Id: W[1].id, s1: W[1].seed, ...tbd(2 - poFor1), winner: null },
+      ];
+      applyBracket({ r16, qf, sf: [], final: null });
+      return;
+    }
+"""
+
 def once(s, a, b, what):
     n = s.count(a)
     assert n == 1, f"{what}: anchor found {n} times, wanted 1"
@@ -279,8 +315,9 @@ def main():
     # No automatic bracket for five groups: 5 winners + 5 runners-up go to a
     # play-off round the inherited seeding does not know. Until that is built
     # the organiser draws the quarter-finals by hand.
-    s = once(s, "    if (qCount === 2 && (N === 2 || N === 4)) {",
-             "    if (N === 5) return;\n    if (qCount === 2 && (N === 2 || N === 4)) {", "five groups: no auto bracket")
+    s = once(s, "    if (qCount === 2 && (N === 2 || N === 4)) {", FIVE_GROUP_SEED + "    if (qCount === 2 && (N === 2 || N === 4)) {", "five groups: seeding")
+    # the round before the quarter-finals is this volume's PLAY-OFFS
+    s = s.replace('"ROUND OF 16"', '"PLAY-OFFS"')
     s = const(s, "SEASON_PRIZES", json.dumps(S["seasonPrizes"]))
     s = const(s, "DOUBLE_NIGHTS", json.dumps(S["doubleNights"]))
     s = const(s, "SEASON_NIGHTS", json.dumps(S["nights"]))

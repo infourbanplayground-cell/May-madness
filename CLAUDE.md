@@ -1527,10 +1527,31 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     `node ops/check-heist-20.mjs` (`SHOTS=1`): four groups of five drawn, 40
     matches offered, 4-3 refused and 5-4 locked as a tie-break at first to 5,
     5-4 refused on a first-to-6 night, the switch saved behind the PIN.
-  - **NOT BUILT: 5 groups of 4 + play-offs** (5 winners + 5 runners-up, the
-    best runner-up straight to the QF, the other four in two play-offs worth 0
-    points). Needs group E, a play-off round and a new QF draw; it could not be
-    made safe before the 17:00 lock that day.
+- **20 TEAMS: 5 GROUPS OF 4 + PLAY-OFFS (owner, 7 Dec 2026, used for EP.02;
+    deployed 16:59 and 17:12 that day, the second past the 17:00 lock on the
+    owner's go-ahead — `NIGHT_OK=1` on deploy-heist.sh).** `GROUPS` is A-E and a
+    night takes `GROUPS.slice(0, groupCount)`, so 16-team nights never see E.
+    `groupCount` 5 is set on the night with `ops/heist-set-target.js`
+    (`NGROUPS=5`; NOT `GROUPS`, which bash reserves and silently ignores).
+    - Ten qualify: the five winners and the best runner-up go straight to the
+      QFs; the other four runners-up play two PLAY-OFFS (2nd v 5th, 3rd v 4th
+      best runner-up, ranked wins / GD / games). They are the inherited `r16`
+      round, so the inherited effect moves each winner into the QF that names
+      it (`r16Slot`, `R16_TBD_<n>`), the organiser's bracket shows and edits
+      them (relabelled PLAY-OFFS), and they score NO season points
+      (`calcPlayerStats` counts qf/sf/final only).
+    - QF1 W1 v play-off winner, QF2 W4 v W5, QF3 W3 v best runner-up, QF4 W2 v
+      play-off winner: the top two winners in opposite halves, and QF2/QF3 go
+      on court beside the two play-offs (four courts). W1 takes the play-off
+      without its own group's runner-up; W3 and W4 swap if the best runner-up
+      is W3's group-mate. The season's S1/S2 halves rule is NOT applied here.
+    - The wall and kiosk carry a `po` round (`K.po`, "Play-off N"); five court
+      cards sit three over two (`.mhw-courts[data-n="5"]`).
+    - `node ops/check-heist-5g.mjs` (`SHOTS=1`): five groups drawn, 30 matches
+      offered, a group E result saved, no bracket mid-groups; then every group
+      played -> 2 play-offs + 4 QFs drawn by the kiosk's hidden BracketTab, no
+      QF repeating a group match, the kiosk offering the 2 play-offs and the 2
+      ready QFs, play-off 1 scored -> its winner in QF1, 0 points for it.
 - **The wall keeps MUSCAT TIME** (`mhwMuscat`): the kiosk tablet runs on UTC
     and showed 13:56 at 17:56.
   - **Small faces were pixelated** on the kiosk (Chrome 138, Android 10,

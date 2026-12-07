@@ -21,10 +21,10 @@ grep -q "\"$BID\"" "$PAGE" || { echo "!! the page is not stamped with $BID — r
 # a night being played: 17:00-23:00 Muscat on any date in the season's nights
 NOW=$(TZ=Asia/Muscat date +%Y-%m-%dT%H)
 python3 - "$NOW" <<'PY' || { echo "!! a Heist night is being played right now — not deploying"; exit 1; }
-import json, sys
+import json, os, sys  # NIGHT_OK=1: the owner has said to deploy into the night
 d, h = sys.argv[1].split("T")
 nights = json.load(open("heist-season.json"))["nights"]
-sys.exit(1 if d in nights and 17 <= int(h) < 23 else 0)
+sys.exit(1 if d in nights and 17 <= int(h) < 23 and not os.environ.get("NIGHT_OK") else 0)
 PY
 
 echo "==> build $BID -> $DIR"
