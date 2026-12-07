@@ -11,12 +11,17 @@ const T = { A1: "t_mxday55h_wdl0l", B1: "t_mxday55h_bus80", C1: "t_mxday55g_chj1
   const s = state.sessions.find(x => x.date === "2026-12-07");
   const b = s.bracket;
   if ([...b.r16, ...b.qf].some(m => m.winner || m.score)) throw new Error("a knockout match already has a result");
-  if (b.qf[1].team1Id !== T.A1 || b.qf[1].team2Id !== T.E1) throw new Error("bracket is not the 17:00 draw");
+  const REVERT = !!process.env.REVERT;  // back to the 17:00 draw: its play-offs were already on court
+  if (!REVERT && (b.qf[1].team1Id !== T.A1 || b.qf[1].team2Id !== T.E1)) throw new Error("bracket is not the 17:00 draw");
   const set = (m, a, c) => Object.assign(m, { team1Id: T[a], s1: a, team2Id: T[c], s2: c });
-  set(b.r16[0], "E1", "A2");          // play-off 1 -> QF1 v B1
-  set(b.r16[1], "C2", "E2");          // play-off 2 -> QF4 v D1
-  set(b.qf[1], "A1", "B2");           // QF2
-  set(b.qf[2], "C1", "D2");           // QF3
+  if (REVERT) {
+    set(b.r16[0], "D2", "E2"); set(b.r16[1], "C2", "A2"); set(b.qf[1], "A1", "E1"); set(b.qf[2], "C1", "B2");
+  } else {
+    set(b.r16[0], "E1", "A2");          // play-off 1 -> QF1 v B1
+    set(b.r16[1], "C2", "E2");          // play-off 2 -> QF4 v D1
+    set(b.qf[1], "A1", "B2");           // QF2
+    set(b.qf[2], "C1", "D2");           // QF3
+  }
   const tg = Object.fromEntries(s.teams.map(t => [t.id, t.group]));
   const grp = id => tg[id] || null;
   const po = [b.r16[0], b.r16[1]].map(m => [grp(m.team1Id), grp(m.team2Id)]);
