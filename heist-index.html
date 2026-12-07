@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "2707e4504751";
+  var V = "f74ae12fa5ca";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -16284,12 +16284,19 @@ async function mhExportStory(node) {
   }));
   const k = MH_STORY.outW / MH_STORY.w;
   const opts = {
-    width: MH_STORY.w,
-    height: MH_STORY.h,
-    pixelRatio: k,
-    canvasWidth: MH_STORY.outW / k,
-    canvasHeight: MH_STORY.outH / k,
+    width: MH_STORY.outW,
+    height: MH_STORY.outH,
+    pixelRatio: 1,
+    canvasWidth: MH_STORY.outW,
+    canvasHeight: MH_STORY.outH,
     cacheBust: false,
+    style: {
+      transform: `scale(${k})`,
+      transformOrigin: "0 0",
+      width: MH_STORY.w + "px",
+      height: MH_STORY.h + "px",
+      margin: "0"
+    },
     imagePlaceholder: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
   };
   const tries = mhIsWebKit() ? 4 : 2;

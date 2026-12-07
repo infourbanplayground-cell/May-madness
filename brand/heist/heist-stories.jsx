@@ -229,9 +229,16 @@ async function mhExportStory(node) {
     return (i.complete ? Promise.resolve() : new Promise(r => { i.addEventListener("load", r, { once: true }); i.addEventListener("error", r, { once: true }); }))
       .then(() => i.decode ? i.decode().catch(() => {}) : null);
   }));
+  // DRAWN AT FULL SIZE, NOT BLOWN UP (owner, 7 Dec 2026: "why are the post
+  // pictures not clear"). With pixelRatio the card is a 416x740 SVG drawn onto a
+  // 1080x1920 canvas, and Safari rasterises an SVG at its OWN size before
+  // scaling it, so every iPhone export was a 416px picture stretched 2.6x. The
+  // clone is now scaled up by a transform inside a 1080x1920 SVG, so the
+  // browser lays the photographs and the type out at the size they are saved.
   const k = MH_STORY.outW / MH_STORY.w;
-  const opts = { width: MH_STORY.w, height: MH_STORY.h, pixelRatio: k,
-    canvasWidth: MH_STORY.outW / k, canvasHeight: MH_STORY.outH / k, cacheBust: false,
+  const opts = { width: MH_STORY.outW, height: MH_STORY.outH, pixelRatio: 1,
+    canvasWidth: MH_STORY.outW, canvasHeight: MH_STORY.outH, cacheBust: false,
+    style: { transform: `scale(${k})`, transformOrigin: "0 0", width: MH_STORY.w + "px", height: MH_STORY.h + "px", margin: "0" },
     // one image that fails to load must not lose the whole card: html-to-image
     // rejects outright, and the line-up came back with NOTHING when the logo 404'd
     imagePlaceholder: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" };
