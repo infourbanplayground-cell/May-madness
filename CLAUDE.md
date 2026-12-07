@@ -1930,6 +1930,14 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     "Mohammed" by a stale save and was put back. **Before merging the next
     pair, check whether the two ids ever played: copies take the max, a
     split history takes the sum.**
+  - **DONE 7 Dec 2026, mid-night on the owner's word: "Suliman"
+    `p_mrt8ss18_ls4qu` -> "Sulieman" `p_mqi2ahgl_7mzjt` in he** — a SPLIT
+    history (no night in common in history.json), so summed: July Heat 32,
+    August Attack 78, September Surge 48. Done with
+    `ops/heist-merge-split.js` (sums, goes through the API, refuses if the
+    duplicate is referenced anywhere but the roster, so a live night is never
+    rewritten). history.json still carries both ids: run
+    `ops/apply-aliases-history.py` and redeploy it.
 - **`PAGE_ONLY=1 ROOT=1 bash ops/deploy-heist.sh` ships just the page**, gzipped
   (~370KB). The full deploy re-sends every painting and font each time; on 2 Dec
   2026 the VPS link fell to ~16-40KB/s (Cloudflare itself 2MB/s from here) and
