@@ -8,7 +8,7 @@ the score reads, the same recorder — but every name in it is TONIGHT's:
 
    0.0  the open     the logo, EP.0N · <TITLE>, TONIGHT · time · venue
    3.5  the crew     N TEAMS — the real pairs, faces side by side, one a beat
-   8.0  the draw     the four groups as they were drawn
+   8.0  the draw     the groups as they were drawn (four or five)
   11.0  the take     the pool counting up; tonight's champions' vouchers
   14.5  the ask      LIVE NOW · follow every score · the link
 
@@ -47,7 +47,8 @@ HERO = [0.0, 3.5, 8.0, 11.0, 14.5]
 BEATS = [round(k * SPB, 3) for k in range(int(DUR / SPB))]
 MONTAGE = [round(3.5 + k * SPB, 3) for k in range(9)]   # one pair a beat
 WORDS = ["ZERO", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT",
-         "NINE", "TEN", "ELEVEN", "TWELVE", "THIRTEEN", "FOURTEEN", "FIFTEEN", "SIXTEEN"]
+         "NINE", "TEN", "ELEVEN", "TWELVE", "THIRTEEN", "FOURTEEN", "FIFTEEN", "SIXTEEN",
+         "SEVENTEEN", "EIGHTEEN", "NINETEEN", "TWENTY"]
 
 
 def durl(path, mime):
@@ -202,6 +203,10 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:var(--navy);color
 .gl{{font-family:'JetBrains Mono',monospace;font-size:26px;letter-spacing:.2em;color:var(--peach);margin-bottom:14px}}
 .gt{{font-weight:800;font-stretch:100%;font-size:40px;line-height:1.35;text-transform:uppercase;white-space:nowrap;overflow:hidden}}
 .fitrow{{display:inline-block;white-space:nowrap}}
+/* five groups (20 teams, 7 Dec 2026): tighter rows, the odd group centred under the rest */
+#s3grid[data-groups="5"]{{top:690px;gap:36px 40px}}
+#s3grid[data-groups="5"] .gt{{font-size:36px}}
+#s3grid[data-groups="5"] .grp:nth-child(5){{grid-column:1/-1;justify-self:center;width:calc(50% - 20px)}}
 /* 4 · the take */
 #s4k{{top:350px}}
 #s4n{{top:490px;font-size:400px;line-height:.86;letter-spacing:-.03em;color:var(--sand)}}
@@ -245,7 +250,7 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:var(--navy);color
 <div class="scene" id="sc3">
   <div class="blk c mono kick" id="s3k">The draw</div>
   <div class="blk c h" id="s3b"><span class="fitspan">THE <em>GROUPS</em></span></div>
-  <div class="blk" id="s3grid">{draw_html}</div>
+  <div class="blk" id="s3grid" data-groups="{len(draw)}">{draw_html}</div>
 </div>
 
 <div class="scene" id="sc4">
