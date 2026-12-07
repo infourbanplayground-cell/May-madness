@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "4bb2019e2e27";
+  var V = "6dc2d9c0eaa3";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2381,6 +2381,14 @@ html:not(#mh) .mh-tcard, html:not(#mh) .mh-tcimg { border-radius: inherit; }
 html.mhw-lite .mhw-grow[data-moved]::after { animation: none; display: none; }
 @media (prefers-reduced-motion: reduce) { .mhw-grow[data-moved]::after { animation: none; display: none; } }
 
+/* groups first to 5 or 6 (7 Dec 2026), on the PIN-protected Fix screen */
+.mhk-target { display: flex; align-items: center; gap: calc(var(--u)*1); margin: calc(var(--u)*1) 0 calc(var(--u)*1.4); color: var(--mn-sand);
+  font-family: var(--mn-font-ui); font-weight: 700; font-size: calc(var(--u)*1.4*var(--t)); }
+.mhk-target span { flex: 1; }
+.mhw .mhk-tgt { min-height: calc(var(--u)*5); padding: 0 calc(var(--u)*2); border-radius: calc(var(--u)*1.2); cursor: pointer;
+  background: rgba(12,20,34,.78); color: var(--mn-sand); border: 1px solid rgba(255,244,232,.25); font: inherit; }
+.mhw .mhk-tgt[data-on] { background: var(--mn-sand); color: var(--mn-navy); border-color: var(--mn-sand); }
+
 </style>
 <style id="heist-classic">
 /* MUSCAT HEIST — the organiser's screens (the inherited Vol.9 UI, ?classic, and
@@ -3440,7 +3448,7 @@ function scoreToResult(s1, s2) {
     lossType: null
   };
   const [winScore, loseScore] = s1 > s2 ? [s1, s2] : [s2, s1];
-  const lossType = loseScore <= 1 ? "blowout" : loseScore === 5 ? "tiebreak" : "competitive";
+  const lossType = loseScore <= 1 ? "blowout" : loseScore === 5 || winScore === 5 && loseScore === 4 ? "tiebreak" : "competitive";
   return {
     winner: s1 > s2 ? "team1" : "team2",
     lossType,
@@ -20192,7 +20200,11 @@ function MhKiosk({
       flow: flow,
       setFlow: setFlow,
       onLock: (m, a, b) => lock(ctx, m, a, b),
-      onCourt: m => putOnCourt(ctx, m)
+      onCourt: m => putOnCourt(ctx, m),
+      onTarget: ctx.sess ? v => updateSession(ctx.sv.sid, ss => ({
+        ...ss,
+        gameTarget: v
+      })) : null
     }));
   };
   const courtTap = ({
@@ -20328,7 +20340,8 @@ function MhkFlow({
   flow,
   setFlow,
   onLock,
-  onCourt
+  onCourt,
+  onTarget
 }) {
   const close = () => setFlow(null);
   const open = mhkOpen(ctx);
@@ -20399,7 +20412,18 @@ function MhkFlow({
   }, "no match waiting for a score")), flow.step === "fixpin" && React.createElement(MhkPin, {
     flow: flow,
     setFlow: setFlow
-  }), flow.step === "fixpick" && (() => {
+  }), flow.step === "fixpick" && onTarget && ctx.sess && (() => {
+    const t = +ctx.sess.gameTarget === 5 ? 5 : 6;
+    return React.createElement("div", {
+      className: "mhk-target"
+    }, React.createElement("span", null, "Group matches tonight"), [6, 5].map(v => React.createElement("button", {
+      type: "button",
+      key: v,
+      className: "mhk-tgt",
+      "data-on": t === v ? "" : undefined,
+      onClick: () => onTarget(v)
+    }, "First to ", v)));
+  })(), flow.step === "fixpick" && (() => {
     const raw = ctx.sess && Object.fromEntries((ctx.sess.groupMatches || []).map(x => [x.id, x]));
     const done = [];
     ctx.groups.forEach(([g, G]) => G.matches.forEach(m => {
@@ -20456,7 +20480,8 @@ function MhkFlow({
   })(), flow.step === "score" && React.createElement(MhkScore, {
     flow: flow,
     setFlow: setFlow,
-    onCourt: onCourt
+    onCourt: onCourt,
+    target: ctx && ctx.sess && +ctx.sess.gameTarget
   }), flow.step === "confirm" && (() => {
     const {
       m,
@@ -20496,18 +20521,20 @@ function MhkFlow({
 function MhkScore({
   flow,
   setFlow,
-  onCourt
+  onCourt,
+  target
 }) {
   const {
     m,
     a,
     b
   } = flow;
+  const tgt = !m.round && target === 5 ? 5 : 6;
   const nums = Array.from({
     length: m.max + 1
   }, (_, i) => i);
-  const valid = a != null && b != null && a !== b && Math.max(a, b) >= 6 && !(m.fix && m.was === `${a}–${b}`);
-  const why = a == null || b == null ? "Tap a score for both pairs" : a === b ? "A set cannot end level" : Math.max(a, b) < 6 ? "Not finished yet: a set is first to 6" : m.fix && m.was === `${a}–${b}` ? "That is the score already there" : "";
+  const valid = a != null && b != null && a !== b && Math.max(a, b) >= tgt && !(m.fix && m.was === `${a}–${b}`);
+  const why = a == null || b == null ? "Tap a score for both pairs" : a === b ? "A set cannot end level" : Math.max(a, b) < tgt ? `Not finished yet: a set is first to ${tgt}` : m.fix && m.was === `${a}–${b}` ? "That is the score already there" : "";
   const side = (k, t, v) => React.createElement("div", {
     className: "mhk-side",
     "data-win": valid && (k === "a" && a > b || k === "b" && b > a) ? "" : undefined
@@ -21469,11 +21496,12 @@ function HeistShell(props) {
         t2
       }) => {
         const r = scoreToResult(t1, t2);
-        if (!r.winner || Math.max(t1, t2) < 6) {
-          alert("Not a finished score: a set is first to 6 (7-5 or 7-6 if it goes on).");
+        const sess = (state.sessions || []).find(x => x.id === m.sid);
+        const tgt = sess && +sess.gameTarget === 5 ? 5 : 6;
+        if (!r.winner || Math.max(t1, t2) < tgt) {
+          alert(`Not a finished score: a set is first to ${tgt}.`);
           return;
         }
-        const sess = (state.sessions || []).find(x => x.id === m.sid);
         const prev = sess && (sess.groupMatches || []).find(x => x.id === m.id);
         updateSession(m.sid, ss => ({
           ...ss,

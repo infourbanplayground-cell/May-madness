@@ -461,8 +461,9 @@ function HeistShell(props) {
       live = { court: m.court || 1, group: m.group, teamA: m.a, teamB: m.b, a, b, serving: "A", art: s.art, artPos: s.artPos };
       onLock = ({ t1, t2 }) => {
         const r = scoreToResult(t1, t2);
-        if (!r.winner || Math.max(t1, t2) < 6) { alert("Not a finished score: a set is first to 6 (7-5 or 7-6 if it goes on)."); return; }
         const sess = (state.sessions || []).find(x => x.id === m.sid);
+        const tgt = sess && +sess.gameTarget === 5 ? 5 : 6;
+        if (!r.winner || Math.max(t1, t2) < tgt) { alert(`Not a finished score: a set is first to ${tgt}.`); return; }
         const prev = sess && (sess.groupMatches || []).find(x => x.id === m.id);
         updateSession(m.sid, ss => ({ ...ss, groupMatches: (ss.groupMatches || []).map(x => x.id === m.id ? { ...x, ...r, resultAt: Date.now() } : x) }));
         // ten seconds to take it back, and what to start next

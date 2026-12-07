@@ -1531,3 +1531,11 @@ html:not(#mh) .mh-tcard, html:not(#mh) .mh-tcimg { border-radius: inherit; }
 @keyframes mhwMoved { 0% { opacity: 0; transform: translateX(-30%); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateX(30%); } }
 html.mhw-lite .mhw-grow[data-moved]::after { animation: none; display: none; }
 @media (prefers-reduced-motion: reduce) { .mhw-grow[data-moved]::after { animation: none; display: none; } }
+
+/* groups first to 5 or 6 (7 Dec 2026), on the PIN-protected Fix screen */
+.mhk-target { display: flex; align-items: center; gap: calc(var(--u)*1); margin: calc(var(--u)*1) 0 calc(var(--u)*1.4); color: var(--mn-sand);
+  font-family: var(--mn-font-ui); font-weight: 700; font-size: calc(var(--u)*1.4*var(--t)); }
+.mhk-target span { flex: 1; }
+.mhw .mhk-tgt { min-height: calc(var(--u)*5); padding: 0 calc(var(--u)*2); border-radius: calc(var(--u)*1.2); cursor: pointer;
+  background: rgba(12,20,34,.78); color: var(--mn-sand); border: 1px solid rgba(255,244,232,.25); font: inherit; }
+.mhw .mhk-tgt[data-on] { background: var(--mn-sand); color: var(--mn-navy); border-color: var(--mn-sand); }

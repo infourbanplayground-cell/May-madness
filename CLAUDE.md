@@ -1514,6 +1514,23 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     the mover gets one gold sweep (`data-moved`); none of it in lite mode or
     reduced motion. `check-heist-kiosk.mjs` drives `mhwFlipRows` and asserts
     the slide and the landing.
+- **20 TEAMS: 4 GROUPS OF 5, GROUPS FIRST TO 5 (owner, 7 Dec 2026, shipped
+    16:29 that day, OFF unless switched on).** `session.gameTarget: 5` makes
+    GROUP matches first to 5; knockouts stay at 6 (final 9). The switch is on
+    the kiosk's PIN-protected Fix a score screen ("Group matches tonight: First
+    to 6 / First to 5"). `scoreToResult` counts 5-4 as a tie-break loss (spliced
+    in build-heist-app.py; 5-4 can never be a finished score at 6, so 16-team
+    nights are untouched); the kiosk pad and Live Scoring refuse a set under the
+    night's target. Four matches each, and the season points still count the
+    best THREE group results, so a night's ceiling is unchanged. The partner
+    draw already deals teams round the groups, so 20 teams land five a group.
+    `node ops/check-heist-20.mjs` (`SHOTS=1`): four groups of five drawn, 40
+    matches offered, 4-3 refused and 5-4 locked as a tie-break at first to 5,
+    5-4 refused on a first-to-6 night, the switch saved behind the PIN.
+  - **NOT BUILT: 5 groups of 4 + play-offs** (5 winners + 5 runners-up, the
+    best runner-up straight to the QF, the other four in two play-offs worth 0
+    points). Needs group E, a play-off round and a new QF draw; it could not be
+    made safe before the 17:00 lock that day.
 - **The wall keeps MUSCAT TIME** (`mhwMuscat`): the kiosk tablet runs on UTC
     and showed 13:56 at 17:56.
   - **Small faces were pixelated** on the kiosk (Chrome 138, Android 10,

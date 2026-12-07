@@ -486,6 +486,14 @@ function generateReminderText(session, state, leaderboard) {
              "    return; // completed by the server 5 min after the final (ops/heist-autocomplete.js)",
              "client auto-close")
 
+    # A NIGHT CAN BE PLAYED FIRST TO 5 IN THE GROUPS (owner, 7 Dec 2026: 20
+    # teams as 4 groups of 5). The session carries gameTarget: 5; knockouts stay
+    # first to 6. The tie-break loss is the loser one game short: 6-5 on a
+    # first-to-6 night (and 7-5, as before), 5-4 on a first-to-5 night. 5-4
+    # cannot be a finished score at 6 (every pad refuses a set under 6 there),
+    # so adding it changes nothing on a 16-team night.
+    s = once(s, '(loseScore === 5) ? "tiebreak"',
+             '(loseScore === 5 || (winScore === 5 && loseScore === 4)) ? "tiebreak"', "first-to-5 tie-break")
     # A SEMI-FINAL IS DRAWN AS SOON AS ITS TWO QUARTER-FINALS ARE PLAYED (owner,
     # night one, 2 Dec: "we don't need to wait for every semi"). The inherited
     # rule made both semis only once all four QFs had a winner, so SF2 could not

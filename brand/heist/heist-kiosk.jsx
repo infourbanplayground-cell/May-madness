@@ -182,7 +182,8 @@ function MhKiosk({ state, leaderboard, refreshNow, updateSession, canScore, open
             </MhkFence>
           </div>
         )}
-        {flow && <MhkFlow ctx={ctx} flow={flow} setFlow={setFlow} onLock={(m, a, b) => lock(ctx, m, a, b)} onCourt={m => putOnCourt(ctx, m)} />}
+        {flow && <MhkFlow ctx={ctx} flow={flow} setFlow={setFlow} onLock={(m, a, b) => lock(ctx, m, a, b)} onCourt={m => putOnCourt(ctx, m)}
+          onTarget={ctx.sess ? (v => updateSession(ctx.sv.sid, ss => ({ ...ss, gameTarget: v }))) : null} />}
       </>
     );
   };
@@ -258,7 +259,7 @@ function mhkOpen(ctx) {
   return out;
 }
 
-function MhkFlow({ ctx, flow, setFlow, onLock, onCourt }) {
+function MhkFlow({ ctx, flow, setFlow, onLock, onCourt, onTarget }) {
   const close = () => setFlow(null);
   const open = mhkOpen(ctx);
   const ko = open.some(m => m.round);
@@ -291,6 +292,19 @@ function MhkFlow({ ctx, flow, setFlow, onLock, onCourt }) {
       )}
 
       {flow.step === "fixpin" && <MhkPin flow={flow} setFlow={setFlow} />}
+      {/* GROUPS FIRST TO 5 OR 6, behind the scorer PIN (owner, 7 Dec 2026: a
+          20-team night as 4 groups of 5, decided at the club). Knockouts stay at 6. */}
+      {flow.step === "fixpick" && onTarget && ctx.sess && (() => {
+        const t = +ctx.sess.gameTarget === 5 ? 5 : 6;
+        return (
+          <div className="mhk-target">
+            <span>Group matches tonight</span>
+            {[6, 5].map(v => (
+              <button type="button" key={v} className="mhk-tgt" data-on={t === v ? "" : undefined} onClick={() => onTarget(v)}>First to {v}</button>
+            ))}
+          </div>
+        );
+      })()}
       {flow.step === "fixpick" && (() => {
         const raw = ctx.sess && Object.fromEntries((ctx.sess.groupMatches || []).map(x => [x.id, x]));
         const done = [];
@@ -312,7 +326,7 @@ function MhkFlow({ ctx, flow, setFlow, onLock, onCourt }) {
           </div>
         ) : <div className="mhw-wait mn-display">no group result to fix yet</div>;
       })()}
-      {flow.step === "score" && <MhkScore flow={flow} setFlow={setFlow} onCourt={onCourt} />}
+      {flow.step === "score" && <MhkScore flow={flow} setFlow={setFlow} onCourt={onCourt} target={ctx && ctx.sess && +ctx.sess.gameTarget} />}
 
       {flow.step === "confirm" && (() => {
         const { m, a, b } = flow;
@@ -337,13 +351,15 @@ function MhkFlow({ ctx, flow, setFlow, onLock, onCourt }) {
   );
 }
 
-function MhkScore({ flow, setFlow, onCourt }) {
+function MhkScore({ flow, setFlow, onCourt, target }) {
   const { m, a, b } = flow;
+  // a GROUP match on a first-to-5 night (sess.gameTarget 5); knockouts stay at 6
+  const tgt = !m.round && target === 5 ? 5 : 6;
   const nums = Array.from({ length: m.max + 1 }, (_, i) => i);
-  const valid = a != null && b != null && a !== b && Math.max(a, b) >= 6 && !(m.fix && m.was === `${a}–${b}`);
+  const valid = a != null && b != null && a !== b && Math.max(a, b) >= tgt && !(m.fix && m.was === `${a}–${b}`);
   const why = a == null || b == null ? "Tap a score for both pairs"
     : a === b ? "A set cannot end level"
-    : Math.max(a, b) < 6 ? "Not finished yet: a set is first to 6"
+    : Math.max(a, b) < tgt ? `Not finished yet: a set is first to ${tgt}`
     : m.fix && m.was === `${a}–${b}` ? "That is the score already there" : "";
   const side = (k, t, v) => (
     <div className="mhk-side" data-win={valid && ((k === "a" && a > b) || (k === "b" && b > a)) ? "" : undefined}>
