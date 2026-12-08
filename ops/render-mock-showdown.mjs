@@ -10,10 +10,10 @@ const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || '/o
 const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
 await p.goto('file://' + path.join(SP, 'showdown-mock.html'));
 await p.evaluate(() => document.fonts.ready);
-const bad = await p.evaluate(() => {
+const bad = await p.evaluate((FACE) => {
   const m = f => { const s = document.createElement('span'); s.style.cssText = `position:absolute;font:italic 900 80px ${f};font-variation-settings:'wdth' 125,'wght' 900`; s.textContent = 'SHOWDOWN'; document.body.appendChild(s); const w = s.getBoundingClientRect().width; s.remove(); return w; };
   const out = [];
-  if (Math.abs(m("'Archivo',serif") - m('serif')) < 1) out.push('Archivo not drawn');
+  if (Math.abs(m(`'${FACE}',serif`) - m('serif')) < 1) out.push(FACE + ' not drawn');
   for (const bd of document.querySelectorAll('.board')) {
     const B = bd.getBoundingClientRect();
     for (const el of bd.querySelectorAll('*')) {
@@ -24,8 +24,8 @@ const bad = await p.evaluate(() => {
     }
   }
   return out;
-});
+}, process.env.FACE || 'Archivo');
 for (const id of (process.env.IDS || 'poster,card,vs').split(',')) await p.locator('#' + id).screenshot({ path: path.join(OUT, (process.env.IDS ? '' : 'showdown-') + id + '.png') });
 await b.close();
 if (bad.length) { console.log(bad.join('\n')); process.exit(1); }
-console.log('wrote', OUT, '· Archivo drawn · nothing off the board');
+console.log('wrote', OUT, `· ${process.env.FACE || 'Archivo'} drawn · nothing off the board`);
