@@ -115,7 +115,10 @@ function MhNightTables({ D, s, N }) {
             {N.groups[g].standings.map(r => (
               <div key={r.id} className="mh-ntrow" data-q={N.started && r.q ? "" : undefined}>
                 <span className="mh-npos">{r.pos}</span>
-                <div className="mh-nnames"><div>{r.players[0].first}</div><div>{r.players[1].first}</div></div>
+                {/* five groups (20 teams, 7 Dec 2026) do not fit two lines a pair: one line each */}
+                {gs.length > 4
+                  ? <div className="mh-nnames"><div>{r.players[0].first} &amp; {r.players[1].first}</div></div>
+                  : <div className="mh-nnames"><div>{r.players[0].first}</div><div>{r.players[1].first}</div></div>}
                 <span className="mh-nw">{r.w}</span><b className="mn-display">{r.pts}</b>
               </div>
             ))}

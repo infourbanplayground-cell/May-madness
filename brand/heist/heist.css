@@ -1383,6 +1383,15 @@ html.mhw-on #root { position: fixed !important; inset: 0 !important; width: 100%
 .mh-story .mh-ntrow { padding: 7px 0; }
 .mh-story .mh-ntrow .mh-nnames { font-size: 14px; }
 .mh-story .mh-ntrow > b { font-size: 22px; width: 28px; }
+/* five groups: one line a pair, tighter rows, so three rows of tables fit under the title */
+.mh-story .mh-ngrid[data-n="5"] { gap: 6px; }
+.mh-story .mh-ngrid[data-n="5"] .mh-npanel { padding: 6px 9px 4px; }
+.mh-story .mh-ngrid[data-n="5"] .mh-ntrow { padding: 5px 0; }
+.mh-story .mh-ngrid[data-n="5"] .mh-nnames { font-family: var(--mn-font-mono); font-size: 13px; letter-spacing: -.01em; }
+.mh-story .mh-ngrid[data-n="5"] .mh-ntrow { gap: 5px; }
+.mh-story .mh-ngrid[data-n="5"] .mh-ntrow > b { width: 22px; }
+.mh-story .mh-ngrid[data-n="5"] .mh-ntrow > b { font-size: 19px; }
+.mh-story .mh-ngrid[data-n="5"] .mh-npanel:last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 3px); }
 .mh-story .mh-nmini { padding: 7px 11px; }
 .mh-story .mh-nmrow { padding: 4px 0; }
 .mh-story .mh-nmrow .mh-nname { font-size: 13px; }
