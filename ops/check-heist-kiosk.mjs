@@ -90,7 +90,7 @@ async function open(vp, sid, signedIn = true) {
 
 const audit = pg => pg.evaluate(() => {
   const bad = [];
-  const leaves = [...document.querySelectorAll('.mhw *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && e.offsetWidth && !e.closest('.mhw-tick') && !e.closest('.mhk-picks') && getComputedStyle(e).visibility !== 'hidden');
+  const leaves = [...document.querySelectorAll('.mhw *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && e.offsetWidth && !e.closest('.mhw-tick') && !e.closest('.mhk-picks') && !e.closest('.mhk-board') && getComputedStyle(e).visibility !== 'hidden');
   const vis = e => { for (let x = e; x; x = x.parentElement) { const cs = getComputedStyle(x); if (cs.opacity === '0' || cs.visibility === 'hidden') return false; } return true; };
   for (const e of leaves) {
     if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible') bad.push(`cut "${e.textContent.trim().slice(0, 30)}" ${e.scrollWidth}>${e.clientWidth}`);
@@ -235,8 +235,8 @@ for (const vp of [{ width: 1920, height: 1080 }, { width: 1080, height: 1920 }])
   cur = clone(groups); saves.length = 0;
   const o5 = await open(vp, ids[6]);
   const done0 = cur.sessions[6].groupMatches.filter(m => m.winner).length;
-  ok(await o5.pg.locator('.mhk-fix').count() === 1, `${tag}: no FIX A SCORE on a signed-in kiosk`);
-  await tap(o5.pg, '.mhk-fix'); await o5.pg.waitForTimeout(300);
+  ok(await o5.pg.locator('.mhk-fix:not([data-in])').count() === 1, `${tag}: no FIX A SCORE on a signed-in kiosk`);
+  await tap(o5.pg, '.mhk-fix:not([data-in])'); await o5.pg.waitForTimeout(300);
   for (const d of '1111') await o5.pg.locator('.mhk-pinpad button', { hasText: new RegExp('^' + d + '$') }).click();
   await o5.pg.locator('.mhk-pinpad .mhk-yes').click(); await o5.pg.waitForTimeout(500);
   ok(/wrong pin/i.test(await o5.pg.locator('.mhk-pinerr').innerText()), `${tag}: a wrong PIN was not refused`);

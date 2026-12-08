@@ -185,7 +185,8 @@ function heistData(state, o) {
       a: m.team1Id ? (poWait(m.team1Id) ? "Winner play-off " + m.team1Id.slice(8) : mhTeamNames(s, m.team1Id, byId)) : null,
       b: m.team2Id ? (poWait(m.team2Id) ? "Winner play-off " + m.team2Id.slice(8) : mhTeamNames(s, m.team2Id, byId)) : null,
       ta: m.team1Id && !poWait(m.team1Id) ? teamOf(m.team1Id) : null, tb: m.team2Id && !poWait(m.team2Id) ? teamOf(m.team2Id) : null, ga: side(m, "a"), gb: side(m, "b"),
-      sa: m.s1, sb: m.s2, score: mhScore(m), winner: m.winner === "team1" ? "a" : m.winner === "team2" ? "b" : null };
+      sa: m.s1, sb: m.s2, score: mhScore(m), winner: m.winner === "team1" ? "a" : m.winner === "team2" ? "b" : null,
+      court: m.court, onCourtAt: m.onCourtAt };
     const hasKo = (B.r16 || []).length || (B.qf || []).length || (B.sf || []).length || B.final;
     const K = hasKo ? { po: (B.r16 || []).map((m, i) => ko(m, "po", m.slot || i + 1)), qf: (B.qf || []).map((m, i) => ko(m, "qf", i + 1)), sf: (B.sf || []).map((m, i) => ko(m, "sf", m.slot || i + 1)), final: ko(B.final, "final", 1) } : null;
     // WHO PLAYS WHO, AHEAD OF THE RESULTS (owner, 2 Dec): a semi or the final not

@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "da9cdd9cf71a";
+  var V = "a00126952635";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2169,6 +2169,54 @@ html:not(#mh) .mhw-fslab, html:not(#mh) .mhw-fslab img { border-radius: 0 !impor
 .mhk-pickvs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: calc(var(--u)*.6); }
 .mhk-pick .mhw-stack span { font-size: calc(var(--u)*1.35*var(--t)); }
 
+/* FIND A MATCH / CHECK IN (8 Dec 2026): one scrolling board of sections */
+.mhk-board { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--gap); padding-bottom: var(--gap); }
+.mhk-board .mhk-picks { flex: none; overflow: visible; padding-bottom: 0; }
+.mhk-chips { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u)*.8); flex: none; }
+.mhw .mhk-chip { min-height: calc(var(--u)*5.2); padding: 0 calc(var(--u)*2); border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255,244,232,.3); background: rgba(255,244,232,.06); color: var(--mn-sand);
+  font-family: var(--mn-font-ui); font-weight: 700; font-size: calc(var(--u)*1.6*var(--t)); }
+.mhw .mhk-chip[data-on] { background: var(--mn-coral); border-color: var(--mn-coral); color: #fff; }
+.mhk-count { font-family: var(--mn-font-ui); font-size: calc(var(--u)*1.8*var(--t)); color: var(--mn-mist); margin-right: auto; }
+.mhk-count b { font-family: var(--mn-font-display); font-variation-settings: var(--mn-display-axes); font-size: 1.6em; color: var(--mn-sand); margin-right: .2em; }
+.mhk-sec { flex: none; font-family: var(--mn-font-mono); font-size: calc(var(--u)*1.3*var(--t)); letter-spacing: .16em; text-transform: uppercase; color: var(--mn-peach);
+  border-top: 1px solid rgba(255,244,232,.14); padding-top: calc(var(--u)*1); }
+.mhk-sec i { font-style: normal; color: var(--mn-sand); margin-left: .5em; }
+.mhk-sec[data-ok] { color: #7be3a7; }
+.mhk-sec[data-wait] { color: var(--mn-mist); }
+.mhk-courtgrid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); flex: none; }
+@media (min-aspect-ratio: 1/1) { .mhk-courtgrid { grid-template-columns: repeat(4, 1fr); } }
+.mhk-free { border-radius: calc(var(--u)*1.4); border: 2px dashed rgba(255,244,232,.22); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: calc(var(--u)*.6); min-height: calc(var(--u)*13); color: var(--mn-mist); }
+.mhk-free b { font-size: calc(var(--u)*3.4); color: #7be3a7; }
+.mhk-cnum { display: inline-block; font-family: var(--mn-font-display); font-variation-settings: var(--mn-display-axes); letter-spacing: .02em;
+  background: var(--mn-gold); color: var(--mn-navy); border-radius: calc(var(--u)*.6); padding: 0 calc(var(--u)*.7); margin-right: calc(var(--u)*.8);
+  font-size: calc(var(--u)*1.5*var(--t)); }
+.mhk-free .mhk-cnum { margin: 0; background: rgba(255,244,232,.14); color: var(--mn-sand); }
+.mhk-note { font-family: var(--mn-font-ui); font-size: calc(var(--u)*1.35*var(--t)); color: var(--mn-peach); line-height: 1.3; }
+.mhk-empty { font-family: var(--mn-font-ui); font-size: calc(var(--u)*1.6*var(--t)); color: var(--mn-mist); padding: calc(var(--u)*1) 0; }
+.mhw .mhk-court[data-off] { border-color: rgba(255,244,232,.35); }
+.mhk-cpm { display: flex; align-items: center; justify-content: center; gap: calc(var(--u)*1.2); flex-wrap: wrap; font-family: var(--mn-font-ui); font-size: calc(var(--u)*2*var(--t)); }
+.mhk-cpm i { color: var(--mn-mist); font-style: normal; }
+.mhk-courtpick { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+.mhw .mhk-cbtn { min-height: calc(var(--u)*16); border-radius: calc(var(--u)*1.6); cursor: pointer; border: 2px solid #7be3a7; background: rgba(46,160,96,.16); color: var(--mn-sand);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u)*.8); }
+.mhw .mhk-cbtn .mn-display { font-size: calc(var(--u)*4.4); }
+.mhw .mhk-cbtn small { font-family: var(--mn-font-ui); font-size: calc(var(--u)*1.5*var(--t)); color: var(--mn-mist); text-align: center; padding: 0 calc(var(--u)*1); }
+.mhw .mhk-cbtn:disabled { border-color: rgba(255,244,232,.14); background: rgba(19,32,47,.6); opacity: .65; cursor: not-allowed; }
+.mhk-ciglist { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+@media (min-aspect-ratio: 1/1) { .mhk-ciglist { grid-template-columns: repeat(4, 1fr); } }
+.mhk-ci { border-radius: calc(var(--u)*1.4); background: rgba(19,32,47,.9); border: 1px solid rgba(255,244,232,.16); padding: calc(var(--u)*1); }
+.mhk-cig { font-family: var(--mn-font-mono); font-size: calc(var(--u)*1.1*var(--t)); letter-spacing: .14em; text-transform: uppercase; color: var(--mn-peach); margin-bottom: calc(var(--u)*.6); }
+.mhk-cipair { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u)*.8); }
+.mhw .mhk-ciface { min-width: 0; cursor: pointer; border-radius: calc(var(--u)*1.2); border: 2px solid rgba(255,244,232,.18); background: rgba(255,244,232,.04);
+  color: var(--mn-sand); display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)*.4); padding: calc(var(--u)*.8) calc(var(--u)*.4); }
+.mhw .mhk-ciface b { font-family: var(--mn-font-ui); font-size: calc(var(--u)*1.6*var(--t)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.mhw .mhk-ciface small { font-family: var(--mn-font-ui); font-size: calc(var(--u)*1.15*var(--t)); color: var(--mn-mist); }
+.mhw .mhk-ciface[data-in] { border-color: #7be3a7; background: rgba(46,160,96,.2); }
+.mhw .mhk-ciface[data-in] small { color: #7be3a7; }
+.mhw .mhk-ciface:not([data-in]) .mhw-face { filter: grayscale(.85) brightness(.7); }
+
 .mhk-score { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); }
 .mhk-sides { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--gap); align-items: stretch; }
 .mhk-side { min-width: 0; border-radius: calc(var(--u)*1.6); padding: calc(var(--u)*1.4); background: rgba(19,32,47,.85); border: 2px solid rgba(255,244,232,.12);
@@ -2407,6 +2455,8 @@ html.mhw-lite .mhw-grow[data-moved]::after { animation: none; display: none; }
 .mhw-courts[data-n="5"] .mhw-vsword { font-size: calc(var(--u)*2.2*var(--t)) !important; }
 .mhw-courts[data-n="5"] .mhw-ctag { font-size: calc(var(--u)*.8*var(--t)) !important; letter-spacing: .1em !important; }
 .mhw-courts[data-n="5"] > :nth-child(-n+3) .mhw-tapcue { display: none; }
+/* the dock's CHECK IN (8 Dec 2026) */
+.mhk-fix[data-in] { border-color: rgba(123,227,167,.7) !important; color: #b9f5d2 !important; }
 
 </style>
 <style id="heist-classic">
@@ -19007,7 +19057,7 @@ function mhwCalls(N, raw) {
   }));
   const K = N.knockout;
   if (K) [...(K.po || []), ...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb).forEach(m => out.push({
-    key: `kc:${m.round}:${m.n}`,
+    key: `kc:${m.round}:${m.n}:${m.court || ""}`,
     kind: "call",
     ko: m.round,
     label: mhwRound[m.round] + (m.round !== "final" ? " " + m.n : ""),
@@ -19332,7 +19382,7 @@ function MhWall({
     "data-n": stage === "ko" ? Math.min(koOpen.length, 4) : groupOpen.length
   }, stage === "ko" ? koOpen.slice(0, 4).map((m, i) => React.createElement(MhwCourt, {
     key: i,
-    tag: mhwRound[m.round] + (m.round !== "final" ? " " + m.n : ""),
+    tag: mhwRound[m.round] + (m.round !== "final" ? " " + m.n : "") + (m.court ? " · Court " + m.court : ""),
     m: m,
     hot: m.round === "final",
     onTap: onCourtTap ? () => onCourtTap({
@@ -19901,7 +19951,7 @@ function MhwCall({
     "aria-hidden": "true"
   }), React.createElement("div", {
     className: "mhw-fkick"
-  }, "Next on court \xB7 ", r.label), React.createElement("div", {
+  }, r.m.court ? `Court ${r.m.court}` : "Next on court", " \xB7 ", r.label), React.createElement("div", {
     className: "mn-display mhw-callh"
   }, final ? "The final is on" : "Your match is up"), React.createElement("div", {
     className: "mhw-callvs"
@@ -19925,7 +19975,7 @@ function MhwCall({
     className: "mn-display mhw-fname mhw-fit"
   }, mhwPair(r.m.tb)))), React.createElement("div", {
     className: "mhw-fwhat"
-  }, "Head to the court"), sv && sv.doublePoints && React.createElement("div", {
+  }, r.m.court ? `Head to Court ${r.m.court}` : "Head to the court"), sv && sv.doublePoints && React.createElement("div", {
     className: "mhw-f2x"
   }, "2X night \xB7 points count double"));
 }
@@ -20178,22 +20228,86 @@ function MhKiosk({
     setFlow(null);
   };
   const sessFor = sv => sv && (state.sessions || []).find(x => x.id === sv.sid);
-  const putOnCourt = (ctx, m) => {
-    const sid = ctx.sv.sid;
-    if (m.round || !m.fresh) return setFlow(null);
-    const sess = (state.sessions || []).find(x => x.id === sid);
-    const exists = sess && (sess.groupMatches || []).some(x => x.team1Id === m.t1 && x.team2Id === m.t2 || x.team1Id === m.t2 && x.team2Id === m.t1);
-    if (!exists) updateSession(sid, ss => ({
-      ...ss,
-      groupMatches: [...(ss.groupMatches || []), {
-        id: uid("m"),
-        team1Id: m.t1,
-        team2Id: m.t2,
-        onCourtAt: Date.now()
-      }]
-    }));
+  const putOnCourt = (ctx, m, court) => {
+    const sid = ctx.sv.sid,
+      now = Date.now();
+    const set = x => ({
+      ...x,
+      court,
+      onCourtAt: x.onCourtAt || now
+    });
+    if (m.round) {
+      updateSession(sid, ss => {
+        const nb = {
+          ...(ss.bracket || {})
+        };
+        const put = x => x && x.id === m.id && !x.winner ? set(x) : x;
+        if (m.round === "po") nb.r16 = (nb.r16 || []).map(put);else if (m.round === "qf") nb.qf = (nb.qf || []).map(put);else if (m.round === "sf") nb.sf = (nb.sf || []).map(put);else if (m.round === "final") nb.final = put(nb.final);
+        return {
+          ...ss,
+          bracket: nb
+        };
+      });
+      return setFlow(null);
+    }
+    const t1 = m.t1 || m.ta && m.ta.id,
+      t2 = m.t2 || m.tb && m.tb.id;
+    updateSession(sid, ss => {
+      const gm = ss.groupMatches || [];
+      const same = x => x.team1Id === t1 && x.team2Id === t2 || x.team1Id === t2 && x.team2Id === t1;
+      const rec = gm.find(same);
+      if (rec && rec.winner) return ss;
+      return {
+        ...ss,
+        groupMatches: rec ? gm.map(x => x === rec ? set(x) : x) : [...gm, {
+          id: uid("m"),
+          team1Id: t1,
+          team2Id: t2,
+          onCourtAt: now,
+          court
+        }]
+      };
+    });
     setFlow(null);
   };
+  const offCourt = (ctx, m) => {
+    const sid = ctx.sv.sid;
+    updateSession(sid, ss => {
+      if (m.round) {
+        const nb = {
+          ...(ss.bracket || {})
+        };
+        const off = x => x && x.id === m.id && !x.winner ? (({
+          court,
+          onCourtAt,
+          ...r
+        }) => r)(x) : x;
+        nb.r16 = (nb.r16 || []).map(off);
+        nb.qf = (nb.qf || []).map(off);
+        nb.sf = (nb.sf || []).map(off);
+        nb.final = off(nb.final);
+        return {
+          ...ss,
+          bracket: nb
+        };
+      }
+      return {
+        ...ss,
+        groupMatches: (ss.groupMatches || []).filter(x => !(x.id === m.id && !x.winner && !x.score))
+      };
+    });
+    setFlow(null);
+  };
+  const checkIn = (ctx, pid, on) => updateSession(ctx.sv.sid, ss => {
+    const c = {
+      ...(ss.checkIn || {})
+    };
+    if (on) c[pid] = Date.now();else delete c[pid];
+    return {
+      ...ss,
+      checkIn: c
+    };
+  });
   const dock = React.createElement("div", {
     className: "mhk-dock",
     role: "toolbar",
@@ -20218,6 +20332,13 @@ function MhKiosk({
     "data-off": "",
     onClick: () => openLogin()
   }, "Scorer sign-in needed \xB7 tap"), canScore && React.createElement("button", {
+    type: "button",
+    className: "mhk-fix",
+    "data-in": "",
+    onClick: () => setFlow({
+      step: "checkin"
+    })
+  }, "Check in"), canScore && React.createElement("button", {
     type: "button",
     className: "mhk-fix",
     onClick: () => setFlow({
@@ -20267,7 +20388,9 @@ function MhKiosk({
       flow: flow,
       setFlow: setFlow,
       onLock: (m, a, b) => lock(ctx, m, a, b),
-      onCourt: m => putOnCourt(ctx, m),
+      onCourt: (m, n) => putOnCourt(ctx, m, n),
+      offCourt: m => offCourt(ctx, m),
+      onCheckIn: (pid, on) => checkIn(ctx, pid, on),
       onTarget: ctx.sess ? v => updateSession(ctx.sv.sid, ss => ({
         ...ss,
         gameTarget: v
@@ -20399,7 +20522,7 @@ function mhkOpen(ctx) {
   if (K) [...(K.po || []), ...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb).forEach(m => out.push({
     ...m,
     tag: mhwRound[m.round] + (m.round !== "final" ? " " + m.n : ""),
-    onCourt: true,
+    onCourt: !!m.court,
     max: m.round === "final" ? 9 : 7
   }));
   return out;
@@ -20410,11 +20533,16 @@ function MhkFlow({
   setFlow,
   onLock,
   onCourt,
+  offCourt,
+  onCheckIn,
   onTarget
 }) {
   const close = () => setFlow(null);
   const open = mhkOpen(ctx);
   const ko = open.some(m => m.round);
+  const [gf, setGf] = React.useState("all");
+  const courts = Math.max(1, Math.min(6, +(ctx.sess && ctx.sess.courts) || 4));
+  const here = mhkHere(ctx.sess);
   return React.createElement("div", {
     className: "mhk-flow",
     role: "dialog",
@@ -20425,60 +20553,52 @@ function MhkFlow({
   }, React.createElement("div", null, React.createElement("div", {
     className: "mhw-label"
   }, ctx.sv.code, " \xB7 ", {
-    pick: "Which match?",
+    pick: "Courts first, then who is ready",
     score: "Tap the games each side won",
     fixpin: "Scorer PIN",
-    fixpick: "Which result is wrong?"
+    fixpick: "Which result is wrong?",
+    court: "Which court?",
+    checkin: "Tap your face when you arrive"
   }[flow.step] || "Check it"), React.createElement("div", {
     className: "mn-display mhk-h1"
   }, {
-    pick: "Enter a score",
+    pick: "Find a match",
     fixpin: "Fix a score",
-    fixpick: "Fix a score"
+    fixpick: "Fix a score",
+    court: "Put on court",
+    checkin: "Check in"
   }[flow.step] || (flow.step === "score" ? flow.m.tag : flow.m && flow.m.fix ? "Correct this result?" : "Lock this result?"))), React.createElement("button", {
     type: "button",
     className: "mhk-x",
     onClick: close,
     "aria-label": "Close"
-  }, "\u2715")), flow.step === "pick" && (open.length ? React.createElement("div", {
-    className: "mhk-picks",
-    "data-ko": ko ? "" : undefined
-  }, open.map(m => React.createElement("button", {
-    type: "button",
-    key: (m.round || "g") + (m.id || m.n),
-    className: "mhk-pick",
-    "data-oncourt": m.onCourt ? "" : undefined,
-    onClick: () => setFlow({
+  }, "\u2715")), flow.step === "pick" && React.createElement(MhkFinder, {
+    ctx: ctx,
+    open: open,
+    courts: courts,
+    here: here,
+    gf: gf,
+    setGf: setGf,
+    ko: ko,
+    onPick: m => setFlow({
       step: "score",
       m,
       a: null,
       b: null
     })
-  }, React.createElement("div", {
-    className: "mhw-ctag"
-  }, m.tag, m.onCourt && React.createElement("span", {
-    className: "mhk-live"
-  }, "On court")), React.createElement("div", {
-    className: "mhk-pickvs"
-  }, React.createElement("div", {
-    className: "mhw-side"
-  }, React.createElement(MhwPairFaces, {
-    t: m.ta,
-    size: "var(--kf)"
-  }), React.createElement(MhwStack, {
-    t: m.ta
-  })), React.createElement("div", {
-    className: "mhw-vsword mn-display"
-  }, "vs"), React.createElement("div", {
-    className: "mhw-side"
-  }, React.createElement(MhwPairFaces, {
-    t: m.tb,
-    size: "var(--kf)"
-  }), React.createElement(MhwStack, {
-    t: m.tb
-  })))))) : React.createElement("div", {
-    className: "mhw-wait mn-display"
-  }, "no match waiting for a score")), flow.step === "fixpin" && React.createElement(MhkPin, {
+  }), flow.step === "court" && React.createElement(MhkCourtPick, {
+    m: flow.m,
+    open: open,
+    courts: courts,
+    onPick: n => onCourt(flow.m, n),
+    onBack: () => setFlow({
+      ...flow,
+      step: "score"
+    })
+  }), flow.step === "checkin" && React.createElement(MhkCheckIn, {
+    ctx: ctx,
+    onCheckIn: onCheckIn
+  }), flow.step === "fixpin" && React.createElement(MhkPin, {
     flow: flow,
     setFlow: setFlow
   }), flow.step === "fixpick" && onTarget && ctx.sess && (() => {
@@ -20550,6 +20670,7 @@ function MhkFlow({
     flow: flow,
     setFlow: setFlow,
     onCourt: onCourt,
+    offCourt: offCourt,
     target: ctx && ctx.sess && +ctx.sess.gameTarget
   }), flow.step === "confirm" && (() => {
     const {
@@ -20591,6 +20712,7 @@ function MhkScore({
   flow,
   setFlow,
   onCourt,
+  offCourt,
   target
 }) {
   const {
@@ -20642,11 +20764,19 @@ function MhkScore({
     onClick: () => setFlow({
       step: m.fix ? "fixpick" : "pick"
     })
-  }, "Back"), onCourt && !m.round && m.fresh && a == null && b == null ? React.createElement("button", {
+  }, "Back"), onCourt && !m.fix && !m.court && a == null && b == null ? React.createElement("button", {
     type: "button",
     className: "mhk-no mhk-court",
-    onClick: () => onCourt(m)
-  }, "\u25B6 Put on court") : React.createElement("div", {
+    onClick: () => setFlow({
+      ...flow,
+      step: "court"
+    })
+  }, "\u25B6 Put on court") : offCourt && !m.fix && m.court && a == null && b == null ? React.createElement("button", {
+    type: "button",
+    className: "mhk-no mhk-court",
+    "data-off": "",
+    onClick: () => offCourt(m)
+  }, "Off court ", m.court) : React.createElement("div", {
     className: "mhk-why"
   }, why), React.createElement("button", {
     type: "button",
@@ -20727,6 +20857,264 @@ function MhkPin({
     disabled: !pin || busy,
     onClick: check
   }, busy ? "…" : "OK")));
+}
+function mhkHere(sess) {
+  const c = sess && sess.checkIn || {};
+  const any = Object.keys(c).length > 0;
+  return pid => !any || !!c[pid];
+}
+const mhkFirsts = t => (t ? t.players : []).map(p => p.first || mhFirstOf(p.name)).join(" & ");
+function MhkMatch({
+  m,
+  onPick,
+  note,
+  court
+}) {
+  return React.createElement("button", {
+    type: "button",
+    className: "mhk-pick",
+    "data-oncourt": m.onCourt ? "" : undefined,
+    onClick: () => onPick(m)
+  }, React.createElement("div", {
+    className: "mhw-ctag"
+  }, court ? React.createElement("span", {
+    className: "mhk-cnum"
+  }, "Court ", court) : null, m.tag, m.onCourt && !court && React.createElement("span", {
+    className: "mhk-live"
+  }, "On court")), React.createElement("div", {
+    className: "mhk-pickvs"
+  }, React.createElement("div", {
+    className: "mhw-side"
+  }, React.createElement(MhwPairFaces, {
+    t: m.ta,
+    size: "var(--kf)"
+  }), React.createElement(MhwStack, {
+    t: m.ta
+  })), React.createElement("div", {
+    className: "mhw-vsword mn-display"
+  }, "vs"), React.createElement("div", {
+    className: "mhw-side"
+  }, React.createElement(MhwPairFaces, {
+    t: m.tb,
+    size: "var(--kf)"
+  }), React.createElement(MhwStack, {
+    t: m.tb
+  }))), note && React.createElement("div", {
+    className: "mhk-note"
+  }, note));
+}
+function MhkFinder({
+  ctx,
+  open,
+  courts,
+  here,
+  gf,
+  setGf,
+  ko,
+  onPick
+}) {
+  const groupsOf = [...new Set(open.filter(m => !m.round).map(m => m.tag.replace("Group ", "")))];
+  const keep = m => gf === "all" || (gf === "ko" ? !!m.round : m.tag === "Group " + gf);
+  const onC = open.filter(m => m.onCourt);
+  const busy = new Map();
+  onC.forEach(m => [m.ta, m.tb].forEach(t => t && busy.set(t.id, m.court)));
+  const missing = m => [m.ta, m.tb].flatMap(t => t ? t.players : []).filter(p => !here(p.id)).map(p => p.first || mhFirstOf(p.name));
+  const busyNote = m => [m.ta, m.tb].filter(t => t && busy.has(t.id)).map(t => `${mhkFirsts(t)} on ${busy.get(t.id) ? "Court " + busy.get(t.id) : "court"}`);
+  const rest = open.filter(m => !m.onCourt && keep(m));
+  const ready = rest.filter(m => !missing(m).length && !busyNote(m).length);
+  const waiting = rest.filter(m => missing(m).length || busyNote(m).length);
+  const numbered = n => onC.find(m => +m.court === n);
+  const loose = onC.filter(m => !m.court && keep(m));
+  if (!open.length) return React.createElement("div", {
+    className: "mhw-wait mn-display"
+  }, "no match waiting for a score");
+  return React.createElement("div", {
+    className: "mhk-board"
+  }, React.createElement("div", {
+    className: "mhk-chips",
+    role: "group",
+    "aria-label": "Filter"
+  }, [["all", "All"], ...groupsOf.map(g => [g, "Group " + g]), ...(ko ? [["ko", "Knockout"]] : [])].map(([k, l]) => React.createElement("button", {
+    type: "button",
+    key: k,
+    className: "mhk-chip",
+    "data-on": gf === k ? "" : undefined,
+    onClick: () => setGf(k)
+  }, l))), React.createElement("div", {
+    className: "mhk-sec"
+  }, "Courts"), React.createElement("div", {
+    className: "mhk-courtgrid",
+    "data-n": courts
+  }, Array.from({
+    length: courts
+  }, (_, i) => i + 1).map(n => {
+    const m = numbered(n);
+    return m ? React.createElement(MhkMatch, {
+      key: n,
+      m: m,
+      court: n,
+      onPick: onPick
+    }) : React.createElement("div", {
+      key: n,
+      className: "mhk-free"
+    }, React.createElement("span", {
+      className: "mhk-cnum"
+    }, "Court ", n), React.createElement("b", {
+      className: "mn-display"
+    }, "Free"));
+  })), loose.length > 0 && React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "mhk-sec"
+  }, "On court \xB7 no court number"), React.createElement("div", {
+    className: "mhk-picks"
+  }, loose.map(m => React.createElement(MhkMatch, {
+    key: (m.round || "g") + (m.id || m.n),
+    m: m,
+    onPick: onPick
+  })))), React.createElement("div", {
+    className: "mhk-sec",
+    "data-ok": ""
+  }, "Ready to play ", React.createElement("i", null, ready.length)), ready.length ? React.createElement("div", {
+    className: "mhk-picks"
+  }, ready.map(m => React.createElement(MhkMatch, {
+    key: (m.round || "g") + (m.id || m.n),
+    m: m,
+    onPick: onPick
+  }))) : React.createElement("div", {
+    className: "mhk-empty"
+  }, "Nothing ready", waiting.length ? " — see who is missing below" : ""), waiting.length > 0 && React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "mhk-sec",
+    "data-wait": ""
+  }, "Waiting ", React.createElement("i", null, waiting.length)), React.createElement("div", {
+    className: "mhk-picks"
+  }, waiting.map(m => {
+    const ms = missing(m),
+      bs = busyNote(m);
+    const note = [ms.length ? "Not here: " + ms.join(", ") : "", ...bs].filter(Boolean).join(" · ");
+    return React.createElement(MhkMatch, {
+      key: (m.round || "g") + (m.id || m.n),
+      m: m,
+      onPick: onPick,
+      note: note
+    });
+  }))));
+}
+function MhkCourtPick({
+  m,
+  open,
+  courts,
+  onPick,
+  onBack
+}) {
+  const on = n => open.find(x => x.onCourt && +x.court === n);
+  return React.createElement("div", {
+    className: "mhk-board"
+  }, React.createElement("div", {
+    className: "mhk-cpm"
+  }, React.createElement(MhwPairFaces, {
+    t: m.ta,
+    size: "var(--kf)"
+  }), React.createElement("b", null, mhkFirsts(m.ta)), React.createElement("i", null, "v"), React.createElement("b", null, mhkFirsts(m.tb)), React.createElement(MhwPairFaces, {
+    t: m.tb,
+    size: "var(--kf)"
+  })), React.createElement("div", {
+    className: "mhk-courtpick",
+    "data-n": courts
+  }, Array.from({
+    length: courts
+  }, (_, i) => i + 1).map(n => {
+    const x = on(n);
+    return React.createElement("button", {
+      type: "button",
+      key: n,
+      className: "mhk-cbtn",
+      disabled: !!x,
+      onClick: () => onPick(n)
+    }, React.createElement("span", {
+      className: "mn-display"
+    }, "Court ", n), React.createElement("small", null, x ? `${mhkFirsts(x.ta)} v ${mhkFirsts(x.tb)}` : "Free"));
+  })), React.createElement("div", {
+    className: "mhk-scorefoot"
+  }, React.createElement("button", {
+    type: "button",
+    className: "mhk-no",
+    onClick: onBack
+  }, "Back"), React.createElement("div", {
+    className: "mhk-why"
+  }, "A result frees the court by itself"), React.createElement("span", null)));
+}
+function MhkCheckIn({
+  ctx,
+  onCheckIn
+}) {
+  const [only, setOnly] = React.useState(false);
+  const c = ctx.sess && ctx.sess.checkIn || {};
+  const rows = [];
+  ctx.groups.forEach(([g, G]) => {
+    const byId = Object.fromEntries((G.standings || []).map(r => [r.id, r]));
+    (ctx.sess && ctx.sess.teams || []).filter(t => t.group === g).forEach(t => byId[t.id] && rows.push({
+      g,
+      t: byId[t.id]
+    }));
+  });
+  const all = rows.flatMap(r => r.t.players);
+  const inN = all.filter(p => c[p.id]).length;
+  const show = only ? rows.filter(r => r.t.players.some(p => !c[p.id])) : rows;
+  const at = ts => {
+    try {
+      return new Date(ts).toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Asia/Muscat"
+      });
+    } catch (e) {
+      return "";
+    }
+  };
+  return React.createElement("div", {
+    className: "mhk-board"
+  }, React.createElement("div", {
+    className: "mhk-chips"
+  }, React.createElement("div", {
+    className: "mhk-count"
+  }, React.createElement("b", null, inN), " of ", all.length, " here"), React.createElement("button", {
+    type: "button",
+    className: "mhk-chip",
+    "data-on": !only ? "" : undefined,
+    onClick: () => setOnly(false)
+  }, "Everyone"), React.createElement("button", {
+    type: "button",
+    className: "mhk-chip",
+    "data-on": only ? "" : undefined,
+    onClick: () => setOnly(true)
+  }, "Not here yet")), React.createElement("div", {
+    className: "mhk-ciglist"
+  }, show.map(({
+    g,
+    t
+  }) => React.createElement("div", {
+    key: t.id,
+    className: "mhk-ci"
+  }, React.createElement("div", {
+    className: "mhk-cig"
+  }, "Group ", g), React.createElement("div", {
+    className: "mhk-cipair"
+  }, t.players.map(p => React.createElement("button", {
+    type: "button",
+    key: p.id,
+    className: "mhk-ciface",
+    "data-in": c[p.id] ? "" : undefined,
+    onClick: () => {
+      try {
+        mhHaptic && mhHaptic();
+      } catch (e) {}
+      onCheckIn(p.id, !c[p.id]);
+    }
+  }, React.createElement(MhwFace, {
+    p: p,
+    size: "var(--kf)"
+  }), React.createElement("b", null, p.first || mhFirstOf(p.name)), React.createElement("small", null, c[p.id] ? "✓ " + at(c[p.id]) : "Tap when here")))))), !show.length && React.createElement("div", {
+    className: "mhk-empty"
+  }, "Everybody is here")));
 }
 const MH_HOST_PHOTOS = "/api/roster";
 const MH_HOST_LOOT = "/api/loot";
@@ -21008,7 +21396,9 @@ function heistData(state, o) {
       sa: m.s1,
       sb: m.s2,
       score: mhScore(m),
-      winner: m.winner === "team1" ? "a" : m.winner === "team2" ? "b" : null
+      winner: m.winner === "team1" ? "a" : m.winner === "team2" ? "b" : null,
+      court: m.court,
+      onCourtAt: m.onCourtAt
     };
     const hasKo = (B.r16 || []).length || (B.qf || []).length || (B.sf || []).length || B.final;
     const K = hasKo ? {

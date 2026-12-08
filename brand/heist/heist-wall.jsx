@@ -179,7 +179,7 @@ function mhwCalls(N, raw) {
   }));
   const K = N.knockout;
   if (K) [...(K.po || []), ...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb).forEach(m =>
-    out.push({ key: `kc:${m.round}:${m.n}`, kind: "call", ko: m.round, label: mhwRound[m.round] + (m.round !== "final" ? " " + m.n : ""), m }));
+    out.push({ key: `kc:${m.round}:${m.n}:${m.court || ""}`, kind: "call", ko: m.round, label: mhwRound[m.round] + (m.round !== "final" ? " " + m.n : ""), m }));
   return out;
 }
 // a two-tone chime for a call-up. Browsers keep audio locked until the screen
@@ -436,7 +436,7 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
               <div className="mhw-label">{stage === "ko" ? "On court · knockouts" : "On court now"}</div>
               <div className="mhw-courts" data-n={stage === "ko" ? Math.min(koOpen.length, 4) : groupOpen.length}>
                 {stage === "ko"
-                  ? koOpen.slice(0, 4).map((m, i) => <MhwCourt key={i} tag={mhwRound[m.round] + (m.round !== "final" ? " " + m.n : "")} m={m} hot={m.round === "final"}
+                  ? koOpen.slice(0, 4).map((m, i) => <MhwCourt key={i} tag={mhwRound[m.round] + (m.round !== "final" ? " " + m.n : "") + (m.court ? " · Court " + m.court : "")} m={m} hot={m.round === "final"}
                       onTap={onCourtTap ? () => onCourtTap({ ko: true, m }) : null} />)
                   : groupOpen.map(o => <MhwCourt key={o.g} tag={`Group ${o.g}${o.now && o.now.court ? " · Court " + o.now.court : ""}${o.now && !o.onc ? " · up next" : ""}`} m={o.now} next={o.next}
                       done={!o.now} left={o.left} onTap={onCourtTap && o.now ? () => onCourtTap({ ko: false, g: o.g, m: o.now }) : null} />)}
@@ -779,14 +779,14 @@ function MhwCall({ r, sv }) {
   return (
     <div className="mhw-flash mhw-call" data-final={final ? "" : undefined} role="status" aria-live="assertive">
       <div className="mhw-flashbg" aria-hidden="true" />
-      <div className="mhw-fkick">Next on court · {r.label}</div>
+      <div className="mhw-fkick">{r.m.court ? `Court ${r.m.court}` : "Next on court"} · {r.label}</div>
       <div className="mn-display mhw-callh">{final ? "The final is on" : "Your match is up"}</div>
       <div className="mhw-callvs">
         <div className="mhw-callside"><MhwPairFaces t={r.m.ta} size={13} ring="gold" /><div className="mn-display mhw-fname mhw-fit">{mhwPair(r.m.ta)}</div></div>
         <div className="mn-display mhw-callword">vs</div>
         <div className="mhw-callside"><MhwPairFaces t={r.m.tb} size={13} ring="gold" /><div className="mn-display mhw-fname mhw-fit">{mhwPair(r.m.tb)}</div></div>
       </div>
-      <div className="mhw-fwhat">Head to the court</div>
+      <div className="mhw-fwhat">{r.m.court ? `Head to Court ${r.m.court}` : "Head to the court"}</div>
       {sv && sv.doublePoints && <div className="mhw-f2x">2X night · points count double</div>}
     </div>
   );
