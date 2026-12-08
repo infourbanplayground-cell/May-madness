@@ -182,7 +182,8 @@ EXTRA = """
 .clock{text-align:center;font-size:96px;color:#FFE500;text-shadow:0 5px 0 #FF2A6D}
 """
 
-html = f"<!doctype html><html><head><meta charset='utf-8'><style>{CSS}{EXTRA}</style></head><body>{poster()}{card()}{vs()}</body></html>"
-os.makedirs(OUT, exist_ok=True)
-open(os.path.join(OUT, "showdown-mock.html"), "w").write(html)
-print("wrote", os.path.join(OUT, "showdown-mock.html"))
+if __name__ == "__main__":
+  html = f"<!doctype html><html><head><meta charset='utf-8'><style>{CSS}{EXTRA}</style></head><body>{poster()}{card()}{vs()}</body></html>"
+  os.makedirs(OUT, exist_ok=True)
+  open(os.path.join(OUT, "showdown-mock.html"), "w").write(html)
+  print("wrote", os.path.join(OUT, "showdown-mock.html"))

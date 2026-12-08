@@ -25,7 +25,7 @@ const bad = await p.evaluate(() => {
   }
   return out;
 });
-for (const id of ['poster', 'card', 'vs']) await p.locator('#' + id).screenshot({ path: path.join(OUT, `showdown-${id}.png`) });
+for (const id of (process.env.IDS || 'poster,card,vs').split(',')) await p.locator('#' + id).screenshot({ path: path.join(OUT, (process.env.IDS ? '' : 'showdown-') + id + '.png') });
 await b.close();
 if (bad.length) { console.log(bad.join('\n')); process.exit(1); }
 console.log('wrote', OUT, '· Archivo drawn · nothing off the board');
