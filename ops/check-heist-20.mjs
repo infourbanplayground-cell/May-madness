@@ -184,7 +184,7 @@ for (const vp of [{ width: 1080, height: 1920 }, { width: 1920, height: 1080 }])
   ok(await pg.locator('.mhk-yes').isDisabled(), '16-team night: LOCK accepted 5-4 at first to 6');
   // the switch: behind the PIN on Fix a score, saved onto the night
   await tap(pg, '.mhk-x'); await pg.waitForTimeout(300);
-  await tap(pg, '.mhk-fix'); await pg.waitForTimeout(300);
+  await tap(pg, '.mhk-fix:not([data-in])'); await pg.waitForTimeout(300);
   for (const d of '2468') await pg.locator('.mhk-pinpad button', { hasText: new RegExp('^' + d + '$') }).click();
   await pg.locator('.mhk-pinpad button', { hasText: /^OK$/ }).click();
   await pg.waitForTimeout(1000);

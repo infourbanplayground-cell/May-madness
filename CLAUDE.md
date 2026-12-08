@@ -1560,6 +1560,24 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
       played -> 2 play-offs + 4 QFs drawn by the kiosk's hidden BracketTab, no
       QF repeating a group match, the kiosk offering the 2 play-offs and the 2
       ready QFs, play-off 1 scored -> its winner in QF1, 0 points for it.
+- **CHECK-IN, COURTS AND FIND A MATCH ON THE KIOSK (owner, 8 Dec 2026: "some
+    people arrive late", "it's a while to find the right match")**, deployed
+    the night before EP.03 (build a00126952635):
+  - **Check in** on the dock: tonight's pairs, a face per player, tap to check
+    in or out, "N of M here" and a "Not here yet" filter. Same store as the
+    organiser's CHECK-IN tab (`session.checkIn`); nothing reads it to score.
+    Until anybody checks in, everybody counts as here.
+  - **Put on court asks which court (1-4, `session.courts` else 4)**, stored as
+    `court` on the group record or the bracket tie; a result frees it, "Off
+    court N" undoes it (an unscored group record goes, a tie loses its court).
+  - **Find a match**: the courts first (the match on each, or FREE), then READY
+    (all four checked in, neither pair on court), then WAITING ("Not here:
+    …", "X & Y on Court 2"), with a group filter.
+  - The wall's court cards and the call-up name the court; a knockout tie given
+    a court is called up again with it.
+  - `node ops/check-heist-courts.mjs` (`SHOTS=1`) drives all of it through
+    /save at portrait and landscape. Harnesses that tapped `.mhk-fix` now use
+    `.mhk-fix:not([data-in])` — CHECK IN shares the class.
 - **The wall keeps MUSCAT TIME** (`mhwMuscat`): the kiosk tablet runs on UTC
     and showed 13:56 at 17:56.
   - **Small faces were pixelated** on the kiosk (Chrome 138, Android 10,
