@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "04c34c86e44a";
+  var V = "a1fcbb993382";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -19330,28 +19330,40 @@ function MhWall({
     }
     const team = Object.fromEntries((G.standings || []).map(r => [r.id, r]));
     const recs = Object.fromEntries(G.matches.map(m => [m.id, m]));
+    const ci = sessRaw.checkIn || {},
+      anyCi = Object.keys(ci).length > 0;
+    const rawTeam = Object.fromEntries((sessRaw.teams || []).map(t => [t.id, t]));
+    const isHere = (a, b) => !anyCi || [a, b].every(id => {
+      const t = rawTeam[id];
+      return t && ci[t.p1Id] && ci[t.p2Id];
+    });
     const list = mhwPlayOrder(sessRaw, g, fx).filter(p => !p.played).map(p => {
       const rec = p.match && recs[p.match.id];
       const op = !!rec && (!!(p.match && p.match.onCourtAt) || N.started);
+      const here = isHere(p.a.id, p.b.id);
       return rec ? {
         ...rec,
-        opened: op
+        opened: op,
+        here
       } : {
         ta: team[p.a.id],
         tb: team[p.b.id],
-        opened: false
+        opened: false,
+        here
       };
-    }).sort((x, y) => (y.opened ? 1 : 0) - (x.opened ? 1 : 0));
+    }).sort((x, y) => (y.opened ? 2 : 0) + (y.here ? 1 : 0) - ((x.opened ? 2 : 0) + (x.here ? 1 : 0)));
     const tid = t => t && t.id,
       nw = list[0];
-    const free = nw ? list.slice(1).find(m => ![tid(m.ta), tid(m.tb)].some(x => x && (x === tid(nw.ta) || x === tid(nw.tb)))) : null;
+    const clash = m => [tid(m.ta), tid(m.tb)].some(x => x && (x === tid(nw.ta) || x === tid(nw.tb)));
+    const free = nw ? list.slice(1).find(m => m.here && !clash(m)) || list.slice(1).find(m => !clash(m)) : null;
     return {
       g,
       now: nw,
       next: free || list[1],
       left: list.length,
       total: fx.length,
-      onc: !!(nw && nw.opened)
+      onc: !!(nw && nw.opened),
+      wait: !!(nw && !nw.opened && !nw.here)
     };
   });
   const anyOnCourt = groupOpen.some(o => o.onc);
@@ -19446,7 +19458,7 @@ function MhWall({
     }) : null
   })) : groupOpen.map(o => React.createElement(MhwCourt, {
     key: o.g,
-    tag: `Group ${o.g}${o.now && o.now.court ? " · Court " + o.now.court : ""}${o.now && !o.onc ? " · up next" : ""}`,
+    tag: `Group ${o.g}${o.now && o.now.court ? " · Court " + o.now.court : ""}${o.now && !o.onc ? o.wait ? " · waiting for players" : " · up next" : ""}`,
     m: o.now,
     next: o.next,
     done: !o.now,

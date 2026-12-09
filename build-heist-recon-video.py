@@ -43,12 +43,12 @@ W, H = 1080, 1920
 DUR = 18.0
 BPM = 132.0
 SPB = 60.0 / BPM
-SCENES = [0.0, 3.2, 7.6, 11.8, 14.8]
+SCENES = [0.0, 3.2, 7.6, 10.8, 14.8]
 HERO = SCENES[:]
 BEATS = [round(k * SPB, 3) for k in range(int(DUR / SPB) + 1) if k * SPB < DUR]
 LOCKS = [3.2, 4.65, 6.1]                                 # one champion a lock
-CAMS = [round(7.6 + (k + 1) * SPB, 3) for k in range(8)]  # a camera cuts each beat
-SLAMS = [11.8, round(11.8 + 2 * SPB, 3), round(11.8 + 4 * SPB, 3)]
+CAMS = [round(7.6 + (k + 1) * SPB, 3) for k in range(6)]  # a camera cuts each beat
+SLAMS = [10.8]
 NUM = ["ZERO", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN",
        "ELEVEN", "TWELVE", "THIRTEEN", "FOURTEEN", "FIFTEEN", "SIXTEEN", "SEVENTEEN",
        "EIGHTEEN", "NINETEEN", "TWENTY"]
@@ -145,7 +145,14 @@ def main():
              f"{first(nm(t['p1Id']))} & {first(nm(t['p2Id']))}".upper(),
              "GROUP " + (t.get("group") or "?")] for t in feed]
 
+    draw = {}
+    for t in teams:
+        draw.setdefault(t.get("group") or "?", []).append(f"{first(nm(t['p1Id']))} & {first(nm(t['p2Id']))}")
     esc = html.escape
+    draw_html = "".join(
+        f'<div class="grp"><div class="gl">GROUP {esc(g)}</div>'
+        + "".join(f'<div class="gt"><span class="fitrow">{esc(x)}</span></div>' for x in draw[g]) + "</div>"
+        for g in sorted(draw))
     logo = durl(os.path.join(HERE, "brand", "heist", "heist-logo.webp"), "image/webp")
     eps = S["episodes"]
     plates = [("p0", art(ep["art"]), ep.get("artPos", "center"), 0),
@@ -175,7 +182,7 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:var(--ink);color:
   rgba(7,4,13,.88) 74%,rgba(7,4,13,.96) 100%)}}
 #tint{{position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:color;opacity:0;background:#0b6b66}}
 #flash{{position:absolute;inset:0;z-index:2;background:#FFF6E6;opacity:0;pointer-events:none}}
-#scan{{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:.22;
+#scan{{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:.07;
   background:repeating-linear-gradient(180deg,rgba(0,0,0,.55) 0 2px,transparent 2px 5px)}}
 #vig{{position:absolute;inset:0;z-index:5;pointer-events:none;
   background:radial-gradient(130% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.7) 100%)}}
@@ -238,12 +245,14 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:var(--ink);color:
 .cam .cut{{position:absolute;inset:0;background:#fff;opacity:0}}
 #s3c{{top:1660px;font-size:1px;opacity:0}}
 /* 4 · the stakes */
-#s4k{{top:420px}}
-#s4w{{top:500px;font-size:200px}}
-#s4n{{top:820px;font-size:300px;line-height:.86;letter-spacing:-.03em;color:var(--sand)}}
-#s4u{{top:1110px;font-size:36px;color:var(--peach)}}
-#s4r{{top:1260px;font-size:30px;color:var(--sand);line-height:1.8}}
-#s4r b{{color:var(--gold);font-weight:700}}
+#s4k{{top:250px}}
+#s4w{{top:300px;font-size:150px}}
+#s4grid{{top:490px;left:48px;right:48px;display:grid;grid-template-columns:1fr 1fr;gap:22px}}
+.grp{{min-width:0;border-top:4px solid var(--pink);padding:16px 20px 18px;background:rgba(7,4,13,.82)}}
+.gl{{font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:.2em;color:var(--cyan);margin-bottom:10px}}
+.gt{{font-weight:800;font-stretch:82%;font-size:46px;line-height:1.3;text-transform:uppercase;white-space:nowrap;overflow:hidden;color:var(--sand)}}
+.fitrow{{display:inline-block;white-space:nowrap}}
+#s4grid[data-groups="5"] .grp:nth-child(5){{grid-column:1/-1;justify-self:center;width:calc(50% - 11px)}}
 /* 5 · the ask */
 #s5live{{top:330px}}
 #s5b{{top:470px;font-size:220px;line-height:1.06}}
@@ -259,7 +268,7 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:var(--ink);color:
     body = f"""
 <div id="stage">{stage}</div>
 <div id="tint"></div><div id="scrim"></div><div id="flash"></div>
-<div class="tear" id="t1"></div><div class="tear" id="t2"></div><div class="tear" id="t3"></div>
+
 
 <div class="scene" id="sc1">
   <div class="blk c mono kick" id="s1k">Incoming feed · {esc(ep['code'])} of {len(S['nights']):02d}</div>
@@ -285,30 +294,28 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:var(--ink);color:
 </div>
 
 <div class="scene" id="sc4">
-  <div class="blk c mono kick" id="s4k">The stakes</div>
-  <div class="blk c h" id="s4w"><span class="fitspan" id="s4ww" data-alts='{esc(json.dumps(slams))}'>{esc(slams[0])}</span></div>
-  <div class="blk c h" id="s4n" data-n="{pool}">{pool}</div>
-  <div class="blk c mono" id="s4u">OMR on the table this season</div>
-  <div class="blk c mono" id="s4r">Tonight's champions · <b>{S['voucher']} OMR each</b><br>Reach the knockout · <b>a card</b></div>
+  <div class="blk c mono kick" id="s4k">The draw · {ngroups} groups</div>
+  <div class="blk c h" id="s4w"><span class="fitspan">ONE <em>CROWN</em></span></div>
+  <div class="blk" id="s4grid" data-groups="{len(draw)}">{draw_html}</div>
 </div>
 
 <div class="scene" id="sc5">
   <div class="blk c" id="s5live"><span class="live"><span class="dot"></span>LIVE NOW</span></div>
   <div class="blk c h" id="s5b"><span class="fitspan">WHO</span><br><span class="fitspan">TAKES <em>IT?</em></span></div>
-  <div class="blk c mono" id="s5c">{esc(ep['code'])} · {esc(ep['title'])} · tonight</div>
+  <div class="blk c mono" id="s5c">Tonight's champions · {S['voucher']} OMR each</div>
   <div class="blk" id="s5logo"><img class="logo" src="{logo}" alt="Urban Playground Muscat Heist"></div>
   <div class="blk c mono" id="s5f">{esc(S['host'])}</div>
 </div>
 
 <div class="hud" id="hrec"><i></i>REC</div><div class="hud" id="htc">17:30:00:00</div>
-<div class="hud" id="hcam">CAM 01</div><div class="hud" id="hloc">{esc(ep['code'])} · MUSCAT</div>
-<div class="crn" id="c1"></div><div class="crn" id="c2"></div><div class="crn" id="c3"></div><div class="crn" id="c4"></div>
+
+
 <div id="scan"></div><div id="vig"></div><div id="grain"></div>
 """
 
     js = """
 <script>
-const DUR = %(dur)s, SCENES = %(scenes)s, BEATS = %(beats)s, HERO = %(hero)s,
+const SPB = %(spb)s, DUR = %(dur)s, SCENES = %(scenes)s, BEATS = %(beats)s, HERO = %(hero)s,
       LOCKS = %(locks)s, CAMS = %(cams)s, SLAMS = %(slams)s, HUNT = %(hunt)s, FEED = %(feed)s,
       POOL = %(pool)s, H0 = %(h0)s;
 window.__dur = DUR; window.__scenes = SCENES;
@@ -360,6 +367,10 @@ function fitAll() {
   for (const f of FEED) { let px = 42; sp.style.fontSize = px + 'px'; sp.textContent = f[2];
     while (sp.getBoundingClientRect().width > room && px > 12) { px -= 1; sp.style.fontSize = px + 'px'; }
     camSize[f[2]] = px; }
+  const rows = [...document.querySelectorAll('.gt')];
+  let gpx = 46;
+  const over = () => rows.some(r => r.firstChild.getBoundingClientRect().width > r.clientWidth);
+  while (over() && gpx > 12) { gpx -= 1; rows.forEach(r => r.style.fontSize = gpx + 'px'); }
   sc.forEach(el => el.style.display = 'none');
 }
 function sceneAt(t) { let i = 0; for (let k = 0; k < SCENES.length; k++) if (t >= SCENES[k]) i = k; return i; }
@@ -390,29 +401,20 @@ window.__seek = function (t) {
     p.style.opacity = on ? '1' : '0';
     if (!on) return;
     const u = clamp((t - t0) / (t1 - t0), 0, 1);
-    const jit = tear * (hash(Math.floor(t * 30)) - 0.5) * 60;
+    const jit = tear * (hash(Math.floor(t * 30)) - 0.5) * 16;
     p.style.transform = 'scale(' + (1.08 + 0.10 * u + 0.02 * e).toFixed(4) + ') translateX(' + jit.toFixed(1) + 'px)';
-    p.style.filter = (i === 0 || i === 2) ? 'saturate(.55) contrast(1.15) brightness(.9)' : 'saturate(1.2) contrast(1.06)';
+    p.style.filter = (i === 0) ? 'saturate(.55) contrast(1.15) brightness(.9)' : 'saturate(1.2) contrast(1.06)';
   });
-  E('tint').style.opacity = (i === 0 || i === 2 ? 0.35 : 0).toFixed(2);
-  E('flash').style.opacity = (cutAge < 0.06 ? 0.35 * (1 - cutAge / 0.06) : 0).toFixed(3);
+  E('tint').style.opacity = (i === 0 ? 0.25 : 0).toFixed(2);
+  E('flash').style.opacity = (cutAge < 0.06 ? 0.18 * (1 - cutAge / 0.06) : 0).toFixed(3);
   // the tear: three bands at hashed heights, pink and cyan, only for a few frames after a cut
-  ['t1','t2','t3'].forEach((id, k) => {
-    const el = E(id), seed = Math.floor(t * 24) * 3 + k;
-    el.style.opacity = (tear * 0.55).toFixed(3);
-    el.style.top = (200 + hash(seed) * 1500).toFixed(0) + 'px';
-    el.style.height = (6 + hash(seed + 7) * 40).toFixed(0) + 'px';
-    el.style.background = k %% 2 ? 'rgba(63,242,224,.5)' : 'rgba(255,45,120,.55)';
-    el.style.transform = 'translateX(' + ((hash(seed + 3) - 0.5) * 120).toFixed(0) + 'px)';
-  });
-  for (const el of document.querySelectorAll('.scene .h')) el.style.textShadow = RGB(Math.max(tear, 0.12 * e));
+  for (const el of document.querySelectorAll('.scene .h')) el.style.textShadow = RGB(0.5 * tear);
   E('grain').style.transform = 'translate(' + ((t * 137) %% 40 - 20).toFixed(1) + 'px,' + ((t * 91) %% 40 - 20).toFixed(1) + 'px)';
   E('scan').style.backgroundPosition = '0 ' + ((t * 40) %% 5).toFixed(1) + 'px';
   // the HUD: a running timecode from 17:30 and a blinking REC
   const fr = Math.floor(t * 30), sec = Math.floor(t);
   E('htc').textContent = H0 + ':' + String(sec).padStart(2, '0') + ':' + String(fr %% 30).padStart(2, '0');
   E('hrec').firstChild.style.opacity = (Math.floor(t * 2) %% 2 ? 0.25 : 1);
-  E('hcam').textContent = ['CAM 01 · GATE', 'CAM 02 · TARGET', 'CAM 03 · COURTS', 'CAM 04 · VAULT', 'CAM 05 · LIVE'][i];
   const pulse = 1 + 0.05 * e;
 
   if (i === 0) {
@@ -454,16 +456,12 @@ window.__seek = function (t) {
     }
   } else if (i === 3) {
     enter(E('s4k'), S / 0.4, 12);
-    const m = Math.max(0, lastIdx(SLAMS, t));
-    E('s4ww').textContent = E('s4ww').dataset.alts ? JSON.parse(E('s4ww').dataset.alts)[m] : '';
-    slam(E('s4w'), (t - SLAMS[m]) / 0.22);
-    E('s4w').querySelector('em') ;
-    const nu = (S - 1.9) / 0.9;
-    E('s4n').style.opacity = clamp(nu * 3, 0, 1).toFixed(3);
-    E('s4n').textContent = Math.round(POOL * inout(nu));
-    E('s4n').style.transform = 'scale(' + (1 + 0.02 * e).toFixed(4) + ')';
-    enter(E('s4u'), (S - 2.1) / 0.4, 12);
-    enter(E('s4r'), (S - 2.35) / 0.4, 12);
+    slam(E('s4w'), (S - 0.05) / 0.25);
+    document.querySelectorAll('#s4grid .grp').forEach((el, k) => {
+      const u = (S - 0.45 - k * SPB) / 0.35;
+      el.style.opacity = clamp(u * 1.7, 0, 1).toFixed(3);
+      el.style.transform = 'translateY(' + ((1 - ease(u)) * 24).toFixed(2) + 'px)';
+    });
   } else {
     enter(E('s5live'), S / 0.4, 16);
     E('s5live').firstChild.style.transform = 'scale(' + pulse.toFixed(4) + ')';
@@ -477,7 +475,7 @@ document.querySelectorAll('.scene').forEach(el => el.style.display = 'block');
 Promise.all([...document.fonts].map(f => f.load().catch(() => 0))).then(() => document.fonts.ready).then(() => { fitAll(); window.__seek(0); window.__ready = true; });
 window.__seek(0);
 </script>
-""" % {"dur": DUR, "scenes": json.dumps(SCENES), "beats": json.dumps(BEATS), "hero": json.dumps(HERO),
+""" % {"spb": SPB, "dur": DUR, "scenes": json.dumps(SCENES), "beats": json.dumps(BEATS), "hero": json.dumps(HERO),
        "locks": json.dumps(LOCKS), "cams": json.dumps(CAMS), "slams": json.dumps(SLAMS),
        "hunt": json.dumps(hunted), "feed": json.dumps(cams), "pool": pool,
        "h0": json.dumps(f"{hh:02d}:{mm:02d}")}
@@ -486,7 +484,7 @@ window.__seek(0);
             "<style>" + style + "</style></head><body>" + body + js + "</body></html>")
     open(OUT, "w", encoding="utf-8").write(page)
     json.dump({"dur": DUR, "bpm": BPM, "scenes": SCENES, "beats": BEATS, "hero": HERO,
-               "montage": sorted(LOCKS[1:] + CAMS + SLAMS[1:]),
+               "montage": sorted(LOCKS[1:] + CAMS + [round(10.8 + (k + 1) * SPB, 3) for k in range(5)]),
                "wav": os.path.join(SP, "video", "heist-recon.wav")}, open(CUT, "w"))
 
     caps = os.path.join(HERE, "brand", "heist", "nights", f"ep{k + 1:02d}", "RECON-CAPTION.txt")

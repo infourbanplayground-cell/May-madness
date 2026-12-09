@@ -371,18 +371,26 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
     if (!fx) { const open = G.matches.filter(m => !m.winner); return { g, now: open[0], next: open[1], left: open.length, total: G.matches.length, onc: !!open[0] }; }
     const team = Object.fromEntries((G.standings || []).map(r => [r.id, r]));
     const recs = Object.fromEntries(G.matches.map(m => [m.id, m]));
+    // WHO IS HERE (owner, 9 Dec 2026: "it shows people who haven't checked in"):
+    // once anybody has checked in, a fixture is only offered as up next when all
+    // four are in; until then everybody counts as here, as on the kiosk.
+    const ci = sessRaw.checkIn || {}, anyCi = Object.keys(ci).length > 0;
+    const rawTeam = Object.fromEntries((sessRaw.teams || []).map(t => [t.id, t]));
+    const isHere = (a, b) => !anyCi || [a, b].every(id => { const t = rawTeam[id]; return t && ci[t.p1Id] && ci[t.p2Id]; });
     const list = mhwPlayOrder(sessRaw, g, fx).filter(p => !p.played).map(p => {
       const rec = p.match && recs[p.match.id];
       // before the first result only an explicit PUT ON COURT counts (onCourtAt
       // on the raw record); after it, any open record does, as NO SCORE always has
       const op = !!rec && (!!(p.match && p.match.onCourtAt) || N.started);
-      return rec ? { ...rec, opened: op } : { ta: team[p.a.id], tb: team[p.b.id], opened: false };
-    }).sort((x, y) => (y.opened ? 1 : 0) - (x.opened ? 1 : 0));
+      const here = isHere(p.a.id, p.b.id);
+      return rec ? { ...rec, opened: op, here } : { ta: team[p.a.id], tb: team[p.b.id], opened: false, here };
+    }).sort((x, y) => ((y.opened ? 2 : 0) + (y.here ? 1 : 0)) - ((x.opened ? 2 : 0) + (x.here ? 1 : 0)));
     // NEXT is the first fixture that shares no pair with the one on court —
     // the pair coming off cannot walk straight back on
     const tid = t => t && t.id, nw = list[0];
-    const free = nw ? list.slice(1).find(m => ![tid(m.ta), tid(m.tb)].some(x => x && (x === tid(nw.ta) || x === tid(nw.tb)))) : null;
-    return { g, now: nw, next: free || list[1], left: list.length, total: fx.length, onc: !!(nw && nw.opened) };
+    const clash = m => [tid(m.ta), tid(m.tb)].some(x => x && (x === tid(nw.ta) || x === tid(nw.tb)));
+    const free = nw ? (list.slice(1).find(m => m.here && !clash(m)) || list.slice(1).find(m => !clash(m))) : null;
+    return { g, now: nw, next: free || list[1], left: list.length, total: fx.length, onc: !!(nw && nw.opened), wait: !!(nw && !nw.opened && !nw.here) };
   });
   const anyOnCourt = groupOpen.some(o => o.onc);
   const koOpen = K ? [...(K.po || []), ...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb) : [];
@@ -438,7 +446,7 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
                 {stage === "ko"
                   ? koOpen.slice(0, 4).map((m, i) => <MhwCourt key={i} tag={mhwRound[m.round] + (m.round !== "final" ? " " + m.n : "") + (m.court ? " · Court " + m.court : "")} m={m} hot={m.round === "final"}
                       onTap={onCourtTap ? () => onCourtTap({ ko: true, m }) : null} />)
-                  : groupOpen.map(o => <MhwCourt key={o.g} tag={`Group ${o.g}${o.now && o.now.court ? " · Court " + o.now.court : ""}${o.now && !o.onc ? " · up next" : ""}`} m={o.now} next={o.next}
+                  : groupOpen.map(o => <MhwCourt key={o.g} tag={`Group ${o.g}${o.now && o.now.court ? " · Court " + o.now.court : ""}${o.now && !o.onc ? (o.wait ? " · waiting for players" : " · up next") : ""}`} m={o.now} next={o.next}
                       done={!o.now} left={o.left} onTap={onCourtTap && o.now ? () => onCourtTap({ ko: false, g: o.g, m: o.now }) : null} />)}
                 {stage === "ko" && !koOpen.length && <div className="mhw-wait mn-display">next round being drawn</div>}
               </div>
