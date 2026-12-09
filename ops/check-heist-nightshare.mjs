@@ -55,7 +55,7 @@ const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromi
 const fails = [];
 
 async function open(admin, url) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, ...(process.env.UA === "iphone" ? { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0 Mobile/15E148 Safari/604.1" } : {}) });
   await ctx.addInitScript(admin => { try {
     localStorage.setItem('mh-once-loaded', 'never');
     localStorage.setItem('aa-me', 'p_mptqpbkf_p7qv5');

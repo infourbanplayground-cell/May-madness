@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "223f3346a913";
+  var V = "04c34c86e44a";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -16366,14 +16366,61 @@ async function mhExportStory(node) {
     },
     imagePlaceholder: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
   };
-  const tries = mhIsWebKit() ? 4 : 2;
-  let canvas = null;
-  for (let t = 0; t < tries; t++) {
-    canvas = await h.toCanvas(node, opts);
-    if ((t > 0 || !mhIsWebKit()) && mhLooksDrawn(canvas)) break;
-    await new Promise(r => setTimeout(r, 250));
+  const legacy = {
+    ...opts,
+    width: MH_STORY.w,
+    height: MH_STORY.h,
+    canvasWidth: undefined,
+    canvasHeight: undefined,
+    pixelRatio: k,
+    style: {
+      margin: "0"
+    }
+  };
+  const zoomed = {
+    ...opts,
+    style: {
+      zoom: String(k),
+      width: MH_STORY.w + "px",
+      height: MH_STORY.h + "px",
+      margin: "0"
+    }
+  };
+  const plans = mhIsWebKit() ? [[opts, 3], [zoomed, 2], [legacy, 3]] : [[opts, 2], [legacy, 2]];
+  let canvas = null,
+    used = "";
+  for (const [o, tries] of plans) {
+    for (let t = 0; t < tries; t++) {
+      try {
+        canvas = await h.toCanvas(node, o);
+      } catch (e) {
+        canvas = canvas || null;
+        continue;
+      }
+      if ((t > 0 || !mhIsWebKit()) && mhLooksDrawn(canvas)) {
+        used = o === opts ? "full" : o === zoomed ? "zoom" : "legacy";
+        break;
+      }
+      await new Promise(r => setTimeout(r, 250));
+    }
+    if (used) break;
   }
+  if (!canvas) throw new Error("export failed");
   window.__mhExportDrawn = mhLooksDrawn(canvas);
+  window.__mhExportPlan = used || "none";
+  try {
+    navigator.sendBeacon && navigator.sendBeacon("/api/client-log", new Blob([JSON.stringify({
+      kind: "export",
+      plan: window.__mhExportPlan,
+      drawn: window.__mhExportDrawn,
+      ua: navigator.userAgent,
+      w: canvas.width,
+      h: canvas.height,
+      page: location.hash
+    })], {
+      type: "application/json"
+    }));
+  } catch (e) {}
   return new Promise(r => canvas.toBlob(r, "image/png"));
 }
 function MhShareReady({

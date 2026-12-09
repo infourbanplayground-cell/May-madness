@@ -242,15 +242,33 @@ async function mhExportStory(node) {
     // one image that fails to load must not lose the whole card: html-to-image
     // rejects outright, and the line-up came back with NOTHING when the logo 404'd
     imagePlaceholder: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" };
-  const tries = mhIsWebKit() ? 4 : 2;
-  let canvas = null;
-  for (let t = 0; t < tries; t++) {
-    canvas = await h.toCanvas(node, opts);
-    // WebKit: never trust the first pass, whatever it looks like
-    if ((t > 0 || !mhIsWebKit()) && mhLooksDrawn(canvas)) break;
-    await new Promise(r => setTimeout(r, 250));
+  // THE FULL-SIZE DRAW CAN COME BACK BLANK ON AN IPHONE (9 Dec 2026, "it shows
+  // blank cards"): WebKit does not reliably paint a transformed root inside the
+  // SVG's foreignObject. So a draw that is still flat after its tries falls back
+  // to CSS zoom (no transform), and then to the old pixelRatio draw — softer,
+  // but a soft picture beats a blank one.
+  const legacy = { ...opts, width: MH_STORY.w, height: MH_STORY.h, canvasWidth: undefined, canvasHeight: undefined,
+    pixelRatio: k, style: { margin: "0" } };
+  const zoomed = { ...opts, style: { zoom: String(k), width: MH_STORY.w + "px", height: MH_STORY.h + "px", margin: "0" } };
+  const plans = mhIsWebKit() ? [[opts, 3], [zoomed, 2], [legacy, 3]] : [[opts, 2], [legacy, 2]];
+  let canvas = null, used = "";
+  for (const [o, tries] of plans) {
+    for (let t = 0; t < tries; t++) {
+      try { canvas = await h.toCanvas(node, o); } catch (e) { canvas = canvas || null; continue; }
+      // WebKit: never trust the first pass of a plan, whatever it looks like
+      if ((t > 0 || !mhIsWebKit()) && mhLooksDrawn(canvas)) { used = o === opts ? "full" : o === zoomed ? "zoom" : "legacy"; break; }
+      await new Promise(r => setTimeout(r, 250));
+    }
+    if (used) break;
   }
+  if (!canvas) throw new Error("export failed");
   window.__mhExportDrawn = mhLooksDrawn(canvas);
+  window.__mhExportPlan = used || "none";
+  try {        // tell the server how it went, so a blank card on a phone is seen without a screenshot
+    navigator.sendBeacon && navigator.sendBeacon("/api/client-log", new Blob([JSON.stringify({ kind: "export",
+      plan: window.__mhExportPlan, drawn: window.__mhExportDrawn, ua: navigator.userAgent,
+      w: canvas.width, h: canvas.height, page: location.hash })], { type: "application/json" }));
+  } catch (e) {}
   return new Promise(r => canvas.toBlob(r, "image/png"));
 }
 
