@@ -1575,6 +1575,18 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     …", "X & Y on Court 2"), with a group filter.
   - The wall's court cards and the call-up name the court; a knockout tie given
     a court is called up again with it.
+  - **READY TO PLAY IS SORTED BY WHO SHOULD PLAY NEXT** (owner, 9 Dec 2026:
+    "recommendations on who to play next ... a smoother experience"),
+    `mhkOrder` in heist-kiosk.jsx: knockout ties first; then the pair that has
+    RESTED longest (minutes since its last `resultAt`, capped at 40); the group
+    furthest BEHIND (share of fixtures left); a group with nothing on court
+    ahead of one already playing; fewer matches played. One suggestion per
+    FREE court, never two from one pair, spread over the groups before any
+    group gets a second — each marked "Next up" with its reason ("Hamza &
+    Ghassan rested 3 min · Group C has nobody on court") and a one-tap
+    "Put on Court N". It only orders; nothing goes on court until tapped.
+    The first cut suggested two Group C matches and the check passed — it
+    asserted "nobody on court" per card, not distinct groups; it does now.
   - `node ops/check-heist-courts.mjs` (`SHOTS=1`) drives all of it through
     /save at portrait and landscape. Harnesses that tapped `.mhk-fix` now use
     `.mhk-fix:not([data-in])` — CHECK IN shares the class.

@@ -1608,3 +1608,11 @@ html.mhw-lite .mhw-grow[data-moved]::after { animation: none; display: none; }
 .mhw-courts[data-n="5"] > :nth-child(-n+3) .mhw-tapcue { display: none; }
 /* the dock's CHECK IN (8 Dec 2026) */
 .mhk-fix[data-in] { border-color: rgba(123,227,167,.7) !important; color: #b9f5d2 !important; }
+
+/* WHO SHOULD PLAY NEXT (9 Dec 2026): the suggested matches, one per free court */
+.mhk-sechint { margin-left: .9em; color: var(--mn-mist); letter-spacing: .08em; text-transform: none; font-family: var(--mn-font-ui); }
+.mhk-rec { display: flex; flex-direction: column; gap: calc(var(--u)*.6); min-width: 0; }
+.mhk-rec[data-next] .mhk-pick { border-color: #7be3a7; box-shadow: 0 0 0 2px rgba(123,227,167,.35); }
+.mhk-rec[data-next] .mhk-note { color: #b9f5d2; }
+.mhw .mhk-putnow { min-height: calc(var(--u)*5.4); border-radius: calc(var(--u)*1.2); cursor: pointer; border: 0; background: #2ea060; color: #fff;
+  font-family: var(--mn-font-ui); font-weight: 800; font-size: calc(var(--u)*1.6*var(--t)); letter-spacing: .02em; }

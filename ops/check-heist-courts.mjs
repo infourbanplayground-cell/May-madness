@@ -189,6 +189,33 @@ for (const vp of [{ width: 1080, height: 1920 }, { width: 1920, height: 1080 }])
   ok(!errs.length, `${tag}: page errors ${errs.slice(0, 2).join(' | ')}`);
   await ctx.close();
 
+  // ── WHO SHOULD PLAY NEXT: everyone here, one pair just off court ──
+  cur = clone(groups); { const n = S(sid); n.groupMatches = []; n.checkIn = {};
+    n.teams.forEach(t => { n.checkIn[t.p1Id] = Date.now() - 3600e3; n.checkIn[t.p2Id] = Date.now() - 3600e3; });
+    const A = n.teams.filter(x => x.group === 'A'), B = n.teams.filter(x => x.group === 'B');
+    n.groupMatches.push({ id: 'mjust', team1Id: A[0].id, team2Id: A[1].id, score: { t1: 6, t2: 2 }, winner: 'team1', lossType: 'competitive', resultAt: Date.now() - 60e3 });
+    n.groupMatches.push({ id: 'mlong', team1Id: B[0].id, team2Id: B[1].id, score: { t1: 6, t2: 4 }, winner: 'team1', lossType: 'competitive', resultAt: Date.now() - 35 * 60e3 }); }
+  saves.length = 0;
+  ({ ctx, pg, errs } = await open(vp, sid));
+  await tap(pg, '.mhk-go'); await pg.waitForTimeout(500);
+  const notes = await pg.locator('.mhk-sec[data-ok] + .mhk-picks .mhk-note').allInnerTexts();
+  const nextNotes = notes.filter(x => /next up/i.test(x));
+  ok(nextNotes.length === 4, `${tag}: ${nextNotes.length} suggestions for four free courts`);
+  ok(await pg.locator('.mhk-putnow').count() === 4, `${tag}: not one PUT ON COURT button per free court`);
+  ok(nextNotes.every(x => !/rested [012] min/i.test(x)), `${tag}: a pair just off court is suggested next (${nextNotes.join(' | ')})`);
+  const firstJust = notes.findIndex(x => /rested [012] min/i.test(x));
+  ok(firstJust > 3, `${tag}: the pair just off court sits at ${firstJust}, ahead of rested pairs`);
+  ok(notes.slice(0, 4).every(x => /nobody on court/i.test(x)), `${tag}: suggestions do not spread across the groups (${notes.slice(0, 4).join(' | ')})`);
+  const nextTags = await pg.locator('.mhk-rec[data-next] .mhw-ctag').allInnerTexts();
+  ok(new Set(nextTags.map(x => x.trim().toUpperCase())).size === nextTags.length, `${tag}: two suggestions from one group (${nextTags.join(' | ')})`);
+  await shot(pg, `${tag}-suggest`);
+  await tap(pg, '.mhk-putnow'); await until(() => (S(sid).groupMatches || []).some(x => +x.court === 1 && !x.winner));
+  ok((S(sid).groupMatches || []).some(x => +x.court === 1 && !x.winner), `${tag}: PUT ON COURT 1 from the suggestion did not store it`);
+  await tap(pg, '.mhk-go'); await pg.waitForTimeout(500);
+  ok(await pg.locator('.mhk-putnow').count() === 3, `${tag}: after one went on, ${await pg.locator('.mhk-putnow').count()} suggestions for three free courts`);
+  ok(!errs.length, `${tag}: page errors ${errs.slice(0, 2).join(' | ')}`);
+  await ctx.close();
+
   // ── a KNOCKOUT tie goes on court too ──
   cur = clone(ko); saves.length = 0;
   ({ ctx, pg, errs } = await open(vp, ids[5]));

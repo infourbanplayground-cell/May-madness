@@ -326,7 +326,7 @@ function MhkFlow({ ctx, flow, setFlow, onLock, onCourt, offCourt, onCheckIn, onT
       </div>
 
       {flow.step === "pick" && <MhkFinder ctx={ctx} open={open} courts={courts} here={here} gf={gf} setGf={setGf} ko={ko}
-        onPick={m => setFlow({ step: "score", m, a: null, b: null })} />}
+        onPick={m => setFlow({ step: "score", m, a: null, b: null })} onPut={onCourt} />}
       {flow.step === "court" && <MhkCourtPick m={flow.m} open={open} courts={courts}
         onPick={n => onCourt(flow.m, n)} onBack={() => setFlow({ ...flow, step: "score" })} />}
       {flow.step === "checkin" && <MhkCheckIn ctx={ctx} onCheckIn={onCheckIn} />}
@@ -497,7 +497,7 @@ function MhkMatch({ m, onPick, note, court }) {
 // pair is playing), then the ones WAITING, saying for whom. A group filter
 // narrows all three. Tapping any of them opens its score pad, where PUT ON
 // COURT now asks which court.
-function MhkFinder({ ctx, open, courts, here, gf, setGf, ko, onPick }) {
+function MhkFinder({ ctx, open, courts, here, gf, setGf, ko, onPick, onPut }) {
   const groupsOf = [...new Set(open.filter(m => !m.round).map(m => m.tag.replace("Group ", "")))];
   const keep = m => gf === "all" || (gf === "ko" ? !!m.round : m.tag === "Group " + gf);
   const onC = open.filter(m => m.onCourt);
@@ -506,8 +506,24 @@ function MhkFinder({ ctx, open, courts, here, gf, setGf, ko, onPick }) {
   const missing = m => [m.ta, m.tb].flatMap(t => (t ? t.players : [])).filter(p => !here(p.id)).map(p => p.first || mhFirstOf(p.name));
   const busyNote = m => [m.ta, m.tb].filter(t => t && busy.has(t.id)).map(t => `${mhkFirsts(t)} on ${busy.get(t.id) ? "Court " + busy.get(t.id) : "court"}`);
   const rest = open.filter(m => !m.onCourt && keep(m));
-  const ready = rest.filter(m => !missing(m).length && !busyNote(m).length);
-  const waiting = rest.filter(m => missing(m).length || busyNote(m).length);
+  const order = mhkOrder(ctx, open);
+  const byPrio = (x, y) => order(y).score - order(x).score;
+  const ready = rest.filter(m => !missing(m).length && !busyNote(m).length).sort(byPrio);
+  const waiting = rest.filter(m => missing(m).length || busyNote(m).length).sort(byPrio);
+  const freeCourts = Array.from({ length: courts }, (_, i) => i + 1).filter(n => !onC.some(m => +m.court === n));
+  // NEXT UP: one suggestion per free court, never two from the same pair, and
+  // spread over the groups first (a group already on court, or already
+  // suggested, waits until every other group has had its turn)
+  const next = [], usedT = new Set(), usedG = new Set(onC.filter(m => !m.round).map(m => m.tag));
+  for (const spread of [true, false]) for (const m of ready) {
+    if (next.length >= freeCourts.length) break;
+    const ids = [m.ta && m.ta.id, m.tb && m.tb.id];
+    if (next.includes(m) || ids.some(i => usedT.has(i))) continue;
+    if (spread && !m.round && usedG.has(m.tag)) continue;
+    ids.forEach(i => usedT.add(i)); usedG.add(m.tag); next.push(m);
+  }
+  // the suggested ones lead the list, in the order they were picked
+  ready.sort((x, y) => (next.indexOf(x) < 0 ? 99 : next.indexOf(x)) - (next.indexOf(y) < 0 ? 99 : next.indexOf(y)));
   const numbered = n => onC.find(m => +m.court === n);
   const loose = onC.filter(m => !m.court && keep(m));
   if (!open.length) return <div className="mhw-wait mn-display">no match waiting for a score</div>;
@@ -528,8 +544,16 @@ function MhkFinder({ ctx, open, courts, here, gf, setGf, ko, onPick }) {
       </div>
       {loose.length > 0 && <><div className="mhk-sec">On court · no court number</div>
         <div className="mhk-picks">{loose.map(m => <MhkMatch key={(m.round || "g") + (m.id || m.n)} m={m} onPick={onPick} />)}</div></>}
-      <div className="mhk-sec" data-ok="">Ready to play <i>{ready.length}</i></div>
-      {ready.length ? <div className="mhk-picks">{ready.map(m => <MhkMatch key={(m.round || "g") + (m.id || m.n)} m={m} onPick={onPick} />)}</div>
+      <div className="mhk-sec" data-ok="">Ready to play <i>{ready.length}</i><span className="mhk-sechint">best order first</span></div>
+      {ready.length ? <div className="mhk-picks">{ready.map(m => {
+          const k = next.indexOf(m), n = k >= 0 ? freeCourts[k] : null;
+          return (
+            <div key={(m.round || "g") + (m.id || m.n)} className="mhk-rec" data-next={n ? "" : undefined}>
+              <MhkMatch m={m} onPick={onPick} note={(n ? "Next up · " : "") + order(m).why} />
+              {n && onPut && <button type="button" className="mhk-putnow" onClick={() => onPut(m, n)}>▶ Put on Court {n}</button>}
+            </div>
+          );
+        })}</div>
         : <div className="mhk-empty">Nothing ready{waiting.length ? " — see who is missing below" : ""}</div>}
       {waiting.length > 0 && <><div className="mhk-sec" data-wait="">Waiting <i>{waiting.length}</i></div>
         <div className="mhk-picks">{waiting.map(m => {
@@ -604,4 +628,60 @@ function MhkCheckIn({ ctx, onCheckIn }) {
       </div>
     </div>
   );
+}
+
+// WHO SHOULD PLAY NEXT (owner, 9 Dec 2026: "recommendations on who to play
+// next, sort them so it's a smoother night"). A score per match, highest first:
+//   knockout ties before anything (the bracket waits on them), then
+//   the pair that has RESTED the longest (minutes since its last result,
+//     capped, so nobody walks off one court onto the next),
+//   the group furthest BEHIND (share of its fixtures still to play), so the
+//     groups finish together and the knockout can start,
+//   a group with nothing on court ahead of one already playing,
+//   and the pairs with fewer matches played.
+// It only ORDERS the list and names a reason; nothing is put on court until
+// somebody taps.
+function mhkOrder(ctx, open) {
+  const sess = ctx.sess || {};
+  const now = Date.now();
+  const last = {}, played = {};
+  (sess.groupMatches || []).forEach(x => {
+    if (!x.winner) return;
+    [x.team1Id, x.team2Id].forEach(t => { played[t] = (played[t] || 0) + 1; last[t] = Math.max(last[t] || 0, x.resultAt || 0); });
+  });
+  const left = {}, total = {}, busy = {};
+  ctx.groups.forEach(([g]) => {
+    const fx = typeof groupFixtures === "function" ? groupFixtures(sess, g) : null;
+    total[g] = fx ? fx.total : 0;
+  });
+  open.forEach(m => { if (m.round) return; const g = m.tag.replace("Group ", ""); left[g] = (left[g] || 0) + 1; if (m.onCourt) busy[g] = (busy[g] || 0) + 1; });
+  const cache = new Map();
+  return m => {
+    if (cache.has(m)) return cache.get(m);
+    let r;
+    if (m.round) {
+      const rank = { po: 4, qf: 3, sf: 2, final: 1 }[m.round] || 0;
+      r = { score: 1000 + rank * 10 - (m.n || 0), why: "Knockout · the bracket is waiting" };
+    } else {
+      const g = m.tag.replace("Group ", "");
+      const a = m.ta && m.ta.id, b = m.tb && m.tb.id;
+      const fresh = !last[a] && !last[b];
+      const restMin = fresh ? 40 : Math.min(40, (now - Math.max(last[a] || 0, last[b] || 0)) / 60000);
+      const behind = total[g] ? (left[g] || 0) / total[g] : 0;
+      const pl = (played[a] || 0) + (played[b] || 0);
+      const score = restMin * 1.0 + behind * 30 - (busy[g] || 0) * 12 - pl * 4;
+      const bits = [];
+      // name the pair that rested LEAST: that is the one the organiser needs to know about
+      if (fresh) bits.push("First match for both");
+      else {
+        const t = (last[a] || 0) >= (last[b] || 0) ? m.ta : m.tb;
+        bits.push(`${mhkFirsts(t)} rested ${Math.round(restMin)} min`);
+      }
+      if (!busy[g]) bits.push(`Group ${g} has nobody on court`);
+      else if (behind > .5) bits.push(`Group ${g} is behind`);
+      r = { score, why: bits.join(" · ") };
+    }
+    cache.set(m, r);
+    return r;
+  };
 }
