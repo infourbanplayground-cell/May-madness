@@ -47,6 +47,11 @@ RULE = "━━━━━━━━━━━━━━"
 y, m, d = (int(x) for x in S["date"].split("-"))
 DT = datetime.date(y, m, d)
 TODAY = datetime.date.today()
+# the stored date is an ANCHOR: roll it forward in cadence steps, exactly as
+# build-uprising-announce.py does — the list went out for a night already past
+if S.get("cadence") == "weekly":
+    while DT < TODAY:
+        DT += datetime.timedelta(days=7)
 WHEN = ("TODAY" if DT == TODAY
         else "TOMORROW" if DT == TODAY + datetime.timedelta(days=1)
         else DT.strftime("%A").upper())
