@@ -1,0 +1,81 @@
+MUSCAT HEIST · EP.04 · THE PLAN — teaser prompts
+Every shot: make the IMAGE first (copy the IMAGE PROMPT), then animate that image (copy the ANIMATION PROMPT, set the length shown).
+Vertical 9:16. Name files shot-1.png ... shot-6.png and clips shot-1.mp4 ... shot-6.mp4.
+
+============================================================
+SHOT 1 — Cold open
+============================================================
+
+IMAGE PROMPT:
+
+A heist planning table at night, seen from a low angle across its surface: a large blueprint of a padel court spread out and pinned flat, drawn in fine white lines on deep blue paper, arrows and dotted routes sketched across it in red. A single green-shaded desk lamp throws warm light onto the paper. Two gloved hands (no face, no body above the wrists) slide a small brass marker piece across the blueprint toward the net. In the dark background, a window with floodlit glass padel courts glowing outside and the Hajar mountains black against a purple dusk sky. Style: cinematic painted illustration, like a frame from a heist film, soft painterly brushwork, rich detail, realistic proportions. Colour: hot pink and coral rim light, warm amber highlights, deep navy shadows. Vertical 9:16, the hands and marker centred. No text, letters, numbers, logos, watermark or border.
+
+ANIMATION PROMPT (generate 5s):
+
+The gloved hands slowly slide the brass marker across the blueprint toward the net, then stop. The lamp light flickers once. Slow push in along the table surface. Camera steady, no cuts. Keep the exact same painted illustration style as the image in every frame; do not turn it realistic or photographic.
+
+============================================================
+SHOT 2 — The last job (your Mahdi & Husam champions art)
+============================================================
+
+IMAGE: no new image — use the Mahdi & Husam champions picture you already made (crown, briefcase, helicopter).
+
+ANIMATION PROMPT (generate 5s):
+
+Slow push in on the two champions. The playing card glints, the gold in the open briefcase sparkles, the helicopter drifts across the sky behind them. Both keep smiling. Faces stay exactly as in the image. Keep the exact same painted illustration style as the image in every frame; do not turn it realistic or photographic.
+
+============================================================
+SHOT 3 — One game (attach Qusai + Muatasim portraits)
+============================================================
+
+ATTACH THESE PORTRAITS:
+Qusai: https://heist.urbanpadel.om/players/p_mvpa1bm9_klp6c.jpg
+Muatasim: https://heist.urbanpadel.om/players/p_mptqpbkf_3d553.jpg
+
+IMAGE PROMPT:
+
+Use the two people in the attached portraits; keep each face, skin tone, hair, beard and build exactly as in their portrait, do not make them younger, slimmer or more handsome. Moment: they have just lost a quarter-final by a single game, 7–6. They stand at the back glass wall of a padel court at night: one leans his forehead and one hand against the glass, eyes closed; the other stands beside him looking back at the court, racket hanging, jaw set, already thinking about the next one. Through the glass behind, out of focus, the winners celebrating. Setting: glass padel court under floodlights, the Hajar mountains dark behind. Light: cool navy on them, hot pink and coral rim light from behind, a little warm amber from the floodlights. Framing: from the waist up, heads in the upper third. Clothing: plain dark athletic t-shirts, no brand logos. Style: cinematic painted illustration, like a frame from a heist film, soft painterly brushwork, rich detail, realistic proportions. Vertical 9:16. Two people in front only. No text, letters, numbers, logos, watermark or border.
+
+ANIMATION PROMPT (generate 5s):
+
+Very slow push in. The player leaning on the glass lets out a breath and slowly pushes himself off the glass; the other keeps staring at the court. The celebration flickers out of focus behind the glass. Faces stay as in the image. Keep the exact same painted illustration style as the image in every frame; do not turn it realistic or photographic.
+
+============================================================
+SHOT 4 — The long way (attach Faisal + Ismail portraits)
+============================================================
+
+ATTACH THESE PORTRAITS:
+Faisal: https://heist.urbanpadel.om/players/p_mptqpbkf_oyp2j.jpg
+Ismail: https://heist.urbanpadel.om/players/p_mu198buc_73ypj.jpg
+
+IMAGE PROMPT:
+
+Use the two people in the attached portraits; keep each face, skin tone, hair, beard and build exactly as in their portrait, do not make them younger, slimmer or more handsome. Moment: they took the long way to the final, through the play-offs, and they are walking out to play it. They walk side by side toward the camera out of a dark concrete tunnel onto a floodlit padel court, rackets in hand, towels over shoulders, sweat on their faces, calm and determined, a crew that refuses to go home. Behind them in the tunnel, faint light and haze. Setting: the tunnel mouth opening onto glass padel courts at night, floodlights flaring, the Hajar mountains dark behind. Light: floodlight glow on them from the front, hot pink and coral rim light from behind, deep navy shadows. Framing: from the waist up, heads in the upper third. Clothing: plain dark athletic t-shirts, no brand logos. Style: cinematic painted illustration, like a frame from a heist film, soft painterly brushwork, rich detail, realistic proportions. Vertical 9:16. Two people only. No text, letters, numbers, logos, watermark or border.
+
+ANIMATION PROMPT (generate 5s):
+
+The two players walk slowly toward the camera out of the tunnel; camera tracks backward at their pace. Haze drifts in the tunnel behind them, floodlights flare. Faces stay as in the image. Keep the exact same painted illustration style as the image in every frame; do not turn it realistic or photographic.
+
+============================================================
+SHOT 5 — The board
+============================================================
+
+IMAGE PROMPT:
+
+A heist planning table seen straight down from above at night: a dark blueprint of a padel court fills the table, and on top of it four large empty instant-photo frames laid out in a neat row across the middle, the first three slightly overlapping, the fourth set a little apart. All four frames are completely blank inside, plain light grey, nothing in them. Around them: red string, push pins, a padel ball, a pair of binoculars, a brass marker piece, a coffee cup ring. A single desk lamp throws a warm pool of light over the frames, the edges of the table fall into deep shadow. Style: cinematic painted illustration, like a frame from a heist film, soft painterly brushwork, rich detail, realistic proportions. Colour: hot pink and coral rim light, warm amber highlights, deep navy shadows. Vertical 9:16, the row of frames centred with clear space above and below. No text, letters, numbers, faces, logos, watermark or border.
+
+ANIMATION PROMPT (generate 10s):
+
+Camera locked overhead for the first half, perfectly still (I drop the cut-outs into the frames here), then a slow push down toward the fourth, empty frame. The lamp light sways very slightly. No people, no hands. Keep the exact same painted illustration style as the image in every frame; do not turn it realistic or photographic.
+
+============================================================
+SHOT 6 — The ask
+============================================================
+
+IMAGE PROMPT:
+
+Close-up looking down at a single empty instant-photo frame lying on a dark padel court blueprint at night, lit by a swinging desk lamp. A gloved hand holding a red marker pen has just drawn a rough circle around the frame on the paper. The frame is completely blank inside, plain light grey. A padel ball sits just beside it. Floodlit glass courts glow faintly through a window in the dark background. Style: cinematic painted illustration, like a frame from a heist film, soft painterly brushwork, rich detail. Colour: hot pink and coral rim light, warm amber highlights, deep navy shadows. Vertical 9:16, the empty frame centred with space above and below. No text, letters, numbers, faces, logos, watermark or border.
+
+ANIMATION PROMPT (generate 5s):
+
+The desk lamp swings gently, its pool of light passing over the empty frame and back. The gloved hand lifts the marker away out of frame. Very slow push in on the frame. Keep the exact same painted illustration style as the image in every frame; do not turn it realistic or photographic.
