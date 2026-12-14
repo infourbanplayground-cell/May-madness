@@ -123,7 +123,12 @@ def main():
                                f"{S['episodes'][j]['code']} CHAMPION",
                                ("NEW PARTNER · " if mate != was else "SAME PARTNER · ")
                                + nm(mate).upper() + " · GROUP " + (t.get("group") or "?")])
-    hunted = hunted[:len(LOCKS)]
+    # one champion per past night first, so the cut spans the season, then fill
+    seen, pick = set(), []
+    for h in hunted:
+        if h[2] not in seen: pick.append(h); seen.add(h[2])
+    pick += [h for h in hunted if h not in pick]
+    hunted = pick[:len(LOCKS)]
     if len(hunted) < len(LOCKS):
         raise SystemExit(f"only {len(hunted)} past champions with portraits tonight; the cut needs {len(LOCKS)}")
     split = all(h[3].startswith("NEW") for h in hunted)
