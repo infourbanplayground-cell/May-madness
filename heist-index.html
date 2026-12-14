@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "a1fcbb993382";
+  var V = "128fdab85d00";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -16349,6 +16349,16 @@ async function mhExportStory(node) {
       });
     })).then(() => i.decode ? i.decode().catch(() => {}) : null);
   }));
+  const bgs = new Set();
+  for (const el of [node, ...node.querySelectorAll("*")]) {
+    const bi = getComputedStyle(el).backgroundImage || "";
+    for (const m of bi.matchAll(/url\(["']?([^"')]+)["']?\)/g)) bgs.add(m[1]);
+  }
+  await Promise.all([...bgs].map(u => new Promise(r => {
+    const im = new Image();
+    im.onload = im.onerror = r;
+    im.src = u;
+  }).then(() => null)));
   const k = MH_STORY.outW / MH_STORY.w;
   const opts = {
     width: MH_STORY.outW,
@@ -16397,7 +16407,7 @@ async function mhExportStory(node) {
         canvas = canvas || null;
         continue;
       }
-      if ((t > 0 || !mhIsWebKit()) && mhLooksDrawn(canvas)) {
+      if ((t > (mhIsWebKit() && o === opts ? 1 : 0) || !mhIsWebKit()) && mhLooksDrawn(canvas)) {
         used = o === opts ? "full" : o === zoomed ? "zoom" : "legacy";
         break;
       }

@@ -235,6 +235,17 @@ async function mhExportStory(node) {
   // scaling it, so every iPhone export was a 416px picture stretched 2.6x. The
   // clone is now scaled up by a transform inside a 1080x1920 SVG, so the
   // browser lays the photographs and the type out at the size they are saved.
+  // BACKGROUND PICTURES TOO (14 Dec 2026, "some portraits don't show up" on the
+  // semi-final posts): the knockout cards carry their faces as CSS backgrounds,
+  // which the <img> decode above never touched, so WebKit painted the card
+  // before the face. Every url() in the card is fetched and decoded first.
+  const bgs = new Set();
+  for (const el of [node, ...node.querySelectorAll("*")]) {
+    const bi = getComputedStyle(el).backgroundImage || "";
+    for (const m of bi.matchAll(/url\(["']?([^"')]+)["']?\)/g)) bgs.add(m[1]);
+  }
+  await Promise.all([...bgs].map(u => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = u; })
+    .then(() => null)));
   const k = MH_STORY.outW / MH_STORY.w;
   const opts = { width: MH_STORY.outW, height: MH_STORY.outH, pixelRatio: 1,
     canvasWidth: MH_STORY.outW, canvasHeight: MH_STORY.outH, cacheBust: false,
@@ -256,7 +267,7 @@ async function mhExportStory(node) {
     for (let t = 0; t < tries; t++) {
       try { canvas = await h.toCanvas(node, o); } catch (e) { canvas = canvas || null; continue; }
       // WebKit: never trust the first pass of a plan, whatever it looks like
-      if ((t > 0 || !mhIsWebKit()) && mhLooksDrawn(canvas)) { used = o === opts ? "full" : o === zoomed ? "zoom" : "legacy"; break; }
+      if ((t > (mhIsWebKit() && o === opts ? 1 : 0) || !mhIsWebKit()) && mhLooksDrawn(canvas)) { used = o === opts ? "full" : o === zoomed ? "zoom" : "legacy"; break; }
       await new Promise(r => setTimeout(r, 250));
     }
     if (used) break;
