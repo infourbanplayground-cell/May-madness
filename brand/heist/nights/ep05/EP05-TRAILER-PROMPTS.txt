@@ -1,0 +1,158 @@
+MUSCAT HEIST · EP.05 · THE VAULT — STORY TRAILER
+Animated trailer, about 25 seconds, 1080x1920 vertical. Make each IMAGE (attach the portraits listed), then animate it with its ANIMATION prompt.
+
+================================================================
+THE STORY
+================================================================
+Last week we said nobody wins twice. Hassan Salhi did — and he beat his own EP.01 partner Aamir in the final, 9-2.
+Halfway through the season: Hassan leads, Aamir is 11 points behind, a pack of three is chasing,
+and two newcomers (Muether & Abu Taymur) beat a champion on their first Heist night. Next: the vault.
+
+================================================================
+THE EDIT (what the editor does)
+================================================================
+Order: shot 1 → 8, then the TITLE CARD. Each shot is used for the length in 'Use' (cut the best part of the clip).
+Between some shots, a 0.6-0.8s black TITLE CARD with the line shown for that shot (or lay the line over the shot, lower third).
+Ending (3s): black → gold light → 'EP.05 · THE VAULT' big → 'WED 16 DEC · 5:30 PM · BRING A PARTNER' + logo + heist.urbanpadel.om.
+
+TEXT DESIGN (Muscat Heist): headlines in Archivo Black/ExtraBold, UPPERCASE, wide, cream #F6EAD3 with the key word in hot pink #FF2D78 (gold #FFC24A for champions);
+small labels in JetBrains Mono, UPPERCASE, wide spacing, peach #FFB36B. Navy #0F1B2B / black ground. Logo: https://heist.urbanpadel.om/assets/heist-logo.png
+Text inside 170-1720px from the top, 64px from the sides. Clean slams on the beat; no constant glitch.
+
+MUSIC: dark heist-trailer, builds; a hit on each title card; a full stop (silence) before 'HALFWAY.'; the biggest hit on the date. No vocals.
+Figures are exact — 9-2, 11 points, 64 · 64 · 60, 5 nights left. Never say what double is worth in points.
+
+PORTRAITS:
+  Hassan Salhi: https://heist.urbanpadel.om/players/p_mptqpbkf_p7qv5.jpg
+  Aamir Al Saadi: https://heist.urbanpadel.om/players/p_mqf8rb1i_seau4.jpg
+  Mohammed Siyabi: https://heist.urbanpadel.om/players/p_mta3yrxi_c1ag6.jpg
+  Qusai: https://heist.urbanpadel.om/players/p_mvpa1bm9_klp6c.jpg
+  Hamed Amri: https://heist.urbanpadel.om/players/p_mptqpbkf_ixqzu.jpg
+  Muether Wahaibi: https://heist.urbanpadel.om/players/p_mptqpbkf_ayrmy.jpg
+  Abu Taymur: https://heist.urbanpadel.om/players/p_mptqpbkf_3c9q2.jpg
+
+================================================================
+SHOT 1 — The vault (cold open)
+Text: THEY SAID NOBODY DOES IT TWICE.      Generate 5s · Use 2.5s
+================================================================
+
+IMAGE PROMPT:
+
+Inside a dark concrete room under a padel club at night, a massive round steel bank-vault door, bolts and a spoked wheel, a thin line of gold light leaking from its seams. Dust hangs in the air, a single bulb swings above. Through a high window, floodlit glass padel courts glow outside. No people. Style: cinematic painted illustration, like a frame from a GTA-style heist film trailer, the same style as the attached Muscat Heist portraits: soft painterly brushwork, bold ink outlines, rich detail, realistic proportions. Dusk / night in Muscat, Oman, the Hajar mountains dark behind, floodlights. Colour: hot pink and coral rim light, warm amber and gold highlights, deep navy shadows. Vertical 9:16, subject centred with space above and below. No text, letters, numbers, logos, brand marks, watermark or border.
+
+ANIMATION PROMPT:
+
+Very slow push in toward the vault door. The bulb swings gently, the gold light at the seams pulses once, dust drifts through the beam. Keep the exact same painted illustration style as the image in every frame; do not turn it realistic or photographic. Faces stay exactly as in the image, no morphing. One slow camera move, no cuts, no new people, no text appearing.
+
+================================================================
+SHOT 2 — The two-time champion
+Text: HASSAN SALHI DID.      Generate 5s · Use 3s
+================================================================
+
+ATTACH: Hassan Salhi (https://heist.urbanpadel.om/players/p_mptqpbkf_p7qv5.jpg)
+
+IMAGE PROMPT:
+
+Likeness first: keep each face, skin tone, hair, beard, glasses and build exactly as in their attached portrait; do not make anyone younger, slimmer or more handsome. The person in the attached portrait walks toward the camera down the middle of a floodlit padel court at night like the hero of a heist film, calm and confident, a padel racket over one shoulder, two gold champion medals hanging around his neck catching the light. Behind him the glass walls, floodlights flaring, haze. Plain dark athletic t-shirt, no logos. Framing: from the knees up, head in the upper third. Style: cinematic painted illustration, like a frame from a GTA-style heist film trailer, the same style as the attached Muscat Heist portraits: soft painterly brushwork, bold ink outlines, rich detail, realistic proportions. Dusk / night in Muscat, Oman, the Hajar mountains dark behind, floodlights. Colour: hot pink and coral rim light, warm amber and gold highlights, deep navy shadows. Vertical 9:16, subject centred with space above and below. No text, letters, numbers, logos, brand marks, watermark or border.
+
+ANIMATION PROMPT:
+
+He walks slowly toward the camera; the camera tracks backward at his pace. The two gold medals swing and glint. Floodlights flare behind him, haze drifts. Keep the exact same painted illustration style as the image in every frame; do not turn it realistic or photographic. Faces stay exactly as in the image, no morphing. One slow camera move, no cuts, no new people, no text appearing.
+
+================================================================
+SHOT 3 — Partners (EP.01)
+Text: EP.01 · PARTNERS.      Generate 5s · Use 2.5s
+================================================================
+
+ATTACH: Hassan Salhi (https://heist.urbanpadel.om/players/p_mptqpbkf_p7qv5.jpg), Aamir Al Saadi (https://heist.urbanpadel.om/players/p_mqf8rb1i_seau4.jpg)
+
+IMAGE PROMPT:
+
+Likeness first: keep each face, skin tone, hair, beard, glasses and build exactly as in their attached portrait; do not make anyone younger, slimmer or more handsome. The two people in the attached portraits stand side by side on a padel court at night as a winning team, grinning, gripping hands in a strong handshake-hug, gold confetti falling around them. Warm golden light, the glass walls and floodlights behind. Plain dark athletic t-shirts, no logos. Framing: from the waist up, heads in the upper third. Two people only. Style: cinematic painted illustration, like a frame from a GTA-style heist film trailer, the same style as the attached Muscat Heist portraits: soft painterly brushwork, bold ink outlines, rich detail, realistic proportions. Dusk / night in Muscat, Oman, the Hajar mountains dark behind, floodlights. Colour: hot pink and coral rim light, warm amber and gold highlights, deep navy shadows. Vertical 9:16, subject centred with space above and below. No text, letters, numbers, logos, brand marks, watermark or border.
+
+ANIMATION PROMPT:
+
+Slow push in. Gold confetti falls and drifts; they hold the handshake and both laugh. Warm light shimmers. Keep the exact same painted illustration style as the image in every frame; do not turn it realistic or photographic. Faces stay exactly as in the image, no morphing. One slow camera move, no cuts, no new people, no text appearing.
+
+================================================================
+SHOT 4 — Enemies (EP.04 final)
+Text: EP.04 · THE FINAL. HASSAN 9–2.      Generate 5s · Use 3s
+================================================================
+
+ATTACH: Hassan Salhi (https://heist.urbanpadel.om/players/p_mptqpbkf_p7qv5.jpg), Aamir Al Saadi (https://heist.urbanpadel.om/players/p_mqf8rb1i_seau4.jpg)
+
+IMAGE PROMPT:
+
+Likeness first: keep each face, skin tone, hair, beard, glasses and build exactly as in their attached portrait; do not make anyone younger, slimmer or more handsome. The same two people now face each other across the padel net at night, rivals in a final: each standing at the net with racket in hand, staring each other down, close, intense, not smiling. Hassan lit warm gold on the left, Aamir lit cold blue on the right, the net between them, floodlights flaring above, haze. Plain dark athletic t-shirts, no logos. Framing: side view, both from the waist up. Two people only. Style: cinematic painted illustration, like a frame from a GTA-style heist film trailer, the same style as the attached Muscat Heist portraits: soft painterly brushwork, bold ink outlines, rich detail, realistic proportions. Dusk / night in Muscat, Oman, the Hajar mountains dark behind, floodlights. Colour: hot pink and coral rim light, warm amber and gold highlights, deep navy shadows. Vertical 9:16, subject centred with space above and below. No text, letters, numbers, logos, brand marks, watermark or border.
+
+ANIMATION PROMPT:
+
+Very slow push in toward the net between them. Neither moves except a slow breath; the floodlights flicker once; haze drifts across the net. Keep the exact same painted illustration style as the image in every frame; do not turn it realistic or photographic. Faces stay exactly as in the image, no morphing. One slow camera move, no cuts, no new people, no text appearing.
+
+================================================================
+SHOT 5 — He's coming
+Text: 11 POINTS BEHIND. HE'S COMING.      Generate 5s · Use 2.5s
+================================================================
+
+ATTACH: Aamir Al Saadi (https://heist.urbanpadel.om/players/p_mqf8rb1i_seau4.jpg)
+
+IMAGE PROMPT:
+
+Likeness first: keep each face, skin tone, hair, beard, glasses and build exactly as in their attached portrait; do not make anyone younger, slimmer or more handsome. The person in the attached portrait alone in a dim locker room at night, sitting on a bench, wrapping fresh grip tape around his padel racket handle, eyes up and locked on the camera, determined. A single warm lamp, lockers behind, a pink neon glow from a doorway. Plain dark athletic t-shirt, no logos. Framing: from the waist up. Style: cinematic painted illustration, like a frame from a GTA-style heist film trailer, the same style as the attached Muscat Heist portraits: soft painterly brushwork, bold ink outlines, rich detail, realistic proportions. Dusk / night in Muscat, Oman, the Hajar mountains dark behind, floodlights. Colour: hot pink and coral rim light, warm amber and gold highlights, deep navy shadows. Vertical 9:16, subject centred with space above and below. No text, letters, numbers, logos, brand marks, watermark or border.
+
+ANIMATION PROMPT:
+
+Slow push in on his face. His hands finish wrapping the grip and pull it tight. The neon in the doorway flickers. Keep the exact same painted illustration style as the image in every frame; do not turn it realistic or photographic. Faces stay exactly as in the image, no morphing. One slow camera move, no cuts, no new people, no text appearing.
+
+================================================================
+SHOT 6 — The chase
+Text: THE CHASE · 64 · 64 · 60      Generate 5s · Use 3s
+================================================================
+
+ATTACH: Mohammed Siyabi (https://heist.urbanpadel.om/players/p_mta3yrxi_c1ag6.jpg), Qusai (https://heist.urbanpadel.om/players/p_mvpa1bm9_klp6c.jpg), Hamed Amri (https://heist.urbanpadel.om/players/p_mptqpbkf_ixqzu.jpg)
+
+IMAGE PROMPT:
+
+Likeness first: keep each face, skin tone, hair, beard, glasses and build exactly as in their attached portrait; do not make anyone younger, slimmer or more handsome. The three people in the attached portraits walk side by side toward the camera across a car park at night outside a floodlit padel club, a crew on a mission, rackets in hand, duffel bags over shoulders, serious and focused. Floodlights and the club glowing behind them, the Hajar mountains dark beyond. Plain dark athletic t-shirts, no logos. Framing: full bodies, low angle, heads in the upper third. Three people only. Style: cinematic painted illustration, like a frame from a GTA-style heist film trailer, the same style as the attached Muscat Heist portraits: soft painterly brushwork, bold ink outlines, rich detail, realistic proportions. Dusk / night in Muscat, Oman, the Hajar mountains dark behind, floodlights. Colour: hot pink and coral rim light, warm amber and gold highlights, deep navy shadows. Vertical 9:16, subject centred with space above and below. No text, letters, numbers, logos, brand marks, watermark or border.
+
+ANIMATION PROMPT:
+
+Slow motion: the three walk toward the camera; the camera tracks backward at their pace, slightly low. Floodlights flare, haze drifts. Keep the exact same painted illustration style as the image in every frame; do not turn it realistic or photographic. Faces stay exactly as in the image, no morphing. One slow camera move, no cuts, no new people, no text appearing.
+
+================================================================
+SHOT 7 — The newcomers
+Text: FIRST HEIST. THEY BEAT A CHAMPION.      Generate 5s · Use 3s
+================================================================
+
+ATTACH: Muether Wahaibi (https://heist.urbanpadel.om/players/p_mptqpbkf_ayrmy.jpg), Abu Taymur (https://heist.urbanpadel.om/players/p_mptqpbkf_3c9q2.jpg)
+
+IMAGE PROMPT:
+
+Likeness first: keep each face, skin tone, hair, beard, glasses and build exactly as in their attached portrait; do not make anyone younger, slimmer or more handsome. A red sports car has just pulled up outside a floodlit padel club at night; the two people in the attached portraits are stepping out of it, one already standing and pulling a padel racket from a bag, the other getting out of the passenger door, both looking toward the courts with a confident half-smile, first time here and ready. Headlights glowing, haze. Plain dark athletic t-shirts, no logos. Framing: from the waist up. Two people only. Style: cinematic painted illustration, like a frame from a GTA-style heist film trailer, the same style as the attached Muscat Heist portraits: soft painterly brushwork, bold ink outlines, rich detail, realistic proportions. Dusk / night in Muscat, Oman, the Hajar mountains dark behind, floodlights. Colour: hot pink and coral rim light, warm amber and gold highlights, deep navy shadows. Vertical 9:16, subject centred with space above and below. No text, letters, numbers, logos, brand marks, watermark or border.
+
+ANIMATION PROMPT:
+
+Slow push in. The one getting out stands up and closes the car door; the other swings the racket bag onto his shoulder. Headlights glow, haze drifts. Keep the exact same painted illustration style as the image in every frame; do not turn it realistic or photographic. Faces stay exactly as in the image, no morphing. One slow camera move, no cuts, no new people, no text appearing.
+
+================================================================
+SHOT 8 — Halfway (the vault cracks)
+Text: HALFWAY. FIVE NIGHTS LEFT. THE LAST TWO PAY DOUBLE.      Generate 5s · Use 3s
+================================================================
+
+IMAGE PROMPT:
+
+The same massive round steel vault door under the padel club, now with its spoked wheel turning and the door just beginning to swing open, a blinding beam of gold light spilling out across the concrete floor. Dust and sparks in the light. No people. Style: cinematic painted illustration, like a frame from a GTA-style heist film trailer, the same style as the attached Muscat Heist portraits: soft painterly brushwork, bold ink outlines, rich detail, realistic proportions. Dusk / night in Muscat, Oman, the Hajar mountains dark behind, floodlights. Colour: hot pink and coral rim light, warm amber and gold highlights, deep navy shadows. Vertical 9:16, subject centred with space above and below. No text, letters, numbers, logos, brand marks, watermark or border.
+
+ANIMATION PROMPT:
+
+The vault wheel spins, the heavy door swings slowly open and gold light floods out toward the camera, almost filling the frame by the end. Keep the exact same painted illustration style as the image in every frame; do not turn it realistic or photographic. Faces stay exactly as in the image, no morphing. One slow camera move, no cuts, no new people, no text appearing.
+
+================================================================
+TITLE CARD (end, 3s) — no image needed
+================================================================
+EP.05 · THE VAULT  /  WHO CRACKS IT?  /  WED 16 DEC · 5:30 PM · BRING A PARTNER  /  heist.urbanpadel.om  + logo
+
+CAPTION:
+EP.05 · THE VAULT · Wed 16 Dec, 5:30 PM
+They said nobody does it twice. Hassan Salhi did — and beat his old partner in the final. Aamir is 11 behind, three are chasing, and the newcomers just beat a champion. Halfway. Who cracks the vault?
+Bring a partner · https://heist.urbanpadel.om
