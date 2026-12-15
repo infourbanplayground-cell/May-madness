@@ -1,0 +1,195 @@
+MUSCAT HEIST · EP.05 · THE VAULT — HYPE VIDEO BRIEF
+Urban Playground padel league, Muscat · for posting Tue 15 / Wed 16 Dec 2026
+
+====================================================================
+1. THE JOB
+====================================================================
+A 22-second vertical hype video (Instagram / WhatsApp story) going into
+EP.05, the fifth night of nine. Every name and number below is real and
+final; do not change, round or add any figure.
+
+The story in one line: last week we said "nobody wins twice" — then Hassan
+Salhi did it, beating his old partner in the final. Halfway through the
+season the race has a leader, a chaser, a pack — and a newcomer who
+announced himself.
+
+====================================================================
+2. FORMAT
+====================================================================
+- 1080 x 1920, 9:16 vertical, 30 fps, MP4 (H.264 + AAC), about 22 s.
+- SAFE AREA: keep every word between y = 170 and y = 1720 px (Instagram
+  covers the top ~170 px and the reply bar covers the bottom ~200 px), and
+  at least 64 px from the left and right edges.
+- No words cut off, nothing running off the frame, no two lines of text
+  overlapping.
+
+====================================================================
+3. DESIGN LANGUAGE (Muscat Heist)
+====================================================================
+Mood: a GTA-style heist film at dusk in Muscat — painted, warm, cinematic,
+confident. Never cartoonish, never cheap glitch.
+
+COLOURS (use only these)
+  Navy (the ground, backgrounds)   #0F1B2B   and darker #07040D
+  Hot pink (main accent)           #FF2D78
+  Orange (second accent)           #FF7A3D
+  Gold (winners, champions, 1st)   #FFC24A
+  Cream (main text)                #F6EAD3
+  Peach (small labels)             #FFB36B
+  Mist (secondary text)            #D8DEE8
+  Cold blue (the "lost" side)      #5A6B80 → #B9C6D3
+  Sky gradient (sunset accents)    #2A1650 → #6B2C8F → #D2357E → #FF7A3D → #FFC36B
+Rule: navy ground, cream type, ONE accent per moment (pink, or gold when
+it is about winning). Gold is reserved for champions and the leader.
+
+TYPE
+  Headlines: Archivo, Black/ExtraBold, CONDENSED/wide caps, tight — set in
+    UPPERCASE, very large, fill the width. (Google Fonts: Archivo, wdth 112-125, wght 800-900)
+  Labels / small caps: JetBrains Mono Medium, UPPERCASE, wide letter
+    spacing (~0.18em), small (24-30 px), peach or mist.
+  Body (if any): Barlow or Manrope.
+  The logo's pink brush script is ONLY in the logo — never set new text in a
+  script face.
+
+MOTION RULES
+  - Clean, fast, on the beat. Cuts land on the music hits.
+  - Entrances: rise 20-40 px + fade, ease-out, 0.3-0.6 s. Big words SLAM in
+    (start ~130% size, land at 100% in 0.2 s).
+  - Backgrounds: slow push-in (Ken Burns) on the paintings, 3-8% over a scene.
+  - Gold shine sweeps across cards once, never loops.
+  - ONE glitch moment only (the opening). No constant flicker, no strobing,
+    no scanlines.
+  - Faces are never warped, stretched, mirrored or AI-altered. Use the
+    portraits exactly as supplied.
+
+====================================================================
+4. ASSETS (download from these links)
+====================================================================
+LOGO (transparent PNG)
+  https://heist.urbanpadel.om/assets/heist-logo.png
+
+PORTRAITS (painted player portraits, 1080x1350)
+  Hassan Salhi       https://heist.urbanpadel.om/players/p_mptqpbkf_p7qv5.jpg
+  Aamir Al Saadi     https://heist.urbanpadel.om/players/p_mqf8rb1i_seau4.jpg
+  Mohammed Siyabi    https://heist.urbanpadel.om/players/p_mta3yrxi_c1ag6.jpg
+  Qusai              https://heist.urbanpadel.om/players/p_mvpa1bm9_klp6c.jpg
+  Hamed Amri         https://heist.urbanpadel.om/players/p_mptqpbkf_ixqzu.jpg
+  Abu Taymur         https://heist.urbanpadel.om/players/p_mptqpbkf_3c9q2.jpg
+  Muether Wahaibi    https://heist.urbanpadel.om/players/p_mptqpbkf_ayrmy.jpg
+
+HASSAN'S TWO CHAMPION CARDS
+  EP.01 (with Aamir)            https://heist.urbanpadel.om/loot/ep01-p_mptqpbkf_p7qv5.jpg
+  EP.04 (with Mohammed Siyabi)  https://heist.urbanpadel.om/loot/ep04-p_mptqpbkf_p7qv5.jpg
+
+CHAMPIONS PICTURES (pair art)
+  EP.01  https://heist.urbanpadel.om/lineup/ep01-champions.jpg
+  EP.04  https://heist.urbanpadel.om/lineup/ep04-champions.jpg
+
+BACKGROUND PAINTING FOR EP.05
+  https://heist.urbanpadel.om/assets/art/art-ep05-smash.jpg
+  (There is no vault painting: scenes 7-8 need a vault door — generate one
+   in the same painted dusk style, or draw it as a graphic. See scene 7.)
+
+====================================================================
+5. SCENE BY SCENE (≈22 s)
+====================================================================
+
+SCENE 1 · NOBODY TWICE · 0.0–2.5 s
+  Ground: black/navy, faint tape hiss.
+  Three lines type on, one after another, cream Archivo:
+     3 JOBS.
+     3 CREWS.
+     NOBODY TWICE.
+  On the beat a thick red/pink marker stroke DRAWS itself left→right through
+  "NOBODY TWICE". The words shake once and fade to 30%.
+  One short glitch flash (the only one in the video) cuts to scene 2.
+
+SCENE 2 · THEN HE DID IT AGAIN · 2.5–5.0 s
+  Hassan's portrait drops in from above and LANDS hard: small camera jolt,
+  a ring of gold dust bursts behind him, slow push-in.
+  His two champion cards spin in from the left and right edges (EP.01 then
+  EP.04) and land tilted either side of him; one gold shine across each.
+  Text (slams in):  THEN HE DID IT AGAIN.
+  Under it (mono, peach):  THE FIRST TWO-TIME CHAMPION
+
+SCENE 3 · PARTNERS → RIVALS · 5.0–8.5 s
+  Split screen: Hassan left, Aamir right, shoulder to shoulder, warm gold
+  glow.  Label:  EP.01 · PARTNERS.
+  On the hit a jagged crack runs down the middle, the halves slide apart:
+  Hassan's side turns gold, Aamir's turns cold blue.
+  A red/pink  9–2  slams into the gap.
+  Label changes to:  EP.04 · HE BEAT HIM IN THE FINAL.
+
+SCENE 4 · THE RACE · 8.5–11.0 s
+  Two tall bars rise from the bottom like a loot meter, a round portrait on
+  top of each (Hassan gold, Aamir pink).
+  Numbers count up:  96  lands first (hit), then  85  (hit).
+  A pink bracket snaps between the bar tops; inside it  11  pulses on a
+  heartbeat thump.
+  Label:  THE RACE · 11 POINTS AT THE TOP
+
+SCENE 5 · THE CHASE · 11.0–13.5 s
+  Three "wanted" polaroids flick onto a dark board, one per beat, each with
+  a pin and a small shake; the camera drifts right.
+     MOHAMMED SIYABI · 64
+     QUSAI · 64
+     HAMED AMRI · 60
+  Mohammed and Qusai land on the same beat with a pink  TIED  stamp across both.
+  Label:  THE CHASE
+
+SCENE 6 · THE NEWCOMER · 13.5–16.5 s
+  Muether & Abu Taymur — both portraits slide in from the right side by side.
+  A pink stamp hits the corner:  FIRST HEIST
+  Their results tick onto a scoreboard beside them, one per beat:
+     6–4 · BEAT QUSAI & HAMED     (a tiny gold tag "EP.02 CHAMPION" flashes on Qusai)
+     6–5 · BEAT MSM & HMOD
+     QUARTER-FINAL                (stamped in gold)
+  Last line:  ONLY THE FINALISTS STOPPED THEM.
+
+SCENE 7 · HALFWAY · 16.5–19.0 s
+  The EP.05 painting / a vault door, gold light leaking from its seams, slow
+  push toward it.
+  A short SILENCE in the music, then  HALFWAY.  slams in on one bass hit.
+  Along the bottom, a row of nine dots: four gold (played), five empty, the
+  last two pulsing pink with "2X".
+  Under it (mono):  4 DONE · 5 TO GO · THE LAST TWO PAY DOUBLE
+
+SCENE 8 · THE VAULT · 19.0–22.0 s
+  The vault door swings open; gold light floods the frame.
+  Rising out of the light:   EP.05 · THE VAULT
+  Then, big:                 WHO CRACKS IT?
+  The logo settles; under it (mono):
+     WED 16 DEC · 5:30 PM · BRING A PARTNER
+     heist.urbanpadel.om
+  The last music hit lands on the date, then a low ring-out.
+
+====================================================================
+6. MUSIC
+====================================================================
+Dark heist-trailer bed, ~124 bpm, building throughout:
+  - low drone + ticking clock in scene 1, the kick arrives on scene 2;
+  - a hit on every slam: 9–2, 96, 85, each polaroid, each newcomer result;
+  - a heartbeat thump under the "11" in scene 4;
+  - a full STOP (about 0.2 s of silence) just before "HALFWAY.";
+  - the biggest hit on the date in scene 8, then ring out.
+Royalty-free / licensed only. No vocals.
+
+====================================================================
+7. DO NOT
+====================================================================
+- Do not change, round, or invent any score or points figure.
+- Do not say what a double night is worth in points (just "PAY DOUBLE").
+- Do not alter faces or use AI to animate faces; move the picture, not the face.
+- Do not add other players, brand logos (Nike, Adidas etc.) or text inside
+  the paintings.
+- Do not use any colour outside the palette above.
+
+====================================================================
+8. CAPTION TO POST WITH IT
+====================================================================
+EP.05 · THE VAULT · Wed 16 Dec, 5:30 PM
+Nobody wins twice — until Hassan Salhi did. 96 v 85 at the top, three chasers
+on 64, 64 and 60, and Muether & Abu Taymur arrived on their first Heist night
+and only the finalists stopped them. Halfway. Five nights left, the last two
+pay double. Who cracks the vault?
+Bring a partner · https://heist.urbanpadel.om
