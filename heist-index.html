@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "e1ea3a9f6103";
+  var V = "b9abc4b11898";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2465,6 +2465,14 @@ html.mhw-lite .mhw-grow[data-moved]::after { animation: none; display: none; }
 .mhk-rec[data-next] .mhk-note { color: #b9f5d2; }
 .mhw .mhk-putnow { min-height: calc(var(--u)*5.4); border-radius: calc(var(--u)*1.2); cursor: pointer; border: 0; background: #2ea060; color: #fff;
   font-family: var(--mn-font-ui); font-weight: 800; font-size: calc(var(--u)*1.6*var(--t)); letter-spacing: .02em; }
+
+/* courts view (16 Dec 2026): a card per court; "up next" and FREE read quieter */
+.mhw-court[data-up] { background: rgba(15,27,43,.45); border-style: dashed; }
+.mhw-court[data-up] .mhw-ctag { color: var(--mn-peach); }
+.mhw-court[data-free] .mhw-cdone { opacity: .55; }
+.mhw-courts[data-n="6"] { grid-template-columns: 1fr 1fr; --cf: 3.4; }
+.mhw-court[data-up] .mhw-tapcue { display: none; }
+.mhw-court .mhw-ctag { white-space: nowrap; overflow: hidden; }
 
 </style>
 <style id="heist-classic">
@@ -19379,7 +19387,8 @@ function MhWall({
       return rec ? {
         ...rec,
         opened: op,
-        here
+        here,
+        oca: !!(p.match && (p.match.onCourtAt || p.match.court))
       } : {
         ta: team[p.a.id],
         tb: team[p.b.id],
@@ -19393,6 +19402,7 @@ function MhWall({
     const free = nw ? list.slice(1).find(m => m.here && !clash(m)) || list.slice(1).find(m => !clash(m)) : null;
     return {
       g,
+      list,
       now: nw,
       next: free || list[1],
       left: list.length,
@@ -19402,6 +19412,111 @@ function MhWall({
     };
   });
   const anyOnCourt = groupOpen.some(o => o.onc);
+  const nCourts = Math.max(1, Math.min(6, +(sessRaw && sessRaw.courts) || 4));
+  const koLabel = m => mhwRound[m.round] + (m.round !== "final" ? " " + m.n : "");
+  const liveG = groupOpen.flatMap(o => {
+    const put = (o.list || []).filter(m => m.opened && (m.court || m.oca));
+    return (put.length ? put : o.onc && o.now ? [o.now] : []).map(m => ({
+      m,
+      g: o.g
+    }));
+  });
+  const liveK = (K ? [...(K.po || []), ...K.qf, ...K.sf, K.final] : []).filter(m => m && !m.tbd && !m.winner && m.ta && m.tb);
+  const courtCards = (() => {
+    const out = [],
+      usedT = new Set(),
+      usedG = new Set();
+    const mark = m => [m.ta, m.tb].forEach(t => t && usedT.add(t.id));
+    const onCourtK = liveK.filter(m => m.court);
+    for (let n = 1; n <= nCourts; n++) {
+      const g = liveG.find(x => +x.m.court === n),
+        k = onCourtK.find(m => +m.court === n);
+      if (g) {
+        out.push({
+          key: "c" + n,
+          tag: `Court ${n} · Group ${g.g}`,
+          m: g.m,
+          g: g.g
+        });
+        mark(g.m);
+        usedG.add(g.g);
+      } else if (k) {
+        out.push({
+          key: "c" + n,
+          tag: `Court ${n} · ${koLabel(k)}`,
+          m: k,
+          ko: true,
+          hot: k.round === "final"
+        });
+        mark(k);
+      } else out.push({
+        key: "c" + n,
+        free: n
+      });
+    }
+    const place = card => {
+      const slot = out.find(x => x.free && !x.m);
+      if (slot) Object.assign(slot, card, {
+        key: slot.key
+      });else out.push(card);
+    };
+    liveG.filter(x => !x.m.court).forEach(x => {
+      place({
+        key: "g" + (x.m.id || x.g),
+        tag: `Group ${x.g} · on court`,
+        m: x.m,
+        g: x.g
+      });
+      mark(x.m);
+      usedG.add(x.g);
+    });
+    if (K) liveK.filter(m => !m.court && m.onCourtAt).forEach(m => {
+      place({
+        key: "k" + m.round + m.n,
+        tag: koLabel(m) + " · on court",
+        m,
+        ko: true,
+        hot: m.round === "final"
+      });
+      mark(m);
+    });
+    const cand = K ? liveK.filter(m => !m.court && !m.onCourtAt).map(m => ({
+      m,
+      ko: true
+    })) : groupOpen.flatMap(o => (o.list || []).filter(m => m.here && !liveG.some(x => x.m === m)).map(m => ({
+      m,
+      g: o.g
+    })));
+    for (const spread of [true, false]) for (const c of cand) {
+      const slot = out.find(x => x.free && !x.m);
+      if (!slot) break;
+      const ids = [c.m.ta && c.m.ta.id, c.m.tb && c.m.tb.id];
+      if (ids.some(i => !i || usedT.has(i))) continue;
+      if (spread && c.g && usedG.has(c.g)) continue;
+      slot.m = c.m;
+      slot.up = true;
+      slot.ko = !!c.ko;
+      slot.g = c.g;
+      slot.tag = `Court ${slot.free} · next · ${c.ko ? ({
+        po: "PO",
+        qf: "QF",
+        sf: "SF",
+        final: "Final"
+      }[c.m.round] || "") + (c.m.round !== "final" ? " " + c.m.n : "") : "Group " + c.g}`;
+      ids.forEach(i => usedT.add(i));
+      if (c.g) usedG.add(c.g);
+    }
+    out.forEach(c => {
+      if (!c.g || c.up || !c.m) return;
+      const o = groupOpen.find(x => x.g === c.g);
+      if (!o) return;
+      const tid = t => t && t.id,
+        ids = [tid(c.m.ta), tid(c.m.tb)];
+      const pool = (o.list || []).filter(m => m !== c.m && !liveG.some(x => x.m === m) && ![tid(m.ta), tid(m.tb)].some(i => ids.includes(i)));
+      c.next = pool.find(m => m.here) || pool[0] || null;
+    });
+    return out;
+  })();
   const koOpen = K ? [...(K.po || []), ...K.qf, ...K.sf, K.final].filter(m => m && !m.tbd && !m.winner && m.ta && m.tb) : [];
   const stage = !N.started && !anyOnCourt ? "soon" : N.champion ? "done" : K ? "ko" : "groups";
   const all = [...groups.flatMap(([, G]) => G.matches), ...(K ? [...(K.po || []), ...K.qf, ...K.sf, K.final].filter(Boolean) : [])];
@@ -19481,31 +19596,27 @@ function MhWall({
     className: "mhw-label"
   }, stage === "ko" ? "On court · knockouts" : "On court now"), React.createElement("div", {
     className: "mhw-courts",
-    "data-n": stage === "ko" ? Math.min(koOpen.length, 4) : groupOpen.length
-  }, stage === "ko" ? koOpen.slice(0, 4).map((m, i) => React.createElement(MhwCourt, {
-    key: i,
-    tag: mhwRound[m.round] + (m.round !== "final" ? " " + m.n : "") + (m.court ? " · Court " + m.court : ""),
-    m: m,
-    hot: m.round === "final",
-    onTap: onCourtTap ? () => onCourtTap({
+    "data-n": Math.min(courtCards.length, 6)
+  }, courtCards.slice(0, 6).map(c => c.m ? React.createElement(MhwCourt, {
+    key: c.key,
+    tag: c.tag,
+    m: c.m,
+    hot: c.hot,
+    up: c.up,
+    next: c.next,
+    onTap: onCourtTap ? () => onCourtTap(c.ko ? {
       ko: true,
-      m
-    }) : null
-  })) : groupOpen.map(o => React.createElement(MhwCourt, {
-    key: o.g,
-    tag: `Group ${o.g}${o.now && o.now.court ? " · Court " + o.now.court : ""}${o.now && !o.onc ? o.wait ? " · waiting for players" : " · up next" : ""}`,
-    m: o.now,
-    next: o.next,
-    done: !o.now,
-    left: o.left,
-    onTap: onCourtTap && o.now ? () => onCourtTap({
+      m: c.m
+    } : {
       ko: false,
-      g: o.g,
-      m: o.now
+      g: c.g,
+      m: c.m
     }) : null
-  })), stage === "ko" && !koOpen.length && React.createElement("div", {
-    className: "mhw-wait mn-display"
-  }, "next round being drawn")))), React.createElement("div", {
+  }) : React.createElement(MhwCourt, {
+    key: c.key,
+    tag: `Court ${c.free}`,
+    free: stage === "ko" && !koOpen.length ? "next round being drawn" : "free"
+  }))))), React.createElement("div", {
     className: "mhw-panel",
     key: which
   }, which === "tables" && React.createElement(MhwTables, {
@@ -19579,8 +19690,19 @@ function MhwCourt({
   done,
   left,
   hot,
-  onTap
+  onTap,
+  free,
+  up
 }) {
+  if (free) return React.createElement("div", {
+    className: "mhw-court",
+    "data-done": "",
+    "data-free": ""
+  }, React.createElement("div", {
+    className: "mhw-ctag"
+  }, tag), React.createElement("div", {
+    className: "mhw-cdone mn-display"
+  }, free));
   if (done) return React.createElement("div", {
     className: "mhw-court",
     "data-done": ""
@@ -19592,6 +19714,7 @@ function MhwCourt({
   return React.createElement("div", {
     className: "mhw-court",
     "data-hot": hot ? "" : undefined,
+    "data-up": up ? "" : undefined,
     "data-tap": onTap ? "" : undefined,
     role: onTap ? "button" : undefined,
     tabIndex: onTap ? 0 : undefined,

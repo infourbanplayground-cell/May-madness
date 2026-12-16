@@ -1616,3 +1616,11 @@ html.mhw-lite .mhw-grow[data-moved]::after { animation: none; display: none; }
 .mhk-rec[data-next] .mhk-note { color: #b9f5d2; }
 .mhw .mhk-putnow { min-height: calc(var(--u)*5.4); border-radius: calc(var(--u)*1.2); cursor: pointer; border: 0; background: #2ea060; color: #fff;
   font-family: var(--mn-font-ui); font-weight: 800; font-size: calc(var(--u)*1.6*var(--t)); letter-spacing: .02em; }
+
+/* courts view (16 Dec 2026): a card per court; "up next" and FREE read quieter */
+.mhw-court[data-up] { background: rgba(15,27,43,.45); border-style: dashed; }
+.mhw-court[data-up] .mhw-ctag { color: var(--mn-peach); }
+.mhw-court[data-free] .mhw-cdone { opacity: .55; }
+.mhw-courts[data-n="6"] { grid-template-columns: 1fr 1fr; --cf: 3.4; }
+.mhw-court[data-up] .mhw-tapcue { display: none; }
+.mhw-court .mhw-ctag { white-space: nowrap; overflow: hidden; }
