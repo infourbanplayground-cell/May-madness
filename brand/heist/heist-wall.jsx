@@ -73,6 +73,11 @@ const MHW_POLL = 10;          // seconds between pulls of /state
 const MHW_ROTATE = 16;        // seconds a panel stays up
 const MHW_FLASH = 8;          // seconds a result holds the wall
 const MHW_CALL = 6;           // seconds a call-up ("next on court") holds the wall
+// THE KIOSK DOES NOT MAKE THE SCORER WAIT (owner, 16 Dec 2026: "we sometimes
+// wait for the animation after each result"): on the touch screen a result
+// holds 4s (a final 6s), a call-up 3s, and ANY TAP skips to the next one. The
+// big screen nobody touches keeps the full length — it is there to be watched.
+const MHK_FLASH = 4, MHK_FINAL = 6, MHK_CALL = 3;
 const MHW_SCENE = 24;         // seconds a painting holds the background
 const MHW_SPOT = 5.4;         // seconds one face holds the crew spotlight
 
@@ -294,17 +299,21 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
     if (seen.current && seen.current.sid === (sv && sv.sid)) {
       const fresh = decided.filter(r => !seen.current.keys.has(r.key)).map(r => ({ ...r, what: mhwWhat(N, r) }));
       const called = calls.filter(r => !seen.current.ckeys.has(r.key));
-      if (fresh.length || called.length) { queue.current.push(...fresh, ...called); if (!flash) setFlash(queue.current.shift()); }
+      if (fresh.length || called.length) { queue.current.push(...fresh, ...called); if (!flash) setFlash(mhwNext(queue.current)); }
     }
     seen.current = { sid: sv && sv.sid, keys, ckeys };
   }, [state]);
+  const kioskTimes = !!dock;
   React.useEffect(() => {
     if (!flash) return;
     if (flash.kind === "call") mhwChime();
-    const hold = flash.kind === "call" ? MHW_CALL : (flash.kind === "final" ? 1.5 : 1) * MHW_FLASH;
-    const t = setTimeout(() => setFlash(queue.current.shift() || null), hold * 1000);
+    const hold = kioskTimes
+      ? (flash.kind === "call" ? MHK_CALL : flash.kind === "final" ? MHK_FINAL : flash.kind === "multi" ? MHK_FLASH + 1 : MHK_FLASH)
+      : (flash.kind === "call" ? MHW_CALL : flash.kind === "final" ? 1.5 * MHW_FLASH : MHW_FLASH);
+    const t = setTimeout(() => setFlash(mhwNext(queue.current)), hold * 1000);
     return () => clearTimeout(t);
   }, [flash]);
+  const skip = kioskTimes ? (e => { if (e) { e.stopPropagation(); e.preventDefault(); } setFlash(mhwNext(queue.current)); }) : null;
 
   // the panels this night has, rotated
   // Before a night the draw is only worth showing once somebody has signed up;
@@ -538,7 +547,9 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
       </div>
 
       {renderOverlay && renderOverlay({ D, sv, N, groups, K, panels, which })}
-      {flash && (flash.kind === "call" ? <MhwCall key={flash.key} r={flash} sv={sv} /> : <MhwFlash key={flash.key} r={flash} N={N} sv={sv} />)}
+      {flash && (flash.kind === "call" ? <MhwCall key={flash.key} r={flash} sv={sv} onSkip={skip} />
+        : flash.kind === "multi" ? <MhwMulti key={flash.key} r={flash} sv={sv} onSkip={skip} />
+        : <MhwFlash key={flash.key} r={flash} N={N} sv={sv} onSkip={skip} />)}
     </div>
   );
 }
@@ -873,11 +884,11 @@ function MhwCrew({ crew, turn }) {
 }
 
 // the call-up: NEXT ON COURT, both pairs big, so the players at the bar know
-function MhwCall({ r, sv }) {
+function MhwCall({ r, sv, onSkip }) {
   React.useLayoutEffect(mhwFit, []);
   const final = r.ko === "final";
   return (
-    <div className="mhw-flash mhw-call" data-final={final ? "" : undefined} role="status" aria-live="assertive">
+    <div className="mhw-flash mhw-call" data-final={final ? "" : undefined} role="status" aria-live="assertive" onClick={onSkip || undefined}>
       <div className="mhw-flashbg" aria-hidden="true" />
       <div className="mhw-fkick">{r.m.court ? `Court ${r.m.court}` : "Next on court"} · {r.label}</div>
       <div className="mn-display mhw-callh">{final ? "The final is on" : "Your match is up"}</div>
@@ -888,19 +899,56 @@ function MhwCall({ r, sv }) {
       </div>
       <div className="mhw-fwhat">{r.m.court ? `Head to Court ${r.m.court}` : "Head to the court"}</div>
       {sv && sv.doublePoints && <div className="mhw-f2x">2X night · points count double</div>}
+      <MhwSkip onSkip={onSkip} />
     </div>
   );
 }
 
 // the takeover the room sees the moment a score is locked
-function MhwFlash({ r, N, sv }) {
+// the next takeover off the queue. RESULTS THAT ARRIVE TOGETHER ARE ONE CARD
+// (two courts finishing at once): consecutive group/knockout results, finals
+// excepted, are merged into a "multi" takeover instead of queuing one each.
+function mhwNext(q) {
+  const head = q.shift();
+  if (!head || head.kind === "call" || head.kind === "final") return head || null;
+  const more = [];
+  while (q.length && q[0].kind !== "call" && q[0].kind !== "final") more.push(q.shift());
+  return more.length ? { kind: "multi", key: "multi:" + head.key + ":" + more.length, items: [head, ...more] } : head;
+}
+function MhwSkip({ onSkip }) {
+  return onSkip ? <div className="mhw-skipcue" aria-hidden="true">Tap anywhere to skip</div> : null;
+}
+// several results at once: one card, a line each
+function MhwMulti({ r, sv, onSkip }) {
+  return (
+    <div className="mhw-flash mhw-multi" role="status" aria-live="assertive" onClick={onSkip || undefined}>
+      <div className="mhw-flashbg" aria-hidden="true" />
+      <div className="mhw-fkick">Results · {r.items.length} in</div>
+      <div className="mhw-mlist">
+        {r.items.map(x => {
+          const aw = x.m.winner === "a", w = aw ? x.m.ta : x.m.tb, l = aw ? x.m.tb : x.m.ta;
+          return (
+            <div className="mhw-mrow" key={x.key}>
+              <MhwPairFaces t={w} size={6} ring="gold" />
+              <div className="mhw-mtxt"><b className="mhw-fit">{mhwPair(w)}</b><span>{x.label} · beat {mhwPair(l)}</span></div>
+              <div className="mn-display mhw-mscore">{aw ? x.m.ga : x.m.gb}<i>–</i>{aw ? x.m.gb : x.m.ga}</div>
+            </div>
+          );
+        })}
+      </div>
+      {sv && sv.doublePoints && <div className="mhw-f2x">2X night · points count double</div>}
+      <MhwSkip onSkip={onSkip} />
+    </div>
+  );
+}
+function MhwFlash({ r, N, sv, onSkip }) {
   React.useLayoutEffect(mhwFit, []);
   const aw = r.m.winner === "a";
   const w = aw ? r.m.ta : r.m.tb, l = aw ? r.m.tb : r.m.ta;
   const sw = aw ? r.m.ga : r.m.gb, sl = aw ? r.m.gb : r.m.ga;
   const final = r.kind === "final";
   return (
-    <div className="mhw-flash" data-final={final ? "" : undefined} role="status" aria-live="assertive">
+    <div className="mhw-flash" data-final={final ? "" : undefined} role="status" aria-live="assertive" onClick={onSkip || undefined}>
       <div className="mhw-flashbg" aria-hidden="true" />
       {(w ? w.players : []).some(mhwIsPortrait) && <div className="mhw-fslabs" aria-hidden="true">
         {w.players.map((p, i) => <div className="mhw-fslab" key={i} data-side={i ? "r" : "l"}>{mhwIsPortrait(p) && <MhArt src={p.photo} pos="center 0%" eager />}</div>)}
@@ -913,6 +961,7 @@ function MhwFlash({ r, N, sv }) {
       {r.what && <div className="mhw-fwhat">{r.what}</div>}
       <div className="mhw-flose"><MhwPairFaces t={l} size={5} dim /><span>{final ? "runners-up · " : "beat "}{mhwPair(l)}</span></div>
       {sv.doublePoints && <div className="mhw-f2x">2X night · points count double</div>}
+      <MhwSkip onSkip={onSkip} />
     </div>
   );
 }

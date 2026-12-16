@@ -168,14 +168,19 @@ for (const vp of [{ width: 1080, height: 1920 }, { width: 1920, height: 1080 }])
   await readyCard.click(); await pg.waitForTimeout(300);
   await tap(pg, '.mhk-court', 'Put on court'); await pg.waitForTimeout(300);
   ok(await pg.locator('.mhk-cbtn').count() === 4, `${tag}: court picker does not offer four courts`);
+  // the call-up is 3s on the kiosk now (16 Dec 2026): watch for it from before the tap
+  await pg.evaluate(() => { window.__sawCall2 = false; new MutationObserver(() => { const e = document.querySelector('.mhw-call .mhw-fwhat'); if (e && /Court 2/.test(e.textContent)) window.__sawCall2 = true; }).observe(document.body, { childList: true, subtree: true }); });
   await tap(pg, '.mhk-cbtn', 'Court 2'); await until(() => (S(sid).groupMatches || []).some(x => +x.court === 2));
+  const calledTo2 = await pg.evaluate(() => window.__sawCall2);
   let rec = (S(sid).groupMatches || []).find(x => !x.winner);
   ok(rec && +rec.court === 2 && rec.onCourtAt, `${tag}: the match was not stored on court 2 (${JSON.stringify(rec)})`);
   ok([rec && rec.team1Id, rec && rec.team2Id].sort().join() === [t[0].id, t[1].id].sort().join(), `${tag}: the wrong pairs went on court`);
   // the wall says which court
   ok(await pg.locator('.mhw-court .mhw-ctag', { hasText: 'Court 2' }).count() === 1, `${tag}: the wall's court card does not say Court 2`);
   await shot(pg, `${tag}-wall-court2`);
-  ok(await pg.locator('.mhw-call .mhw-fwhat', { hasText: 'Court 2' }).count() === 1, `${tag}: the call-up does not send them to Court 2`);
+  ok(calledTo2, `${tag}: the call-up does not send them to Court 2`);
+  // and a tap skips it straight away
+  if (await pg.locator('.mhw-call').count()) { await pg.locator('.mhw-call').click({ force: true }); await pg.waitForTimeout(300); ok(!(await pg.locator('.mhw-call').count()), `${tag}: tapping the call-up did not skip it`); }
   // the finder: court 2 holds it, the others are free, nothing is ready now
   await tap(pg, '.mhk-go'); await pg.waitForTimeout(500);
   ok(await pg.locator('.mhk-courtgrid .mhk-pick', { hasText: 'Court 2' }).count() === 1, `${tag}: Court 2 tile does not hold the match`);

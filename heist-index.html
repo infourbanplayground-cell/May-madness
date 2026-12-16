@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "51df4475db6d";
+  var V = "84e12085f156";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2533,6 +2533,19 @@ html.mhw-lite .mhk-stamp { animation: none; }
 .mh-early[data-ok] { border-color: var(--mn-gold); }
 .mh-early[data-miss] { background: rgba(15,27,43,.5); border-color: var(--mn-line-2); }
 .mh-early[data-miss] b { color: var(--mn-dim); }
+
+/* kiosk takeovers: tap to skip, several results on one card (16 Dec 2026) */
+.mhw[data-kiosk] .mhw-flash { cursor: pointer; }
+.mhw-skipcue { position: absolute; left: 0; right: 0; bottom: calc(var(--u)*3); text-align: center; font-family: var(--mn-font-mono);
+  text-transform: uppercase; letter-spacing: .16em; font-size: calc(var(--u)*1.1*var(--t)); color: var(--mn-mist); opacity: .75; }
+.mhw-mlist { display: flex; flex-direction: column; gap: calc(var(--u)*1.2); width: min(92%, calc(var(--u)*70)); margin-top: calc(var(--u)*2); }
+.mhw-mrow { display: flex; align-items: center; gap: calc(var(--u)*1.4); padding: calc(var(--u)*1) calc(var(--u)*1.4); border-radius: calc(var(--u)*1.2);
+  background: rgba(15,27,43,.7); border: 1px solid rgba(255,194,74,.4); min-width: 0; }
+.mhw-mtxt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mhw-mtxt b { font-family: var(--mn-font-display); font-variation-settings: var(--mn-display-axes); text-transform: uppercase; font-size: calc(var(--u)*2.2*var(--t)); color: var(--mn-sand); white-space: nowrap; }
+.mhw-mtxt span { font-family: var(--mn-font-ui); font-size: calc(var(--u)*1.2*var(--t)); color: var(--mn-mist); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mhw-mscore { flex: none; font-size: calc(var(--u)*4*var(--t)); color: var(--mn-gold); line-height: 1; }
+.mhw-mscore i { font-style: normal; opacity: .6; margin: 0 .1em; }
 
 </style>
 <style id="heist-classic">
@@ -19086,6 +19099,9 @@ const MHW_POLL = 10;
 const MHW_ROTATE = 16;
 const MHW_FLASH = 8;
 const MHW_CALL = 6;
+const MHK_FLASH = 4,
+  MHK_FINAL = 6,
+  MHK_CALL = 3;
 const MHW_SCENE = 24;
 const MHW_SPOT = 5.4;
 const mhwIsPortrait = p => !!(p && p.photo && /\/players\//.test(p.photo));
@@ -19382,7 +19398,7 @@ function MhWall({
       const called = calls.filter(r => !seen.current.ckeys.has(r.key));
       if (fresh.length || called.length) {
         queue.current.push(...fresh, ...called);
-        if (!flash) setFlash(queue.current.shift());
+        if (!flash) setFlash(mhwNext(queue.current));
       }
     }
     seen.current = {
@@ -19391,13 +19407,21 @@ function MhWall({
       ckeys
     };
   }, [state]);
+  const kioskTimes = !!dock;
   React.useEffect(() => {
     if (!flash) return;
     if (flash.kind === "call") mhwChime();
-    const hold = flash.kind === "call" ? MHW_CALL : (flash.kind === "final" ? 1.5 : 1) * MHW_FLASH;
-    const t = setTimeout(() => setFlash(queue.current.shift() || null), hold * 1000);
+    const hold = kioskTimes ? flash.kind === "call" ? MHK_CALL : flash.kind === "final" ? MHK_FINAL : flash.kind === "multi" ? MHK_FLASH + 1 : MHK_FLASH : flash.kind === "call" ? MHW_CALL : flash.kind === "final" ? 1.5 * MHW_FLASH : MHW_FLASH;
+    const t = setTimeout(() => setFlash(mhwNext(queue.current)), hold * 1000);
     return () => clearTimeout(t);
   }, [flash]);
+  const skip = kioskTimes ? e => {
+    if (e) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
+    setFlash(mhwNext(queue.current));
+  } : null;
   const panels = [];
   if (sv && (N.teams || []).length && !N.started) panels.push("draw");
   if (groups.length && N.started) panels.push("tables");
@@ -19775,12 +19799,19 @@ function MhWall({
   }), flash && (flash.kind === "call" ? React.createElement(MhwCall, {
     key: flash.key,
     r: flash,
-    sv: sv
+    sv: sv,
+    onSkip: skip
+  }) : flash.kind === "multi" ? React.createElement(MhwMulti, {
+    key: flash.key,
+    r: flash,
+    sv: sv,
+    onSkip: skip
   }) : React.createElement(MhwFlash, {
     key: flash.key,
     r: flash,
     N: N,
-    sv: sv
+    sv: sv,
+    onSkip: skip
   })));
 }
 function MhwCourt({
@@ -20295,7 +20326,8 @@ function MhwCrew({
 }
 function MhwCall({
   r,
-  sv
+  sv,
+  onSkip
 }) {
   React.useLayoutEffect(mhwFit, []);
   const final = r.ko === "final";
@@ -20303,7 +20335,8 @@ function MhwCall({
     className: "mhw-flash mhw-call",
     "data-final": final ? "" : undefined,
     role: "status",
-    "aria-live": "assertive"
+    "aria-live": "assertive",
+    onClick: onSkip || undefined
   }, React.createElement("div", {
     className: "mhw-flashbg",
     "aria-hidden": "true"
@@ -20335,12 +20368,75 @@ function MhwCall({
     className: "mhw-fwhat"
   }, r.m.court ? `Head to Court ${r.m.court}` : "Head to the court"), sv && sv.doublePoints && React.createElement("div", {
     className: "mhw-f2x"
-  }, "2X night \xB7 points count double"));
+  }, "2X night \xB7 points count double"), React.createElement(MhwSkip, {
+    onSkip: onSkip
+  }));
+}
+function mhwNext(q) {
+  const head = q.shift();
+  if (!head || head.kind === "call" || head.kind === "final") return head || null;
+  const more = [];
+  while (q.length && q[0].kind !== "call" && q[0].kind !== "final") more.push(q.shift());
+  return more.length ? {
+    kind: "multi",
+    key: "multi:" + head.key + ":" + more.length,
+    items: [head, ...more]
+  } : head;
+}
+function MhwSkip({
+  onSkip
+}) {
+  return onSkip ? React.createElement("div", {
+    className: "mhw-skipcue",
+    "aria-hidden": "true"
+  }, "Tap anywhere to skip") : null;
+}
+function MhwMulti({
+  r,
+  sv,
+  onSkip
+}) {
+  return React.createElement("div", {
+    className: "mhw-flash mhw-multi",
+    role: "status",
+    "aria-live": "assertive",
+    onClick: onSkip || undefined
+  }, React.createElement("div", {
+    className: "mhw-flashbg",
+    "aria-hidden": "true"
+  }), React.createElement("div", {
+    className: "mhw-fkick"
+  }, "Results \xB7 ", r.items.length, " in"), React.createElement("div", {
+    className: "mhw-mlist"
+  }, r.items.map(x => {
+    const aw = x.m.winner === "a",
+      w = aw ? x.m.ta : x.m.tb,
+      l = aw ? x.m.tb : x.m.ta;
+    return React.createElement("div", {
+      className: "mhw-mrow",
+      key: x.key
+    }, React.createElement(MhwPairFaces, {
+      t: w,
+      size: 6,
+      ring: "gold"
+    }), React.createElement("div", {
+      className: "mhw-mtxt"
+    }, React.createElement("b", {
+      className: "mhw-fit"
+    }, mhwPair(w)), React.createElement("span", null, x.label, " \xB7 beat ", mhwPair(l))), React.createElement("div", {
+      className: "mn-display mhw-mscore"
+    }, aw ? x.m.ga : x.m.gb, React.createElement("i", null, "\u2013"), aw ? x.m.gb : x.m.ga));
+  })), sv && sv.doublePoints && React.createElement("div", {
+    className: "mhw-f2x"
+  }, "2X night \xB7 points count double"), React.createElement(MhwSkip, {
+    onSkip: onSkip
+  }));
 }
 function MhwFlash({
   r,
   N,
-  sv
+  sv,
+  onSkip
 }) {
   React.useLayoutEffect(mhwFit, []);
   const aw = r.m.winner === "a";
@@ -20353,7 +20449,8 @@ function MhwFlash({
     className: "mhw-flash",
     "data-final": final ? "" : undefined,
     role: "status",
-    "aria-live": "assertive"
+    "aria-live": "assertive",
+    onClick: onSkip || undefined
   }, React.createElement("div", {
     className: "mhw-flashbg",
     "aria-hidden": "true"
@@ -20401,7 +20498,9 @@ function MhwFlash({
     dim: true
   }), React.createElement("span", null, final ? "runners-up · " : "beat ", mhwPair(l))), sv.doublePoints && React.createElement("div", {
     className: "mhw-f2x"
-  }, "2X night \xB7 points count double"));
+  }, "2X night \xB7 points count double"), React.createElement(MhwSkip, {
+    onSkip: onSkip
+  }));
 }
 const MHK_IDLE = 60;
 const MHK_UNDO = 30;
