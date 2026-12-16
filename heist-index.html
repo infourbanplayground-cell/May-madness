@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "b9abc4b11898";
+  var V = "6c6aa7907e9a";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2473,6 +2473,9 @@ html.mhw-lite .mhw-grow[data-moved]::after { animation: none; display: none; }
 .mhw-courts[data-n="6"] { grid-template-columns: 1fr 1fr; --cf: 3.4; }
 .mhw-court[data-up] .mhw-tapcue { display: none; }
 .mhw-court .mhw-ctag { white-space: nowrap; overflow: hidden; }
+.mhk-courtbtns { display: flex; gap: calc(var(--u)*.8); justify-content: center; }
+.mhk-cbtn[data-swap] { border-color: var(--mn-peach); }
+.mhk-cbtn[data-swap] small { color: var(--mn-peach); }
 
 </style>
 <style id="heist-classic">
@@ -20456,41 +20459,52 @@ function MhKiosk({
   const putOnCourt = (ctx, m, court) => {
     const sid = ctx.sv.sid,
       now = Date.now();
-    const set = x => ({
-      ...x,
-      court,
-      onCourtAt: x.onCourtAt || now
-    });
-    if (m.round) {
-      updateSession(sid, ss => {
-        const nb = {
-          ...(ss.bracket || {})
-        };
-        const put = x => x && x.id === m.id && !x.winner ? set(x) : x;
-        if (m.round === "po") nb.r16 = (nb.r16 || []).map(put);else if (m.round === "qf") nb.qf = (nb.qf || []).map(put);else if (m.round === "sf") nb.sf = (nb.sf || []).map(put);else if (m.round === "final") nb.final = put(nb.final);
-        return {
-          ...ss,
-          bracket: nb
-        };
-      });
-      return setFlow(null);
-    }
     const t1 = m.t1 || m.ta && m.ta.id,
       t2 = m.t2 || m.tb && m.tb.id;
+    const isMe = x => x && !x.winner && (m.round ? x.id === m.id : x.team1Id === t1 && x.team2Id === t2 || x.team1Id === t2 && x.team2Id === t1);
     updateSession(sid, ss => {
-      const gm = ss.groupMatches || [];
-      const same = x => x.team1Id === t1 && x.team2Id === t2 || x.team1Id === t2 && x.team2Id === t1;
-      const rec = gm.find(same);
-      if (rec && rec.winner) return ss;
+      const nb = {
+        ...(ss.bracket || {})
+      };
+      let gm = ss.groupMatches || [];
+      const allKo = () => [...(nb.r16 || []), ...(nb.qf || []), ...(nb.sf || []), nb.final].filter(Boolean);
+      const mine = m.round ? allKo().find(isMe) : gm.find(isMe);
+      if (!m.round && gm.some(x => x.winner && (x.team1Id === t1 && x.team2Id === t2 || x.team1Id === t2 && x.team2Id === t1))) return ss;
+      const old = mine && mine.court ? +mine.court : null;
+      const other = x => x && !x.winner && +x.court === +court && !isMe(x);
+      const bump = x => {
+        if (!other(x)) return x;
+        if (old) return {
+          ...x,
+          court: old
+        };
+        const {
+          court: _c,
+          ...r
+        } = x;
+        return r;
+      };
+      const set = x => isMe(x) ? {
+        ...x,
+        court,
+        onCourtAt: x.onCourtAt || now
+      } : bump(x);
+      gm = gm.map(set);
+      if (!m.round && !gm.some(isMe)) gm = [...gm, {
+        id: uid("m"),
+        team1Id: t1,
+        team2Id: t2,
+        onCourtAt: now,
+        court
+      }];
+      nb.r16 = (nb.r16 || []).map(set);
+      nb.qf = (nb.qf || []).map(set);
+      nb.sf = (nb.sf || []).map(set);
+      nb.final = nb.final ? set(nb.final) : nb.final;
       return {
         ...ss,
-        groupMatches: rec ? gm.map(x => x === rec ? set(x) : x) : [...gm, {
-          id: uid("m"),
-          team1Id: t1,
-          team2Id: t2,
-          onCourtAt: now,
-          court
-        }]
+        groupMatches: gm,
+        bracket: nb
       };
     });
     setFlow(null);
@@ -20790,7 +20804,7 @@ function MhkFlow({
     pick: "Find a match",
     fixpin: "Fix a score",
     fixpick: "Fix a score",
-    court: "Put on court",
+    court: flow.m && flow.m.court ? "Move court" : "Put on court",
     checkin: "Check in"
   }[flow.step] || (flow.step === "score" ? flow.m.tag : flow.m && flow.m.fix ? "Correct this result?" : "Lock this result?"))), React.createElement("button", {
     type: "button",
@@ -20997,12 +21011,21 @@ function MhkScore({
       ...flow,
       step: "court"
     })
-  }, "\u25B6 Put on court") : offCourt && !m.fix && m.court && a == null && b == null ? React.createElement("button", {
+  }, "\u25B6 Put on court") : offCourt && !m.fix && m.court && a == null && b == null ? React.createElement("div", {
+    className: "mhk-courtbtns"
+  }, React.createElement("button", {
+    type: "button",
+    className: "mhk-no mhk-court",
+    onClick: () => setFlow({
+      ...flow,
+      step: "court"
+    })
+  }, "\u21C4 Move court"), React.createElement("button", {
     type: "button",
     className: "mhk-no mhk-court",
     "data-off": "",
     onClick: () => offCourt(m)
-  }, "Off court ", m.court) : React.createElement("div", {
+  }, "Off court ", m.court)) : React.createElement("div", {
     className: "mhk-why"
   }, why), React.createElement("button", {
     type: "button",
@@ -21265,6 +21288,7 @@ function MhkCourtPick({
   onBack
 }) {
   const on = n => open.find(x => x.onCourt && +x.court === n);
+  const moving = !!m.court;
   return React.createElement("div", {
     className: "mhk-board"
   }, React.createElement("div", {
@@ -21281,16 +21305,18 @@ function MhkCourtPick({
   }, Array.from({
     length: courts
   }, (_, i) => i + 1).map(n => {
-    const x = on(n);
+    const x = on(n),
+      here = moving && +m.court === n;
     return React.createElement("button", {
       type: "button",
       key: n,
       className: "mhk-cbtn",
-      disabled: !!x,
+      "data-swap": x && moving && !here ? "" : undefined,
+      disabled: here || !!x && !moving,
       onClick: () => onPick(n)
     }, React.createElement("span", {
       className: "mn-display"
-    }, "Court ", n), React.createElement("small", null, x ? `${mhkFirsts(x.ta)} v ${mhkFirsts(x.tb)}` : "Free"));
+    }, "Court ", n), React.createElement("small", null, here ? "Playing here now" : x ? moving ? `Swap with ${mhkFirsts(x.ta)} v ${mhkFirsts(x.tb)}` : `${mhkFirsts(x.ta)} v ${mhkFirsts(x.tb)}` : "Free"));
   })), React.createElement("div", {
     className: "mhk-scorefoot"
   }, React.createElement("button", {
@@ -21299,7 +21325,7 @@ function MhkCourtPick({
     onClick: onBack
   }, "Back"), React.createElement("div", {
     className: "mhk-why"
-  }, "A result frees the court by itself"), React.createElement("span", null)));
+  }, moving ? "Pick a free court, or a busy one to swap" : "A result frees the court by itself"), React.createElement("span", null)));
 }
 function MhkCheckIn({
   ctx,

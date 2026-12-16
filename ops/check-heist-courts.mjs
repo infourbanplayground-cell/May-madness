@@ -167,6 +167,34 @@ for (const vp of [{ width: 1080, height: 1920 }, { width: 1920, height: 1080 }])
   ok(await pg.locator('.mhk-cbtn', { hasText: 'Court 2' }).isDisabled(), `${tag}: court 2 is offered while busy`);
   await tap(pg, '.mhk-x'); await pg.waitForTimeout(300);
 
+  // ── MOVE COURT (16 Dec 2026): 2 -> 4, then a swap with a match on court 1 ──
+  const m1 = () => (S(sid).groupMatches || []).find(x => !x.winner && [x.team1Id, x.team2Id].sort().join() === [t[0].id, t[1].id].sort().join());
+  await tap(pg, '.mhk-go'); await pg.waitForTimeout(400);
+  await pg.locator('.mhk-courtgrid .mhk-pick', { hasText: 'Court 2' }).click(); await pg.waitForTimeout(300);
+  await tap(pg, '.mhk-court', 'Move court'); await pg.waitForTimeout(300);
+  ok(await pg.locator('.mhk-cbtn', { hasText: 'Court 2' }).isDisabled(), `${tag}: moving offers the court it is already on`);
+  await tap(pg, '.mhk-cbtn', 'Court 4'); await until(() => m1() && +m1().court === 4);
+  ok(m1() && +m1().court === 4, `${tag}: MOVE did not take the match to court 4 (${JSON.stringify(m1())})`);
+  await tap(pg, '.mhk-go'); await pg.waitForTimeout(400);
+  await pg.locator('.mhk-sec[data-wait] + .mhk-picks .mhk-pick').first().click(); await pg.waitForTimeout(300);
+  await tap(pg, '.mhk-court', 'Put on court'); await pg.waitForTimeout(300);
+  await tap(pg, '.mhk-cbtn', 'Court 1'); await until(() => (S(sid).groupMatches || []).some(x => !x.winner && +x.court === 1));
+  const other = () => (S(sid).groupMatches || []).find(x => !x.winner && x !== m1() && x.id !== (m1() || {}).id);
+  await tap(pg, '.mhk-go'); await pg.waitForTimeout(400);
+  await pg.locator('.mhk-courtgrid .mhk-pick', { hasText: 'Court 4' }).click(); await pg.waitForTimeout(300);
+  await tap(pg, '.mhk-court', 'Move court'); await pg.waitForTimeout(300);
+  ok(await pg.locator('.mhk-cbtn[data-swap]', { hasText: 'Court 1' }).count() === 1, `${tag}: a busy court is not offered as a SWAP when moving`);
+  await tap(pg, '.mhk-cbtn', 'Court 1'); await until(() => m1() && +m1().court === 1);
+  ok(m1() && +m1().court === 1 && other() && +other().court === 4, `${tag}: SWAP did not exchange courts 1 and 4 (${JSON.stringify([m1(), other()])})`);
+  // put the board back as it was for what follows: the other match off, the first on court 2
+  await tap(pg, '.mhk-go'); await pg.waitForTimeout(400);
+  await pg.locator('.mhk-courtgrid .mhk-pick', { hasText: 'Court 4' }).click(); await pg.waitForTimeout(300);
+  await tap(pg, '.mhk-court[data-off]'); await until(() => (S(sid).groupMatches || []).length === 1);
+  await tap(pg, '.mhk-go'); await pg.waitForTimeout(400);
+  await pg.locator('.mhk-courtgrid .mhk-pick', { hasText: 'Court 1' }).click(); await pg.waitForTimeout(300);
+  await tap(pg, '.mhk-court', 'Move court'); await pg.waitForTimeout(300);
+  await tap(pg, '.mhk-cbtn', 'Court 2'); await until(() => m1() && +m1().court === 2);
+
   // ── OFF COURT, then back on and SCORED: the court frees itself ──
   await tap(pg, '.mhk-go'); await pg.waitForTimeout(400);
   await pg.locator('.mhk-courtgrid .mhk-pick').first().click(); await pg.waitForTimeout(300);
