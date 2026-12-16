@@ -354,7 +354,7 @@ function heistData(state, o) {
   return {
     meId: o.meId || null, players: P, sessions: S2, preseason, roster,
     homeNext: (next || S2[S2.length - 1]).no, homeShowsLive: !!live,
-    nights: nightsD, recaps, me: meD, rival, vsFor, moments,
+    nights: nightsD, recaps, me: meD, rival, vsFor, moments, early: mhEarlyToday(sessions, o.meId),
     live: null, finale: { leadAtStart },
     paidOMR: done.length * (S.voucher || 0) * 2,
     rosterSize: preseason ? players.length : P.length,
@@ -543,4 +543,17 @@ function mhNextMoment(D) {
     if (key && mhOnce(key[0], key[1]).due()) { mhOnce(key[0], key[1]).seen(); return key[2]; }
   }
   return null;
+}
+
+// TONIGHT'S EARLY BONUS for the signed-in player (16 Dec 2026): the night that is
+// today in Muscat, the cut-off, and when (if) this player checked in. Null on
+// any other day, or before the bonus existed.
+function mhEarlyToday(sessions, meId) {
+  try {
+    if (typeof mhwMuscat !== "function" || typeof mhEarlyOn !== "function") return null;
+    const d = mhwMuscat(new Date()).date, s = (sessions || []).find(x => x.date === d);
+    if (!s || !mhEarlyOn(d) || s.completed) return null;
+    const mine = meId ? !!getPlayerTeam(s, meId) : false;
+    return { date: d, cut: mhEarlyCut(d), mine, at: meId ? (s.checkIn || {})[meId] || null : null };
+  } catch (e) { return null; }
 }

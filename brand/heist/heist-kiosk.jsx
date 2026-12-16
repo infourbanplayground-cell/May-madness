@@ -185,8 +185,14 @@ function MhKiosk({ state, leaderboard, refreshNow, updateSession, canScore, open
   // CHECK-IN ON THE KIOSK (owner, 8 Dec 2026: "some people arrive late"):
   // players tap their own face as they arrive. Same store as the organiser's
   // CHECK-IN tab, session.checkIn {playerId: time}; nothing reads it to score.
+  // KEEP THE FIRST TIME (16 Dec 2026, the +2 early bonus reads it): tapping out
+  // and back in restores the time of the first tap that night (checkInWas), so a
+  // slip of the finger cannot cost anybody the bonus.
   const checkIn = (ctx, pid, on) => updateSession(ctx.sv.sid, ss => {
-    const c = { ...(ss.checkIn || {}) }; if (on) c[pid] = Date.now(); else delete c[pid]; return { ...ss, checkIn: c };
+    const c = { ...(ss.checkIn || {}) }, was = { ...(ss.checkInWas || {}) };
+    if (on) c[pid] = Math.min(Date.now(), +was[pid] || Infinity);
+    else { if (c[pid]) was[pid] = Math.min(+c[pid], +was[pid] || Infinity); delete c[pid]; }
+    return { ...ss, checkIn: c, checkInWas: was };
   });
 
   const dock = (
@@ -592,45 +598,99 @@ function MhkCourtPick({ m, open, courts, onPick, onBack }) {
   );
 }
 
-// CHECK IN: tonight's pairs group by group, a face per player. Tap to say you
-// are here; tap again to undo. The count says who the night is still waiting on.
+// CHECK IN (owner, 8 Dec; rebuilt 16 Dec 2026, "enhance the check-in process",
+// with the +2 early bonus): the countdown to 6 PM and how many have earned it
+// on top; a group filter; whoever is NOT here first; one tap on a face checks
+// that player in (a gold +2 stamp if it is before six), WE'RE BOTH HERE does the
+// pair; taking an early player out asks first. Same store as before.
 function MhkCheckIn({ ctx, onCheckIn }) {
-  const [only, setOnly] = React.useState(false);
-  const c = (ctx.sess && ctx.sess.checkIn) || {};
+  const [gf, setGf] = React.useState("all");
+  const [ask, setAsk] = React.useState(null);      // a player whose early check-in would be removed
+  const [stamp, setStamp] = React.useState(null);  // { name, at, early }
+  const [, tick] = React.useState(0);
+  React.useEffect(() => { const t = setInterval(() => tick(x => x + 1), 1000); return () => clearInterval(t); }, []);
+  React.useEffect(() => { if (!stamp) return; const t = setTimeout(() => setStamp(null), 2600); return () => clearTimeout(t); }, [stamp]);
+  const sess = ctx.sess || {}, c = sess.checkIn || {}, was = sess.checkInWas || {}, date = ctx.sv.date;
+  const early = t => (typeof mhEarlyIs === "function" ? mhEarlyIs(date, t) : false);
+  const on = typeof mhEarlyOn === "function" && mhEarlyOn(date);
+  const cut = on ? mhEarlyCut(date) : 0, left = cut - Date.now();
   const rows = [];
   ctx.groups.forEach(([g, G]) => {
     const byId = Object.fromEntries((G.standings || []).map(r => [r.id, r]));
-    ((ctx.sess && ctx.sess.teams) || []).filter(t => t.group === g).forEach(t => byId[t.id] && rows.push({ g, t: byId[t.id] }));
+    (sess.teams || []).filter(t => t.group === g).forEach(t => byId[t.id] && rows.push({ g, t: byId[t.id] }));
   });
   const all = rows.flatMap(r => r.t.players);
-  const inN = all.filter(p => c[p.id]).length;
-  const show = only ? rows.filter(r => r.t.players.some(p => !c[p.id])) : rows;
-  const at = ts => { try { return new Date(ts).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Muscat" }); } catch (e) { return ""; } };
+  const inN = all.filter(p => c[p.id]).length, earlyN = all.filter(p => early(c[p.id])).length;
+  const groupsOf = [...new Set(rows.map(r => r.g))];
+  const show = rows.filter(r => gf === "all" || r.g === gf)
+    .sort((a, b) => (a.t.players.every(p => c[p.id]) ? 1 : 0) - (b.t.players.every(p => c[p.id]) ? 1 : 0));
+  const at = ts => { try { return new Date(+ts).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Muscat" }); } catch (e) { return ""; } };
+  const first = p => p.first || mhFirstOf(p.name);
+  const arrive = p => {
+    const t = Math.min(Date.now(), +was[p.id] || Infinity);
+    onCheckIn(p.id, true);
+    setStamp({ name: first(p), at: at(t), early: early(t) });
+    try { mhHaptic && mhHaptic(); } catch (e) {}
+    try { early(t) && typeof mhwChime === "function" && mhwChime(); } catch (e) {}
+  };
+  const leave = p => { if (early(c[p.id])) return setAsk(p); onCheckIn(p.id, false); };
+  const mm = Math.max(0, Math.floor(left / 60e3)), sc = Math.max(0, Math.floor(left / 1e3) % 60);
   return (
-    <div className="mhk-board">
+    <div className="mhk-board mhk-checkin">
+      {on && (
+        <div className="mhk-earlybar" data-closed={left <= 0 ? "" : undefined} data-hot={left > 0 && left < 10 * 60e3 ? "" : undefined}>
+          <b className="mn-display">+2</b>
+          <span>{left > 0 ? <>Early arrival · check in by 6 PM · <em>{mm >= 60 ? `${Math.floor(mm / 60)}h ${String(mm % 60).padStart(2, "0")}m` : `${mm}:${String(sc).padStart(2, "0")}`} left</em></> : "Early bonus closed for tonight"}</span>
+          <i>{earlyN} of {all.length} earned +2</i>
+        </div>
+      )}
       <div className="mhk-chips">
         <div className="mhk-count"><b>{inN}</b> of {all.length} here</div>
-        <button type="button" className="mhk-chip" data-on={!only ? "" : undefined} onClick={() => setOnly(false)}>Everyone</button>
-        <button type="button" className="mhk-chip" data-on={only ? "" : undefined} onClick={() => setOnly(true)}>Not here yet</button>
+        {[["all", "All"], ...groupsOf.map(g => [g, "Group " + g])].map(([k, l]) => (
+          <button type="button" key={k} className="mhk-chip" data-on={gf === k ? "" : undefined} onClick={() => setGf(k)}>{l}</button>
+        ))}
       </div>
       <div className="mhk-ciglist">
-        {show.map(({ g, t }) => (
-          <div key={t.id} className="mhk-ci">
-            <div className="mhk-cig">Group {g}</div>
-            <div className="mhk-cipair">
-              {t.players.map(p => (
-                <button type="button" key={p.id} className="mhk-ciface" data-in={c[p.id] ? "" : undefined}
-                  onClick={() => { try { mhHaptic && mhHaptic(); } catch (e) {} onCheckIn(p.id, !c[p.id]); }}>
-                  <MhwFace p={p} size="var(--kf)" />
-                  <b>{p.first || mhFirstOf(p.name)}</b>
-                  <small>{c[p.id] ? "✓ " + at(c[p.id]) : "Tap when here"}</small>
-                </button>
-              ))}
+        {show.map(({ g, t }) => {
+          const both = t.players.every(p => c[p.id]);
+          return (
+            <div key={t.id} className="mhk-ci" data-done={both ? "" : undefined}>
+              <div className="mhk-cig">Group {g}{!both && t.players.length === 2 && !t.players.some(p => c[p.id]) &&
+                <button type="button" className="mhk-both" onClick={() => t.players.forEach((p, k) => (k ? onCheckIn(p.id, true) : arrive(p)))}>We're both here</button>}</div>
+              <div className="mhk-cipair">
+                {t.players.map(p => (
+                  <button type="button" key={p.id} className="mhk-ciface" data-pid={p.id} data-in={c[p.id] ? "" : undefined} data-early={early(c[p.id]) ? "" : undefined}
+                    onClick={() => (c[p.id] ? leave(p) : arrive(p))}>
+                    <MhwFace p={p} size="var(--kf)" />
+                    {early(c[p.id]) && <span className="mhk-plus2">+2</span>}
+                    <b>{first(p)}</b>
+                    <small>{c[p.id] ? "✓ " + at(c[p.id]) : "Tap when here"}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+        {!show.length && <div className="mhk-empty">Nobody in this group</div>}
+      </div>
+      {ask && (
+        <div className="mhk-ask" role="alertdialog" aria-label="Remove check-in">
+          <div className="mhk-askbox">
+            <b>Take {first(ask)} out?</b>
+            <p>{first(ask)} checked in at {at(c[ask.id])} and has the +2 early bonus. If they tap in again tonight the first time is kept.</p>
+            <div className="mhk-cbtns">
+              <button type="button" className="mhk-no" onClick={() => setAsk(null)}>Keep them in</button>
+              <button type="button" className="mhk-yes" onClick={() => { onCheckIn(ask.id, false); setAsk(null); }}>Take out</button>
             </div>
           </div>
-        ))}
-        {!show.length && <div className="mhk-empty">Everybody is here</div>}
-      </div>
+        </div>
+      )}
+      {stamp && (
+        <div className="mhk-stamp" data-early={stamp.early ? "" : undefined} aria-live="polite">
+          {stamp.early ? <><b className="mn-display">+2</b><span>Early arrival</span></> : <span className="mhk-stampok">✓ Checked in</span>}
+          <i>{stamp.name} · {stamp.at}</i>
+        </div>
+      )}
     </div>
   );
 }

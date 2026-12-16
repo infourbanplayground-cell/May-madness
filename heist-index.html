@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "6c6aa7907e9a";
+  var V = "51df4475db6d";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2476,6 +2476,63 @@ html.mhw-lite .mhw-grow[data-moved]::after { animation: none; display: none; }
 .mhk-courtbtns { display: flex; gap: calc(var(--u)*.8); justify-content: center; }
 .mhk-cbtn[data-swap] { border-color: var(--mn-peach); }
 .mhk-cbtn[data-swap] small { color: var(--mn-peach); }
+
+/* early-arrival bar (16 Dec 2026) */
+.mhw-early { flex: none; display: flex; align-items: center; gap: calc(var(--u)*1.2); padding: calc(var(--u)*.55) calc(var(--u)*1.2);
+  border-radius: calc(var(--u)*1); background: linear-gradient(90deg, rgba(255,194,74,.22), rgba(255,122,61,.12)); border: 1px solid rgba(255,194,74,.55); min-width: 0; }
+.mhw-early b { font-size: calc(var(--u)*2.2*var(--t)); color: var(--mn-gold); line-height: 1; flex: none; }
+.mhw-early span { flex: 1; min-width: 0; font-family: var(--mn-font-mono); text-transform: uppercase; letter-spacing: .1em; font-size: calc(var(--u)*1.05*var(--t)); color: var(--mn-sand); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mhw-early i { flex: none; font-style: normal; font-family: var(--mn-font-mono); font-size: calc(var(--u)*1.05*var(--t)); color: var(--mn-gold); white-space: nowrap; }
+.mhw-early[data-hot] { border-color: var(--mn-coral-2); background: linear-gradient(90deg, rgba(255,122,61,.34), rgba(255,45,120,.16)); }
+.mhw-early[data-hot] i { color: var(--mn-coral-2); }
+.mhw-early[data-closed] { background: rgba(15,27,43,.5); border-color: var(--mn-line-2); }
+.mhw-early[data-closed] b { color: var(--mn-dim); }
+.mhw-tickearly b { color: var(--mn-gold) !important; }
+
+/* check-in, rebuilt (16 Dec 2026) */
+.mhk-earlybar { display: flex; align-items: center; gap: calc(var(--u)*1.2); padding: calc(var(--u)*.8) calc(var(--u)*1.3); margin-bottom: calc(var(--u)*1);
+  border-radius: calc(var(--u)*1.2); background: linear-gradient(90deg, rgba(255,194,74,.24), rgba(255,122,61,.12)); border: 1px solid rgba(255,194,74,.6); }
+.mhk-earlybar b { font-size: calc(var(--u)*3); color: var(--mn-gold); line-height: 1; }
+.mhk-earlybar span { flex: 1; min-width: 0; font-weight: 700; font-size: calc(var(--u)*1.5); color: var(--mn-sand); }
+.mhk-earlybar span em { font-style: normal; color: var(--mn-gold); }
+.mhk-earlybar i { font-style: normal; font-family: var(--mn-font-mono); font-size: calc(var(--u)*1.2); color: var(--mn-peach); white-space: nowrap; }
+.mhk-earlybar[data-hot] { border-color: var(--mn-coral-2); }
+.mhk-earlybar[data-hot] span em { color: var(--mn-coral-2); }
+.mhk-earlybar[data-closed] { background: rgba(15,27,43,.5); border-color: var(--mn-line-2); }
+.mhk-earlybar[data-closed] b { color: var(--mn-dim); }
+.mhk-ci[data-done] { opacity: .62; }
+.mhk-cig { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u)*.8); }
+.mhk-both { min-height: 44px; padding: 0 calc(var(--u)*1.2); border-radius: 999px; border: 1px solid var(--mn-peach); background: rgba(255,179,107,.14);
+  color: var(--mn-peach); font: 700 calc(var(--u)*1.1) var(--mn-font-ui); text-transform: uppercase; letter-spacing: .08em; }
+.mhk-ciface { position: relative; }
+.mhk-ciface[data-early] { border-color: var(--mn-gold) !important; box-shadow: 0 0 0 2px rgba(255,194,74,.35) inset; }
+.mhk-plus2 { position: absolute; top: calc(var(--u)*.4); right: calc(var(--u)*.4); padding: 2px 8px; border-radius: 999px; background: var(--mn-gold); color: #1A1206;
+  font: 800 calc(var(--u)*1.1) var(--mn-font-ui); }
+.mhk-ask { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(4,6,12,.72); }
+.mhk-askbox { width: min(92vw, 640px); padding: calc(var(--u)*2.2); border-radius: calc(var(--u)*1.6); background: var(--mn-navy); border: 1px solid var(--mn-glass-border, rgba(255,45,120,.4)); text-align: center; }
+.mhk-askbox b { display: block; font-size: calc(var(--u)*2.2); color: var(--mn-sand); margin-bottom: calc(var(--u)*.8); }
+.mhk-askbox p { font-size: calc(var(--u)*1.4); color: var(--mn-mist); line-height: 1.4; margin-bottom: calc(var(--u)*1.4); }
+.mhk-stamp { position: fixed; left: 50%; top: 42%; z-index: 95; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center;
+  padding: calc(var(--u)*2) calc(var(--u)*3.2); border-radius: calc(var(--u)*2); background: rgba(10,16,28,.94); border: 2px solid var(--mn-line-2);
+  animation: mhkStamp .35s cubic-bezier(.2,1.4,.4,1) both; pointer-events: none; }
+.mhk-stamp[data-early] { border-color: var(--mn-gold); box-shadow: 0 0 60px rgba(255,194,74,.35); }
+.mhk-stamp b { font-size: calc(var(--u)*9); line-height: .9; color: var(--mn-gold); }
+.mhk-stamp span { font-family: var(--mn-font-mono); text-transform: uppercase; letter-spacing: .18em; font-size: calc(var(--u)*1.6); color: var(--mn-gold); margin-top: calc(var(--u)*.6); }
+.mhk-stamp .mhk-stampok { color: var(--mn-sand); font-size: calc(var(--u)*2.2); letter-spacing: .08em; }
+.mhk-stamp i { font-style: normal; font-weight: 700; font-size: calc(var(--u)*1.8); color: var(--mn-sand); margin-top: calc(var(--u)*.6); }
+@keyframes mhkStamp { from { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+html.mhw-lite .mhk-stamp { animation: none; }
+
+/* phone home: the early bonus (16 Dec 2026) */
+.mh-early { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 18px;
+  background: linear-gradient(90deg, rgba(255,194,74,.22), rgba(255,122,61,.10)); border: 1px solid rgba(255,194,74,.55); }
+.mh-early b { font-size: 34px; line-height: 1; color: var(--mn-gold); flex: none; }
+.mh-early div { display: flex; flex-direction: column; min-width: 0; }
+.mh-early strong { font-family: var(--mn-font-ui); font-weight: 800; font-size: 16px; color: var(--mn-sand); }
+.mh-early span { font-family: var(--mn-font-ui); font-size: 14px; color: var(--mn-mist); }
+.mh-early[data-ok] { border-color: var(--mn-gold); }
+.mh-early[data-miss] { background: rgba(15,27,43,.5); border-color: var(--mn-line-2); }
+.mh-early[data-miss] b { color: var(--mn-dim); }
 
 </style>
 <style id="heist-classic">
@@ -13271,7 +13328,9 @@ function MhHome({
   }, React.createElement(MhDisplay, {
     size: 28,
     tone: "peach"
-  }, left), React.createElement(MhLabel, null, "to go")))) : null, showLive && typeof MhLiveMine === "function" && React.createElement(MhLiveMine, {
+  }, left), React.createElement(MhLabel, null, "to go")))) : null, typeof MhEarlyHome === "function" && React.createElement(MhEarlyHome, {
+    D: D
+  }), showLive && typeof MhLiveMine === "function" && React.createElement(MhLiveMine, {
     D: D,
     live: live,
     go: go
@@ -18667,7 +18726,7 @@ function MhHowTo({
   const cards = [{
     k: "The nights",
     t: `${(D.sessions || []).length || 9} nights. Points every one.`,
-    b: ["Bring a partner. Groups first, then the top teams play a knockout.", "Every match you win scores; losing close still scores something.", `${(MH.doubleNights || []).length ? "The last two nights pay double." : ""}`]
+    b: ["Bring a partner. Groups first, then the top teams play a knockout.", "Every match you win scores; losing close still scores something.", "Check in on the kiosk by 6 PM: +2 season points, every night.", `${(MH.doubleNights || []).length ? "The last two nights pay double." : ""}`]
   }, {
     k: "Knockout cards",
     t: "Reach the knockout, get dealt a card.",
@@ -18920,6 +18979,29 @@ function MhCheckIn({
   }), React.createElement("span", null, p.name), React.createElement("b", {
     "aria-hidden": "true"
   }, here[p.id] ? "✓" : ""))))));
+}
+function MhEarlyHome({
+  D
+}) {
+  const e = D && D.early;
+  const [, tick] = React.useState(0);
+  React.useEffect(() => {
+    const t = setInterval(() => tick(x => x + 1), 30000);
+    return () => clearInterval(t);
+  }, []);
+  if (!e) return null;
+  const left = e.cut - Date.now(),
+    early = e.at && +e.at <= e.cut;
+  if (left <= 0 && !e.mine) return null;
+  const mm = Math.max(0, Math.floor(left / 60e3));
+  const txt = early ? ["You're in early", "+2 season points tonight ✓"] : left > 0 ? ["Early arrival · +2", `Check in on the kiosk by 6 PM · ${mm >= 60 ? Math.floor(mm / 60) + "h " + String(mm % 60).padStart(2, "0") + "m" : mm + " min"} left`] : ["Missed the +2 tonight", "Be checked in on the kiosk by 6 PM next time"];
+  return React.createElement("div", {
+    className: "mh-early",
+    "data-ok": early ? "" : undefined,
+    "data-miss": !early && left <= 0 ? "" : undefined
+  }, React.createElement("b", {
+    className: "mn-display"
+  }, "+2"), React.createElement("div", null, React.createElement("strong", null, txt[0]), React.createElement("span", null, txt[1])));
 }
 (function mhwWatch() {
   if (!/[?&](tv|kiosk)\b/.test(location.search)) return;
@@ -19537,6 +19619,14 @@ function MhWall({
   }[stage];
   const clock = mhwMuscat(now).clock;
   const ticker = decided.slice().reverse().slice(0, 10);
+  const earlyTick = (() => {
+    if (!sessRaw || !mhEarlyOn(sv && sv.date) || now.getTime() > mhEarlyCut(sv.date) + 15 * 60e3) return [];
+    const nameOf = {};
+    (N.teams || []).forEach(t => (t.players || []).forEach(p => {
+      nameOf[p.id] = p.first || mhFirstOf(p.name);
+    }));
+    return Object.entries(sessRaw.checkIn || {}).filter(([, t]) => mhEarlyIs(sv.date, t)).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([id]) => nameOf[id]).filter(Boolean);
+  })();
   return React.createElement("div", {
     className: "mhw",
     "data-stage": stage,
@@ -19584,7 +19674,11 @@ function MhWall({
     }
   })), React.createElement("div", {
     className: "mhw-progn"
-  }, stage === "soon" ? `${(N.teams || []).length} pairs in` : `${played} / ${total}`)), React.createElement("div", {
+  }, stage === "soon" ? `${(N.teams || []).length} pairs in` : `${played} / ${total}`)), React.createElement(MhwEarly, {
+    sv: sv,
+    raw: sessRaw,
+    now: now
+  }), React.createElement("div", {
     className: "mhw-main"
   }, React.createElement("div", {
     className: "mhw-now"
@@ -19649,15 +19743,18 @@ function MhWall({
     className: "mhw-foot"
   }, React.createElement("div", {
     className: "mhw-tick"
-  }, ticker.length ? React.createElement("div", {
+  }, ticker.length || earlyTick.length ? React.createElement("div", {
     className: "mhw-tickrun",
     style: {
-      animationDuration: Math.max(24, ticker.length * 7) + "s"
+      animationDuration: Math.max(24, (ticker.length + earlyTick.length) * 6) + "s"
     }
   }, [0, 1].map(k => React.createElement("span", {
     key: k,
     "aria-hidden": k ? "true" : undefined
-  }, ticker.map(r => {
+  }, earlyTick.map(n => React.createElement("em", {
+    key: "e" + n,
+    className: "mhw-tickearly"
+  }, React.createElement("b", null, "+2"), " ", n, " in early")), ticker.map(r => {
     const w = r.m.winner === "a";
     const sc = w ? `${r.m.ga}–${r.m.gb}` : `${r.m.gb}–${r.m.ga}`;
     return React.createElement("em", {
@@ -19907,6 +20004,39 @@ function mhwMuscat(d) {
       clock: `${pad(d.getHours())}:${pad(d.getMinutes())}`
     };
   }
+}
+function mhEarlyOn(date) {
+  return typeof MH_EARLY_FROM === "string" && !!date && date >= MH_EARLY_FROM;
+}
+function mhEarlyCut(date) {
+  const [y, mo, d] = String(date).split("-").map(Number);
+  const by = typeof MH_EARLY_BY !== "undefined" ? MH_EARLY_BY : [18, 0];
+  return Date.UTC(y, mo - 1, d, by[0] - 4, by[1]);
+}
+function mhEarlyIs(date, t) {
+  return mhEarlyOn(date) && !!t && +t <= mhEarlyCut(date);
+}
+function MhwEarly({
+  sv,
+  raw,
+  now
+}) {
+  if (!sv || !mhEarlyOn(sv.date) || mhwMuscat(now).date !== sv.date) return null;
+  const cut = mhEarlyCut(sv.date),
+    left = cut - now.getTime();
+  if (left < -15 * 60e3) return null;
+  const ci = raw && raw.checkIn || {},
+    made = Object.values(ci).filter(t => +t <= cut).length;
+  const mm = Math.max(0, Math.floor(left / 60e3)),
+    ss = Math.max(0, Math.floor(left / 1e3) % 60);
+  const clock = left > 3600e3 ? `${Math.floor(mm / 60)}h ${String(mm % 60).padStart(2, "0")}m` : `${mm}:${String(ss).padStart(2, "0")}`;
+  return React.createElement("div", {
+    className: "mhw-early",
+    "data-hot": left > 0 && left < 10 * 60e3 ? "" : undefined,
+    "data-closed": left <= 0 ? "" : undefined
+  }, React.createElement("b", {
+    className: "mn-display"
+  }, "+2"), React.createElement("span", null, left > 0 ? "Early arrival · check in on the kiosk by 6 PM" : "Early bonus closed"), React.createElement("i", null, left > 0 ? `${clock} left · ${made} in` : `${made} earned +2`));
 }
 function MhwNotYet({
   want,
@@ -20539,12 +20669,19 @@ function MhKiosk({
   };
   const checkIn = (ctx, pid, on) => updateSession(ctx.sv.sid, ss => {
     const c = {
-      ...(ss.checkIn || {})
-    };
-    if (on) c[pid] = Date.now();else delete c[pid];
+        ...(ss.checkIn || {})
+      },
+      was = {
+        ...(ss.checkInWas || {})
+      };
+    if (on) c[pid] = Math.min(Date.now(), +was[pid] || Infinity);else {
+      if (c[pid]) was[pid] = Math.min(+c[pid], +was[pid] || Infinity);
+      delete c[pid];
+    }
     return {
       ...ss,
-      checkIn: c
+      checkIn: c,
+      checkInWas: was
     };
   });
   const dock = React.createElement("div", {
@@ -21331,22 +21468,43 @@ function MhkCheckIn({
   ctx,
   onCheckIn
 }) {
-  const [only, setOnly] = React.useState(false);
-  const c = ctx.sess && ctx.sess.checkIn || {};
+  const [gf, setGf] = React.useState("all");
+  const [ask, setAsk] = React.useState(null);
+  const [stamp, setStamp] = React.useState(null);
+  const [, tick] = React.useState(0);
+  React.useEffect(() => {
+    const t = setInterval(() => tick(x => x + 1), 1000);
+    return () => clearInterval(t);
+  }, []);
+  React.useEffect(() => {
+    if (!stamp) return;
+    const t = setTimeout(() => setStamp(null), 2600);
+    return () => clearTimeout(t);
+  }, [stamp]);
+  const sess = ctx.sess || {},
+    c = sess.checkIn || {},
+    was = sess.checkInWas || {},
+    date = ctx.sv.date;
+  const early = t => typeof mhEarlyIs === "function" ? mhEarlyIs(date, t) : false;
+  const on = typeof mhEarlyOn === "function" && mhEarlyOn(date);
+  const cut = on ? mhEarlyCut(date) : 0,
+    left = cut - Date.now();
   const rows = [];
   ctx.groups.forEach(([g, G]) => {
     const byId = Object.fromEntries((G.standings || []).map(r => [r.id, r]));
-    (ctx.sess && ctx.sess.teams || []).filter(t => t.group === g).forEach(t => byId[t.id] && rows.push({
+    (sess.teams || []).filter(t => t.group === g).forEach(t => byId[t.id] && rows.push({
       g,
       t: byId[t.id]
     }));
   });
   const all = rows.flatMap(r => r.t.players);
-  const inN = all.filter(p => c[p.id]).length;
-  const show = only ? rows.filter(r => r.t.players.some(p => !c[p.id])) : rows;
+  const inN = all.filter(p => c[p.id]).length,
+    earlyN = all.filter(p => early(c[p.id])).length;
+  const groupsOf = [...new Set(rows.map(r => r.g))];
+  const show = rows.filter(r => gf === "all" || r.g === gf).sort((a, b) => (a.t.players.every(p => c[p.id]) ? 1 : 0) - (b.t.players.every(p => c[p.id]) ? 1 : 0));
   const at = ts => {
     try {
-      return new Date(ts).toLocaleTimeString("en-GB", {
+      return new Date(+ts).toLocaleTimeString("en-GB", {
         hour: "2-digit",
         minute: "2-digit",
         timeZone: "Asia/Muscat"
@@ -21355,51 +21513,109 @@ function MhkCheckIn({
       return "";
     }
   };
+  const first = p => p.first || mhFirstOf(p.name);
+  const arrive = p => {
+    const t = Math.min(Date.now(), +was[p.id] || Infinity);
+    onCheckIn(p.id, true);
+    setStamp({
+      name: first(p),
+      at: at(t),
+      early: early(t)
+    });
+    try {
+      mhHaptic && mhHaptic();
+    } catch (e) {}
+    try {
+      early(t) && typeof mhwChime === "function" && mhwChime();
+    } catch (e) {}
+  };
+  const leave = p => {
+    if (early(c[p.id])) return setAsk(p);
+    onCheckIn(p.id, false);
+  };
+  const mm = Math.max(0, Math.floor(left / 60e3)),
+    sc = Math.max(0, Math.floor(left / 1e3) % 60);
   return React.createElement("div", {
-    className: "mhk-board"
-  }, React.createElement("div", {
+    className: "mhk-board mhk-checkin"
+  }, on && React.createElement("div", {
+    className: "mhk-earlybar",
+    "data-closed": left <= 0 ? "" : undefined,
+    "data-hot": left > 0 && left < 10 * 60e3 ? "" : undefined
+  }, React.createElement("b", {
+    className: "mn-display"
+  }, "+2"), React.createElement("span", null, left > 0 ? React.createElement(React.Fragment, null, "Early arrival \xB7 check in by 6 PM \xB7 ", React.createElement("em", null, mm >= 60 ? `${Math.floor(mm / 60)}h ${String(mm % 60).padStart(2, "0")}m` : `${mm}:${String(sc).padStart(2, "0")}`, " left")) : "Early bonus closed for tonight"), React.createElement("i", null, earlyN, " of ", all.length, " earned +2")), React.createElement("div", {
     className: "mhk-chips"
   }, React.createElement("div", {
     className: "mhk-count"
-  }, React.createElement("b", null, inN), " of ", all.length, " here"), React.createElement("button", {
+  }, React.createElement("b", null, inN), " of ", all.length, " here"), [["all", "All"], ...groupsOf.map(g => [g, "Group " + g])].map(([k, l]) => React.createElement("button", {
     type: "button",
+    key: k,
     className: "mhk-chip",
-    "data-on": !only ? "" : undefined,
-    onClick: () => setOnly(false)
-  }, "Everyone"), React.createElement("button", {
-    type: "button",
-    className: "mhk-chip",
-    "data-on": only ? "" : undefined,
-    onClick: () => setOnly(true)
-  }, "Not here yet")), React.createElement("div", {
+    "data-on": gf === k ? "" : undefined,
+    onClick: () => setGf(k)
+  }, l))), React.createElement("div", {
     className: "mhk-ciglist"
   }, show.map(({
     g,
     t
-  }) => React.createElement("div", {
-    key: t.id,
-    className: "mhk-ci"
-  }, React.createElement("div", {
-    className: "mhk-cig"
-  }, "Group ", g), React.createElement("div", {
-    className: "mhk-cipair"
-  }, t.players.map(p => React.createElement("button", {
-    type: "button",
-    key: p.id,
-    className: "mhk-ciface",
-    "data-in": c[p.id] ? "" : undefined,
-    onClick: () => {
-      try {
-        mhHaptic && mhHaptic();
-      } catch (e) {}
-      onCheckIn(p.id, !c[p.id]);
-    }
-  }, React.createElement(MhwFace, {
-    p: p,
-    size: "var(--kf)"
-  }), React.createElement("b", null, p.first || mhFirstOf(p.name)), React.createElement("small", null, c[p.id] ? "✓ " + at(c[p.id]) : "Tap when here")))))), !show.length && React.createElement("div", {
+  }) => {
+    const both = t.players.every(p => c[p.id]);
+    return React.createElement("div", {
+      key: t.id,
+      className: "mhk-ci",
+      "data-done": both ? "" : undefined
+    }, React.createElement("div", {
+      className: "mhk-cig"
+    }, "Group ", g, !both && t.players.length === 2 && !t.players.some(p => c[p.id]) && React.createElement("button", {
+      type: "button",
+      className: "mhk-both",
+      onClick: () => t.players.forEach((p, k) => k ? onCheckIn(p.id, true) : arrive(p))
+    }, "We're both here")), React.createElement("div", {
+      className: "mhk-cipair"
+    }, t.players.map(p => React.createElement("button", {
+      type: "button",
+      key: p.id,
+      className: "mhk-ciface",
+      "data-pid": p.id,
+      "data-in": c[p.id] ? "" : undefined,
+      "data-early": early(c[p.id]) ? "" : undefined,
+      onClick: () => c[p.id] ? leave(p) : arrive(p)
+    }, React.createElement(MhwFace, {
+      p: p,
+      size: "var(--kf)"
+    }), early(c[p.id]) && React.createElement("span", {
+      className: "mhk-plus2"
+    }, "+2"), React.createElement("b", null, first(p)), React.createElement("small", null, c[p.id] ? "✓ " + at(c[p.id]) : "Tap when here")))));
+  }), !show.length && React.createElement("div", {
     className: "mhk-empty"
-  }, "Everybody is here")));
+  }, "Nobody in this group")), ask && React.createElement("div", {
+    className: "mhk-ask",
+    role: "alertdialog",
+    "aria-label": "Remove check-in"
+  }, React.createElement("div", {
+    className: "mhk-askbox"
+  }, React.createElement("b", null, "Take ", first(ask), " out?"), React.createElement("p", null, first(ask), " checked in at ", at(c[ask.id]), " and has the +2 early bonus. If they tap in again tonight the first time is kept."), React.createElement("div", {
+    className: "mhk-cbtns"
+  }, React.createElement("button", {
+    type: "button",
+    className: "mhk-no",
+    onClick: () => setAsk(null)
+  }, "Keep them in"), React.createElement("button", {
+    type: "button",
+    className: "mhk-yes",
+    onClick: () => {
+      onCheckIn(ask.id, false);
+      setAsk(null);
+    }
+  }, "Take out")))), stamp && React.createElement("div", {
+    className: "mhk-stamp",
+    "data-early": stamp.early ? "" : undefined,
+    "aria-live": "polite"
+  }, stamp.early ? React.createElement(React.Fragment, null, React.createElement("b", {
+    className: "mn-display"
+  }, "+2"), React.createElement("span", null, "Early arrival")) : React.createElement("span", {
+    className: "mhk-stampok"
+  }, "\u2713 Checked in"), React.createElement("i", null, stamp.name, " \xB7 ", stamp.at)));
 }
 function mhkOrder(ctx, open) {
   const sess = ctx.sess || {};
@@ -22079,6 +22295,7 @@ function heistData(state, o) {
     rival,
     vsFor,
     moments,
+    early: mhEarlyToday(sessions, o.meId),
     live: null,
     finale: {
       leadAtStart
@@ -22426,6 +22643,23 @@ function mhNextMoment(D) {
     }
   }
   return null;
+}
+function mhEarlyToday(sessions, meId) {
+  try {
+    if (typeof mhwMuscat !== "function" || typeof mhEarlyOn !== "function") return null;
+    const d = mhwMuscat(new Date()).date,
+      s = (sessions || []).find(x => x.date === d);
+    if (!s || !mhEarlyOn(d) || s.completed) return null;
+    const mine = meId ? !!getPlayerTeam(s, meId) : false;
+    return {
+      date: d,
+      cut: mhEarlyCut(d),
+      mine,
+      at: meId ? (s.checkIn || {})[meId] || null : null
+    };
+  } catch (e) {
+    return null;
+  }
 }
 function App() {
   const [state, setState] = useState(null);
@@ -28336,6 +28570,7 @@ function mhSignupText(S, o) {
   L.push(`🗓️ ${when}${when ? " · " : ""}${clock}`);
   L.push(`💳 Entry: ${S.entry} OMR per player`);
   L.push(`🏆 Win the night: ${S.voucher} OMR voucher for each winner`);
+  if (date >= "2026-12-16") L.push("✅ Check in on the kiosk by 6 PM: +2 season points");
   if (isFinal) L.push(`💰 Season prizes decided tonight: ${S.seasonPrizes.join(" / ")} OMR`);
   L.push(`🃏 Make the knockout, get a card`);
   L.push(`🔗 https://${S.host || "heist.urbanpadel.om"}`);

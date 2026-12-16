@@ -19,6 +19,8 @@ base.sessions.forEach((s, i) => { s.date = SEASON.nights[i]; s.doublePoints = SE
 const ids = base.sessions.map(s => s.id);
 // groups: night 7 tonight, half its group matches to play
 const groups = clone(base); { const n = groups.sessions[6]; n.completed = false; n.bracket = {}; n.groupMatches.slice(12).forEach(clear); }
+// TODAY=1 moves tonight onto today's Muscat date, so the early-bonus countdown and stamp render live (for screenshots)
+if (process.env.TODAY) groups.sessions.forEach(x => { if (x.date >= '2026-12-16') x.date = '2026-12-31'; }), groups.sessions[6].date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Muscat' }).format(new Date());
 // ko: night 6 with the quarter-finals played and the semis and final still to come
 const ko = clone(base); { const n = ko.sessions[5]; n.completed = false; (n.bracket.sf || []).forEach(clear); clear(n.bracket.final);
   if (n.bracket.final) { n.bracket.final.team1Id = null; n.bracket.final.team2Id = null; } }
@@ -100,6 +102,7 @@ for (const vp of [{ width: 1080, height: 1920 }, { width: 1920, height: 1080 }])
   let { ctx, pg, errs } = await open(vp, sid);
   const nPlayers = S(sid).teams.length * 2;
 
+  await shot(pg, `${tag}-wall-idle`);
   // ── CHECK IN ──
   ok(await pg.locator('.mhk-fix[data-in]').count() === 1, `${tag}: no CHECK IN on the dock`);
   await tap(pg, '.mhk-fix[data-in]'); await pg.waitForTimeout(400);
@@ -108,23 +111,41 @@ for (const vp of [{ width: 1080, height: 1920 }, { width: 1920, height: 1080 }])
   // everybody in the first two teams of group A arrives (and so can be put on court)
   const t = S(sid).teams.filter(x => x.group === 'A');
   const arrive = [t[0].p1Id, t[0].p2Id, t[1].p1Id, t[1].p2Id];
-  for (const pid of arrive) {
-    const idx = await pg.evaluate(() => 0);
-    await pg.locator('.mhk-ciface').nth(arrive.indexOf(pid)).click(); await pg.waitForTimeout(250);
-  }
+  const face = pid => pg.locator(`.mhk-ciface[data-pid="${pid}"]`);
+  let stamped = 0;
+  for (const pid of arrive) { await face(pid).click(); await pg.waitForTimeout(150); stamped += await pg.locator('.mhk-stamp').count(); await pg.waitForTimeout(100); }
   await until(() => arrive.every(p => (S(sid).checkIn || {})[p]));
   const c = S(sid).checkIn || {};
   ok(arrive.every(p => c[p]), `${tag}: check-in did not reach /save (${Object.keys(c).length} stored)`);
   ok(/4\s*of/i.test(await pg.locator('.mhk-count').innerText()), `${tag}: count did not move to 4`);
-  await tap(pg, '.mhk-chip', 'Not here yet'); await pg.waitForTimeout(300);
-  ok(await pg.locator('.mhk-ci').count() === S(sid).teams.length - 2, `${tag}: NOT HERE YET still shows teams who are all here`);
+  ok(stamped >= 3, `${tag}: no stamp after a check-in (${stamped} of 4)`);
+  // the two teams that are all here sink to the bottom, marked done
+  const doneIdx = await pg.locator('.mhk-ci').evaluateAll(els => els.map((e, i) => e.hasAttribute('data-done') ? i : -1).filter(i => i >= 0));
+  const nCi = await pg.locator('.mhk-ci').count();
+  ok(doneIdx.length === 2 && doneIdx[0] === nCi - 2, `${tag}: the pairs who are all here are not last (${doneIdx} of ${nCi})`);
   ok(!(await offscreen(pg)).length, `${tag} check-in: cut ${(await offscreen(pg)).join('; ')}`);
   await shot(pg, `${tag}-checkin`);
-  // tap again: undo
-  await tap(pg, '.mhk-chip', 'Everyone'); await pg.waitForTimeout(200);
-  await pg.locator('.mhk-ciface').nth(0).click(); await until(() => !(S(sid).checkIn || {})[arrive[0]]);
+  // group filter
+  await tap(pg, '.mhk-chip', 'Group B'); await pg.waitForTimeout(250);
+  ok(await pg.locator('.mhk-ci').count() === S(sid).teams.filter(x => x.group === 'B').length, `${tag}: GROUP B filter shows other groups`);
+  await tap(pg, '.mhk-chip', 'All'); await pg.waitForTimeout(250);
+  // tap again: out (confirming if it asks), then back in KEEPS the first time
+  const t0 = c[arrive[0]];
+  await face(arrive[0]).click(); await pg.waitForTimeout(250);
+  if (await pg.locator('.mhk-ask').count()) await tap(pg, '.mhk-ask .mhk-yes');
+  await until(() => !(S(sid).checkIn || {})[arrive[0]]);
   ok(!(S(sid).checkIn || {})[arrive[0]], `${tag}: tapping again did not check out`);
-  await pg.locator('.mhk-ciface').nth(0).click(); await until(() => (S(sid).checkIn || {})[arrive[0]]);
+  await pg.waitForTimeout(1200);
+  await face(arrive[0]).click(); await until(() => (S(sid).checkIn || {})[arrive[0]]);
+  ok(+(S(sid).checkIn || {})[arrive[0]] === +t0, `${tag}: checking back in did not keep the first time (${t0} -> ${(S(sid).checkIn || {})[arrive[0]]})`);
+  // WE'RE BOTH HERE checks a whole pair in
+  const tb = S(sid).teams.filter(x => x.group === 'B')[0];
+  await tap(pg, '.mhk-chip', 'Group B'); await pg.waitForTimeout(250);
+  await pg.locator('.mhk-both').first().click(); await until(() => (S(sid).checkIn || {})[tb.p1Id] && (S(sid).checkIn || {})[tb.p2Id]);
+  ok((S(sid).checkIn || {})[tb.p1Id] && (S(sid).checkIn || {})[tb.p2Id], `${tag}: WE'RE BOTH HERE did not check in the pair`);
+  // and take them out again, so the finder below still sees exactly one ready fixture
+  for (const pid of [tb.p1Id, tb.p2Id]) { await face(pid).click(); await pg.waitForTimeout(250); if (await pg.locator('.mhk-ask').count()) await tap(pg, '.mhk-ask .mhk-yes'); }
+  await until(() => !(S(sid).checkIn || {})[tb.p1Id] && !(S(sid).checkIn || {})[tb.p2Id]);
   await tap(pg, '.mhk-x'); await pg.waitForTimeout(300);
 
   // ── FIND A MATCH ──

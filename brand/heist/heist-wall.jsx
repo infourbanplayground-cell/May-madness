@@ -464,6 +464,12 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
   const stageWord = { soon: daysTo > 1 ? `In ${daysTo} days` : daysTo === 1 ? "Tomorrow" : "Tonight", groups: "Group stage", ko: K && K.final && K.final.ta && K.final.tb ? "The final" : K && K.sf.some(m => m.ta) ? "Semi-finals" : "Knockouts", done: "Full time" }[stage];
   const clock = mhwMuscat(now).clock;
   const ticker = decided.slice().reverse().slice(0, 10);
+  // +2 · <name> in early: tonight's early check-ins along the foot until 18:15
+  const earlyTick = (() => {
+    if (!sessRaw || !mhEarlyOn(sv && sv.date) || now.getTime() > mhEarlyCut(sv.date) + 15 * 60e3) return [];
+    const nameOf = {}; (N.teams || []).forEach(t => (t.players || []).forEach(p => { nameOf[p.id] = p.first || mhFirstOf(p.name); }));
+    return Object.entries(sessRaw.checkIn || {}).filter(([, t]) => mhEarlyIs(sv.date, t)).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([id]) => nameOf[id]).filter(Boolean);
+  })();
 
   return (
     <div className="mhw" data-stage={stage} data-flash={flash ? "" : undefined} data-kiosk={dock ? "" : undefined} data-covered={covered ? "" : undefined}>
@@ -488,6 +494,8 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
         <div className="mhw-bar"><i style={{ width: (stage === "soon" ? 0 : 100 * played / total) + "%" }} /></div>
         <div className="mhw-progn">{stage === "soon" ? `${(N.teams || []).length} pairs in` : `${played} / ${total}`}</div>
       </div>
+
+      <MhwEarly sv={sv} raw={sessRaw} now={now} />
 
       <div className="mhw-main">
         <div className="mhw-now">
@@ -519,8 +527,8 @@ function MhWall({ state, leaderboard, refreshNow, dock, want, renderOverlay, cov
       {dock}
       <div className="mhw-foot">
         <div className="mhw-tick">
-          {ticker.length ? <div className="mhw-tickrun" style={{ animationDuration: Math.max(24, ticker.length * 7) + "s" }}>
-            {[0, 1].map(k => <span key={k} aria-hidden={k ? "true" : undefined}>{ticker.map(r => {
+          {ticker.length || earlyTick.length ? <div className="mhw-tickrun" style={{ animationDuration: Math.max(24, (ticker.length + earlyTick.length) * 6) + "s" }}>
+            {[0, 1].map(k => <span key={k} aria-hidden={k ? "true" : undefined}>{earlyTick.map(n => <em key={"e" + n} className="mhw-tickearly"><b>+2</b> {n} in early</em>)}{ticker.map(r => {
               const w = r.m.winner === "a"; const sc = w ? `${r.m.ga}–${r.m.gb}` : `${r.m.gb}–${r.m.ga}`;
               return <em key={r.key}><b>{r.label}</b> {mhwPair(w ? r.m.ta : r.m.tb)} <strong>{sc}</strong> {mhwPair(w ? r.m.tb : r.m.ta)}</em>;
             })}</span>)}
@@ -668,6 +676,33 @@ function mhwMuscat(d) {
     const pad = n => String(n).padStart(2, "0");
     return { date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, clock: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
   }
+}
+
+// EARLY ARRIVAL (owner, 16 Dec 2026): +2 for checking in on the kiosk by 18:00.
+// The rule itself is mhEarlyBonus in the page (the scoring); these only SHOW it.
+function mhEarlyOn(date) { return typeof MH_EARLY_FROM === "string" && !!date && date >= MH_EARLY_FROM; }
+function mhEarlyCut(date) {
+  const [y, mo, d] = String(date).split("-").map(Number);
+  const by = typeof MH_EARLY_BY !== "undefined" ? MH_EARLY_BY : [18, 0];
+  return Date.UTC(y, mo - 1, d, by[0] - 4, by[1]);
+}
+function mhEarlyIs(date, t) { return mhEarlyOn(date) && !!t && +t <= mhEarlyCut(date); }
+// the bar on the big screen and the kiosk: counting down to 18:00, then CLOSED
+// for 15 minutes with how many made it
+function MhwEarly({ sv, raw, now }) {
+  if (!sv || !mhEarlyOn(sv.date) || mhwMuscat(now).date !== sv.date) return null;
+  const cut = mhEarlyCut(sv.date), left = cut - now.getTime();
+  if (left < -15 * 60e3) return null;
+  const ci = (raw && raw.checkIn) || {}, made = Object.values(ci).filter(t => +t <= cut).length;
+  const mm = Math.max(0, Math.floor(left / 60e3)), ss = Math.max(0, Math.floor(left / 1e3) % 60);
+  const clock = left > 3600e3 ? `${Math.floor(mm / 60)}h ${String(mm % 60).padStart(2, "0")}m` : `${mm}:${String(ss).padStart(2, "0")}`;
+  return (
+    <div className="mhw-early" data-hot={left > 0 && left < 10 * 60e3 ? "" : undefined} data-closed={left <= 0 ? "" : undefined}>
+      <b className="mn-display">+2</b>
+      <span>{left > 0 ? "Early arrival · check in on the kiosk by 6 PM" : "Early bonus closed"}</span>
+      <i>{left > 0 ? `${clock} left · ${made} in` : `${made} earned +2`}</i>
+    </div>
+  );
 }
 
 function MhwNotYet({ want, sv }) {

@@ -208,6 +208,7 @@ function MhHowTo({ D, go }) {
     { k: "The nights", t: `${(D.sessions || []).length || 9} nights. Points every one.`, b: [
       "Bring a partner. Groups first, then the top teams play a knockout.",
       "Every match you win scores; losing close still scores something.",
+      "Check in on the kiosk by 6 PM: +2 season points, every night.",
       `${(MH.doubleNights || []).length ? "The last two nights pay double." : ""}`] },
     { k: "Knockout cards", t: "Reach the knockout, get dealt a card.", b: [
       "THE JOB for a quarter-final, INSIDE MAN for a semi, GETAWAY for the final, THE SCORE for the champions.",
@@ -342,6 +343,27 @@ function MhCheckIn({ D, s, N }) {
           ))}
         </div>
       ))}
+    </div>
+  );
+}
+
+// HOME ON A NIGHT (16 Dec 2026): the +2 early bonus, said where everybody looks.
+// Before six: the countdown (or "you're in early" once checked in); after six,
+// for somebody playing tonight who missed it, a nudge for next time.
+function MhEarlyHome({ D }) {
+  const e = D && D.early; const [, tick] = React.useState(0);
+  React.useEffect(() => { const t = setInterval(() => tick(x => x + 1), 30000); return () => clearInterval(t); }, []);
+  if (!e) return null;
+  const left = e.cut - Date.now(), early = e.at && +e.at <= e.cut;
+  if (left <= 0 && !e.mine) return null;
+  const mm = Math.max(0, Math.floor(left / 60e3));
+  const txt = early ? ["You're in early", "+2 season points tonight ✓"]
+    : left > 0 ? ["Early arrival · +2", `Check in on the kiosk by 6 PM · ${mm >= 60 ? Math.floor(mm / 60) + "h " + String(mm % 60).padStart(2, "0") + "m" : mm + " min"} left`]
+    : ["Missed the +2 tonight", "Be checked in on the kiosk by 6 PM next time"];
+  return (
+    <div className="mh-early" data-ok={early ? "" : undefined} data-miss={!early && left <= 0 ? "" : undefined}>
+      <b className="mn-display">+2</b>
+      <div><strong>{txt[0]}</strong><span>{txt[1]}</span></div>
     </div>
   );
 }

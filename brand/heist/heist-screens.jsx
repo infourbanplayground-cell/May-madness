@@ -104,6 +104,7 @@ function MhHome({ D, go }) {
             </div>
           </button>
         ) : null}
+        {typeof MhEarlyHome === "function" && <MhEarlyHome D={D} />}
         {showLive && typeof MhLiveMine === "function" && <MhLiveMine D={D} live={live} go={go} />}
         {typeof MhHomeClips === "function" && <MhHomeClips D={D} go={go} />}
         {D.preseason ? (

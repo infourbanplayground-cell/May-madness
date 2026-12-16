@@ -34,6 +34,8 @@ function mhSignupText(S, o) {
   L.push(`🗓️ ${when}${when ? " · " : ""}${clock}`);
   L.push(`💳 Entry: ${S.entry} OMR per player`);
   L.push(`🏆 Win the night: ${S.voucher} OMR voucher for each winner`);
+  // the +2 early bonus (16 Dec 2026), from EP.05 on
+  if (date >= "2026-12-16") L.push("✅ Check in on the kiosk by 6 PM: +2 season points");
   if (isFinal) L.push(`💰 Season prizes decided tonight: ${S.seasonPrizes.join(" / ")} OMR`);
   L.push(`🃏 Make the knockout, get a card`);
   // The link, in full (https://, so WhatsApp makes it tappable and unfurls the
