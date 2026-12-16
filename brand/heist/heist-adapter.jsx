@@ -278,7 +278,7 @@ function heistData(state, o) {
     const r = calcPlayerNights(o.meId, sessions, () => "");
     const sg = r.seg;
     meD = { seg: { groupWins: sg.groupWins + sg.topOfGroup, lossPts: sg.lossPts, knockout: sg.knockout, titles: sg.titles,
-                   bonus: sg.comeback + sg.streak + sg.double },
+                   bonus: sg.comeback + sg.streak + sg.double + (sg.early || 0) },
       ok: r.ok,
       episodes: r.nights.slice().reverse().map(n => {
         const k = nights.indexOf(n.date) + 1;

@@ -92,6 +92,23 @@ function mhFiveGroupDraw(W0, R0) {
 }
 """
 
+
+EARLY_BONUS = r"""
+// EARLY ARRIVAL (owner, 16 Dec 2026): +2 season points for each player who is
+// checked in on the kiosk by 18:00 Muscat on the night, from EP.05 on. FLAT:
+// never doubled on a 2X night (the owner's call), like the comeback bonus.
+// Read from session.checkIn {playerId: epoch ms}, the kiosk's own store; a
+// player must also have played a match that night, as for the comeback.
+const MH_EARLY_FROM = "2026-12-16", MH_EARLY_BY = [18, 0], MH_EARLY_PTS = 2;
+function mhEarlyBonus(s, pid) {
+  if (!s || !s.date || s.date < MH_EARLY_FROM) return 0;
+  const t = s.checkIn && s.checkIn[pid]; if (!t) return 0;
+  const [y, mo, d] = s.date.split("-").map(Number);
+  const cut = Date.UTC(y, mo - 1, d, MH_EARLY_BY[0] - 4, MH_EARLY_BY[1]);   // Muscat is UTC+4, no DST
+  return +t <= cut ? MH_EARLY_PTS : 0;
+}
+"""
+
 def once(s, a, b, what):
     n = s.count(a)
     assert n == 1, f"{what}: anchor found {n} times, wanted 1"
@@ -336,6 +353,13 @@ def main():
     # No automatic bracket for five groups: 5 winners + 5 runners-up go to a
     # play-off round the inherited seeding does not know. Until that is built
     # the organiser draws the quarter-finals by hand.
+    # early-arrival bonus: one helper, read by BOTH the table and the receipt,
+    # so calcPlayerNights' own check against calcPlayerStats still holds
+    s = once(s, "function calcPlayerStats(pid, sessions) {", EARLY_BONUS.lstrip() + "function calcPlayerStats(pid, sessions) {", "early bonus: helper")
+    s = once(s, "      attended.push(idx);\n    }\n    const qfM = s.bracket?.qf?.find(",
+             "      attended.push(idx);\n      const eb = mhEarlyBonus(s, pid); total += eb; breakdown.earlyPts = (breakdown.earlyPts || 0) + eb;\n    }\n    const qfM = s.bracket?.qf?.find(", "early bonus: table")
+    s = once(s, "      attended.push(idx);\n    }\n\n    const qfM = (s.bracket?.qf || [])",
+             "      attended.push(idx);\n      const eb = mhEarlyBonus(s, pid);\n      if (eb) { flat += eb; seg.early = (seg.early || 0) + eb;\n        ev.push({ kind: \"BONUS\", pts: eb, label: \"Early arrival\", detail: \"checked in by 6 PM\" }); }\n    }\n\n    const qfM = (s.bracket?.qf || [])", "early bonus: receipt")
     s = once(s, "function compareThirds(a, b) {", FIVE_GROUP_DRAW.lstrip() + "function compareThirds(a, b) {", "five-group draw")
     s = once(s, "    if (qCount === 2 && (N === 2 || N === 4)) {", FIVE_GROUP_SEED + "    if (qCount === 2 && (N === 2 || N === 4)) {", "five groups: seeding")
     # the round before the quarter-finals is this volume's PLAY-OFFS

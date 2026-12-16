@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "128fdab85d00";
+  var V = "e1ea3a9f6103";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -3679,6 +3679,17 @@ function koMatchPts(match, teamId) {
   const t = match.lossType || "tiebreak";
   return t === "tiebreak" ? 2 : t === "competitive" ? 1 : 0;
 }
+const MH_EARLY_FROM = "2026-12-16",
+  MH_EARLY_BY = [18, 0],
+  MH_EARLY_PTS = 2;
+function mhEarlyBonus(s, pid) {
+  if (!s || !s.date || s.date < MH_EARLY_FROM) return 0;
+  const t = s.checkIn && s.checkIn[pid];
+  if (!t) return 0;
+  const [y, mo, d] = s.date.split("-").map(Number);
+  const cut = Date.UTC(y, mo - 1, d, MH_EARLY_BY[0] - 4, MH_EARLY_BY[1]);
+  return +t <= cut ? MH_EARLY_PTS : 0;
+}
 function calcPlayerStats(pid, sessions) {
   let total = 0;
   const breakdown = {
@@ -3730,6 +3741,9 @@ function calcPlayerStats(pid, sessions) {
         breakdown.comebackPts += 2;
       }
       attended.push(idx);
+      const eb = mhEarlyBonus(s, pid);
+      total += eb;
+      breakdown.earlyPts = (breakdown.earlyPts || 0) + eb;
     }
     const qfM = s.bracket?.qf?.find(m => (m.team1Id === team.id || m.team2Id === team.id) && m.winner);
     if (qfM) {
@@ -3898,6 +3912,17 @@ function calcPlayerNights(pid, sessions, nameOf) {
         });
       }
       attended.push(idx);
+      const eb = mhEarlyBonus(s, pid);
+      if (eb) {
+        flat += eb;
+        seg.early = (seg.early || 0) + eb;
+        ev.push({
+          kind: "BONUS",
+          pts: eb,
+          label: "Early arrival",
+          detail: "checked in by 6 PM"
+        });
+      }
     }
     const qfM = (s.bracket?.qf || []).find(m => (m.team1Id === team.id || m.team2Id === team.id) && m.winner);
     if (qfM) {
@@ -21762,7 +21787,7 @@ function heistData(state, o) {
         lossPts: sg.lossPts,
         knockout: sg.knockout,
         titles: sg.titles,
-        bonus: sg.comeback + sg.streak + sg.double
+        bonus: sg.comeback + sg.streak + sg.double + (sg.early || 0)
       },
       ok: r.ok,
       episodes: r.nights.slice().reverse().map(n => {
