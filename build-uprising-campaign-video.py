@@ -255,7 +255,7 @@ window.__seek(0);
 
 — WHATSAPP / STORY —
 
-⬛🟩 *2 weeks. No UPRISING. That ends {soon.title()}.* 🟩⬛
+⬛🟩 *2 weeks. No UPRISING. That ends {soon.lower()}.* 🟩⬛
 Come alone — new partner every round, {matches} matches each, {courts} courts, one ladder. Win and you go up.
 Heist crew: no partner needed. This is your Friday side job.
 💸 {S['entry']} OMR · 🏆 {S['championPrize']} OMR {S.get('championPrizeKind', 'voucher')} · ⚠️ {cap} places
