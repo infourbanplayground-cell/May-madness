@@ -360,6 +360,12 @@ def main():
              "      attended.push(idx);\n      const eb = mhEarlyBonus(s, pid); total += eb; breakdown.earlyPts = (breakdown.earlyPts || 0) + eb;\n    }\n    const qfM = s.bracket?.qf?.find(", "early bonus: table")
     s = once(s, "      attended.push(idx);\n    }\n\n    const qfM = (s.bracket?.qf || [])",
              "      attended.push(idx);\n      const eb = mhEarlyBonus(s, pid);\n      if (eb) { flat += eb; seg.early = (seg.early || 0) + eb;\n        ev.push({ kind: \"BONUS\", pts: eb, label: \"Early arrival\", detail: \"checked in by 6 PM\" }); }\n    }\n\n    const qfM = (s.bracket?.qf || [])", "early bonus: receipt")
+    # A DELIBERATE RE-OPEN IS STAMPED (17 Dec 2026): the season API refuses to
+    # re-open a completed night unless the save carries a reopenedAt newer than
+    # the stored one, so a stale device can no longer undo a night that closed
+    # itself (EP.04 was re-opened twice that way). The organiser's toggle stamps it.
+    s = once(s, "updateSession(s => ({ ...s, completed: !s.completed }))",
+             "updateSession(s => ({ ...s, completed: !s.completed, ...(s.completed ? { reopenedAt: Date.now() } : {}) }))", "reopen stamp")
     s = once(s, "function compareThirds(a, b) {", FIVE_GROUP_DRAW.lstrip() + "function compareThirds(a, b) {", "five-group draw")
     s = once(s, "    if (qCount === 2 && (N === 2 || N === 4)) {", FIVE_GROUP_SEED + "    if (qCount === 2 && (N === 2 || N === 4)) {", "five groups: seeding")
     # the round before the quarter-finals is this volume's PLAY-OFFS

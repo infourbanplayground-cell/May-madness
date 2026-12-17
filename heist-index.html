@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "02315c543c5b";
+  var V = "7153cb79b315";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -29520,7 +29520,10 @@ function SessionDetail({
   }, "Mark Complete"), React.createElement("button", {
     onClick: () => updateSession(s => ({
       ...s,
-      completed: !s.completed
+      completed: !s.completed,
+      ...(s.completed ? {
+        reopenedAt: Date.now()
+      } : {})
     })),
     className: `relative w-11 h-6 rounded-full ${session.completed ? "bg-emerald-500" : "bg-stone-700"}`
   }, React.createElement("div", {
