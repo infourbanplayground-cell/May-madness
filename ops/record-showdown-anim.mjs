@@ -7,11 +7,12 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import fs from 'node:fs';
 const SP = '/tmp/claude-0/-home-user-May-madness/0e44f0ad-a683-5f0d-9de6-9459ae328963/scratchpad/showdown';
-const OUT = process.env.OUT || path.join(process.cwd(), 'brand', 'themes-vol11', 'pixel', 'showdown-bigscreen.mp4');
+const PAGE = process.env.PAGE || 'showdown-anim';
+const OUT = process.env.OUT || path.join(process.cwd(), 'brand', 'themes-vol11', 'pixel', (process.env.NAME || 'showdown-bigscreen') + '.mp4');
 const FPS = 30;
 const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || '/opt/pw-browsers/chromium' });
 const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
-await p.goto('file://' + path.join(SP, 'showdown-anim.html'));
+await p.goto('file://' + path.join(SP, PAGE + '.html'));
 await p.waitForFunction(() => window.__ready === 1);
 const err = [];
 p.on('pageerror', e => err.push(String(e)));
@@ -25,7 +26,7 @@ if (process.env.PEEK) {
   console.log('peeks written'); process.exit(0);
 }
 const dur = await p.evaluate(() => window.__dur);
-const wav = path.join(SP, 'showdown-anim.wav');
+const wav = path.join(SP, PAGE + '.wav');
 const args = ['-y', '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-'];
 if (fs.existsSync(wav)) args.push('-i', wav);
 args.push('-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-preset', 'medium');
