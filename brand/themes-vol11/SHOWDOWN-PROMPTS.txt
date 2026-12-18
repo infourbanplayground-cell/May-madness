@@ -1,0 +1,129 @@
+SHOWDOWN · VOL.11 · ART PROMPTS
+Urban Playground padel series · 10 Mon/Wed nights · Mon 4 Jan – Wed 3 Feb 2027 (proposed)
+Copy each block into ChatGPT (or another image model) on its own.
+
+======================================================================
+DESIGN LANGUAGE (every prompt carries this, already written in)
+======================================================================
+- 16-bit arcade fighting-game PIXEL ART, the style of the Majdi K.O. picture.
+  Chunky visible pixels, hard outlines, limited palette, no smooth gradients,
+  no blur, no photo realism.
+- Palette: night purple #120A2E / #2A0D5C, hot gold #FFD400, fighter red
+  #FF3B2F, arcade cyan #35D7FF, combo green #7DFF5A, white.
+- Muscat at night: the fort, the Corniche, the mountains, floodlit padel
+  courts with glass walls.
+- ORIGINAL characters and HUDs only. Never copy a real game's characters,
+  logos, fonts or screens (no Street Fighter, Tekken, Mortal Kombat, etc.).
+- No brand logos on clothing or rackets (plain shirts, plain rackets), so the
+  art can be used in paid posts.
+- Type in the app is Press Start 2P; leave text OUT of the pictures unless
+  the prompt asks for it — the app adds names and numbers itself.
+
+
+======================================================================
+1. PLAYER FIGHTER PORTRAIT  (one per player · attach their photo)
+======================================================================
+Turn the person in the attached photo into a 16-bit arcade fighting-game
+character portrait in pixel art. Keep their real likeness: face shape,
+hairstyle, beard, skin tone and expression must clearly be them.
+
+Framing: vertical 4:5 (1080x1350), head and shoulders to mid-chest, face in
+the top third, looking slightly past the camera with a confident fighter's
+stare. They wear a plain padel shirt in one solid colour and hold a plain
+padel racket across the chest like a weapon, no logos.
+
+Style: chunky visible pixels (about 90 pixels across the face), hard black
+outlines, cel-shaded with 3 tones per colour, a thin gold rim light on one
+side and a cyan rim light on the other. Background: a night padel court in
+Muscat — floodlights, glass walls and the silhouette of a fort on a hill —
+pixelated and darker than the player so the face pops.
+
+No text, no health bars, no UI, no watermark. Original character design,
+not from any existing video game.
+
+
+======================================================================
+2. THE SHOWDOWN LOGO
+======================================================================
+A logo for "SHOWDOWN", a padel tournament in Oman, in the style of a
+16-bit arcade fighting-game title screen. The word SHOWDOWN in huge, heavy,
+slightly italic pixel block letters with a thick black outline, filled with
+a stacked gradient made of hard pixel bands: white at the top, pale cyan,
+gold #FFD400, then orange at the bottom, with a hard red #FF3B2F drop shadow
+offset down-right. Two crossed padel rackets behind the word, drawn in
+pixel art, with a small pixel padel ball sparking where they cross.
+Underneath, smaller pixel text: "VOL.11 · URBAN PLAYGROUND".
+
+Flat on a plain solid black background so it can be cut out. Centered,
+wide 3:1 format, crisp pixels, no blur, no glow haze. Original design, not
+the logo of any existing game.
+
+
+======================================================================
+3. THE TEN STAGES  (one per night · 1920x1080, no people, no text)
+======================================================================
+Shared ending for every stage — paste it after each scene line:
+
+  "16-bit arcade fighting-game STAGE background in pixel art, wide 16:9,
+  side-on view like a fighting-game arena, a padel court floor with glass
+  walls running across the bottom third where the fighters would stand,
+  dusk-to-night sky, palette of deep purple, gold, red and cyan, chunky
+  pixels, hard outlines, animated-looking details (flags, lights, crowds as
+  small pixel figures in the back), no people in the foreground, no text,
+  no UI, no logos. Original artwork, not from any existing game."
+
+ROUND 1 · Mon 4 Jan  · MUTTRAH CORNICHE
+  The Muttrah Corniche at sunset, dhows in the harbour, the incense-burner
+  monument on the hill, string lights along the promenade.
+
+ROUND 2 · Wed 6 Jan  · THE FORT
+  A great sand-coloured Omani fort with round towers on a rocky hill above
+  the court, a red and white flag flying, torches on the walls.
+
+ROUND 3 · Mon 11 Jan · THE SOUQ
+  The roof and lanterns of an old covered souq, hanging brass lamps, carved
+  wooden doors, stalls of frankincense and silver behind the glass walls.
+
+ROUND 4 · Wed 13 Jan · THE MARINA
+  A marina at night, yachts with coloured lights reflected in the water,
+  the mountains black behind them.
+
+ROUND 5 · Mon 18 Jan · THE WADI
+  A rocky wadi with turquoise pools and date palms, a small waterfall,
+  the court built on flat stone between the cliffs.
+
+ROUND 6 · Wed 20 Jan · THE DESERT
+  Red sand dunes under a huge moon, a Bedouin camp with a fire, camels
+  silhouetted on the ridge.
+
+ROUND 7 · Mon 25 Jan · THE OPERA
+  A grand white opera house with arches and palm-lined gardens, fountains
+  lit gold, an elegant night crowd.
+
+ROUND 8 · Wed 27 Jan · THE MOUNTAIN
+  A high mountain road with switchbacks and terraced villages, cold blue
+  night, the city lights far below.
+
+ROUND 9 · Mon 1 Feb  · THE CLUB (2X)
+  Urban Playground's own padel club at night: four floodlit glass courts,
+  the clubhouse, a big crowd on the terrace. Sky streaked with orange
+  fireworks. Mark it as a special stage — gold light everywhere.
+
+ROUND 10 · Wed 3 Feb · FINAL BOSS (2X)
+  The same club seen from above, a storm rolling in over the mountains,
+  lightning, the floodlights blazing red and gold, the crowd on its feet.
+  The most dramatic stage of the season.
+
+
+======================================================================
+4. RESULT ART  (optional · the night's winners, like the Majdi K.O.)
+======================================================================
+Using the attached photos of the two winners, make a 16-bit arcade
+fighting-game victory screen in pixel art, wide 16:9. The two winners stand
+on the left in a victory pose with padel rackets raised, keeping their real
+likeness. On the right, their beaten opponents lie flat on the court
+(cartoon K.O., no injuries, played for laughs), faces kept vague so they are
+not recognisable. Stage background: [paste the night's stage line from
+section 3]. At the top, two empty arcade health bars with a pixel "K.O."
+badge between them — leave the name boxes blank, the app adds the names.
+Plain clothes and rackets, no brand logos. Original design.
