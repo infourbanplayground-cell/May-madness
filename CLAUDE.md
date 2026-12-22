@@ -912,7 +912,8 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
 - Ten Mon/Wed nights, **Mon 4 Jan to Wed 3 Feb 2027**, 5:30 PM, 7 OMR. A music
   tour: every night a different genre, look and sound. Rock is first.
   Everything is in **`headliners-season.json`**, including what is still
-  unconfirmed (prizes, nights 5 to 10). FORTS is parked for Ramadan
+  changeable (order of nights 5 to 10). Prizes 75/50/35 + 14 vouchers, pool 440
+  (derived). FORTS is parked for Ramadan
   (`brand/themes-vol11/forts/RAMADAN-PLAN.md`).
 - **THE GENRES ARE SECRET until the day before each night.** No public post, page
   or page SOURCE may name or show an unrevealed one. The mockups in
