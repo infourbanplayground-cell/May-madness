@@ -994,6 +994,8 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   - **ARTIST PHOTOS (tested 22 Dec, not agreed yet)**: a plain phone photo cuts out cleanly (ISNet, curls and all, from the car
     park) and goes through each night's print process with `ops/mock-headliners-artist.py` (`headliners/artist/`). Real photos beat
     the Heist paintings, which bring their purple dusk with them. Keep the person's own skin lightness: a full CLAHE paled it.
+    The ROCKSTAR version (`ops/headliners-rockstar.py` + `headliners-props3d.py` for the mic and sunglasses): the photo relit on a
+    made-up stage, face untouched; names no genre, so it is safe before the reveals. New player: set `EYES=` (read by eye).
   - STILL TO DO before 4 Jan: the Disco, Hip-hop and Khaliji looks, singles and album covers, walk-out songs, auto-complete cron and
     email backup for `hl_`, the sign-up post, kiosk checks through a full practice night.
 - Mockups: `ops/mock-headliners-{covers,boards,film,kiosk,looks,ig}.py`, rendered
