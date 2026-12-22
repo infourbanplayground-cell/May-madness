@@ -56,7 +56,7 @@ const audit = p => p.evaluate(() => {
     if (e.scrollWidth > e.clientWidth + 1 && cs.overflowX !== 'visible' && e.clientWidth && cs.textOverflow !== 'ellipsis') out.push(`cut: "${s.slice(0, 30)}"`);
     if ((q.right > innerWidth + 1 || q.left < -1) && !e.closest('.mhw-tick,.mhw-foot,.hl-shelf,.mn-pills,.mh-clipgrid,[class*=pills]')) out.push(`off the glass: "${s.slice(0, 30)}"`);
     // the flat ground under the run: stop at a picture, a gradient or a positioned layer over one
-    let bg = null, a = e, layers = []; for (; a; a = a.parentElement) { const c = getComputedStyle(a), v = rgb(c.backgroundColor); if (c.backgroundImage !== 'none' && !a.matches('.hl-ticket')) { layers = null; break; } if (a.matches('.hl-hero,.mn-hero,.mh-leader,.mh-takehero,.mh-loot,.mh-story,.mh-mback,.mh-split2,.mh-moment,.mh-slides')) { layers = null; break; }
+    let bg = null, a = e, layers = []; for (; a; a = a.parentElement) { const c = getComputedStyle(a), v = rgb(c.backgroundColor); if (c.backgroundImage !== 'none' && !a.matches('.hl-ticket')) { layers = null; break; } if (a.matches('.hl-hero,.mn-hero,.mh-leader,.mh-takehero,.mh-loot,.mh-story,.mh-mback,.hp,.mh-split2,.mh-moment,.mh-slides')) { layers = null; break; }
       if (a.matches('.hl-ticket') && !a.hasAttribute('data-live')) { layers.push([255, 74, 20, 1]); break; } if (v.length && (v[3] === undefined || v[3] > 0)) { layers.push([v[0], v[1], v[2], v[3] ?? 1]); if ((v[3] ?? 1) === 1) break; } }
     if (!layers) continue; let g = [255, 255, 255]; for (const l of layers.reverse()) g = g.map((x, i) => x * (1 - l[3]) + l[i] * l[3]);
     const f = rgb(cs.color); const fa = f[3] ?? 1, fg = g.map((x, i) => x * (1 - fa) + f[i] * fa); const [x, y] = [L(fg), L(g)].sort((m, n) => n - m), cr = (x + .05) / (y + .05), big = parseFloat(cs.fontSize) >= 24;
@@ -75,13 +75,14 @@ if (process.env.WALL) {
   await b.close(); srv.close(); console.log(fails.size ? [...fails].join('\n') : 'the big screen ok'); process.exit(fails.size ? 1 : 0);
 }
 const rank = await (async () => { const p = await open('mid'); const r = await p.evaluate(async () => { const st = (await (await fetch('/state')).json()).state; return st.players.map(x => ({ id: x.id, name: x.name, n: calcPlayerStats(x.id, st.sessions).totalPts })).filter(x => x.n > 0).sort((a, b) => b.n - a.n); }); await p.close(); return r; })();
-const me = rank[4], RUNS = { ...(process.env.ONLY === 'r1done' ? { r1done: ['home', 'session/1', 'recap/1', ...['draw', 'tables', 'bracket', 'champions', 'points', 'lineup'].map(k => 'nightshare/1/' + k)] } : {}), launch: ['home', 'jobs', 'wanted', 'me', 'crew', 'take', 'howto', 'who', 'session/1', 'loading'], mid: ['home', 'jobs', 'wanted', 'me', 'crew', 'card/' + rank[0].id, 'take', 'session/5', 'session/2', 'recap/2', 'rival', 'nightshare/2/champions', 'share/card/' + me.id] };
+const me = rank[4], RUNS = { ...(process.env.ONLY === 'r1done' ? { r1done: ['home', 'session/1', 'recap/1', ...['draw', 'tables', 'bracket', 'champions', 'points', 'lineup', 'single'].map(k => 'nightshare/1/' + k)] } : {}), launch: ['home', 'jobs', 'wanted', 'me', 'crew', 'take', 'howto', 'who', 'session/1', 'loading'], mid: ['home', 'jobs', 'wanted', 'me', 'crew', 'card/' + rank[0].id, 'take', 'session/5', 'session/2', 'recap/2', 'rival', 'nightshare/2/champions', 'share/card/' + me.id] };
 for (const [sc, list] of Object.entries(RUNS)) { if (process.env.ONLY && process.env.ONLY !== sc) continue;
   const p = await open(sc, { me: sc !== 'launch' ? me.id : null }), html = await p.content();
   for (const w of secrets) if (new RegExp(`(?<![\\w])${w}(?![\\w])`, 'i').test(html)) fails.add(`SECRET in the page: ${w}`);
   for (const h of list) { if (process.env.SCREENS && !process.env.SCREENS.split(',').some(x => h.startsWith(x))) continue;
     await p.evaluate(h => { location.hash = h; scrollTo(0, 0); }, h); await p.waitForTimeout(1300);
     for (const x of await audit(p)) fails.add(`${sc}/${h.replace(/p_\w+/, 'x')}: ${x}`);
+    if (process.env.SHOTS && h.startsWith('nightshare/')) await p.locator('.mh-story').screenshot({ path: path.join(OUT, `post-${h.split('/')[2]}.png`) });
     if (process.env.SHOTS) await p.screenshot({ path: path.join(OUT, `${sc}-${h.replace(/\W+/g, '-').slice(0, 24)}.png`), fullPage: !!process.env.FULL && !/loading|share|rival/.test(h) }); }
   // the shared FILE carries the look too: red band, painted title (html-to-image re-draws the card)
   if (sc === 'r1done') { await p.evaluate(() => { location.hash = 'nightshare/1/champions'; window.__o = URL.createObjectURL; URL.createObjectURL = b => { if (/png/.test(b.type)) { const f = new FileReader(); f.onload = () => { window.__png = f.result; }; f.readAsDataURL(b); } return window.__o(b); }; }); await p.waitForTimeout(900);

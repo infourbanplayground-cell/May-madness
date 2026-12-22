@@ -960,6 +960,17 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   - **Seeing a look before its reveal**: `/preview/?peek=<key>` (and `?kiosk&lite=0&peek=<key>`).
     The key is `/opt/headliners-api/tour/peek.key` on the server, never in the repo. After a new
     look: deploy, then `PEEK=$(cat peek.key) node headliners-reveal.js` in that folder.
+  - **A NIGHT'S POSTS ARE THINGS A BAND MAKES** (owner, 22 Dec, on the first set: "it just looks
+    like a reskinned heist post, it should be more rock or song album"). `headliners-posts.jsx` /
+    `.css`: champions = the ALBUM (sleeve, record, their matches as the track list), Singles = a 45
+    for every pair, named after their best score, line-up = gig poster, draw = festival bill,
+    tables = taped set lists with the knocked-out crossed off, bracket = back of a tour shirt,
+    tonight = the chart. Never go back to cards with a score under them, on any night.
+    Players are placed by the head (`HlCut`, `heads.json`) and printed per night:
+    `python3.13 ops/headliners-look-prints.py <N>` -> `looks/n<N>/p/` (13MB, NOT in git; the server
+    keeps them). Run it BEFORE build-headliners-looks.py, which records that they exist.
+    A relative url() in a custom property resolves against the PAGE, not look.css: set
+    backgrounds directly in a look.
   - Checks: `node ops/check-headliners-app.mjs`; `WALL=1` = kiosk, pads, soundcheck, a result
     taking the screen over, champions, landscape TV; `TOUR='[{"n":1,...,"look":"x","heads":1}]'
     ONLY=r1done` = the night's page, all six posts and a real 1080x1920 export.

@@ -21,7 +21,8 @@ if (process.env.PEEK) { const K = process.env.PEEK, L = path.join(__dirname, "lo
 const js = `window.HL_TOUR=${JSON.stringify(due.map(g => ({ n: g.night, genre: g.genre, album: g.album, ...look(g.night) })))};\n`;
 if (process.env.DRY) { process.stdout.write(js); process.exit(0); }
 function copy(a, b) { fs.mkdirSync(b, { recursive: true }); for (const f of fs.readdirSync(a)) {
-  const src = path.join(a, f), dst = path.join(b, f), body = fs.readFileSync(src);
+  const src = path.join(a, f), dst = path.join(b, f); if (fs.statSync(src).isDirectory()) { copy(src, dst); continue; }
+  const body = fs.readFileSync(src);
   if (!fs.existsSync(dst) || !fs.readFileSync(dst).equals(body)) { fs.writeFileSync(dst + ".tmp", body); fs.renameSync(dst + ".tmp", dst); } } }
 function copyTo(K, built) { const base = "/peek/" + K; for (const g of built) copy(path.join(__dirname, "looks", "n" + g.night), path.join(WEB, base, "n" + g.night));
   fs.writeFileSync(path.join(WEB, base, "tour.js"), `window.HL_TOUR=${JSON.stringify(built.map(g => ({ n: g.night, genre: g.genre, album: g.album, base, ...look(g.night) })))};\n`); console.log("peek:", built.map(g => g.night).join(",")); }

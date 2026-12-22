@@ -71,15 +71,18 @@
 & .mn-hero .mn-label { color: rgb(255 255 255) !important; }
 & .mn-hero-img, & .mn-hero-fade { clip-path: none !important; }
 & > .mh-page :is(.mn-label) { font-weight: 700; }
-& .mh-story { background: rgb(233 227 210); }
-& .mh-story .mh-nsbg img { display: none; }
-& .mh-story .mh-nsbg .mn-art { background: rgb(233 227 210) url('band.webp') no-repeat 50% -8px / 104% auto !important; }
-& .mh-story .mh-nswash { background: none !important; }
-& .mh-story .mh-nstitle, & .mh-story .mh-gold { font-family: 'Protest', sans-serif !important; color: rgb(12 11 10) !important; background: none !important; -webkit-text-fill-color: rgb(12 11 10); text-shadow: 3px 3px 0 rgb(233 227 210) !important; }
-& .mh-story .mh-nshead .mn-label { color: rgb(12 11 10) !important; }
-& .mh-story .mh-nstop .mn-label { color: rgb(255 255 255) !important; }
-& .mh-story .mh-nchword { font-family: 'Protest', sans-serif !important; color: rgb(12 11 10) !important; background: none !important; -webkit-text-fill-color: rgb(12 11 10); }
-& .mh-story img[alt="Urban Playground"] { filter: brightness(0) invert(1) !important; }
+& .hp { --ink: rgb(12 11 10); --paper: rgb(233 227 210); --hot: rgb(225 38 28); --paint: 'Protest', sans-serif; --hand: 'Marker', sans-serif; }
+& .hp-ground, & .hp-sheet, & .hp-sleeve { background: rgb(233 227 210) url('paper.webp') center / cover; }
+& .hp:is([data-kind="album"], [data-kind="single"], [data-kind="sets"]) .hp-ground { background: rgb(12 11 10) url('stage.webp') center / cover; }
+& .hp[data-kind="shirt"] .hp-ground { background: none; }
+& .hp-sleevetitle { color: var(--hot); text-shadow: 3px 3px 0 rgb(12 11 10), 5px 5px 0 rgb(12 11 10) !important; }
+& .hp-gigmid { text-shadow: 4px 4px 0 rgb(12 11 10) !important; }
+& .hp-sleeveband { background: url('band.webp') 50% 50% / 100% 100%; top: 14%; height: 56%; transform: rotate(180deg) scaleY(-1); }
+& .hp[data-kind="gig"] .hp-ground::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 250px; background: url('band.webp') 50% 0 / 100% 100%; }
+& .hp[data-kind="gig"] .hp-toplineA { color: #fff; }
+& .hp[data-kind="bill"] .hp-ground::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 196px; background: url('band.webp') 50% 0 / 100% 100%; }
+& .hp-one { background: url('band.webp') 50% 0 / 100% 108%; }
+& .hp-setshead .hp-paint { color: var(--hot); }
 & select { color: rgb(12 11 10) !important; background-color: rgb(246 242 230) !important; border-radius: 0 !important; }
 @media (min-aspect-ratio: 1/1) {
   &.mhw { background-size: 100% calc(var(--u) * 14); }

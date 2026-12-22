@@ -34,7 +34,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "c255c77f02cb";
+  var V = "9d57ef397ced";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2845,6 +2845,86 @@ html:not(#mh) .mh-page .mn-avatar .mn-art, html:not(#mh) .mh-page .mn-avatar .mn
 html:not(#mh) #root::after, html:not(#mh) #root::before { display: none !important; }
 .mhw .mhw-bar { background: rgb(var(--c-hotink) / .2); }
 .mhw .mhw-bar i { background: rgb(var(--c-hotink)) !important; box-shadow: none; }
+
+/* ── THE NIGHT'S POSTS (headliners-posts.jsx), 416 x 740, exported at 1080 x 1920 ── */
+.hp { --ink: rgb(11 11 12); --paper: rgb(240 242 245); --hot: rgb(255 74 20); --paint: 'Anton', sans-serif; --hand: 'Familjen Grotesk', sans-serif; --body: 'Familjen Grotesk', sans-serif;
+  --stage: none; --paperart: none; --band: none; position: absolute; inset: 0; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--body); }
+html:not(#mh) .hp, html:not(#mh) .hp *:not(circle) { border-radius: 0 !important; letter-spacing: 0; }
+.hp-ground { position: absolute; inset: 0; background: var(--paperart) center / cover; }
+.hp-cut { position: absolute; height: auto; max-width: none; display: block; }
+html:not(#mh) .hp img { filter: none !important; }
+.hp-nohead { position: absolute; display: grid; place-items: center; font-family: var(--paint); color: var(--ink); line-height: 1; }
+.hp-tape { display: inline-block; background: var(--ink); color: var(--paper); font: 400 17px/1.1 var(--hand); padding: 5px 13px 6px; white-space: nowrap; }
+.hp-toplineA { position: absolute; left: 20px; right: 20px; top: 24px; display: flex; justify-content: space-between; font: 400 17px/1 var(--hand); z-index: 3; }
+.hp-foot { position: absolute; left: 20px; right: 20px; bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; font: 600 12.5px/1.1 var(--body); z-index: 4; }
+.hp-foot .hl-mark { height: 27px; width: auto; }
+.hp-paint { font: 400 60px/1 var(--paint); }
+.hp-vinyl { position: absolute; overflow: visible; filter: drop-shadow(0 8px 12px rgb(0 0 0 / .45)); }
+.hp-label { fill: var(--hot); } .hp-hole { fill: var(--paper); } .hp-labeltext { fill: var(--ink); font: 400 12px var(--paint); }
+.hp-sleeve { position: relative; overflow: hidden; background: var(--paper) var(--paperart) center / cover; color: var(--ink); box-shadow: 0 14px 30px rgb(0 0 0 / .5); }
+.hp-sleevephoto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.hp-sleeveband { position: absolute; left: -4%; right: -4%; top: 22%; height: 44%; background: var(--hot); }
+.hp-sleevetitle { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; font-family: var(--paint); line-height: .95; color: var(--ink); white-space: nowrap; transform: rotate(-4deg); text-shadow: 3px 3px 0 var(--paper) !important; }
+.hp-sleevename { position: absolute; left: 4%; top: 4%; }
+.hp-worn { position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .35), inset 0 0 14px rgb(0 0 0 / .25); }
+.hp-sticker { position: absolute; right: 4%; top: 4%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: var(--ink); color: var(--paper); font-family: var(--hand); line-height: 1.12; transform: rotate(9deg); }
+html:not(#mh) .hp .hp-sticker { border-radius: 50% !important; }
+.hp-sticker b { font: 400 1.65em/1.05 var(--paint); color: inherit; white-space: nowrap; }
+.hp-sleeveat { position: absolute; left: 20px; top: 66px; z-index: 2; }
+.hp-credit { position: absolute; left: 20px; right: 20px; top: 424px; z-index: 3; }
+.hp-credit small { display: block; font: 400 15px/1.2 var(--hand); }
+.hp-credit > div { font: 400 50px/1.12 var(--paint); }
+.hp-tracks { position: absolute; left: 20px; right: 20px; top: 512px; margin: 0; padding: 0; list-style: none; z-index: 3; }
+.hp-tracks li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: baseline; border-top: 1.5px solid currentColor; padding: 3.5px 0 4px; font: 600 16px/1.2 var(--body); }
+.hp-tracks i { font: 400 15px/1 var(--hand); } .hp-tracks b { font: 400 17px/1 var(--hand); }
+.hp-tracks span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hp[data-kind="album"], .hp[data-kind="single"] { background: var(--ink); color: var(--paper); }
+.hp[data-kind="album"] .hp-ground, .hp[data-kind="single"] .hp-ground { background: var(--stage) center / cover; }
+.hp[data-kind="single"] .hp-sleeveat { left: 36px; top: 74px; }
+.hp[data-kind="single"] .hp-credit { top: 624px; text-align: center; }
+.hp[data-kind="single"] .hp-credit > div { font-size: 40px; }
+.hp[data-kind="single"] .hp-foot { bottom: 12px; }
+.hp[data-kind="single"] .hp-foot .hl-mark { height: 20px; }
+/* gig poster */
+.hp-gigside { position: absolute; left: 0; right: 0; height: 262px; z-index: 2; }
+.hp-gigside[data-side="a"] { top: 48px; } .hp-gigside[data-side="b"] { top: 394px; }
+.hp-gigheads { position: absolute; left: 0; right: 0; top: 0; height: 236px; overflow: hidden; }
+.hp-gigside[data-lose] .hp-gigheads { opacity: .38; }
+.hp-gigname { position: absolute; left: -8px; right: -8px; bottom: 0; text-align: center; font: 400 40px/1.1 var(--paint) !important; padding: 5px 20px 8px; }
+.hp-gigside[data-side="b"] .hp-gigname { background: var(--hot); color: #fff; }
+.hp-gigmid { position: absolute; left: 0; right: 0; top: 306px; text-align: center; font: 400 92px/1 var(--paint); color: var(--hot); text-shadow: 4px 4px 0 var(--ink); z-index: 3; }
+/* festival bill */
+.hp-billhead { position: absolute; left: 20px; right: 20px; top: 26px; text-align: center; z-index: 2; }
+.hp-billhead small { font: 400 17px/1.2 var(--hand); display: block; } .hp-billhead .hp-paint { font-size: 128px; line-height: .95; }
+.hp-bill { position: absolute; left: 14px; right: 14px; top: 196px; bottom: 64px; display: flex; flex-direction: column; justify-content: space-between; text-align: center; z-index: 2; }
+.hp-bill p { margin: 4px 0 0; font: 400 32px/1.14 var(--paint); } .hp-bill p i { color: var(--hot); font-style: normal; }
+.hp-bill[data-n="5"] p { font-size: 22px; } .hp-bill[data-n="5"] .hp-tape { font-size: 14px; padding: 3px 10px; }
+/* set lists */
+.hp[data-kind="sets"] { background: var(--ink); color: var(--paper); } .hp[data-kind="sets"] .hp-ground { background: var(--stage) center / cover; }
+.hp-setshead { position: absolute; left: 20px; right: 20px; top: 22px; z-index: 2; } .hp-setshead .hp-paint { font-size: 66px; } .hp-setshead small { font: 400 16px/1.1 var(--hand); }
+.hp-sets { position: absolute; left: 16px; right: 16px; top: 132px; bottom: 64px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px 14px; z-index: 2; }
+.hp-sheet { position: relative; background: var(--paper) var(--paperart) center / cover; color: var(--ink); padding: 16px 12px 8px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 6px 14px rgb(0 0 0 / .5); font: 400 16.5px/1.08 var(--hand); }
+.hp-sheet::before { content: ""; position: absolute; left: 50%; top: -9px; width: 62px; height: 19px; margin-left: -31px; background: rgb(214 200 160 / .82); transform: rotate(-3deg); }
+.hp-sheet h4 { margin: 0; font: 400 21px/1.1 var(--hand); color: var(--hot); }
+.hp-sheet > div { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; position: relative; }
+.hp-sheet i { font-style: normal; } .hp-sheet b { font: 400 26px/1 var(--paint); }
+.hp-sheet > div[data-out] { opacity: .62; } .hp-sheet > div[data-out]::after { content: ""; position: absolute; left: 14px; right: 24px; top: 44%; height: 4px; background: var(--hot); transform: rotate(-4deg); }
+.hp-sets[data-n="5"] { gap: 16px 14px; } .hp-sets[data-n="5"] .hp-sheet { font-size: 12.5px; padding: 12px 10px 5px; } .hp-sets[data-n="5"] .hp-sheet h4 { font-size: 16px; } .hp-sets[data-n="5"] .hp-sheet b { font-size: 20px; }
+/* tour shirt */
+.hp[data-kind="shirt"] { background: var(--hot); color: var(--paper); } .hp[data-kind="shirt"] .hp-ground { background: none; }
+.hp-shirt { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 10px 16px rgb(0 0 0 / .4)); } .hp-cloth { fill: #121110; } .hp-collar { fill: #2A2725; }
+.hp-back { position: absolute; left: 68px; right: 68px; top: 104px; text-align: center; font: 600 13.5px/1.2 var(--body); }
+.hp-back .hp-paint { font-size: 104px; line-height: .95; color: var(--hot); } .hp-back > small { font: 400 13px/1.2 var(--hand); }
+.hp-back h4 { margin: 17px 0 5px; font: 400 19px/1 var(--hand); color: var(--hot); }
+.hp-date { display: grid; grid-template-columns: 1fr 34px 1fr; align-items: center; padding: 3.5px 0; white-space: nowrap; } .hp-date span:first-child { text-align: right; } .hp-date span:last-child { text-align: left; }
+.hp-date span[data-lose] { opacity: .5; } .hp-date b { font: 400 14px/1 var(--hand); }
+.hp-winners { margin-top: 14px; } .hp-winners small { font: 400 14px/1 var(--hand); } .hp-winners > div { font: 400 42px/1.15 var(--paint); }
+.hp[data-kind="shirt"] .hp-foot { color: var(--paper); left: 74px; right: 74px; bottom: 34px; font-size: 11px; } .hp[data-kind="shirt"] .hp-foot .hl-mark { height: 20px; }
+/* the chart */
+.hp-one { position: absolute; left: 0; right: 0; top: 0; height: 306px; background: var(--hot); overflow: hidden; } .hp-onen { position: absolute; left: 12px; top: 10px; font: 400 300px/1 var(--paint); color: var(--ink); }
+.hp-onebar { position: absolute; left: 0; right: 0; top: 290px; height: 66px; background: var(--ink); color: var(--paper); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 0 20px; transform: rotate(-1.2deg) scaleX(1.03); font: 400 40px/1.15 var(--paint); z-index: 2; } .hp-onebar b { font-weight: 400; color: var(--hot); }
+.hp-chart { position: absolute; left: 20px; right: 20px; top: 372px; } .hp-chart > div { display: grid; grid-template-columns: 34px 40px minmax(0, 1fr) auto; gap: 8px; align-items: center; height: 43px; border-bottom: 2px solid var(--ink); font: 600 18px/1.2 var(--body); }
+.hp-chart i { font: 400 27px/1 var(--paint); } .hp-chart b { font: 400 25px/1 var(--paint); } .hp-tiny { position: relative; height: 41px; overflow: hidden; }
 
 </style>
 <style id="heist-classic">
@@ -13496,6 +13576,8 @@ function hlSeason(S) {
       e.revealed = true;
       e.art = t.look ? `${t.base || "/looks"}/n${t.n}/art.jpg` : e.art;
       e.heads = !!t.heads;
+      e.prints = !!t.prints;
+      e.base = t.base || "/looks";
       if (t.look && typeof document !== "undefined") {
         const l = document.createElement("link");
         l.rel = "stylesheet";
@@ -17765,7 +17847,7 @@ function MhStoryLoot({
     }
   }, (MH.stories || {}).url || MH.host)));
 }
-const MH_NIGHT_KINDS = [["lineup", "Line-up"], ["draw", "The draw"], ["tables", "Tables"], ["bracket", "Bracket"], ["champions", "Champions"], ["points", "Tonight"]];
+const MH_NIGHT_KINDS = [["lineup", "Line-up"], ["draw", "The draw"], ["tables", "Tables"], ["bracket", "Bracket"], ["champions", "Champions"], ["points", "Tonight"], ["single", "Singles"]];
 const MH_ROUND_NAME = {
   qf: "Quarter-final",
   sf: "Semi-final",
@@ -17935,79 +18017,6 @@ function MhNPair({
     className: "mh-nname"
   }, mhPairName(t)));
 }
-function MhNightDraw({
-  D,
-  s,
-  N
-}) {
-  const gs = Object.keys(N.groups || {});
-  return React.createElement(MhNightFrame, {
-    D: D,
-    s: s,
-    kicker: `${(N.teams || []).length} pairs · ${Object.keys(N.groups || {}).length} groups`,
-    title: "The draw",
-    logo: true,
-    slot: MH_KIND_SLOT.draw
-  }, React.createElement("div", {
-    className: "mh-ngrid",
-    "data-n": gs.length
-  }, gs.map(g => React.createElement("div", {
-    key: g,
-    className: "mh-npanel"
-  }, React.createElement("div", {
-    className: "mh-npanelhead"
-  }, React.createElement("span", {
-    className: "mh-nletter"
-  }, g), "Group ", g), N.groups[g].standings.slice().sort((a, b) => a.team.localeCompare(b.team)).map(r => React.createElement(MhNPair, {
-    key: r.id,
-    t: r,
-    size: 24,
-    stacked: true
-  }))))));
-}
-function MhNightTables({
-  D,
-  s,
-  N
-}) {
-  const gs = Object.keys(N.groups || {});
-  const done = gs.every(g => N.groups[g].done);
-  return React.createElement(MhNightFrame, {
-    D: D,
-    s: s,
-    kicker: done ? "Groups complete" : "Group stage · live",
-    title: "Group tables",
-    slot: MH_KIND_SLOT.tables
-  }, React.createElement("div", {
-    className: "mh-ngrid",
-    "data-n": gs.length
-  }, gs.map(g => React.createElement("div", {
-    key: g,
-    className: "mh-npanel"
-  }, React.createElement("div", {
-    className: "mh-npanelhead"
-  }, React.createElement("span", {
-    className: "mh-nletter"
-  }, g), "Group ", g, React.createElement("span", {
-    className: "mh-nhcols"
-  }, "W\xA0\xA0Pts")), N.groups[g].standings.map(r => React.createElement("div", {
-    key: r.id,
-    className: "mh-ntrow",
-    "data-q": N.started && r.q ? "" : undefined
-  }, React.createElement("span", {
-    className: "mh-npos"
-  }, r.pos), gs.length > 4 ? React.createElement("div", {
-    className: "mh-nnames"
-  }, React.createElement("div", null, r.players[0].first, " & ", r.players[1].first)) : React.createElement("div", {
-    className: "mh-nnames"
-  }, React.createElement("div", null, r.players[0].first), React.createElement("div", null, r.players[1].first)), React.createElement("span", {
-    className: "mh-nw"
-  }, r.w), React.createElement("b", {
-    className: "mn-display"
-  }, r.pts)))))), N.started && React.createElement("div", {
-    className: "mh-nkey"
-  }, React.createElement("i", null), " ", done ? "through to the knockout" : "in a qualifying place right now"));
-}
 function MhNMini({
   m,
   big
@@ -18033,152 +18042,7 @@ function MhNMini({
     "data-big": big ? "" : undefined
   }, row(m.ta, m.sa, m.ga, m.winner === "a", m.winner === "b", m.tbd && m.a), row(m.tb, m.sb, m.gb, m.winner === "b", m.winner === "a", m.tbd && m.b));
 }
-function MhNightBracket({
-  D,
-  s,
-  N
-}) {
-  const K = N.knockout || {};
-  return React.createElement(MhNightFrame, {
-    D: D,
-    s: s,
-    kicker: N.champion ? "Knockout · decided" : "Knockout",
-    title: "The bracket",
-    logo: true,
-    slot: MH_KIND_SLOT.bracket
-  }, (K.qf || []).length > 0 && React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "mh-nround"
-  }, "Quarter-finals"), React.createElement("div", {
-    className: "mh-ngrid",
-    "data-n": "4",
-    "data-tight": ""
-  }, K.qf.map((m, i) => React.createElement(MhNMini, {
-    key: i,
-    m: m
-  })))), (K.sf || []).length > 0 && React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "mh-nround"
-  }, "Semi-finals"), React.createElement("div", {
-    className: "mh-ngrid",
-    "data-n": "2",
-    "data-tight": ""
-  }, K.sf.map((m, i) => React.createElement(MhNMini, {
-    key: i,
-    m: m
-  })))), K.final && React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "mh-nround",
-    style: {
-      color: "var(--mn-gold)"
-    }
-  }, "The final"), React.createElement(MhNMini, {
-    m: K.final,
-    big: true
-  })), N.champion && React.createElement("div", {
-    className: "mh-nchampline"
-  }, React.createElement("span", {
-    className: "mn-label",
-    style: {
-      color: "var(--mn-gold)"
-    }
-  }, "Champions"), React.createElement("b", {
-    className: "mn-display"
-  }, mhPairName(N.champion.team))));
-}
 const mhMatchKey = m => !m ? "" : m.round ? m.round === "final" ? "final" : m.round + m.n : `g${m.group}${m.n}`;
-function MhNightLineup({
-  D,
-  s,
-  m,
-  bg,
-  N,
-  ns
-}) {
-  if (!m) return null;
-  if (bg && m.round === "final") return React.createElement(MhNightLineupArt, {
-    D: D,
-    s: s,
-    m: m,
-    bg: bg,
-    N: N || {},
-    ns: ns
-  });
-  if (m.round === "sf" || m.round === "final") return React.createElement(MhNightLineupKO, {
-    D: D,
-    s: s,
-    m: m,
-    bg: bg,
-    N: N || {},
-    ns: ns
-  });
-  const decided = !!m.winner;
-  const side = (t, sd, k, flip) => React.createElement("div", {
-    className: "mh-nside2",
-    "data-flip": flip ? "" : undefined,
-    "data-win": m.winner === k ? "" : undefined,
-    "data-lose": decided && !ns && m.winner !== k ? "" : undefined
-  }, React.createElement("div", {
-    className: "mh-nside2cards"
-  }, t && t.players.map((p, i) => React.createElement(MhNCard, {
-    key: p.id,
-    p: p,
-    w: 112,
-    tilt: (i ? 6 : -6) * (flip ? -1 : 1),
-    rim: m.winner === k ? MH_RIM_GOLD : undefined
-  }))), React.createElement("div", {
-    className: "mh-nside2names"
-  }, sd && React.createElement("div", {
-    className: "mn-label",
-    style: {
-      color: "var(--mn-peach)"
-    }
-  }, sd), React.createElement("div", {
-    className: "mn-display mh-gold",
-    "data-tone": m.winner === k ? "gold" : "sand"
-  }, React.createElement("span", {
-    className: "mh-fitline"
-  }, t ? t.players[0].first : "TBD")), React.createElement("div", {
-    className: "mn-display mh-gold",
-    "data-tone": m.winner === k ? "gold" : "sand"
-  }, React.createElement("span", {
-    className: "mh-fitline"
-  }, t ? t.players[1].first : ""))));
-  const label = m.round ? `${MH_ROUND_NAME[m.round]}${m.round !== "final" ? " " + m.n : ""}` : `Group ${m.group} · match ${m.n}`;
-  return React.createElement(MhStoryFrame, {
-    label: `${MH.name} line-up: ${mhPairName(m.ta)} v ${mhPairName(m.tb)}`
-  }, React.createElement(MhNightBg, {
-    D: D,
-    s: s,
-    slot: MH_KIND_SLOT.lineup + (m.n || 0),
-    bg: bg
-  }), React.createElement("div", {
-    className: "mh-nlulogo"
-  }, React.createElement(MhTitleLockup, {
-    size: 36,
-    center: true,
-    meta: false
-  })), React.createElement("div", {
-    className: "mh-nluhead"
-  }, React.createElement(MhSceneTag, null, label), s.doublePoints && React.createElement("span", {
-    className: "mh-n2x"
-  }, "2X"), React.createElement("span", {
-    className: "mn-label",
-    style: {
-      color: "var(--mn-sand)",
-      marginLeft: "auto"
-    }
-  }, mhMission(s), " \xB7 ", s.title)), React.createElement("div", {
-    className: "mh-nlu2"
-  }, side(m.ta, m.sa, "a", false), React.createElement("div", {
-    className: "mh-nvs mh-gold"
-  }, decided && !ns ? React.createElement(React.Fragment, null, React.createElement("span", null, m.ga), React.createElement("i", null, "\u2013"), React.createElement("span", null, m.gb)) : "VS"), side(m.tb, m.sb, "b", true)), React.createElement("div", {
-    className: "mh-nlufoot"
-  }, React.createElement("div", {
-    className: "mn-label",
-    style: {
-      color: decided ? "var(--mn-gold)" : "var(--mn-sand)",
-      textAlign: "center"
-    }
-  }, decided ? m.round === "final" ? "Champions crowned" : "Final score" : `${mhDay(s.date)} · ${s.time}`)));
-}
 const MH_KO_TIER = {
   sf: ["inside", "getaway"],
   final: ["getaway", "score"]
@@ -18458,154 +18322,6 @@ function MhNightChampionsArt({
     meta: false
   })));
 }
-function MhNightChampions({
-  D,
-  s,
-  N,
-  ns,
-  bg
-}) {
-  const C = N.champion;
-  if (!C) return null;
-  if (bg) return React.createElement(MhNightChampionsArt, {
-    D: D,
-    s: s,
-    N: N,
-    ns: ns,
-    bg: bg
-  });
-  const T = N.tonight ? N.tonight() : [];
-  const ptsOf = id => (T.find(p => p.id === id) || {}).points;
-  return React.createElement(MhStoryFrame, {
-    label: `${MH.name} champions: ${mhPairName(C.team)}`
-  }, React.createElement(MhNightBg, {
-    D: D,
-    s: s,
-    slot: MH_KIND_SLOT.champions
-  }), React.createElement("div", {
-    className: "mh-nstop"
-  }, React.createElement("img", {
-    src: D.logo || "up-logo-tight.png",
-    alt: "Urban Playground",
-    style: {
-      height: 24
-    }
-  }), React.createElement("span", {
-    className: "mn-label",
-    style: {
-      color: "var(--mn-sand)"
-    }
-  }, mhMission(s), " \xB7 ", s.title)), React.createElement("div", {
-    className: "mh-nchhead"
-  }, React.createElement("div", {
-    className: "mn-label",
-    style: {
-      color: "var(--mn-gold)"
-    }
-  }, "The album is out \xB7 ", s.title), React.createElement("div", {
-    className: "mn-display mh-nchword"
-  }, "Champions")), React.createElement("div", {
-    className: "mh-nchpics"
-  }, C.team.players.map((p, i) => React.createElement("div", {
-    key: p.id,
-    className: "mh-nchpic",
-    style: {
-      transform: `rotate(${i ? 3 : -3}deg)`
-    }
-  }, React.createElement("div", {
-    className: "mh-nchphoto"
-  }, React.createElement(MhArt, {
-    src: p.photo,
-    name: p.name,
-    pos: "center 22%"
-  })), React.createElement("div", {
-    className: "mn-display mh-nchname"
-  }, p.first), ptsOf(p.id) != null && React.createElement("div", {
-    className: "mn-label",
-    style: {
-      color: "var(--mn-peach)"
-    }
-  }, "+", ptsOf(p.id), " pts tonight")))), React.createElement("div", {
-    className: "mh-nchscore"
-  }, !ns && React.createElement("div", {
-    className: "mn-display",
-    style: {
-      fontSize: 58,
-      color: "var(--mn-gold)"
-    }
-  }, C.score.replace("-", "–")), React.createElement("div", {
-    className: "mn-serif",
-    style: {
-      fontSize: 16,
-      color: "var(--mn-sand)"
-    }
-  }, ns ? "beat " + mhPairName(C.beat) + " in the final" : "in the final against " + mhPairName(C.beat)), React.createElement("div", {
-    className: "mn-label",
-    style: {
-      color: "var(--mn-sand)",
-      marginTop: 10
-    }
-  }, MH.voucher, " OMR voucher each")), React.createElement("div", {
-    className: "mh-nslogo"
-  }, React.createElement(MhTitleLockup, {
-    size: 32,
-    center: true,
-    meta: false
-  })), React.createElement("div", {
-    className: "mh-nsfoot"
-  }, React.createElement("span", null, mhDay(s.date)), React.createElement("span", null, (MH.stories || {}).url || MH.host)));
-}
-function MhNightPoints({
-  D,
-  s,
-  N
-}) {
-  const T = (N.tonight ? N.tonight() : []).slice(0, 8);
-  return React.createElement(MhNightFrame, {
-    D: D,
-    s: s,
-    kicker: `Points earned · ${s.doublePoints ? "2X night" : "tonight"}`,
-    title: "Tonight's take",
-    slot: MH_KIND_SLOT.points
-  }, React.createElement("div", {
-    className: "mh-npanel",
-    style: {
-      padding: "4px 14px"
-    }
-  }, T.map((p, i) => React.createElement("div", {
-    key: p.id,
-    className: "mh-nprow"
-  }, React.createElement("span", {
-    className: "mh-npos",
-    style: {
-      fontSize: 17
-    }
-  }, i > 0 && T[i - 1].points === p.points ? "" : i + 1), React.createElement(MhNCard, {
-    p: p,
-    w: 34,
-    tilt: i % 2 ? 4 : -4,
-    rim: i === 0 ? MH_RIM_GOLD : undefined
-  }), React.createElement("div", {
-    style: {
-      minWidth: 0,
-      flex: 1
-    }
-  }, React.createElement("div", {
-    className: "mh-nname",
-    style: {
-      fontSize: 15
-    }
-  }, p.name), p.outcome && React.createElement("div", {
-    className: "mh-nsub"
-  }, p.outcome)), React.createElement("b", {
-    className: "mn-display"
-  }, "+", p.points)))), React.createElement("div", {
-    className: "mh-nkey",
-    style: {
-      justifyContent: "center"
-    }
-  }, "streak bonus not included \xB7 it counts across the season"));
-}
 function mhLineups(N) {
   const K = N.knockout;
   const ko = K ? [...(K.qf || []), ...(K.sf || []), ...(K.final ? [K.final] : [])].filter(m => m && !m.tbd && m.ta && m.tb) : [];
@@ -18628,6 +18344,7 @@ function MhNightShare({
     lineup: L.length > 0,
     draw: (N.teams || []).length > 0,
     tables: !!N.started,
+    single: !!N.started && (N.teams || []).some(t => hlTracks(N, t.id).length),
     bracket: !!N.knockout,
     champions: !!N.champion,
     points: !!N.started && N.tonight && N.tonight().length > 0
@@ -18640,6 +18357,8 @@ function MhNightShare({
   const ref = React.useRef(null);
   const m = L[Math.min(li, L.length - 1)];
   const [score, setScore] = React.useState("on");
+  const mine = (N.teams || []).filter(t => hlTracks(N, t.id).length);
+  const [ti, setTi] = React.useState(() => Math.max(0, mine.findIndex(t => (t.players || []).some(p => p && p.id === D.meId))));
   const ns = score === "off";
   const [ready, setReady] = React.useState(null);
   const [luArt, setLuArt] = React.useState({});
@@ -18667,7 +18386,13 @@ function MhNightShare({
     }
     setBusy(false);
   };
-  const body = !k ? null : k === "lineup" ? React.createElement(MhNightLineup, {
+  const body = !k ? null : k === "single" ? React.createElement(HlNightSingle, {
+    D: D,
+    s: s,
+    N: N,
+    t: mine[ti],
+    ns: ns
+  }) : k === "lineup" ? React.createElement(MhNightLineup, {
     D: D,
     s: s,
     m: m,
@@ -18745,7 +18470,29 @@ function MhNightShare({
     "aria-label": "Next match",
     disabled: li >= L.length - 1,
     onClick: () => setLi(i => Math.min(L.length - 1, i + 1))
-  }, "\u203A")), (k === "champions" || k === "lineup" && m && m.winner) && typeof MH_SCORE_PILLS !== "undefined" && React.createElement("div", {
+  }, "\u203A")), k === "single" && React.createElement("div", {
+    className: "mh-lupick"
+  }, React.createElement("button", {
+    type: "button",
+    className: "mh-act",
+    "aria-label": "Previous pair",
+    disabled: ti <= 0,
+    onClick: () => setTi(i => i - 1)
+  }, "\u2039"), React.createElement("select", {
+    className: "mh-luselect",
+    value: ti,
+    onChange: e => setTi(+e.target.value),
+    "aria-label": "Pair"
+  }, mine.map((t, i) => React.createElement("option", {
+    key: t.id,
+    value: i
+  }, mhPairName(t)))), React.createElement("button", {
+    type: "button",
+    className: "mh-act",
+    "aria-label": "Next pair",
+    disabled: ti >= mine.length - 1,
+    onClick: () => setTi(i => i + 1)
+  }, "\u203A")), (k === "single" || k === "champions" || k === "lineup" && m && m.winner) && typeof MH_SCORE_PILLS !== "undefined" && React.createElement("div", {
     style: {
       marginTop: 8
     }
@@ -18801,6 +18548,524 @@ function MhNightShare({
   }, React.createElement(MhSerif, {
     size: 15
   }, "Nothing to post yet \u2014 the draw is made on the night."))));
+}
+const hlNo = s => hlEp(s.no);
+const hlNight = s => {
+  const e = hlNo(s);
+  return e.revealed ? e.title : `Night ${s.no}`;
+};
+const hlAlbum = s => {
+  const e = hlNo(s);
+  return e.album || `Night ${s.no}`;
+};
+const HL_NUM = ["Nil", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+function HlCut({
+  p,
+  s,
+  x,
+  y,
+  h,
+  flip,
+  dim
+}) {
+  const e = hlNo(s),
+    v = p && typeof HL_PRINTS !== "undefined" && HL_PRINTS[p.id],
+    at = v && HL_HEADS[p.id];
+  if (!at) return React.createElement("div", {
+    className: "hp-nohead",
+    style: {
+      left: x - h * .5,
+      top: y - h * .62,
+      width: h,
+      height: h * 1.24,
+      fontSize: h * 1.1
+    }
+  }, "?");
+  const k = h / at[2],
+    w = 1000 * k,
+    cx = flip ? 1000 - at[0] : at[0];
+  return React.createElement("img", {
+    className: "hp-cut",
+    "data-dim": dim ? "" : undefined,
+    alt: p.name || "",
+    src: e.prints ? `${e.base}/n${s.no}/p/${p.id}.webp?v=${v}` : `/prints/${p.id}.webp?v=${v}`,
+    style: {
+      left: x - cx * k,
+      top: y - at[1] * k,
+      width: w,
+      transform: flip ? "scaleX(-1)" : undefined
+    }
+  });
+}
+const HlTape = ({
+  children,
+  r = -1,
+  className = "",
+  style
+}) => React.createElement("div", {
+  className: "hp-tape " + className,
+  style: {
+    transform: `rotate(${r}deg)`,
+    ...style
+  }
+}, React.createElement("span", null, children));
+const HlFoot = ({
+  s,
+  left
+}) => React.createElement("div", {
+  className: "hp-foot"
+}, React.createElement(HlMark, null), React.createElement("span", null, left || `${mhDay(s.date)}, ${MH.venue}`));
+const HlPost = ({
+  label,
+  kind,
+  children
+}) => React.createElement(MhStoryFrame, {
+  label: label
+}, React.createElement("div", {
+  className: "hp",
+  "data-kind": kind
+}, React.createElement("div", {
+  className: "hp-ground",
+  "aria-hidden": "true"
+}), children));
+function HlVinyl({
+  size,
+  label,
+  hole = 9,
+  style
+}) {
+  return React.createElement("svg", {
+    className: "hp-vinyl",
+    width: size,
+    height: size,
+    viewBox: "0 0 200 200",
+    style: style,
+    "aria-hidden": "true"
+  }, React.createElement("circle", {
+    cx: "100",
+    cy: "100",
+    r: "99.5",
+    fill: "#0B0A0A"
+  }), Array.from({
+    length: 15
+  }, (_, i) => React.createElement("circle", {
+    key: i,
+    cx: "100",
+    cy: "100",
+    r: 42 + i * 3.8,
+    fill: "none",
+    stroke: "#fff",
+    strokeOpacity: i % 4 === 3 ? .26 : .1,
+    strokeWidth: ".7"
+  })), React.createElement("path", {
+    d: "M100 100 L176 34 A100 100 0 0 1 196 74Z M100 100 L24 166 A100 100 0 0 1 4 126Z",
+    fill: "#fff",
+    opacity: ".13"
+  }), React.createElement("circle", {
+    cx: "100",
+    cy: "100",
+    r: "37",
+    className: "hp-label"
+  }), React.createElement("text", {
+    x: "100",
+    y: hole > 6 ? 82 : 88,
+    textAnchor: "middle",
+    className: "hp-labeltext"
+  }, label), React.createElement("circle", {
+    cx: "100",
+    cy: "100",
+    r: hole,
+    className: "hp-hole"
+  }));
+}
+function HlSleeve({
+  s,
+  pair,
+  title,
+  size,
+  names,
+  photo,
+  sticker,
+  r = -3
+}) {
+  const u = size / 340,
+    n = title.length;
+  return React.createElement("div", {
+    className: "hp-sleeve",
+    style: {
+      width: size,
+      height: size,
+      transform: `rotate(${r}deg)`
+    }
+  }, photo ? React.createElement("img", {
+    className: "hp-sleevephoto",
+    src: photo,
+    alt: ""
+  }) : React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "hp-sleeveband"
+  }), React.createElement(HlCut, {
+    p: pair[1],
+    s: s,
+    x: 236 * u,
+    y: 136 * u,
+    h: 128 * u
+  }), React.createElement(HlCut, {
+    p: pair[0],
+    s: s,
+    x: 112 * u,
+    y: 128 * u,
+    h: 146 * u
+  })), React.createElement("div", {
+    className: "hp-sleevetitle",
+    style: {
+      fontSize: Math.min(118, 660 / Math.max(5, n)) * u
+    }
+  }, title), React.createElement(HlTape, {
+    r: -3,
+    className: "hp-sleevename",
+    style: {
+      fontSize: 14 * u
+    }
+  }, names), React.createElement("div", {
+    className: "hp-worn",
+    "aria-hidden": "true"
+  }), sticker && React.createElement("div", {
+    className: "hp-sticker",
+    style: {
+      width: 82 * u,
+      height: 82 * u,
+      fontSize: 12.5 * u
+    }
+  }, sticker));
+}
+function hlTracks(N, id) {
+  const out = [],
+    K = N.knockout || {};
+  const add = (m, r) => {
+    if (!m || !m.winner || m.tbd || !m.ta || !m.tb) return;
+    const a = m.ta.id === id;
+    if (!a && m.tb.id !== id) return;
+    out.push({
+      r,
+      opp: mhPairName(a ? m.tb : m.ta),
+      me: a ? m.ga : m.gb,
+      them: a ? m.gb : m.ga,
+      won: m.winner === (a ? "a" : "b")
+    });
+  };
+  Object.entries(N.groups || {}).forEach(([g, G]) => G.matches.forEach(m => add(m, "Group")));
+  (K.po || []).forEach(m => add(m, "Play-off"));
+  (K.qf || []).forEach(m => add(m, "Quarter"));
+  (K.sf || []).forEach(m => add(m, "Semi"));
+  add(K.final, "Final");
+  return out;
+}
+function MhNightChampions({
+  D,
+  s,
+  N,
+  ns,
+  bg
+}) {
+  const C = N.champion;
+  if (!C) return null;
+  const T = hlTracks(N, C.team.id);
+  return React.createElement(HlPost, {
+    kind: "album",
+    label: `Champions: ${mhPairName(C.team)}`
+  }, React.createElement("div", {
+    className: "hp-toplineA"
+  }, React.createElement("span", null, hlNight(s), " night"), React.createElement("span", null, "Album ", s.no, " of ", D.sessions.length)), React.createElement(HlVinyl, {
+    size: 318,
+    label: hlAlbum(s),
+    hole: 3.5,
+    style: {
+      right: -58,
+      top: 72
+    }
+  }), React.createElement("div", {
+    className: "hp-sleeveat"
+  }, React.createElement(HlSleeve, {
+    s: s,
+    pair: C.team.players,
+    title: hlAlbum(s),
+    names: mhPairName(C.team),
+    size: 326,
+    photo: bg,
+    sticker: React.createElement(React.Fragment, null, "Champions", React.createElement("b", null, MH.voucher, " OMR"), "voucher each")
+  })), React.createElement("div", {
+    className: "hp-credit"
+  }, React.createElement("small", null, "The new album by"), React.createElement("div", {
+    className: "mh-fitline"
+  }, mhPairName(C.team))), React.createElement("ol", {
+    className: "hp-tracks",
+    "data-n": T.length
+  }, T.map((t, i) => React.createElement("li", {
+    key: i,
+    "data-final": t.r === "Final" ? "" : undefined
+  }, React.createElement("i", null, i + 1), React.createElement("span", null, t.r === "Group" ? "" : t.r + ": ", t.opp), !ns && React.createElement("b", null, t.me, ":", t.them)))), React.createElement(HlFoot, {
+    s: s
+  }));
+}
+function HlNightSingle({
+  D,
+  s,
+  N,
+  t,
+  ns
+}) {
+  if (!t) return null;
+  const T = hlTracks(N, t.id),
+    wins = T.filter(x => x.won),
+    best = (wins.length ? wins : T).slice().sort((a, b) => b.me - b.them - (a.me - a.them))[0];
+  const title = !best || ns ? t.players[0].first + " + " + t.players[1].first : `${HL_NUM[best.me] || best.me} ${HL_NUM[best.them] || best.them}`;
+  return React.createElement(HlPost, {
+    kind: "single",
+    label: `The single by ${mhPairName(t)}`
+  }, React.createElement("div", {
+    className: "hp-toplineA"
+  }, React.createElement("span", null, hlNight(s), " night"), React.createElement("span", null, "The single")), React.createElement(HlVinyl, {
+    size: 286,
+    label: hlNight(s),
+    hole: 11,
+    style: {
+      left: 65,
+      top: 326
+    }
+  }), React.createElement("div", {
+    className: "hp-sleeveat"
+  }, React.createElement(HlSleeve, {
+    s: s,
+    pair: t.players,
+    title: title,
+    names: mhPairName(t),
+    size: 344,
+    r: 2
+  })), React.createElement("div", {
+    className: "hp-credit"
+  }, React.createElement("small", null, best ? `${best.won ? "Beat" : "Played"} ${best.opp}${ns ? "" : ` ${best.me}-${best.them}`}` : "Out tonight"), React.createElement("div", {
+    className: "mh-fitline"
+  }, mhPairName(t))), React.createElement(HlFoot, {
+    s: s
+  }));
+}
+function MhNightLineup({
+  D,
+  s,
+  m,
+  bg,
+  N,
+  ns
+}) {
+  if (!m) return null;
+  if (bg) return React.createElement(MhNightLineupArt, {
+    D: D,
+    s: s,
+    m: m,
+    bg: bg,
+    N: N || {},
+    ns: ns
+  });
+  const done = !!m.winner,
+    label = m.round ? `${MH_ROUND_NAME[m.round]}${m.round !== "final" ? " " + m.n : ""}` : `Group ${m.group}`;
+  const side = (t, k) => {
+    const lose = done && !ns && m.winner !== k,
+      P = t.players;
+    return React.createElement("div", {
+      className: "hp-gigside",
+      "data-side": k,
+      "data-lose": lose ? "" : undefined
+    }, React.createElement("div", {
+      className: "hp-gigheads"
+    }, React.createElement(HlCut, {
+      p: P[1],
+      s: s,
+      x: k === "a" ? 282 : 318,
+      y: 118,
+      h: 146
+    }), React.createElement(HlCut, {
+      p: P[0],
+      s: s,
+      x: k === "a" ? 118 : 148,
+      y: 112,
+      h: 160
+    })), React.createElement(HlTape, {
+      r: k === "a" ? -1.6 : 1.4,
+      className: "hp-gigname"
+    }, React.createElement("span", {
+      className: "mh-fitline"
+    }, mhPairName(t))));
+  };
+  return React.createElement(HlPost, {
+    kind: "gig",
+    label: `${label}: ${mhPairName(m.ta)} v ${mhPairName(m.tb)}`
+  }, React.createElement("div", {
+    className: "hp-toplineA"
+  }, React.createElement("span", null, label, s.doublePoints ? ", double points" : ""), React.createElement("span", null, hlNight(s), " night")), side(m.ta, "a"), React.createElement("div", {
+    className: "hp-gigmid"
+  }, done && !ns ? `${m.ga}-${m.gb}` : "vs"), side(m.tb, "b"), React.createElement(HlFoot, {
+    s: s,
+    left: done ? `${mhDay(s.date)}, ${MH.venue}` : `${mhDay(s.date)}, ${s.time}, ${MH.venue}`
+  }));
+}
+function MhNightDraw({
+  D,
+  s,
+  N
+}) {
+  const gs = Object.keys(N.groups || {});
+  return React.createElement(HlPost, {
+    kind: "bill",
+    label: `${hlNight(s)} night: the draw`
+  }, React.createElement("div", {
+    className: "hp-billhead"
+  }, React.createElement("small", null, "Live at ", MH.venue, ", ", mhDay(s.date)), React.createElement("div", {
+    className: "hp-paint"
+  }, hlNight(s))), React.createElement("div", {
+    className: "hp-bill",
+    "data-n": gs.length
+  }, gs.map((g, i) => React.createElement("div", {
+    key: g
+  }, React.createElement(HlTape, {
+    r: i % 2 ? 1.2 : -1.2
+  }, "Stage ", g), N.groups[g].standings.slice().sort((a, b) => a.team.localeCompare(b.team)).reduce((L, r, j) => {
+    if (j % 2) L[L.length - 1].push(r);else L.push([r]);
+    return L;
+  }, []).map((L, j) => React.createElement("p", {
+    key: j,
+    className: "mh-fitline"
+  }, L.map((r, q) => React.createElement(React.Fragment, {
+    key: r.id
+  }, q ? React.createElement("i", null, " / ") : null, r.players[0].first, " & ", r.players[1].first))))))), React.createElement(HlFoot, {
+    s: s,
+    left: `${(N.teams || []).length} pairs. ${s.doublePoints ? "Double points." : "One album."}`
+  }));
+}
+function MhNightTables({
+  D,
+  s,
+  N
+}) {
+  const gs = Object.keys(N.groups || {}),
+    done = gs.every(g => N.groups[g].done);
+  return React.createElement(HlPost, {
+    kind: "sets",
+    label: `${hlNight(s)} night: the groups`
+  }, React.createElement("div", {
+    className: "hp-setshead"
+  }, React.createElement("div", {
+    className: "hp-paint"
+  }, "Set lists"), React.createElement("small", null, done ? "Crossed off is out" : "Where the groups stand")), React.createElement("div", {
+    className: "hp-sets",
+    "data-n": gs.length
+  }, gs.map((g, i) => React.createElement("div", {
+    key: g,
+    className: "hp-sheet",
+    style: {
+      transform: `rotate(${[-1.8, 1.4, 1.6, -1.3, -1][i % 5]}deg)`
+    }
+  }, React.createElement("h4", null, "Group ", g), N.groups[g].standings.map(r => React.createElement("div", {
+    key: r.id,
+    "data-out": done && !r.q ? "" : undefined,
+    "data-q": N.started && r.q ? "" : undefined
+  }, React.createElement("i", null, r.pos), React.createElement("span", null, r.players[0].first, React.createElement("br", null), r.players[1].first), React.createElement("b", null, r.w)))))), React.createElement(HlFoot, {
+    s: s,
+    left: "Number on the right: matches won"
+  }));
+}
+function MhNightBracket({
+  D,
+  s,
+  N
+}) {
+  const K = N.knockout || {},
+    C = N.champion;
+  const row = (m, i) => {
+    const w = m.winner;
+    return React.createElement("div", {
+      key: i,
+      className: "hp-date"
+    }, React.createElement("span", {
+      "data-lose": w === "b" ? "" : undefined
+    }, m.ta ? mhPairName(m.ta) : m.a || "To come"), React.createElement("b", null, w ? `${m.ga}-${m.gb}` : "v"), React.createElement("span", {
+      "data-lose": w === "a" ? "" : undefined
+    }, m.tb ? mhPairName(m.tb) : m.b || "To come"));
+  };
+  return React.createElement(HlPost, {
+    kind: "shirt",
+    label: `${hlNight(s)} night: the knockout`
+  }, React.createElement("svg", {
+    className: "hp-shirt",
+    viewBox: "0 0 416 740",
+    "aria-hidden": "true"
+  }, React.createElement("path", {
+    d: "M136 62 C160 84 256 84 280 62 L334 82 L436 168 L392 262 L352 236 L358 716 C300 730 116 730 58 716 L64 236 L24 262 L-20 168 L82 82Z",
+    className: "hp-cloth"
+  }), React.createElement("path", {
+    d: "M136 62 C160 84 256 84 280 62 L272 58 C250 74 166 74 144 58Z",
+    className: "hp-collar"
+  }), React.createElement("path", {
+    d: "M-14 160 L30 252 M430 160 L386 252 M59 706 C116 720 300 720 357 706",
+    fill: "none",
+    stroke: "#fff",
+    strokeOpacity: ".16",
+    strokeWidth: "1.5",
+    strokeDasharray: "4 3"
+  })), React.createElement("div", {
+    className: "hp-back"
+  }, React.createElement("div", {
+    className: "hp-paint"
+  }, hlNight(s)), React.createElement("small", null, "The knockout tour, ", mhDay(s.date)), (K.po || []).length > 0 && React.createElement(React.Fragment, null, React.createElement("h4", null, "Play-offs"), K.po.map(row)), (K.qf || []).length > 0 && React.createElement(React.Fragment, null, React.createElement("h4", null, "Quarter-finals"), K.qf.map(row)), (K.sf || []).length > 0 && React.createElement(React.Fragment, null, React.createElement("h4", null, "Semi-finals"), K.sf.map(row)), K.final && React.createElement(React.Fragment, null, React.createElement("h4", null, "The final"), row(K.final, 0)), C && React.createElement("div", {
+    className: "hp-winners"
+  }, React.createElement("small", null, "Champions"), React.createElement("div", {
+    className: "mh-fitline"
+  }, mhPairName(C.team)))), React.createElement(HlFoot, {
+    s: s
+  }));
+}
+function MhNightPoints({
+  D,
+  s,
+  N
+}) {
+  const T = (N.tonight ? N.tonight() : []).slice(0, 8),
+    top = T[0];
+  if (!top) return null;
+  return React.createElement(HlPost, {
+    kind: "chart",
+    label: `${hlNight(s)} night: points earned`
+  }, React.createElement("div", {
+    className: "hp-one"
+  }, React.createElement("b", {
+    className: "hp-onen"
+  }, "1"), React.createElement(HlCut, {
+    p: top,
+    s: s,
+    x: 262,
+    y: 150,
+    h: 196
+  })), React.createElement("div", {
+    className: "hp-onebar"
+  }, React.createElement("div", {
+    className: "mh-fitline"
+  }, top.name), React.createElement("b", null, "+", top.points)), React.createElement("div", {
+    className: "hp-chart"
+  }, T.slice(1).map((p, i) => React.createElement("div", {
+    key: p.id
+  }, React.createElement("i", null, T[i].points === p.points ? "=" : i + 2), React.createElement("span", {
+    className: "hp-tiny"
+  }, React.createElement(HlCut, {
+    p: p,
+    s: s,
+    x: 19,
+    y: 18,
+    h: 33
+  })), React.createElement("span", {
+    className: "mh-fitline"
+  }, p.name), React.createElement("b", null, "+", p.points)))), React.createElement(HlFoot, {
+    s: s,
+    left: `Points from ${hlNight(s)} night. Streak bonus not included.`
+  }));
 }
 const mhStore = {
   get: (k, d) => {
@@ -23284,6 +23549,91 @@ const HL_PRINTS = {
   "p_mxg99tru_logx5": "a4e7e9b3",
   "p_mxmbmxdczxdw_bassm": "233e27e4",
   "p_mxxau71z_hqq91": "33379e91"
+};
+const HL_HEADS = {
+  "p_mptqpbkf_08mv4": [452, 336, 424],
+  "p_mptqpbkf_0ump5": [510, 263, 406],
+  "p_mptqpbkf_2powz": [472, 356, 396],
+  "p_mptqpbkf_2yy4w": [500, 344, 247],
+  "p_mptqpbkf_3c9q2": [517, 203, 326],
+  "p_mptqpbkf_3d553": [480, 220, 336],
+  "p_mptqpbkf_3r3xw": [494, 224, 424],
+  "p_mptqpbkf_55wx7": [400, 214, 308],
+  "p_mptqpbkf_6mdvh": [502, 261, 379],
+  "p_mptqpbkf_72xek": [490, 240, 424],
+  "p_mptqpbkf_8hdcr": [454, 215, 325],
+  "p_mptqpbkf_9j9wx": [496, 233, 307],
+  "p_mptqpbkf_ah00t": [488, 231, 350],
+  "p_mptqpbkf_ayrmy": [412, 259, 207],
+  "p_mptqpbkf_e6ele": [472, 297, 386],
+  "p_mptqpbkf_ebmbk": [532, 232, 424],
+  "p_mptqpbkf_elgnc": [562, 210, 293],
+  "p_mptqpbkf_g04co": [512, 276, 424],
+  "p_mptqpbkf_g7bid": [516, 530, 333],
+  "p_mptqpbkf_h6gy7": [352, 266, 316],
+  "p_mptqpbkf_hp51i": [538, 240, 424],
+  "p_mptqpbkf_iur4l": [504, 270, 387],
+  "p_mptqpbkf_ixqzu": [492, 240, 375],
+  "p_mptqpbkf_iznki": [458, 231, 397],
+  "p_mptqpbkf_jees3": [488, 235, 383],
+  "p_mptqpbkf_k7vt8": [412, 222, 347],
+  "p_mptqpbkf_luyvq": [456, 340, 424],
+  "p_mptqpbkf_n0pyz": [642, 250, 372],
+  "p_mptqpbkf_otdue": [570, 252, 369],
+  "p_mptqpbkf_oyp2j": [498, 244, 424],
+  "p_mptqpbkf_p7qv5": [452, 393, 401],
+  "p_mptqpbkf_q9xn7": [502, 284, 424],
+  "p_mptqpbkf_qbe8o": [468, 307, 325],
+  "p_mptqpbkf_qg46s": [462, 264, 393],
+  "p_mptqpbkf_vztra": [450, 502, 594],
+  "p_mptqpbkf_yduma": [486, 244, 424],
+  "p_mptqpbkf_z6lbf": [502, 261, 448],
+  "p_mpu00tek_pkper": [452, 296, 423],
+  "p_mpu7wekz_t83o5": [452, 416, 310],
+  "p_mpu7wekz_y52vy": [524, 283, 390],
+  "p_mpv748m8_4l1n7": [552, 382, 400],
+  "p_mpv748m8_drdo3": [444, 307, 398],
+  "p_mpv748m8_dy8gc": [596, 380, 384],
+  "p_mpv748m8_gc5kw": [522, 234, 387],
+  "p_mpv748m8_o5iva": [510, 259, 406],
+  "p_mpv748m8_scp90": [496, 340, 424],
+  "p_mq56iwkd_rywk1": [460, 239, 349],
+  "p_mq82cxdf_ai1v6": [574, 447, 421],
+  "p_mqf8rb1i_seau4": [490, 243, 413],
+  "p_mqi2ahgl_7mzjt": [484, 255, 366],
+  "p_mqi2ahgl_cqxlc": [452, 246, 332],
+  "p_mqi2ahgl_mkdyu": [458, 348, 424],
+  "p_mqs4d461_l1g8j": [468, 293, 409],
+  "p_mqs5582o_g736c": [492, 276, 424],
+  "p_mr98bzjt_yhiyj": [504, 444, 424],
+  "p_mr98bzjt_yw4du": [498, 274, 341],
+  "p_mrcb05y9_fg22m": [359, 445, 551],
+  "p_mrcb4jvk_knv4b": [427, 192, 360],
+  "p_mrw1wb8w_c5m4y": [471, 347, 386],
+  "p_mrw1wb8w_w0vsa": [540, 237, 313],
+  "p_ms0efap4_9vq8a": [518, 355, 391],
+  "p_ms0efap4_qpx3w": [516, 215, 301],
+  "p_msd9cbw4_1nl82": [578, 242, 316],
+  "p_msd9cbw4_irxa7": [440, 442, 594],
+  "p_mt79n1f8_nx4xe": [483, 204, 269],
+  "p_mt79n1f8_s206w": [530, 242, 299],
+  "p_mta3yrxi_c1ag6": [488, 231, 350],
+  "p_mtr9drik_irmjf": [422, 179, 279],
+  "p_mtu5d6t0_agbyk": [524, 217, 330],
+  "p_mu198buc_73ypj": [500, 248, 359],
+  "p_mu198buc_q510g": [425, 252, 351],
+  "p_mvf9vsrl_4nv5v": [542, 424, 424],
+  "p_mvpa1bm9_klp6c": [478, 228, 424],
+  "p_mwc5h6pg_tqzzq": [496, 271, 390],
+  "p_mwqg6sra_k664v": [524, 240, 336],
+  "p_mx65vwjk_r3b6j": [504, 232, 329],
+  "p_mxday55g_4xamz": [466, 295, 422],
+  "p_mxday55g_tlei8": [442, 276, 424],
+  "p_mxday55g_ubz23": [508, 259, 391],
+  "p_mxg58ogt_xuxm6": [494, 217, 301],
+  "p_mxg99tru_logx5": [483, 204, 269],
+  "p_mxmbmxdczxdw_bassm": [496, 236, 320],
+  "p_mxxau71z_hqq91": [502, 261, 379]
 };
 function App() {
   const [state, setState] = useState(null);

@@ -107,7 +107,7 @@ def theme():
     comp = "\n".join(l for l in root.split("\n"))
     theme.comp = re.sub(r"/\*.*?\*/", "", comp, flags=re.S)
     v = lambda d: " ".join(f"--c-{k}: {x};" for k, x in d.items())
-    return f":root {{ {v(PAPER)}\n{comp}\n}}\n{DARK} {{ {v(STAGE)}\n{comp}\n color: rgb(var(--c-fg)); }}\n" + rest + "\n" + rd(HL, "headliners.css")
+    return f":root {{ {v(PAPER)}\n{comp}\n}}\n{DARK} {{ {v(STAGE)}\n{comp}\n color: rgb(var(--c-fg)); }}\n" + rest + "\n" + rd(HL, "headliners.css") + "\n" + rd(HL, "headliners-posts.css")
 
 
 def fn_span(js, name):
@@ -119,7 +119,8 @@ def fn_span(js, name):
 def modules(dst):
     """Heist's modules with this volume's words, minus every function headliners-screens.jsx redefines."""
     ours = rd(HL, "headliners-screens.jsx").replace("/*MARK*/", rd(HL, "mark.json").strip())
-    take = re.findall(r"^function (\w+)\(", ours, re.M); used = {}
+    posts = rd(HL, "headliners-posts.jsx")
+    take = re.findall(r"^function (\w+)\(", ours + "\n" + posts, re.M); used = {}
     names = [f for f in sorted(os.listdir(HE)) if f.endswith(".jsx")] + ["heist-signup-text.js"]
     left = set(take)
     for f in names:
@@ -144,14 +145,25 @@ def modules(dst):
         if f == "heist-adapter.jsx":
             one("<Screen key={route.join(\"/\")}", "<div data-night={HL_NIGHT_PAGES.includes(name) ? arg : undefined} style={{ display: \"contents\" }}><Screen key={route.join(\"/\")}")
             one("match={live} onLock={onLock} />", "match={live} onLock={onLock} /></div>")
+        if f == "heist-night-share.jsx":
+            one('["points", "Tonight"]]', '["points", "Tonight"], ["single", "Singles"]]')
+            one("tables: !!N.started,", "tables: !!N.started, single: !!N.started && (N.teams || []).some(t => hlTracks(N, t.id).length),")
+            one("  const ns = score ===", "  const mine = (N.teams || []).filter(t => hlTracks(N, t.id).length);\n  const [ti, setTi] = React.useState(() => Math.max(0, mine.findIndex(t => (t.players || []).some(p => p && p.id === D.meId))));\n  const ns = score ===")
+            one('const body = !k ? null :', 'const body = !k ? null : k === "single" ? <HlNightSingle D={D} s={s} N={N} t={mine[ti]} ns={ns} /> :')
+            one('{(k === "champions" ||', """{k === "single" && <div className="mh-lupick">
+            <button type="button" className="mh-act" aria-label="Previous pair" disabled={ti <= 0} onClick={() => setTi(i => i - 1)}>‹</button>
+            <select className="mh-luselect" value={ti} onChange={e => setTi(+e.target.value)} aria-label="Pair">{mine.map((t, i) => <option key={t.id} value={i}>{mhPairName(t)}</option>)}</select>
+            <button type="button" className="mh-act" aria-label="Next pair" disabled={ti >= mine.length - 1} onClick={() => setTi(i => i + 1)}>›</button></div>}
+          {(k === "single" || k === "champions" ||""")
         js = channels(js)
         if f == "heist-components.jsx": js += "\n" + ours
+        if f == "heist-night-share.jsx": js += "\n" + posts
         open(os.path.join(dst, f), "w", encoding="utf-8").write(js)
     dead = [a for a, b in COPY if a not in used and a != b]
     if dead: print("  note: copy never matched:", dead)
     newfn = [n for n in left if not n.startswith("Hl") and not n.startswith("hl")]
     ix = json.loads(rd(HL, "prints", "index.json"))
-    open(os.path.join(dst, "heist-adapter.jsx"), "a", encoding="utf-8").write("\nconst HL_PRINTS = " + json.dumps(ix) + ";\n")
+    open(os.path.join(dst, "heist-adapter.jsx"), "a", encoding="utf-8").write("\nconst HL_PRINTS = " + json.dumps(ix) + ";\nconst HL_HEADS = " + rd(HL, "heads.json") + ";\n")
     assert not newfn, f"these replace nothing in Heist: {newfn}"
 
 

@@ -1,0 +1,177 @@
+// ── HEADLINERS · THE NIGHT'S POSTS ARE THINGS A BAND MAKES ───────────────
+// (owner, 22 Dec 2026: "it just looks like a reskinned heist post, it should be
+// more rock or song album"). Not cards with a score under them:
+//   champions  the ALBUM: a sleeve with their faces on it, the record sliding
+//              out, and their matches as the track list, scores as track times
+//   single     every pair's 45, named after their best score
+//   line-up    a gig poster            draw     a festival bill
+//   tables     set lists taped up, whoever is out crossed off
+//   bracket    the back of a tour shirt     tonight  the singles chart
+// The shapes are here; a night's look (looks-src/n<N>.css) brings the ink, the
+// faces, the stage behind the sleeve and the way the players are printed.
+// Every name and figure is the adapter's, as before.
+const hlNo = s => hlEp(s.no);
+const hlNight = s => { const e = hlNo(s); return e.revealed ? e.title : `Night ${s.no}`; };
+const hlAlbum = s => { const e = hlNo(s); return e.album || `Night ${s.no}`; };
+const HL_NUM = ["Nil", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+
+// a player's print, placed by the HEAD: x, y its centre and h its height, in px
+function HlCut({ p, s, x, y, h, flip, dim }) {
+  const e = hlNo(s), v = p && typeof HL_PRINTS !== "undefined" && HL_PRINTS[p.id], at = v && HL_HEADS[p.id];
+  if (!at) return <div className="hp-nohead" style={{ left: x - h * .5, top: y - h * .62, width: h, height: h * 1.24, fontSize: h * 1.1 }}>?</div>;
+  const k = h / at[2], w = 1000 * k, cx = flip ? 1000 - at[0] : at[0];
+  return <img className="hp-cut" data-dim={dim ? "" : undefined} alt={p.name || ""} src={e.prints ? `${e.base}/n${s.no}/p/${p.id}.webp?v=${v}` : `/prints/${p.id}.webp?v=${v}`}
+    style={{ left: x - cx * k, top: y - at[1] * k, width: w, transform: flip ? "scaleX(-1)" : undefined }} />;
+}
+const HlTape = ({ children, r = -1, className = "", style }) => <div className={"hp-tape " + className} style={{ transform: `rotate(${r}deg)`, ...style }}><span>{children}</span></div>;
+const HlFoot = ({ s, left }) => <div className="hp-foot"><HlMark /><span>{left || `${mhDay(s.date)}, ${MH.venue}`}</span></div>;
+const HlPost = ({ label, kind, children }) => <MhStoryFrame label={label}><div className="hp" data-kind={kind}><div className="hp-ground" aria-hidden="true" />{children}</div></MhStoryFrame>;
+
+// the record: grooves, a light across them, the label
+function HlVinyl({ size, label, hole = 9, style }) {
+  return (
+    <svg className="hp-vinyl" width={size} height={size} viewBox="0 0 200 200" style={style} aria-hidden="true">
+      <circle cx="100" cy="100" r="99.5" fill="#0B0A0A" />
+      {Array.from({ length: 15 }, (_, i) => <circle key={i} cx="100" cy="100" r={42 + i * 3.8} fill="none" stroke="#fff" strokeOpacity={i % 4 === 3 ? .26 : .1} strokeWidth=".7" />)}
+      <path d="M100 100 L176 34 A100 100 0 0 1 196 74Z M100 100 L24 166 A100 100 0 0 1 4 126Z" fill="#fff" opacity=".13" />
+      <circle cx="100" cy="100" r="37" className="hp-label" />
+      <text x="100" y={hole > 6 ? 82 : 88} textAnchor="middle" className="hp-labeltext">{label}</text>
+      <circle cx="100" cy="100" r={hole} className="hp-hole" />
+    </svg>
+  );
+}
+// the sleeve: two faces, a painted title across them, worn at the edges
+function HlSleeve({ s, pair, title, size, names, photo, sticker, r = -3 }) {
+  const u = size / 340, n = title.length;
+  return (
+    <div className="hp-sleeve" style={{ width: size, height: size, transform: `rotate(${r}deg)` }}>
+      {photo ? <img className="hp-sleevephoto" src={photo} alt="" /> : <>
+        <div className="hp-sleeveband" />
+        <HlCut p={pair[1]} s={s} x={236 * u} y={136 * u} h={128 * u} />
+        <HlCut p={pair[0]} s={s} x={112 * u} y={128 * u} h={146 * u} /></>}
+      <div className="hp-sleevetitle" style={{ fontSize: Math.min(118, 660 / Math.max(5, n)) * u }}>{title}</div>
+      <HlTape r={-3} className="hp-sleevename" style={{ fontSize: 14 * u }}>{names}</HlTape>
+      <div className="hp-worn" aria-hidden="true" />
+      {sticker && <div className="hp-sticker" style={{ width: 82 * u, height: 82 * u, fontSize: 12.5 * u }}>{sticker}</div>}
+    </div>
+  );
+}
+// a pair's matches tonight in the order they were played, from the pair's side
+function hlTracks(N, id) {
+  const out = [], K = N.knockout || {};
+  const add = (m, r) => { if (!m || !m.winner || m.tbd || !m.ta || !m.tb) return; const a = m.ta.id === id; if (!a && m.tb.id !== id) return;
+    out.push({ r, opp: mhPairName(a ? m.tb : m.ta), me: a ? m.ga : m.gb, them: a ? m.gb : m.ga, won: m.winner === (a ? "a" : "b") }); };
+  Object.entries(N.groups || {}).forEach(([g, G]) => G.matches.forEach(m => add(m, "Group")));
+  (K.po || []).forEach(m => add(m, "Play-off")); (K.qf || []).forEach(m => add(m, "Quarter")); (K.sf || []).forEach(m => add(m, "Semi")); add(K.final, "Final");
+  return out;
+}
+
+function MhNightChampions({ D, s, N, ns, bg }) {
+  const C = N.champion; if (!C) return null;
+  const T = hlTracks(N, C.team.id);
+  return (
+    <HlPost kind="album" label={`Champions: ${mhPairName(C.team)}`}>
+      <div className="hp-toplineA"><span>{hlNight(s)} night</span><span>Album {s.no} of {D.sessions.length}</span></div>
+      <HlVinyl size={318} label={hlAlbum(s)} hole={3.5} style={{ right: -58, top: 72 }} />
+      <div className="hp-sleeveat"><HlSleeve s={s} pair={C.team.players} title={hlAlbum(s)} names={mhPairName(C.team)} size={326} photo={bg} sticker={<>Champions<b>{MH.voucher} OMR</b>voucher each</>} /></div>
+      <div className="hp-credit"><small>The new album by</small><div className="mh-fitline">{mhPairName(C.team)}</div></div>
+      <ol className="hp-tracks" data-n={T.length}>{T.map((t, i) => <li key={i} data-final={t.r === "Final" ? "" : undefined}><i>{i + 1}</i><span>{t.r === "Group" ? "" : t.r + ": "}{t.opp}</span>{!ns && <b>{t.me}:{t.them}</b>}</li>)}</ol>
+      <HlFoot s={s} />
+    </HlPost>
+  );
+}
+
+function HlNightSingle({ D, s, N, t, ns }) {
+  if (!t) return null;
+  const T = hlTracks(N, t.id), wins = T.filter(x => x.won), best = (wins.length ? wins : T).slice().sort((a, b) => (b.me - b.them) - (a.me - a.them))[0];
+  const title = !best || ns ? (t.players[0].first + " + " + t.players[1].first) : `${HL_NUM[best.me] || best.me} ${HL_NUM[best.them] || best.them}`;
+  return (
+    <HlPost kind="single" label={`The single by ${mhPairName(t)}`}>
+      <div className="hp-toplineA"><span>{hlNight(s)} night</span><span>The single</span></div>
+      <HlVinyl size={286} label={hlNight(s)} hole={11} style={{ left: 65, top: 326 }} />
+      <div className="hp-sleeveat"><HlSleeve s={s} pair={t.players} title={title} names={mhPairName(t)} size={344} r={2} /></div>
+      <div className="hp-credit"><small>{best ? `${best.won ? "Beat" : "Played"} ${best.opp}${ns ? "" : ` ${best.me}-${best.them}`}` : "Out tonight"}</small><div className="mh-fitline">{mhPairName(t)}</div></div>
+      <HlFoot s={s} />
+    </HlPost>
+  );
+}
+
+function MhNightLineup({ D, s, m, bg, N, ns }) {
+  if (!m) return null;
+  if (bg) return <MhNightLineupArt D={D} s={s} m={m} bg={bg} N={N || {}} ns={ns} />;
+  const done = !!m.winner, label = m.round ? `${MH_ROUND_NAME[m.round]}${m.round !== "final" ? " " + m.n : ""}` : `Group ${m.group}`;
+  const side = (t, k) => { const lose = done && !ns && m.winner !== k, P = t.players;
+    return <div className="hp-gigside" data-side={k} data-lose={lose ? "" : undefined}>
+      <div className="hp-gigheads"><HlCut p={P[1]} s={s} x={k === "a" ? 282 : 318} y={118} h={146} /><HlCut p={P[0]} s={s} x={k === "a" ? 118 : 148} y={112} h={160} /></div>
+      <HlTape r={k === "a" ? -1.6 : 1.4} className="hp-gigname"><span className="mh-fitline">{mhPairName(t)}</span></HlTape></div>; };
+  return (
+    <HlPost kind="gig" label={`${label}: ${mhPairName(m.ta)} v ${mhPairName(m.tb)}`}>
+      <div className="hp-toplineA"><span>{label}{s.doublePoints ? ", double points" : ""}</span><span>{hlNight(s)} night</span></div>
+      {side(m.ta, "a")}
+      <div className="hp-gigmid">{done && !ns ? `${m.ga}-${m.gb}` : "vs"}</div>
+      {side(m.tb, "b")}
+      <HlFoot s={s} left={done ? `${mhDay(s.date)}, ${MH.venue}` : `${mhDay(s.date)}, ${s.time}, ${MH.venue}`} />
+    </HlPost>
+  );
+}
+
+function MhNightDraw({ D, s, N }) {
+  const gs = Object.keys(N.groups || {});
+  return (
+    <HlPost kind="bill" label={`${hlNight(s)} night: the draw`}>
+      <div className="hp-billhead"><small>Live at {MH.venue}, {mhDay(s.date)}</small><div className="hp-paint">{hlNight(s)}</div></div>
+      <div className="hp-bill" data-n={gs.length}>{gs.map((g, i) => (
+        <div key={g}><HlTape r={i % 2 ? 1.2 : -1.2}>Stage {g}</HlTape>
+          {N.groups[g].standings.slice().sort((a, b) => a.team.localeCompare(b.team)).reduce((L, r, j) => { if (j % 2) L[L.length - 1].push(r); else L.push([r]); return L; }, []).map((L, j) =>
+            <p key={j} className="mh-fitline">{L.map((r, q) => <React.Fragment key={r.id}>{q ? <i> / </i> : null}{r.players[0].first} & {r.players[1].first}</React.Fragment>)}</p>)}</div>))}</div>
+      <HlFoot s={s} left={`${(N.teams || []).length} pairs. ${s.doublePoints ? "Double points." : "One album."}`} />
+    </HlPost>
+  );
+}
+
+function MhNightTables({ D, s, N }) {
+  const gs = Object.keys(N.groups || {}), done = gs.every(g => N.groups[g].done);
+  return (
+    <HlPost kind="sets" label={`${hlNight(s)} night: the groups`}>
+      <div className="hp-setshead"><div className="hp-paint">Set lists</div><small>{done ? "Crossed off is out" : "Where the groups stand"}</small></div>
+      <div className="hp-sets" data-n={gs.length}>{gs.map((g, i) => (
+        <div key={g} className="hp-sheet" style={{ transform: `rotate(${[-1.8, 1.4, 1.6, -1.3, -1][i % 5]}deg)` }}>
+          <h4>Group {g}</h4>
+          {N.groups[g].standings.map(r => <div key={r.id} data-out={done && !r.q ? "" : undefined} data-q={N.started && r.q ? "" : undefined}><i>{r.pos}</i><span>{r.players[0].first}<br />{r.players[1].first}</span><b>{r.w}</b></div>)}
+        </div>))}</div>
+      <HlFoot s={s} left="Number on the right: matches won" />
+    </HlPost>
+  );
+}
+
+function MhNightBracket({ D, s, N }) {
+  const K = N.knockout || {}, C = N.champion;
+  const row = (m, i) => { const w = m.winner; return <div key={i} className="hp-date"><span data-lose={w === "b" ? "" : undefined}>{m.ta ? mhPairName(m.ta) : m.a || "To come"}</span><b>{w ? `${m.ga}-${m.gb}` : "v"}</b><span data-lose={w === "a" ? "" : undefined}>{m.tb ? mhPairName(m.tb) : m.b || "To come"}</span></div>; };
+  return (
+    <HlPost kind="shirt" label={`${hlNight(s)} night: the knockout`}>
+      <svg className="hp-shirt" viewBox="0 0 416 740" aria-hidden="true"><path d="M136 62 C160 84 256 84 280 62 L334 82 L436 168 L392 262 L352 236 L358 716 C300 730 116 730 58 716 L64 236 L24 262 L-20 168 L82 82Z" className="hp-cloth" />
+        <path d="M136 62 C160 84 256 84 280 62 L272 58 C250 74 166 74 144 58Z" className="hp-collar" /><path d="M-14 160 L30 252 M430 160 L386 252 M59 706 C116 720 300 720 357 706" fill="none" stroke="#fff" strokeOpacity=".16" strokeWidth="1.5" strokeDasharray="4 3" /></svg>
+      <div className="hp-back">
+        <div className="hp-paint">{hlNight(s)}</div><small>The knockout tour, {mhDay(s.date)}</small>
+        {(K.po || []).length > 0 && <><h4>Play-offs</h4>{K.po.map(row)}</>}
+        {(K.qf || []).length > 0 && <><h4>Quarter-finals</h4>{K.qf.map(row)}</>}
+        {(K.sf || []).length > 0 && <><h4>Semi-finals</h4>{K.sf.map(row)}</>}
+        {K.final && <><h4>The final</h4>{row(K.final, 0)}</>}
+        {C && <div className="hp-winners"><small>Champions</small><div className="mh-fitline">{mhPairName(C.team)}</div></div>}
+      </div>
+      <HlFoot s={s} />
+    </HlPost>
+  );
+}
+
+function MhNightPoints({ D, s, N }) {
+  const T = (N.tonight ? N.tonight() : []).slice(0, 8), top = T[0]; if (!top) return null;
+  return (
+    <HlPost kind="chart" label={`${hlNight(s)} night: points earned`}>
+      <div className="hp-one"><b className="hp-onen">1</b><HlCut p={top} s={s} x={262} y={150} h={196} /></div>
+      <div className="hp-onebar"><div className="mh-fitline">{top.name}</div><b>+{top.points}</b></div>
+      <div className="hp-chart">{T.slice(1).map((p, i) => <div key={p.id}><i>{T[i].points === p.points ? "=" : i + 2}</i><span className="hp-tiny"><HlCut p={p} s={s} x={19} y={18} h={33} /></span><span className="mh-fitline">{p.name}</span><b>+{p.points}</b></div>)}</div>
+      <HlFoot s={s} left={`Points from ${hlNight(s)} night. Streak bonus not included.`} />
+    </HlPost>
+  );
+}
