@@ -1,6 +1,7 @@
 """HEADLINERS artist portraits, made by OpenAI's image model from ONE phone photo.
-  python3.13 ops/headliners-ai.py <photo> <out dir> <night,night|all> [quality]
-The key is held by the environment (network secret for api.openai.com), never here.
+  python3.13 ops/headliners-ai.py <photo> <out dir> <night,night|all> [nano|gpt|openai]
+nano = Nano Banana Pro and gpt = GPT Image, both on fal.ai (default nano); openai = OpenAI direct.
+The keys are held by the environment (network secrets), never here.
 Crop the photo to the player first. ADULTS ONLY, and ask the player before sending their photo.
 The results show the secret genres: private until each night's reveal. Type is set by us, not the model."""
 import sys, os, json, base64, subprocess, time
@@ -25,6 +26,20 @@ N = {
  9: "Stadium headliner seen from the stage side. Black sleeveless top, damp curls. Huge white stadium lights behind him through haze make a bright rim on his hair and shoulders, enough soft front light to see his face clearly. Looking out past the camera, just finished the show, awe rather than pose.",
  10: "Final encore portrait. Black tuxedo jacket, white shirt open at the collar, undone bow tie. Silver-grey theatre curtain behind him, single soft spotlight, black and white with a faint silver tone. Tired, satisfied, looking straight into the lens.",
 }
+FAL = {"nano": ("fal-ai/nano-banana-pro/edit", {"aspect_ratio": "4:5", "resolution": "2K"}),
+       "gpt": ("openai/gpt-image-2.5/sunburst/edit", {"image_size": {"width": 1632, "height": 2048}, "quality": "high"})}
+def fal(n, photo, out, eng):
+    t = time.time(); path, extra = FAL[eng]
+    uri = "data:image/jpeg;base64," + base64.b64encode(open(photo, "rb").read()).decode()
+    body = {"prompt": KEEP + N[n] + END, "image_urls": [uri], "num_images": 1, "output_format": "png", "sync_mode": True, **extra}
+    r = subprocess.run(["curl", "-s", "-m", "560", "https://fal.run/" + path, "-H", "Content-Type: application/json", "--data-binary", "@-"],
+        input=json.dumps(body), capture_output=True, text=True)
+    try: u = json.loads(r.stdout)["images"][0]["url"]
+    except Exception: return f"night {n} {eng}: curl {r.returncode} {r.stdout[:400]}"
+    dst = f"{out}/{eng}-{n}.png"
+    if u.startswith("data:"): open(dst, "wb").write(base64.b64decode(u.split(",", 1)[1]))
+    else: subprocess.run(["curl", "-s", "-L", "-m", "120", "-o", dst, u], check=True)
+    return f"night {n}: {dst} {time.time()-t:.0f}s"
 def run(n, photo, out, q):
     dst = f"{out}/ai-{n}.png"
     t = time.time()
@@ -37,8 +52,8 @@ def run(n, photo, out, q):
     open(dst, "wb").write(base64.b64decode(d["data"][0]["b64_json"]))
     return f"night {n}: {dst} {time.time()-t:.0f}s {d.get('usage')}"
 if __name__ == "__main__":
-    photo, out, which = sys.argv[1:4]; q = sys.argv[4] if len(sys.argv) > 4 else "high"
+    photo, out, which = sys.argv[1:4]; eng = sys.argv[4] if len(sys.argv) > 4 else "nano"
     os.makedirs(out, exist_ok=True)
     ns = list(N) if which == "all" else [int(x) for x in which.split(",")]
     with ThreadPoolExecutor(5) as ex:
-        for m in ex.map(lambda n: run(n, photo, out, q), ns): print(m, flush=True)
+        for m in ex.map(lambda n: run(n, photo, out, "high") if eng == "openai" else fal(n, photo, out, eng), ns): print(m, flush=True)
