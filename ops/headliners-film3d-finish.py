@@ -29,7 +29,8 @@ def title(t):
 def one(a):
     fn, dst, t = a; im = Image.open(fn).convert("RGB").resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6, 55, 2)); x = np.asarray(im).astype(np.float32) / 255
     b = np.asarray(Image.fromarray((np.clip((x - .72) / .28, 0, 1) * 255).astype(np.uint8)).resize((W // 6, H // 6)).filter(ImageFilter.GaussianBlur(9)).resize((W, H), Image.BILINEAR)).astype(np.float32) / 255
-    x = 1 - (1 - x) * (1 - b * .30); l = x.mean(2, keepdims=True); x = l + (x - l) * 1.10; x = np.clip((x - .035) / .965, 0, 1); x = x * .55 + (x * x * (3 - 2 * x)) * .45; x[..., 1] = np.clip(x[..., 1] * 1.13, 0, 1); x *= VIG
+    x = 1 - (1 - x) * (1 - b * .30); l = x.mean(2, keepdims=True); x = l + (x - l) * 1.10; x = np.clip((x - .035) / .965, 0, 1); x = x * .55 + (x * x * (3 - 2 * x)) * .45; hot = np.clip((x[..., 0] - np.maximum(x[..., 1] * 1.3, x[..., 2])) * 1.9, 0, 1); x[..., 1] = np.clip(x[..., 1] * (1 + .30 * hot), 0, 1);   # orange stays orange, greys stay grey
+    x *= VIG
     if t >= 9: x[:760] *= (1 - .22 * out((t - 9) / .6) * np.linspace(1, 0, 760) ** .7)[:, None, None]
     im = Image.fromarray((np.clip(x, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
     if t >= 9: im = Image.alpha_composite(im, title(t))
