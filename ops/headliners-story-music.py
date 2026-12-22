@@ -45,7 +45,7 @@ for n in "1234":
             elif (t - c["stamp"]) % (2 * B) < .01: [add(ks(root + q, 2 * B + .5, .994, r), t + q * .0012, .20) for q in (0, 7, 12, 16)]
             if t >= 1.2 - .01: add(kick if b % 2 == 0 else rim, t, .36 if b % 2 == 0 else .16); add(hat, t, .04); add(hat, t + B / 2, .03)
     if n == "4": mix = np.tanh(lp(mix, 2600) * 1.3) / 1.3
-    mix = lp(mix, 5200); mix = mix - .72 * lp(mix, 210)      # a phone speaker plays nothing under ~250 Hz
+    mix = lp(mix, 5200); mix = mix - .86 * lp(mix, 230)      # a phone speaker plays nothing under ~250 Hz
     if n == "1":                            # the record is in the next room until "Turn it up"
         o = np.clip((T - c["stop"] + .1) / 1.4, 0, 1); mix = lp(mix, 300) * .8 * (1 - o) + mix * o
     if n != "4":                            # vinyl
