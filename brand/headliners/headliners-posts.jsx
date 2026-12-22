@@ -96,20 +96,26 @@ function HlNightSingle({ D, s, N, t, ns }) {
   );
 }
 
+// two gig posters pasted over each other, the top one ripped to show the pair underneath
+const HL_RIP = Array.from({ length: 53 }, (_, i) => [i * 8, 384 - i * .62 + ((i * 37) % 11) - 5 + (i % 7 === 3 ? 7 : 0) - (i % 9 === 5 ? 6 : 0)]);
+const hlRip = d => `polygon(0 0, 416px 0, ${HL_RIP.slice().reverse().map(([x, y], i) => `${x}px ${(y + (d ? d + (i * 23) % 7 : 0)).toFixed(1)}px`).join(", ")})`;
 function MhNightLineup({ D, s, m, bg, N, ns }) {
   if (!m) return null;
   if (bg) return <MhNightLineupArt D={D} s={s} m={m} bg={bg} N={N || {}} ns={ns} />;
   const done = !!m.winner, label = m.round ? `${MH_ROUND_NAME[m.round]}${m.round !== "final" ? " " + m.n : ""}` : `Group ${m.group}`;
-  const side = (t, k) => { const lose = done && !ns && m.winner !== k, P = t.players;
-    return <div className="hp-gigside" data-side={k} data-lose={lose ? "" : undefined}>
-      <div className="hp-gigheads"><HlCut p={P[1]} s={s} x={k === "a" ? 282 : 318} y={118} h={146} /><HlCut p={P[0]} s={s} x={k === "a" ? 118 : 148} y={112} h={160} /></div>
-      <HlTape r={k === "a" ? -1.6 : 1.4} className="hp-gigname"><span className="mh-fitline">{mhPairName(t)}</span></HlTape></div>; };
+  const next = { po: "Into the quarters", qf: "Into the semis", sf: "Into the final", final: "Champions" }[m.round] || "Winners";
+  const side = (t, k) => <div className="hp-ripside" data-side={k}>
+    <HlCut p={t.players[1]} s={s} x={k === "a" ? 300 : 316} y={k === "a" ? 162 : 508} h={k === "a" ? 172 : 164} />
+    <HlCut p={t.players[0]} s={s} x={k === "a" ? 116 : 102} y={k === "a" ? 156 : 502} h={k === "a" ? 190 : 178} />
+    <div className="hp-ripname"><span className="mh-fitline">{mhPairName(t)}</span></div></div>;
   return (
     <HlPost kind="gig" label={`${label}: ${mhPairName(m.ta)} v ${mhPairName(m.tb)}`}>
-      <div className="hp-toplineA"><span>{label}{s.doublePoints ? ", double points" : ""}</span><span>{hlNight(s)} night</span></div>
-      {side(m.ta, "a")}
-      <div className="hp-gigmid">{done && !ns ? `${m.ga}-${m.gb}` : "vs"}</div>
       {side(m.tb, "b")}
+      <div className="hp-ripedge" aria-hidden="true"><i style={{ clipPath: hlRip(7) }} /></div>
+      <div className="hp-riptop" style={{ clipPath: hlRip(0) }}><div className="hp-ripground" aria-hidden="true" />{side(m.ta, "a")}</div>
+      <div className="hp-toplineA"><span>{label}{s.doublePoints ? ", double points" : ""}</span><span>{hlNight(s)} night</span></div>
+      <div className="hp-ripres">{done && !ns ? `${m.ga}-${m.gb}` : "vs"}</div>
+      {done && !ns && <HlTape r={-7} className="hp-ripnext" style={m.winner === "a" ? { top: 268, left: 10 } : { top: 398, right: 10 }}>{next}</HlTape>}
       <HlFoot s={s} left={done ? `${mhDay(s.date)}, ${MH.venue}` : `${mhDay(s.date)}, ${s.time}, ${MH.venue}`} />
     </HlPost>
   );

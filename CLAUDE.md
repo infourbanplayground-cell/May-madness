@@ -963,7 +963,9 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   - **A NIGHT'S POSTS ARE THINGS A BAND MAKES** (owner, 22 Dec, on the first set: "it just looks
     like a reskinned heist post, it should be more rock or song album"). `headliners-posts.jsx` /
     `.css`: champions = the ALBUM (sleeve, record, their matches as the track list), Singles = a 45
-    for every pair, named after their best score, line-up = gig poster, draw = festival bill,
+    for every pair, named after their best score, line-up = two gig posters pasted over each other, the top one ripped (owner disliked the
+    first, a versus card with a faded losing pair; the inherited `sg-bump` on changing numbers is
+    off inside `.hp`, the export caught it mid-frame; `LINEUPS=r1done|r1` checks every match), draw = festival bill,
     tables = taped set lists with the knocked-out crossed off, bracket = back of a tour shirt,
     tonight = the chart. Never go back to cards with a score under them, on any night.
     Players are placed by the head (`HlCut`, `heads.json`) and printed per night:

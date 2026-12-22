@@ -74,6 +74,24 @@ if (process.env.WALL) {
     for (const x of await audit(p)) fails.add(`${n}: ${x}`); await p.screenshot({ path: path.join(OUT, `w-${n}.png`) }); await p.context().close(); }
   await b.close(); srv.close(); console.log(fails.size ? [...fails].join('\n') : 'the big screen ok'); process.exit(fails.size ? 1 : 0);
 }
+// LINEUPS=r1done|r1: the ripped poster for EVERY match of a night (played, unplayed, no score) and one real export
+if (process.env.LINEUPS) { const ANIM = p => p.evaluate(() => [...document.querySelectorAll('.mh-story *')].map(e => [e.className, getComputedStyle(e).animationName]).filter(x => x[1] !== 'none').map(x => x.join(' ')));
+  const lk = f => fs.readFileSync(path.join(ROOT, 'brand/headliners/looks/n1', f)); tour = JSON.stringify([{ n: 1, genre: 'Rock', album: 'No Let', look: 'x', ...JSON.parse(lk('look.json')) }]);
+  const d = path.join(OUT, 'lineups-' + (process.env.LINEUPS === 'r1' ? 'r1' : 'r1done')); fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d); let n = 0;
+  for (const sc of [process.env.LINEUPS === 'r1' ? 'r1' : 'r1done']) { const p = await open(sc, { url: '/#nightshare/1/lineup' }); await p.waitForSelector('.mh-luselect'); const c = await p.locator('.mh-luselect option').count();
+    const look = async tag => { await p.waitForTimeout(250); n++; for (const x of await ANIM(p)) fails.add('animates, so the export catches it mid-way: ' + x); for (const x of await audit(p)) fails.add(`${tag}: ${x}`);
+      for (const x of await p.evaluate(() => { const F = document.querySelector('.mh-story').getBoundingClientRect(), q = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }, out = [], score = document.querySelector('.hp-ripres').getBoundingClientRect();
+        for (const e of document.querySelectorAll('.hp-ripname')) { const b = q(e); if (b.left < F.left || b.right > F.right) out.push('name off the poster: ' + e.innerText); if ((e.firstChild.scrollWidth > e.firstChild.clientWidth + 1) || b.height < 14) out.push('name too small: ' + e.innerText); }
+        const tag = document.querySelector('.hp-ripnext'); if (tag) { const b = tag.getBoundingClientRect(); if (b.right > score.left + 8 && b.left < score.right - 8 && b.bottom > score.top && b.top < score.bottom) out.push('the winner\'s tape is over the score'); }
+        if ([...document.querySelectorAll('.hp-cut')].some(i => !i.naturalWidth)) out.push('a player did not draw'); return out; })) fails.add(`${tag}: ${x}`);
+      await p.locator('.mh-story').screenshot({ path: path.join(d, tag + '.png') }); };
+    for (let i = 0; i < c; i++) { await p.locator('.mh-luselect').selectOption(String(i)); await look(`${sc}-${String(i).padStart(2, '0')}`); }
+    if (sc === 'r1done') { await p.locator('button', { hasText: 'No score' }).click(); await look('noscore'); if (await p.locator('.hp-ripnext').count()) fails.add('no score, but the winner is still named');
+      await p.locator('button', { hasText: 'Show score' }).click(); await p.locator('.mh-luselect').selectOption(String(c - 1)); await p.locator('button', { hasText: 'Share image' }).first().click(); await p.waitForFunction(() => window.__mhLastExport, null, { timeout: 25000 });
+      fs.writeFileSync(path.join(d, 'export.png'), Buffer.from(await p.evaluate(async () => { const f = new FileReader(); f.readAsDataURL(window.__mhLastExport); await new Promise(r => f.onload = r); return f.result.split(',')[1]; }), 'base64')); }
+    await p.context().close(); }
+  await b.close(); srv.close(); console.log(fails.size ? [...fails].join('\n') : `${n} line-ups ok`); process.exit(fails.size ? 1 : 0);
+}
 const rank = await (async () => { const p = await open('mid'); const r = await p.evaluate(async () => { const st = (await (await fetch('/state')).json()).state; return st.players.map(x => ({ id: x.id, name: x.name, n: calcPlayerStats(x.id, st.sessions).totalPts })).filter(x => x.n > 0).sort((a, b) => b.n - a.n); }); await p.close(); return r; })();
 const me = rank[4], RUNS = { ...(process.env.ONLY === 'r1done' ? { r1done: ['home', 'session/1', 'recap/1', ...['draw', 'tables', 'bracket', 'champions', 'points', 'lineup', 'single'].map(k => 'nightshare/1/' + k)] } : {}), launch: ['home', 'jobs', 'wanted', 'me', 'crew', 'take', 'howto', 'who', 'session/1', 'loading'], mid: ['home', 'jobs', 'wanted', 'me', 'crew', 'card/' + rank[0].id, 'take', 'session/5', 'session/2', 'recap/2', 'rival', 'nightshare/2/champions', 'share/card/' + me.id] };
 for (const [sc, list] of Object.entries(RUNS)) { if (process.env.ONLY && process.env.ONLY !== sc) continue;

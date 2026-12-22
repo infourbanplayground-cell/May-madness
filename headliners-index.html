@@ -34,7 +34,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "9d57ef397ced";
+  var V = "a3ccab821a2e";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2885,14 +2885,19 @@ html:not(#mh) .hp .hp-sticker { border-radius: 50% !important; }
 .hp[data-kind="single"] .hp-credit > div { font-size: 40px; }
 .hp[data-kind="single"] .hp-foot { bottom: 12px; }
 .hp[data-kind="single"] .hp-foot .hl-mark { height: 20px; }
-/* gig poster */
-.hp-gigside { position: absolute; left: 0; right: 0; height: 262px; z-index: 2; }
-.hp-gigside[data-side="a"] { top: 48px; } .hp-gigside[data-side="b"] { top: 394px; }
-.hp-gigheads { position: absolute; left: 0; right: 0; top: 0; height: 236px; overflow: hidden; }
-.hp-gigside[data-lose] .hp-gigheads { opacity: .38; }
-.hp-gigname { position: absolute; left: -8px; right: -8px; bottom: 0; text-align: center; font: 400 40px/1.1 var(--paint) !important; padding: 5px 20px 8px; }
-.hp-gigside[data-side="b"] .hp-gigname { background: var(--hot); color: #fff; }
-.hp-gigmid { position: absolute; left: 0; right: 0; top: 306px; text-align: center; font: 400 92px/1 var(--paint); color: var(--hot); text-shadow: 4px 4px 0 var(--ink); z-index: 3; }
+/* the app bumps any number that changes; a post must hold still or the export catches it mid-bump */
+html:not(#mh) .hp .sg-bump { animation: none !important; }
+/* gig poster: one poster ripped open over another */
+.hp-ripside, .hp-riptop, .hp-ripground, .hp-ripedge, .hp-ripedge i { position: absolute; inset: 0; }
+.hp-riptop { z-index: 2; } .hp-ripground { background: var(--hot); }
+.hp-ripedge { z-index: 1; filter: drop-shadow(0 7px 7px rgb(0 0 0 / .55)); } .hp-ripedge i { background: #fff; }
+.hp-ripname { position: absolute; left: -8px; right: -8px; text-align: center; font: 400 48px/1.1 var(--paint); padding: 3px 22px 7px; color: #fff; }
+.hp-ripside[data-side="a"] .hp-ripname { top: 294px; background: var(--ink); color: var(--paper); transform: rotate(-2.2deg); }
+.hp-ripside[data-side="b"] .hp-ripname { top: 624px; background: var(--hot); transform: rotate(1.4deg); }
+.hp-ripres { position: absolute; left: 155px; top: 350px; width: 106px; height: 106px; display: grid; place-items: center; background: var(--ink); color: var(--paper); font: 400 58px/1 var(--paint); transform: rotate(-6deg); z-index: 4; white-space: nowrap; }
+html:not(#mh) .hp .hp-ripres { border-radius: 50% !important; }
+.hp-ripnext { position: absolute; background: var(--hot); color: #fff; z-index: 4; }
+.hp[data-kind="gig"] .hp-foot { left: 0; right: 0; bottom: 0; padding: 14px 20px 16px; background: var(--ink); color: var(--paper); align-items: center; }
 /* festival bill */
 .hp-billhead { position: absolute; left: 20px; right: 20px; top: 26px; text-align: center; z-index: 2; }
 .hp-billhead small { font: 400 17px/1.2 var(--hand); display: block; } .hp-billhead .hp-paint { font-size: 128px; line-height: .95; }
@@ -18849,6 +18854,10 @@ function HlNightSingle({
     s: s
   }));
 }
+const HL_RIP = Array.from({
+  length: 53
+}, (_, i) => [i * 8, 384 - i * .62 + i * 37 % 11 - 5 + (i % 7 === 3 ? 7 : 0) - (i % 9 === 5 ? 6 : 0)]);
+const hlRip = d => `polygon(0 0, 416px 0, ${HL_RIP.slice().reverse().map(([x, y], i) => `${x}px ${(y + (d ? d + i * 23 % 7 : 0)).toFixed(1)}px`).join(", ")})`;
 function MhNightLineup({
   D,
   s,
@@ -18868,42 +18877,65 @@ function MhNightLineup({
   });
   const done = !!m.winner,
     label = m.round ? `${MH_ROUND_NAME[m.round]}${m.round !== "final" ? " " + m.n : ""}` : `Group ${m.group}`;
-  const side = (t, k) => {
-    const lose = done && !ns && m.winner !== k,
-      P = t.players;
-    return React.createElement("div", {
-      className: "hp-gigside",
-      "data-side": k,
-      "data-lose": lose ? "" : undefined
-    }, React.createElement("div", {
-      className: "hp-gigheads"
-    }, React.createElement(HlCut, {
-      p: P[1],
-      s: s,
-      x: k === "a" ? 282 : 318,
-      y: 118,
-      h: 146
-    }), React.createElement(HlCut, {
-      p: P[0],
-      s: s,
-      x: k === "a" ? 118 : 148,
-      y: 112,
-      h: 160
-    })), React.createElement(HlTape, {
-      r: k === "a" ? -1.6 : 1.4,
-      className: "hp-gigname"
-    }, React.createElement("span", {
-      className: "mh-fitline"
-    }, mhPairName(t))));
-  };
+  const next = {
+    po: "Into the quarters",
+    qf: "Into the semis",
+    sf: "Into the final",
+    final: "Champions"
+  }[m.round] || "Winners";
+  const side = (t, k) => React.createElement("div", {
+    className: "hp-ripside",
+    "data-side": k
+  }, React.createElement(HlCut, {
+    p: t.players[1],
+    s: s,
+    x: k === "a" ? 300 : 316,
+    y: k === "a" ? 162 : 508,
+    h: k === "a" ? 172 : 164
+  }), React.createElement(HlCut, {
+    p: t.players[0],
+    s: s,
+    x: k === "a" ? 116 : 102,
+    y: k === "a" ? 156 : 502,
+    h: k === "a" ? 190 : 178
+  }), React.createElement("div", {
+    className: "hp-ripname"
+  }, React.createElement("span", {
+    className: "mh-fitline"
+  }, mhPairName(t))));
   return React.createElement(HlPost, {
     kind: "gig",
     label: `${label}: ${mhPairName(m.ta)} v ${mhPairName(m.tb)}`
+  }, side(m.tb, "b"), React.createElement("div", {
+    className: "hp-ripedge",
+    "aria-hidden": "true"
+  }, React.createElement("i", {
+    style: {
+      clipPath: hlRip(7)
+    }
+  })), React.createElement("div", {
+    className: "hp-riptop",
+    style: {
+      clipPath: hlRip(0)
+    }
   }, React.createElement("div", {
+    className: "hp-ripground",
+    "aria-hidden": "true"
+  }), side(m.ta, "a")), React.createElement("div", {
     className: "hp-toplineA"
-  }, React.createElement("span", null, label, s.doublePoints ? ", double points" : ""), React.createElement("span", null, hlNight(s), " night")), side(m.ta, "a"), React.createElement("div", {
-    className: "hp-gigmid"
-  }, done && !ns ? `${m.ga}-${m.gb}` : "vs"), side(m.tb, "b"), React.createElement(HlFoot, {
+  }, React.createElement("span", null, label, s.doublePoints ? ", double points" : ""), React.createElement("span", null, hlNight(s), " night")), React.createElement("div", {
+    className: "hp-ripres"
+  }, done && !ns ? `${m.ga}-${m.gb}` : "vs"), done && !ns && React.createElement(HlTape, {
+    r: -7,
+    className: "hp-ripnext",
+    style: m.winner === "a" ? {
+      top: 268,
+      left: 10
+    } : {
+      top: 398,
+      right: 10
+    }
+  }, next), React.createElement(HlFoot, {
     s: s,
     left: done ? `${mhDay(s.date)}, ${MH.venue}` : `${mhDay(s.date)}, ${s.time}, ${MH.venue}`
   }));

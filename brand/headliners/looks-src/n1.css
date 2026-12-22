@@ -76,9 +76,8 @@
 & .hp:is([data-kind="album"], [data-kind="single"], [data-kind="sets"]) .hp-ground { background: rgb(12 11 10) url('stage.webp') center / cover; }
 & .hp[data-kind="shirt"] .hp-ground { background: none; }
 & .hp-sleevetitle { color: var(--hot); text-shadow: 3px 3px 0 rgb(12 11 10), 5px 5px 0 rgb(12 11 10) !important; }
-& .hp-gigmid { text-shadow: 4px 4px 0 rgb(12 11 10) !important; }
 & .hp-sleeveband { background: url('band.webp') 50% 50% / 100% 100%; top: 14%; height: 56%; transform: rotate(180deg) scaleY(-1); }
-& .hp[data-kind="gig"] .hp-ground::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 250px; background: url('band.webp') 50% 0 / 100% 100%; }
+& .hp-ripground { background: rgb(225 38 28) url('paper.webp') center / cover; background-blend-mode: multiply; }
 & .hp[data-kind="gig"] .hp-toplineA { color: #fff; }
 & .hp[data-kind="bill"] .hp-ground::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 196px; background: url('band.webp') 50% 0 / 100% 100%; }
 & .hp-one { background: url('band.webp') 50% 0 / 100% 108%; }
