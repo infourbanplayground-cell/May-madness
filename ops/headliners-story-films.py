@@ -18,7 +18,9 @@ CUES = {"bpm": 100,
         "1": {"dur": 9.0, "stop": 2.4, "words": [1.8, 2.4], "date": 3.6},
         "2": {"dur": 10.8, "line": [1.2, 1.8], "tiles": [2.4 + .3 * i for i in range(10)], "foot": [5.4, 6.0], "wave": 7.2},
         "3": {"dur": 12.0, "names": [.9 + .3 * i for i in range(7)], "yours": 3.0, "out": 3.6, "head": [4.2, 4.8], "tracks": [5.4, 6.0, 6.6, 7.2]},
-        "4": {"dur": 9.6, "write": -.35, "band": 1.2, "men": [1.8, 2.4, 3.0, 3.6], "stamp": 4.8, "strap": 6.0, "foot": 6.6}}
+        "4": {"dur": 9.6, "write": -.35, "band": 1.2, "men": [1.8, 2.4, 3.0, 3.6], "stamp": 4.8, "strap": 6.0, "foot": 6.6},
+        "5": {"dur": 9.0, "stop": 3.6, "words": [3.6, 4.2, 4.8]},
+        "6": {"dur": 12.0, "rows": [2.4 + .45 * i for i in range(10)], "line": 1.5}}
 
 
 def rock():
@@ -76,6 +78,24 @@ F[4]=()=>{const b=$('#story-4-reveal-rock')[0],k=[...b.children],c=C[4],[paper,s
   M.forEach((e,i)=>{const a=c.men[i],u=out(p(t,a,.16)),q=j*(rnd(n,i+4)*2-1);e.style.visibility=t<a?'hidden':'';e.style.transform=`translate(${q*2.2}px,${j*(rnd(i+9,n)*2-1)*1.6}px) scale(${1.28-.28*u}) rotate(${(1-u)*(i%2?7:-7)+q*.35}deg)`});
   const u=out(p(t,c.stamp,.14));rk.style.visibility=t<c.stamp?'hidden':'';rk.style.transform=`rotate(${-6+j*(rnd(n,77)*2-1)*.5}deg) scale(${1.9-.9*u})`;rk.style.opacity=Math.min(1,.3+u);
   const s=out(p(t,c.strap,.3));strap.style.visibility=t<c.strap?'hidden':'';strap.style.clipPath=`inset(0 ${(1-s)*100}% 0 0)`;foot.style.visibility=t<c.foot?'hidden':''}};
+F[5]=()=>{const b=$('#story-1b-record')[0],k=[...b.children],ti=k[0],w=document.createElement('div'),sp=document.createElement('div');
+ w.style.cssText='position:absolute;inset:0;transform-origin:540px 1050px';sp.style.cssText=w.style.cssText;b.append(w);w.append(k[1],k[2],k[3],k[4],sp,k[7]);sp.append(k[5],k[6]);const sheen=k[3];
+ ti.innerHTML=ti.textContent.split(' ').map(x=>`<span style="display:inline-block">${x}</span>`).join(' ');const ws=[...ti.children],c=C[5];
+ return t=>{const s=1-p(t,0,c.stop),rot=-900*s*s*s,z=1+1.9*(1-out(p(t,.3,c.stop-.3))),live=1-p(t,7.2,1.2);
+  const nod=t>c.stop?9*live*Math.sin((t-c.stop)*Math.PI/B)*Math.min(1,(t-c.stop)/.6):0;
+  w.style.transform=`scale(${z*(t>c.stop?1+.012*beat(t-c.stop)*live:1)})`;sp.style.transform=`rotate(${rot+nod}deg)`;
+  sheen.style.transform=`rotate(${(t>c.stop?nod*.5:-14*Math.sin(t*5)*s)}deg)`;
+  ws.forEach((e,i)=>{const u=back(p(t,c.words[i],.42));e.style.transform=`translateY(${(1-u)*330}px)`;e.style.visibility=t<c.words[i]?'hidden':''})}};
+F[6]=()=>{const b=$('#story-2b-dates')[0],L=$('.eqi span',b),lv=L.map(e=>+e.style.transform.match(/[\d.]+/)[0]),line=b.children[2],R=$('.row',b),last=b.children[3].lastElementChild,c=C[6],G='ABCDEFGHKLMNOPRSTUXYZ#&%!';
+ line.innerHTML=line.innerHTML.split(/(?<=\.) /).map(x=>`<span>${x}</span>`).join(' ');const S=[...line.children];
+ const Q=R.map(r=>r.lastElementChild);Q.forEach(q=>{q.style.whiteSpace='nowrap'});
+ return t=>{const live=1-p(t,9.6,1.6),up=.3+.7*out(p(t,0,.8));
+  L.forEach((e,i)=>{const w=.5+.5*Math.sin(t*(5+rnd(i,1)*5)+i*1.7),d=(.42+.62*w)*(.7+.42*beat(t+i*.02,4)),v=lv[i]*(1-live)+Math.min(1.04,d)*live;e.style.transform=`scaleY(${Math.max(.03,v*up)})`});
+  S.forEach((e,i)=>{e.style.opacity=t>=c.line+i*.3?1:0});
+  R.forEach((r,i)=>{const a=c.rows[i],u=out(p(t,a,.3));r.style.visibility=t<a?'hidden':'';r.style.transform=`translateX(${(1-u)*-120}px)`;r.style.clipPath=`inset(0 ${(1-u)*100}% 0 0)`;
+   const n=Math.floor((t-a)*15);Q[i].textContent=[0,1,2,3,4].map(j=>(t-a)>.35+j*.11?'?':G[Math.floor(rnd(n*7+j,i+3)*G.length)]).join('');
+   const g=(t-7.8-i*.09),h=g>0&&g<.36?Math.sin(g/.36*Math.PI):0;Q[i].style.color=h>.3?'#FF4A14':''});
+  last.style.visibility=t<c.rows[9]+.2?'hidden':''}};
 window.__go=async i=>{for(const f of document.fonts)await f.load();await document.fonts.ready;await Promise.all([...document.images].map(x=>x.decode()));
  for(const e of $('.eq')){const k=e.firstElementChild;k.style.transform=`scaleX(${+e.dataset.w/k.scrollWidth})`}
  $('.board').forEach((e,j)=>{if(j!==i-1)e.remove()});window.__seek=F[i]();window.__dur=C[i].dur;return[C[i].dur,$('.board')[0].id]};
@@ -83,5 +103,5 @@ window.__go=async i=>{for(const f of document.fonts)await f.load();await documen
 
 if __name__ == "__main__":
     css = X.I.L.k.CSS
-    open(os.path.join(c.SP, "headliners-films.html"), "w").write(f"<!doctype html><meta charset='utf-8'><style>{css}</style>" + X.teaser() + X.tour() + X.album() + rock() + "<script>" + JS.replace("__CUES__", json.dumps(CUES)) + "</script>")
+    open(os.path.join(c.SP, "headliners-films.html"), "w").write(f"<!doctype html><meta charset='utf-8'><style>{css}</style>" + X.teaser() + X.tour() + X.album() + rock() + X.record() + X.dates() + "<script>" + JS.replace("__CUES__", json.dumps(CUES)) + "</script>")
     json.dump(CUES, open(os.path.join(c.SP, "headliners-films.json"), "w")); print("films written")

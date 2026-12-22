@@ -16,7 +16,7 @@ def ks(m, d, damp, r):                      # a plucked string
         k = min(P, len(o) - i); o[i:i + k] = b[:k]; b = damp * (b + np.roll(b, 1)) / 2
     return o
 CH = [[45, 57, 60, 64, 67], [41, 57, 60, 64, 65], [48, 55, 59, 64, 67], [43, 55, 59, 62, 69]]     # Am7 Fmaj7 Cmaj7 Gadd9
-for n in "1234":
+for n in "123456":
     c = C[n]; D = c["dur"]; N = int(D * SR); T = np.arange(N) / SR; r = np.random.default_rng(int(n)); mix = np.zeros(N)
     def add(s, t, g):
         i = int(round(t * SR))
@@ -46,7 +46,7 @@ for n in "1234":
             if t >= 1.2 - .01: add(kick if b % 2 == 0 else rim, t, .36 if b % 2 == 0 else .16); add(hat, t, .04); add(hat, t + B / 2, .03)
     if n == "4": mix = np.tanh(lp(mix, 2600) * 1.3) / 1.3
     mix = lp(mix, 5200); mix = mix - .86 * lp(mix, 230)      # a phone speaker plays nothing under ~250 Hz
-    if n == "1":                            # the record is in the next room until "Turn it up"
+    if n in "15":                            # the record is in the next room until "Turn it up"
         o = np.clip((T - c["stop"] + .1) / 1.4, 0, 1); mix = lp(mix, 300) * .8 * (1 - o) + mix * o
     if n != "4":                            # vinyl
         ck = np.zeros(N); ix = r.integers(0, N, int(D * 9)); ck[ix] = r.uniform(-1, 1, len(ix)); mix += lp(ck, 5000) * .10 + r.normal(0, .0016, N)

@@ -55,6 +55,18 @@ def rock():
              f'<div class="a n" style="left:0;right:0;top:860px;text-align:center;font:430px/1 Protest;color:{RED};transform:rotate(-6deg);text-shadow:12px 12px 0 #0C0B0A">Rock</div><div class="a" style="left:-20px;right:-20px;top:1330px;background:#0C0B0A;color:{PAPER};text-align:center;font:62px/1.2 Marker;padding:20px 0 26px;transform:rotate(-1.4deg)">Wear black. Bring your song.</div><div class="a n" style="left:0;right:0;top:1500px;text-align:center;{F(50)}">Tomorrow, 5:30 PM, {T["venue"]}</div>')
 
 
+# the other versions of 1 and 2: the spinning record, the poster with every date
+def record():
+    lab = f'<div class="a n" style="left:0;right:0;top:896px;text-align:center;font:86px/1 Anton;color:{BK}">4 January</div><div class="a" style="left:0;right:0;top:1108px;text-align:center;{F(34)};color:{BK}">Side A. Play loud.</div>'
+    return S("story-1b-record", f"background:{OR};color:{BK}", f'<div class="a n" style="left:0;right:0;top:244px;text-align:center;font:206px/1 Anton">Turn it up</div>' + vinyl(540, 1050, 610, WT, lab))
+
+
+def dates():
+    row = lambda i, d: f'<div class="row" style="justify-content:space-between;border-top:4px solid {WT};height:81px;font:55px/1 Anton"><span style="width:330px">{d:%a} {d.day} {d:%b}</span><span style="color:{OR}">Night {i}</span><span style="width:330px;text-align:right">{"?" * 5}</span></div>'
+    return S("story-2b-dates", f"background:{BK};color:{WT}", f'<div class="a" style="left:0;right:0;top:0;height:610px;background:{OR}"></div><div class="a" style="left:52px;top:226px">{eq(BK, 330, 976)}</div><div class="a" style="left:60px;right:60px;top:640px;{F(47)}">Ten nights. Ten sounds. Each one stays secret until the day before.</div>'
+             f'<div class="a" style="left:60px;right:60px;top:778px">{"".join(row(i + 1, d) for i, d in enumerate(N))}<div style="border-top:4px solid {WT}"></div></div>')
+
+
 if __name__ == "__main__":
-    open(os.path.join(c.SP, "headliners-stories.html"), "w").write(f"<!doctype html><meta charset='utf-8'><style>{I.L.k.CSS}</style>" + "".join(f() for f in (teaser, tour, album, rock)) + b.FIT)
+    open(os.path.join(c.SP, "headliners-stories.html"), "w").write(f"<!doctype html><meta charset='utf-8'><style>{I.L.k.CSS}</style>" + "".join(f() for f in (teaser, tour, album, rock, record, dates)) + b.FIT)
     print("stories written, pool", pool)
