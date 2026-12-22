@@ -16,13 +16,18 @@ yy, xx = np.mgrid[0:H, 0:W]; VIG = 1 - .26 * np.clip(((xx / W - .5) ** 2 * 1.5 +
 out = lambda v: 1 - (1 - max(0, min(1, v))) ** 3
 
 
+_l = Image.open(HERE + "/brand/national/up-logo-national.png").convert("RGBA"); _l = _l.crop(_l.getchannel("A").getbbox()); LOGO = _l.resize((round(_l.width * 168 / _l.height), 168), Image.LANCZOS)      # the club's mark, white
+C_ = ImageFont.truetype(SEC, 58)
+
+
 def title(t):
-    """TURN / IT UP slam in on the two bounces, the date follows."""
+    """"Urban Playground presents" over the needle; at the end the club's mark, TURN IT UP, the date."""
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    for a, s, x, anchor in ((9.0, "TURN IT UP", W / 2, "ma"),):
-        if t >= a:
-            k = out((t - a) / .22); f = A.font_variant(size=int(228 * (1.22 - .22 * k))); d.text((x, 232 - 20 * (1 - k)), s, font=f, fill=WT + (int(255 * min(1, .25 + k)),), anchor=anchor)
-    if t >= 9.6: k = out((t - 9.6) / .35); d.text((W / 2, 548 + 24 * (1 - k)), "Monday 4 January, Al Hail North", font=B_, fill=WT + (int(255 * k),), anchor="ma")
+    if .25 <= t < 2.4: k = out((t - .25) / .5); d.text((W / 2, 300), "Urban Playground presents", font=C_, fill=WT + (int(255 * k),), anchor="ma")
+    if t >= 9.0:
+        k = out((t - 9.0) / .22); d.text((W / 2, 508 - 14 * (1 - k)), "TURN IT UP", font=A.font_variant(size=int(196 * (1.22 - .22 * k))), fill=WT + (int(255 * min(1, .25 + k)),), anchor="mm")
+        l = LOGO.copy(); l.putalpha(l.getchannel("A").point(lambda v: int(v * out((t - 9.0) / .4)))); im.alpha_composite(l, ((W - l.width) // 2, 222))
+    if t >= 9.6: k = out((t - 9.6) / .35); d.text((W / 2, 626 + 24 * (1 - k)), "Monday 4 January, Al Hail North", font=B_, fill=WT + (int(255 * k),), anchor="ma")
     return im
 
 
@@ -33,7 +38,7 @@ def one(a):
     x *= VIG
     if t >= 9: x[:760] *= (1 - .22 * out((t - 9) / .6) * np.linspace(1, 0, 760) ** .7)[:, None, None]
     im = Image.fromarray((np.clip(x, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
-    if t >= 9: im = Image.alpha_composite(im, title(t))
+    if t >= 9 or t < 2.4: im = Image.alpha_composite(im, title(t))
     y = np.asarray(im.convert("RGB")).astype(np.float32); r = np.random.default_rng(int(t * 1000)); g = np.asarray(Image.fromarray((r.normal(128, 26, (H // 2 * 1, W // 2)).clip(0, 255)).astype(np.uint8)).resize((W, H), Image.BICUBIC)).astype(np.float32) - 128
     Image.fromarray(np.clip(y + g[..., None] * .075, 0, 255).astype(np.uint8)).save(dst, quality=96, subsampling=0); return dst
 
