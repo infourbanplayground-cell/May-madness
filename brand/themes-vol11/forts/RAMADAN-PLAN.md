@@ -46,3 +46,8 @@ Land is CUMULATIVE, never resets (only the nightly house score does). Eleven nig
 Wed 17, Sat 20, Mon 22; Wed 24, Fri 26 Feb; Mon 1 Mar; finale Sat 6 Mar (double land + capital match). One new move a week:
 vote, then powers, then bet. Last-place house sees the others' targets, votes until 5:30. Not agreed yet; the money above is for nine nights.
 The files in `plan/` are format only: no prices, by the owner's instruction.
+
+## Captains and the draft (owner, 22 Dec: "add captains and the draft to the files")
+Four captains + vices, chosen by the club for turning up, not for being the best. They draft, break tied votes, play the fort cards and
+name the capital-match pair; they never choose who plays a night. Draft Wed 3 Feb after the HEADLINERS final: four levels by points,
+random first pick, order reverses each round, last level drawn at random, friends = two picks. Late joiners go to the smallest active house.

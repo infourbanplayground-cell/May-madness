@@ -6,7 +6,7 @@ const EN = { rtl: false, file: 'FORTS-format-English.docx', title: 'FORTS', sub:
  ['p', '**The land builds up all month.** What a house takes stays on the map for the next night, and nothing resets. The house with the most land after the last night wins.'],
  ['h', 'The month'],
  ['p', 'Each week adds one new thing, so players learn as they go and the season keeps changing.'],
- ['t', [22, 34, 44], [['Stage', 'Nights', 'What is new'], ['**Opening**', 'Sat 6 Feb', 'Everyone gets a house. First land is taken'], ['**Week 1: Claim**', 'Wed 10, Sat 13, Mon 15 Feb', 'The target vote starts. Most land is still empty'], ['**Week 2: Raid**', 'Wed 17, Sat 20, Mon 22 Feb', 'Fort powers start. Houses take land from each other'], ['**Week 3: Siege**', 'Wed 24, Fri 26 Feb', 'The secret bet starts'], ['**Week 4: Last stand**', 'Mon 1 Mar', 'One night only, in the last ten nights'], ['**Finale**', 'Sat 6 Mar', 'Double land, then one match for the capital']]],
+ ['t', [22, 34, 44], [['Stage', 'Nights', 'What is new'], ['**Draft night**', 'Wed 3 Feb', 'Captains pick their houses, after the HEADLINERS final'], ['**Opening**', 'Sat 6 Feb', 'The first battle. First land is taken'], ['**Week 1: Claim**', 'Wed 10, Sat 13, Mon 15 Feb', 'The target vote starts. Most land is still empty'], ['**Week 2: Raid**', 'Wed 17, Sat 20, Mon 22 Feb', 'Fort powers start. Houses take land from each other'], ['**Week 3: Siege**', 'Wed 24, Fri 26 Feb', 'The secret bet starts'], ['**Week 4: Last stand**', 'Mon 1 Mar', 'One night only, in the last ten nights'], ['**Finale**', 'Sat 6 Mar', 'Double land, then one match for the capital']]],
  ['p', 'The opening is before Ramadan, at 5:30 PM. All other nights start after Taraweeh. Ramadan is expected to start around Monday 8 February, and the moon sighting could move it by a day.'],
  ['h', 'How one night works'],
  ['p', '32 players in 16 pairs, on 4 courts, for about three and a half hours. **Win 2 of your first 3 matches and you are through.**'],
@@ -19,6 +19,15 @@ const EN = { rtl: false, file: 'FORTS-format-English.docx', title: 'FORTS', sub:
  ['s', 'Example of one night'],
  ['t', [52, 24, 24], [['', 'Nizwa', 'Nakhal'], ['Before the night', '8', '9'], ['Nizwa win the night and take 3: one from Nakhal, two empty', '**11**', '**8**']]],
  ['i', ['ft-map', 'ft-home'], 'Mock-ups: the map on the big screen, and a player\'s phone. The results are made up.'],
+ ['h', 'Captains and the draft'],
+ ['p', 'Each house has a captain and a vice-captain. The club chooses them: people who come almost every night and keep their house talking, not simply the four best players.'],
+ ['s', 'What a captain does'],
+ ['b', ['Picks players in the draft.', 'Gets the house to vote, and decides if the vote is tied.', 'Chooses when to use a fort power.', 'Names the pair for the capital match in the finale.']],
+ ['p', 'Captains don\'t choose who plays each night. Anyone can sign up with any partner.'],
+ ['s', 'How the draft works'],
+ ['n', ['**Players sign up** by Tuesday 2 February.', '**The club sorts them into four levels,** using their points from Heist and HEADLINERS.', '**The first pick is drawn at random.**', '**Captains pick one player each, level by level.** The order reverses every round: 1-2-3-4, then 4-3-2-1. Every house gets the same mix of strong and new players.', '**The last level is drawn at random,** so nobody is left standing at the end.']],
+ ['b', ['**Friends** can ask to stay together. They count as two picks.', '**Players who join later** go to the house with the fewest active players. Captains can\'t choose them, so nobody can bring in a star halfway through.']],
+ ['i', ['ft-houses', 'ft-draft'], 'Mock-ups: the four houses, and draft night on the big screen. The picks are made up.'],
  ['h', 'Keeping it close'],
  ['p', 'A month is long, so no house should be out of it early.'],
  ['b', ['**Attack the leader:** they go down while you go up.', '**Last place sees more:** the other houses close their votes at 5 PM. The house in last place sees their targets, then votes by 5:30.', '**The finale pays double:** the best house takes 6 pieces and the second takes 2.', '**The capital:** nobody can take Muscat until the finale. The two leading houses each send their best pair for one last match, and the winner takes it.']],
@@ -38,13 +47,13 @@ const EN = { rtl: false, file: 'FORTS-format-English.docx', title: 'FORTS', sub:
  ['h', 'What they play for'],
  ['b', ['**The winning house:** a trophy with its name on it, the final map on the club wall, and a prize for members who played 4 nights or more.', '**The top three players** of the month.', '**The best player in each house,** so even last place has something to win.', '**The champions** of each night.']],
  ['h', 'Questions to discuss'],
- ['b', ['**Length:** is 11 nights over the month right, and should we play at all in the last ten nights?', '**Strategy:** is one new move a week the right pace?', '**Joining a house:** do players choose, get drafted by captains, or get placed by the club?', '**Last place:** is seeing the other targets first a fair way to help them?', '**Late finish:** a night that starts at 9:15 PM ends around 12:45 AM. Is that fine?', '**House loyalty:** if you can play with anyone, how do we stop the house feeling like a badge?']]] };
+ ['b', ['**Length:** is 11 nights over the month right, and should we play at all in the last ten nights?', '**Strategy:** is one new move a week the right pace?', '**Captains:** who should the four captains be?', '**Last place:** is seeing the other targets first a fair way to help them?', '**Late finish:** a night that starts at 9:15 PM ends around 12:45 AM. Is that fine?', '**House loyalty:** if you can play with anyone, how do we stop the house feeling like a badge?']]] };
 const AR = { rtl: true, file: 'FORTS-format-Arabic.docx', title: 'الحصون (FORTS)', sub: 'رمضان 2027، نظام اللعب للنقاش. 22 ديسمبر 2026', body: [
  ['p', 'الحصون معركة واحدة تستمر طوال شهر رمضان. تتنافس أربعة بيوت على خريطة عُمان في 11 ليلة. يسجّل اللاعبون أزواجًا، ويمكن لكل لاعب اللعب مع أي شريك من أي بيت. كل فوز يمنح اللاعب نقاطًا ويساعد بيته على أخذ الأرض.'],
  ['p', '**الأرض تتراكم طوال الشهر.** ما يأخذه البيت يبقى على الخريطة في الليلة التالية، ولا شيء يبدأ من الصفر. الفائز هو البيت الذي يملك أكبر عدد من القطع بعد الليلة الأخيرة.'],
  ['h', 'مراحل الشهر'],
  ['p', 'كل أسبوع يضيف شيئًا جديدًا واحدًا، فيتعلم اللاعبون خطوة بخطوة ويبقى الموسم متجددًا.'],
- ['t', [22, 34, 44], [['المرحلة', 'الليالي', 'الجديد'], ['**الافتتاح**', 'السبت 6 فبراير', 'يحصل كل لاعب على بيته، وتؤخذ أول الأراضي'], ['**الأسبوع 1: التوسّع**', 'الأربعاء 10، السبت 13، الاثنين 15 فبراير', 'يبدأ التصويت على الهدف، ومعظم الأرض لا تزال خالية'], ['**الأسبوع 2: الغارات**', 'الأربعاء 17، السبت 20، الاثنين 22 فبراير', 'تبدأ قوى الحصون، وتأخذ البيوت الأرض بعضها من بعض'], ['**الأسبوع 3: الحصار**', 'الأربعاء 24، الجمعة 26 فبراير', 'يبدأ الرهان السري'], ['**الأسبوع 4: الصمود الأخير**', 'الاثنين 1 مارس', 'ليلة واحدة فقط، لأنها في العشر الأواخر'], ['**الختام**', 'السبت 6 مارس', 'الأرض مضاعفة، ثم مباراة واحدة على العاصمة']]],
+ ['t', [22, 34, 44], [['المرحلة', 'الليالي', 'الجديد'], ['**ليلة الاختيار**', 'الأربعاء 3 فبراير', 'يختار القادة لاعبي بيوتهم، بعد نهائي HEADLINERS'], ['**الافتتاح**', 'السبت 6 فبراير', 'أول معركة، وتؤخذ أول الأراضي'], ['**الأسبوع 1: التوسّع**', 'الأربعاء 10، السبت 13، الاثنين 15 فبراير', 'يبدأ التصويت على الهدف، ومعظم الأرض لا تزال خالية'], ['**الأسبوع 2: الغارات**', 'الأربعاء 17، السبت 20، الاثنين 22 فبراير', 'تبدأ قوى الحصون، وتأخذ البيوت الأرض بعضها من بعض'], ['**الأسبوع 3: الحصار**', 'الأربعاء 24، الجمعة 26 فبراير', 'يبدأ الرهان السري'], ['**الأسبوع 4: الصمود الأخير**', 'الاثنين 1 مارس', 'ليلة واحدة فقط، لأنها في العشر الأواخر'], ['**الختام**', 'السبت 6 مارس', 'الأرض مضاعفة، ثم مباراة واحدة على العاصمة']]],
  ['p', 'الافتتاح قبل رمضان، الساعة 5:30 مساءً. وتبدأ كل الليالي الأخرى بعد التراويح. من المتوقع أن يبدأ رمضان قرابة يوم الاثنين 8 فبراير، وقد تغيّره رؤية الهلال بيوم.'],
  ['h', 'كيف تسير الليلة'],
  ['p', '32 لاعبًا في 16 زوجًا على 4 ملاعب، لمدة ثلاث ساعات ونصف تقريبًا. **افز بمباراتين من أول ثلاث وستتأهل.**'],
@@ -57,6 +66,15 @@ const AR = { rtl: true, file: 'FORTS-format-Arabic.docx', title: 'الحصون (
  ['s', 'مثال على ليلة واحدة'],
  ['t', [52, 24, 24], [['', 'نزوى', 'نخل'], ['قبل الليلة', '8', '9'], ['نزوى تفوز بالليلة وتأخذ 3 قطع: واحدة من نخل واثنتان خاليتان', '**11**', '**8**']]],
  ['i', ['ft-map', 'ft-home'], 'تصاميم أولية: الخريطة على الشاشة الكبيرة، وهاتف اللاعب. النتائج غير حقيقية.'],
+ ['h', 'القادة واختيار اللاعبين'],
+ ['p', 'لكل بيت قائد ونائب قائد. يختارهم النادي من اللاعبين الذين يحضرون كل ليلة تقريبًا ويحافظون على حماس بيتهم، وليس بالضرورة أفضل أربعة لاعبين.'],
+ ['s', 'ماذا يفعل القائد'],
+ ['b', ['يختار اللاعبين في ليلة الاختيار.', 'يشجّع بيته على التصويت، ويحسم القرار إذا تعادلت الأصوات.', 'يقرر متى تُستخدم بطاقة الحصن.', 'يحدد الزوج الذي يلعب مباراة العاصمة في الختام.']],
+ ['p', 'لا يقرر القائد من يلعب كل ليلة. يمكن لأي لاعب التسجيل مع أي شريك.'],
+ ['s', 'كيف يتم الاختيار'],
+ ['n', ['**يسجّل اللاعبون** حتى يوم الثلاثاء 2 فبراير.', '**يقسمهم النادي إلى أربعة مستويات** حسب نقاطهم في Heist وHEADLINERS.', '**تحدد القرعة من يختار أولًا.**', '**يختار كل قائد لاعبًا واحدًا في كل جولة، مستوى بعد مستوى.** ينعكس الترتيب في كل جولة: من بدأ أولًا يختار أخيرًا في الجولة التالية. وهكذا يحصل كل بيت على المزيج نفسه من اللاعبين الأقوياء والجدد.', '**يوزَّع المستوى الأخير بالقرعة،** حتى لا يبقى أحد ينتظر إلى النهاية.']],
+ ['b', ['**الأصدقاء** يمكنهم طلب البقاء معًا، ويُحسبون اختيارين.', '**من ينضم لاحقًا** يذهب إلى البيت الذي لديه أقل عدد من اللاعبين النشطين. لا يختاره القادة، فلا يستطيع أي بيت ضم نجم في منتصف الموسم.']],
+ ['i', ['ft-houses', 'ft-draft'], 'تصاميم أولية: البيوت الأربعة، وليلة الاختيار على الشاشة الكبيرة. الاختيارات غير حقيقية.'],
  ['h', 'كيف تبقى المنافسة متقاربة'],
  ['p', 'الشهر طويل، ولا يجب أن يخرج أي بيت من المنافسة مبكرًا.'],
  ['b', ['**مهاجمة المتصدر:** رصيده ينقص ورصيدكم يزيد.', '**المركز الأخير يرى أكثر:** تغلق البيوت الأخرى تصويتها الساعة 5 مساءً. ويرى البيت الأخير أهدافها، ثم يصوّت قبل 5:30.', '**الختام مضاعف:** أفضل بيت يأخذ 6 قطع، والثاني يأخذ قطعتين.', '**العاصمة:** لا يمكن لأحد أخذ مسقط قبل الختام. يرسل كل من البيتين المتصدرين أفضل زوج لديه لمباراة أخيرة، والفائز يأخذها.']],
@@ -76,7 +94,7 @@ const AR = { rtl: true, file: 'FORTS-format-Arabic.docx', title: 'الحصون (
  ['h', 'على ماذا يتنافسون'],
  ['b', ['**البيت الفائز:** كأس يحمل اسمه، والخريطة النهائية على جدار النادي، وجائزة للأعضاء الذين لعبوا 4 ليالٍ أو أكثر.', '**أفضل ثلاثة لاعبين** في الشهر.', '**أفضل لاعب في كل بيت،** فحتى البيت الأخير لديه ما يفوز به.', '**بطلا كل ليلة.**']],
  ['h', 'أسئلة للنقاش'],
- ['b', ['**المدة:** هل 11 ليلة خلال الشهر مناسبة؟ وهل نلعب أصلًا في العشر الأواخر؟', '**الاستراتيجية:** هل خطوة جديدة واحدة كل أسبوع هي السرعة المناسبة؟', '**الانضمام إلى بيت:** هل يختار اللاعب بيته، أم يختاره قائد البيت، أم يوزّع النادي اللاعبين؟', '**المركز الأخير:** هل رؤية أهداف الآخرين أولًا طريقة عادلة لمساعدته؟', '**وقت الانتهاء:** الليلة التي تبدأ الساعة 9:15 مساءً تنتهي قرابة 12:45 صباحًا. هل هذا مناسب؟', '**الولاء للبيت:** إذا كان اللعب ممكنًا مع أي لاعب، كيف نجعل البيت أكثر من مجرد شعار؟']]] };
+ ['b', ['**المدة:** هل 11 ليلة خلال الشهر مناسبة؟ وهل نلعب أصلًا في العشر الأواخر؟', '**الاستراتيجية:** هل خطوة جديدة واحدة كل أسبوع هي السرعة المناسبة؟', '**القادة:** من هم القادة الأربعة المناسبون؟', '**المركز الأخير:** هل رؤية أهداف الآخرين أولًا طريقة عادلة لمساعدته؟', '**وقت الانتهاء:** الليلة التي تبدأ الساعة 9:15 مساءً تنتهي قرابة 12:45 صباحًا. هل هذا مناسب؟', '**الولاء للبيت:** إذا كان اللعب ممكنًا مع أي لاعب، كيف نجعل البيت أكثر من مجرد شعار؟']]] };
 
 function make(L) {
   const font = L.rtl ? (process.env.FONT_AR || 'Arial') : 'Arial', W = 9638, F = { ascii: font, hAnsi: font, cs: font, eastAsia: font };
@@ -85,7 +103,7 @@ function make(L) {
   const none = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' }, line = { style: D.BorderStyle.SINGLE, size: 4, color: 'D8CDB4' }; let num = 0; const out = [P(L.title, { heading: D.HeadingLevel.TITLE, after: 60 }), P(L.sub, { color: '6B5A3E', after: 260 })];
   for (const b of L.body) {
     if (b[0] === 'p') out.push(P(b[1])); if (b[0] === 'h') out.push(P(b[1], { heading: D.HeadingLevel.HEADING_1, before: 320, after: 120 })); if (b[0] === 's') out.push(P(b[1], { heading: D.HeadingLevel.HEADING_2, before: 200, after: 80 }));
-    if (b[0] === 'b' || b[0] === 'n') { num++; b[1].forEach(x => out.push(P(x, { after: 90, numbering: { reference: b[0] === 'b' ? 'bul' : 'num', level: 0 } }))); out.push(new D.Paragraph({ children: [], spacing: { after: 40, line: 120 } })); }
+    if (b[0] === 'b' || b[0] === 'n') { num++; b[1].forEach(x => out.push(P(x, { after: 90, numbering: { reference: b[0] === 'b' ? 'bul' : 'num', level: 0, instance: num } }))); out.push(new D.Paragraph({ children: [], spacing: { after: 40, line: 120 } })); }
     if (b[0] === 't') { const cw = b[1].map(p => Math.round(W * p / 100)); cw[cw.length - 1] += W - cw.reduce((a, c) => a + c, 0);
       out.push(new D.Table({ width: { size: W, type: D.WidthType.DXA }, columnWidths: cw, visuallyRightToLeft: L.rtl, borders: { top: line, bottom: line, left: none, right: none, insideHorizontal: line, insideVertical: none }, rows: b[2].map((r, i) => new D.TableRow({ cantSplit: true, tableHeader: i === 0, children: r.map((c, j) => new D.TableCell({ width: { size: cw[j], type: D.WidthType.DXA }, margins: { top: 90, bottom: 90, left: 120, right: 120 }, shading: i === 0 ? { type: D.ShadingType.CLEAR, fill: '16323A', color: 'auto' } : undefined, children: [P(c, { after: 0, bold: i === 0, color: i === 0 ? 'FFF4DC' : undefined, keepNext: i < b[2].length - 1 })] })) })) }), new D.Paragraph({ children: [], spacing: { after: 100, line: 160 } })); }
     if (b[0] === 'i') { const im = n => new D.ImageRun({ type: 'jpg', data: fs.readFileSync(path.join(process.env.IMG, n + '.jpg')), transformation: { width: 292, height: 519 }, altText: { title: n, description: b[2], name: n } }); const c = b[1].map(n => new D.TableCell({ width: { size: W / 2, type: D.WidthType.DXA }, margins: { top: 60, bottom: 60, left: 60, right: 60 }, children: [new D.Paragraph({ alignment: D.AlignmentType.CENTER, keepNext: true, children: [im(n)] })] }));
