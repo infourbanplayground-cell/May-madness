@@ -32,11 +32,11 @@ Ramadan 2027 is expected about Mon 8 Feb to Tue 9 Mar (moon sighting decides).
 Entry 32 x 9 x 9 = 2,592, less prizes about 520 = **about 2,070**. The same court hours booked out at 10 OMR an hour
 (owner's average): about 1,170. Break-even about 21 players a night. Sponsors would add up to 800.
 
-## Next: strategy and interaction (owner: "more twists and turns, players more interactive, strategy comes to play")
-Nothing chosen. Ideas to work through:
-- The house votes on its phones by 5 PM which fort to attack; another house can guess it and defend.
-- Fort powers: holding a fort gives a card (shield a fort, one match counts double, steal a point).
-- Truces: two houses agree not to attack each other for a night, and either can break it.
-- A pair secretly backs one of its first three matches to count double.
-- Spies: once a season a house sees a rival's plan before it is locked.
-Rule for all of them: strategy moves LAND only. Personal points and prizes come from winning matches.
+## Strategy layer (mocked up 22 Dec: ft-vote, ft-powers, ft-bet, ft-reveal; `ops/mock-forts-play.py`). Proposed, not agreed
+- Target vote by 5 PM, plus one piece of own land to guard. Best house takes its target + 2 next door; second takes its
+  target only, and nothing if it was guarded. Only the best house breaks a guard.
+- Fort powers, one use each: shield (Izki), raid (Sinaw), dhow (Sur), lookout (Khasab).
+- Secret bet: one of a pair's first three matches counts double for its houses (+3 each); lose it and the extra goes to the winners' houses.
+- Strategy moves LAND only: personal points and prizes come from winning matches.
+- Ideas held back: truces, spies.
+The plan the owner is discussing with others is a Claude Doc, "FORTS: Ramadan 2027 plan": read it for changes before building.
