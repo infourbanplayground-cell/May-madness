@@ -69,7 +69,7 @@ def words(t, c):
     def put(s, f, xy, col, a=1., an="mm"):
         if a <= 0: return
         sh = Image.new("RGBA", (W, H)); ImageDraw.Draw(sh).text((xy[0], xy[1] + 4), s, font=f, fill=(0, 0, 0, int(200 * a)), anchor=an); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9))); ov = Image.new("RGBA", (W, H)); ImageDraw.Draw(ov).text(xy, s, font=f, fill=tuple(col) + (int(255 * a),), anchor=an); im.alpha_composite(ov)
-    if t < 2.0: put("Urban Playground presents", TXT(58), (W / 2, 1470), WT, out(t / .3) * out((2.0 - t) / .25))
+    if t < 2.0: put("Urban Playground presents", TXT(58), (W / 2, 1660), WT, out(t / .3) * out((2.0 - t) / .25))
     if 1.75 <= t < 8.45:                                                                       # name and live points, riding each flame
         a = out((t - 1.75) / .3) * out((8.45 - t) / .2); L = []
         for w in "ah": x, y, z, s = proj(c, np.array(c[w]) + (0, 0, .42))[0]; L.append([w, x, min(H - 330, max(620, y - 34)), int(round(min(78, max(50, 15 * (s / 100) ** .5 * 2.2))))])

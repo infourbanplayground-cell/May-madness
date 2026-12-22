@@ -143,7 +143,7 @@ def build():
         if roll: c.rotation_euler.rotate_axis("Z", roll)
         for w, t0 in (("a", .5), ("h", 1.0)):
             tr, ht, cr, lo, x = F[w]; X_, Y, Z = flame(w, t); on = t >= t0 and t < BOOM; fk = .8 + .2 * math.sin(t * 47 + x * 9) * math.sin(t * 31); y = max(Y, .02); yy = min(y, VY - .15)
-            tr.location.y = yy / 2; tr.scale.y = yy if on else .001; hl = min(yy, .55); ht.location.y = yy - hl / 2; ht.scale.y = hl if on else .001; cr.location = (X_, Y, Z) if on else (0, 0, -5); lo.location = (X_, Y - .04, Z + .16); lo.data.energy = (26 * fk) if on else 0
+            tr.location.y = yy / 2; tr.scale.y = yy if on else .001; hl = min(yy, .55); ht.location.y = yy - hl / 2; ht.scale.y = hl if on else .001; tr.location.z = .022 if on or t >= BOOM else -5; ht.location.z = .024 if on else -5; cr.location = (X_, Y, Z) if on else (0, 0, -5); lo.location = (X_, Y - .04, Z + .16); lo.data.energy = (26 * fk) if on else 0
         op = t >= BOOM; dt = max(0, t - BOOM); door.location = (dt * 3.4, VY - 11.5 * dt, VZ + 1.1 * dt - 1.2 * dt * dt) if dt < 1.1 else (0, -50, -50); door.rotation_euler = (dt * 2.6, .9 * max(0, t - 8.5) ** 1.5 * (0 if op else 1) + dt * 1.2, -dt * 1.9)
         gl[1].inputs[1].default_value = 0 if op else 40 * cl((t - DASH) / .5) ** 2; lk.location.y = VY - .02 if not op else -50; il.energy = 0 if not op else 90 + 1500 * math.exp(-dt * 4); kl.data.energy = 26 if op else 0
         for o, at in zip(NUM, (8.5, 9.0)): o.hide_render = t < at; o.scale = (1 + .5 * math.exp(-max(0, t - at) * 11),) * 3
