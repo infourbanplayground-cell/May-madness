@@ -978,6 +978,10 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     ONLY=r1done` = the night's page, all six posts and a real 1080x1920 export.
   - **Launch stories**: `ops/headliners-stories.py` + `render-headliners.mjs stories` ->
     `brand/themes-vol11/headliners/instagram/stories/` with STORIES.txt (dates, stickers).
+    1 and 2 are the owner's pick of the FIRST set (sound bars; ten tiles: "I like these two"); keep them.
+    Each is also a FILM (`ops/headliners-story-films.py`, `headliners-story-music.py`,
+    `node ops/record-headliners-stories.mjs 1..4`), moving the still's own parts and ending exactly on it
+    (checked). Music is soft; keep over 40% of it above 300 Hz or a phone plays nothing.
   - STILL TO DO before 4 Jan: the Disco, Hip-hop and Khaliji looks, singles and album covers, walk-out songs, auto-complete cron and
     email backup for `hl_`, the sign-up post, kiosk checks through a full practice night.
 - Mockups: `ops/mock-headliners-{covers,boards,film,kiosk,looks,ig}.py`, rendered

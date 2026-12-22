@@ -1,19 +1,19 @@
 # -*- coding: utf-8 -*-
 """HEADLINERS: the four launch stories, 1080x1920, READY TO POST. Each one is a thing a band
-puts out: a record, a tour poster, an album with its track list, a gig poster (owner,
-22 Dec 2026: the first set "looks like a reskinned heist post"). Figures are read from
+puts out. Teaser and announcement are the owner's pick, 22 Dec 2026 (sound bars and the
+ten tiles: "I like these two"); 3 and 4 are an album with its track list and a gig poster. Figures are read from
 headliners-season.json. Instagram covers about the top 220px and bottom 300px, so all
 type sits between. Story 4 NAMES THE GENRE: not before Sun 3 Jan, 12 noon.
 
   python3.13 ops/headliners-stories.py && node ops/render-headliners.mjs stories
 """
-import datetime, importlib.util, json, os
+import datetime, importlib.util, json, math, os
 from PIL import Image
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _s = importlib.util.spec_from_file_location("ig", os.path.join(HERE, "ops", "mock-headliners-ig.py")); I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)
 b, c, eq = I.b, I.c, I.eq; OR, BK, WT, PAPER, RED = I.OR, I.BK, I.WT, I.PAPER, I.RED
 T = json.load(open(os.path.join(HERE, "headliners-season.json"))); D = datetime.date.fromisoformat
-N = [D(x) for x in T["nights"]]; pool = T["voucher"] * 2 * len(N) + sum(T["seasonPrizes"])
+N = [D(x) for x in T["nights"]]; d1, dn = N[0], N[-1]; pool = T["voucher"] * 2 * len(N) + sum(T["seasonPrizes"])
 assert len(N) == 10 and T["time"] == "17:30" and T["genres"][0]["genre"] == "Rock"
 S = lambda i, st, body: f'<div class="board" id="{i}" style="{st}">{body}</div>'
 F = lambda px, w=700: f"font:{w} {px}px/1.22 Fam;letter-spacing:-.02em"
@@ -29,14 +29,13 @@ def vinyl(cx, cy, r, label, body, seed=0):
 
 
 def teaser():
-    lab = f'<div class="a n" style="left:0;right:0;top:896px;text-align:center;font:86px/1 Anton;color:{BK}">4 January</div><div class="a" style="left:0;right:0;top:1108px;text-align:center;{F(34)};color:{BK}">Side A. Play loud.</div>'
-    return S("story-1-teaser", f"background:{OR};color:{BK}", f'<div class="a n" style="left:0;right:0;top:244px;text-align:center;font:206px/1 Anton">Turn it up</div>' + vinyl(540, 1050, 610, WT, lab))
+    bars = "".join(f'<rect x="{i * 60 + 6}" y="{1920 - h:.0f}" width="48" height="{h:.0f}" fill="{OR}"/>' for i, h in enumerate(300 + 520 * abs(math.sin(i * .83 + .4) * math.cos(i * .31)) for i in range(18)))
+    return S("story-1-teaser", f"background:{BK};color:{WT}", f'<svg class="f" viewBox="0 0 1080 1920">{bars}</svg><div class="a" style="left:60px;top:240px;font:330px/.98 Anton">TURN<br>IT UP</div><div class="a n" style="left:66px;top:920px;{F(66)}">{d1:%A} {d1.day} {d1:%B}</div>')
 
 
 def tour():
-    row = lambda i, d: f'<div class="row" style="justify-content:space-between;border-top:4px solid {WT};height:81px;font:55px/1 Anton"><span style="width:330px">{d:%a} {d.day} {d:%b}</span><span style="color:{OR}">Night {i}</span><span style="width:330px;text-align:right">{"?" * 5}</span></div>'
-    return S("story-2-announcement", f"background:{BK};color:{WT}", f'<div class="a" style="left:0;right:0;top:0;height:610px;background:{OR}"></div><div class="a" style="left:52px;top:226px">{eq(BK, 330, 976)}</div><div class="a" style="left:60px;right:60px;top:640px;{F(47)}">Ten nights. Ten sounds. Each one stays secret until the day before.</div>'
-             f'<div class="a" style="left:60px;right:60px;top:778px">{"".join(row(i + 1, d) for i, d in enumerate(N))}<div style="border-top:4px solid {WT}"></div></div>')
+    tiles = "".join(f'<div class="a" style="left:{60 + (i % 5) * 194}px;top:{1010 + (i // 5) * 194}px;width:182px;height:182px;background:{(BK, OR)[i % 2]};color:{(OR, BK)[i % 2]};text-align:center;font:142px/1.24 Anton">{i + 1}</div>' for i in range(10))
+    return S("story-2-announcement", f"background:{WT};color:{BK}", f'<div class="a" style="left:52px;top:240px">{eq(BK, 470, 976)}</div><div class="a" style="left:60px;right:60px;top:745px;{F(62)}">Ten nights. Ten sounds.<br>You find out the day before.</div>{tiles}<div class="a" style="left:60px;right:60px;top:1424px;{F(48, 600)}">Mondays and Wednesdays, 5:30 PM<br>{d1.day} {d1:%B} to {dn.day} {dn:%B}, {T["venue"]}</div>')
 
 
 def album():
