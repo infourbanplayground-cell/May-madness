@@ -991,11 +991,12 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     app's engine), to a vault that blows. The winners' panels are the owner's own uploads (`/lineup/epNN-champions.jpg`,
     `/loot/epNN-<id>.jpg`): "why don't you use their custom pics" — use those before standard portraits. Sparks, flames and labels are
     added after the render, in the scene's own space (`dump` writes the camera). 336 frames took 2h20 at W=648 on 4 cores.
-  - **ARTIST PHOTOS (tested 22 Dec, not agreed yet)**: a plain phone photo cuts out cleanly (ISNet, curls and all, from the car
-    park) and goes through each night's print process with `ops/mock-headliners-artist.py` (`headliners/artist/`). Real photos beat
-    the Heist paintings, which bring their purple dusk with them. Keep the person's own skin lightness: a full CLAHE paled it.
-    The ROCKSTAR version (`ops/headliners-rockstar.py` + `headliners-props3d.py` for the mic and sunglasses): the photo relit on a
-    made-up stage, face untouched; names no genre, so it is safe before the reveals. New player: set `EYES=` (read by eye).
+  - **PLAYER PORTRAITS = PRESS PHOTOS** (22 Dec, proposed; `ops/headliners-press.py` -> `headliners/press/`): ONE phone photo per
+    player (cut out by ISNet, any background), a tight crop, one light, one colour a night, grain, tiny type. The light is computed on
+    a simple head form and multiplied into the photo, so the face is never redrawn; keep the person's own skin lightness.
+    **REJECTED as "childish" (owner): the neon rockstar, sunglasses, props, sparks, the ten themed stages AND the screen-print posters**
+    (`headliners-rockstar.py`, `-stars.py`, `-props3d.py`, `mock-headliners-artist.py`: kept only as a record). Grown hair looked like a wig.
+    New player: `EYES=` read by eye. The outputs show the secret genres: private until each reveal.
   - STILL TO DO before 4 Jan: the Disco, Hip-hop and Khaliji looks, singles and album covers, walk-out songs, auto-complete cron and
     email backup for `hl_`, the sign-up post, kiosk checks through a full practice night.
 - Mockups: `ops/mock-headliners-{covers,boards,film,kiosk,looks,ig}.py`, rendered
