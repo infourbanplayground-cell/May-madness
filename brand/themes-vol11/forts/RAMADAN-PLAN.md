@@ -40,3 +40,9 @@ Entry 32 x 9 x 9 = 2,592, less prizes about 520 = **about 2,070**. The same cour
 - Strategy moves LAND only: personal points and prizes come from winning matches.
 - Ideas held back: truces, spies.
 The plan for discussion is `plan/` here (Word and PDF, English and Arabic; `plan-docx.js`). The owner could not open the online doc.
+
+## The month (owner, 22 Dec: "it could be a whole month thing"): SUPERSEDES the nine nights above
+Land is CUMULATIVE, never resets (only the nightly house score does). Eleven nights: opening Sat 6 Feb; Wed 10, Sat 13, Mon 15;
+Wed 17, Sat 20, Mon 22; Wed 24, Fri 26 Feb; Mon 1 Mar; finale Sat 6 Mar (double land + capital match). One new move a week:
+vote, then powers, then bet. Last-place house sees the others' targets, votes until 5:30. Not agreed yet; the money above is for nine nights.
+The files in `plan/` are format only: no prices, by the owner's instruction.

@@ -60,7 +60,7 @@ HOME = {"NIZWA": "Nizwa", "BAHLA": "Bahla", "JABRIN": "Jabrin", "NAKHAL": "Nakha
 CROWN = "Muscat"                                    # not on the table until the last night
 assert len(TOWNS) == 52, len(TOWNS)
 NIGHTS = [("NIZWA", "BAHLA"), ("NAKHAL", "NIZWA"), ("JABRIN", "NAKHAL"), ("NIZWA", "JABRIN"), ("BAHLA", "NAKHAL"), ("NAKHAL", "BAHLA")]
-TOTAL_NIGHTS, DOUBLES = 10, 2
+TOTAL_NIGHTS, DOUBLES = 11, 1
 
 KX = math.cos(math.radians(21.5))
 
@@ -310,8 +310,8 @@ def houses():
                   f'<div style="font-size:34px;margin-top:14px">{line}</div><div class="K" style="font-size:66px;color:{c};margin-top:10px;color:{lt}">{ar}</div></div></div>')
     return f"""<div class="board" id="ft-houses">
   <div class="a" style="left:56px;top:70px;z-index:5"><div class="K" style="font-size:268px;letter-spacing:.01em;color:#FFF4DC;text-shadow:0 10px 0 #7A5A2A">Forts</div>
-  </div><div class="a" style="right:60px;top:128px;text-align:right;z-index:5;font-size:36px;line-height:1.22">Four houses.<br>One map of Oman.<br><span class="gd">Ten nights to take it.</span></div>
-  <div class="a" style="left:60px;top:352px;font-size:31px;z-index:5" ><span class="mut">Urban Playground, Vol.11. You are drafted for the whole season.</span></div>
+  </div><div class="a" style="right:60px;top:128px;text-align:right;z-index:5;font-size:36px;line-height:1.22">Four houses.<br>One map of Oman.<br><span class="gd">One month to take it.</span></div>
+  <div class="a" style="left:60px;top:352px;font-size:31px;z-index:5" ><span class="mut">Urban Playground, Ramadan 2027. One house for the whole month.</span></div>
   {bands}<div class="tag">Mockup</div></div>"""
 
 
@@ -442,7 +442,7 @@ def phone():
   <div class="a" style="left:50px;right:50px;top:742px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:#0B1719">
     {''.join(f'<div style="background:#13272A;padding:22px 24px"><div class="K" style="font-size:76px">{v}</div><div style="font-size:28px;margin-top:4px" class="mut">{n}</div></div>' for v, n in ((pts[me], "your points"), ("2nd", "in your house"), (COUNT[h], "Nizwa territories")))}</div>
   <div class="a" style="left:50px;top:924px;width:356px">{war_map("p", 356, crests=False)}</div>
-  <div class="a" style="left:490px;right:50px;top:958px"><div class="K" style="font-size:58px;line-height:1.05">Night {NEXT}<br>Monday 25 January</div><div style="font-size:32px;line-height:1.32;margin-top:20px"><span class="mut">{ORDER[0].title()} lead by {LEAD}. Win the night and {h.title()} go in front.</span></div>
+  <div class="a" style="left:490px;right:50px;top:958px"><div class="K" style="font-size:58px;line-height:1.05">Night {NEXT}<br>Monday 22 February</div><div style="font-size:32px;line-height:1.32;margin-top:20px"><span class="mut">{ORDER[0].title()} lead by {LEAD}. Win the night and {h.title()} go in front.</span></div>
     <div style="margin-top:26px;background:#FFC765;color:#0B1719;font-weight:700;font-size:38px;text-align:center;padding:24px 0">I'm playing</div>
     <div style="font-size:29px;margin-top:18px" class="mut">Check in by 6 PM for +2</div></div>
   <div class="a" style="left:50px;right:50px;top:1432px"><div class="K" style="font-size:50px;margin-bottom:10px">Your house</div>{mates}</div>
