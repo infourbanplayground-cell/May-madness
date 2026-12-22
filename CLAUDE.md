@@ -986,7 +986,11 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     3D: `ops/headliners-film3d.py` (Blender's `bpy` in a venv, Cycles on the CPU, ~75 min for 11 s on 4 cores, resumable:
     it skips finished frames), `-music.py`, `-finish.py`. A padel ball is the actor and every contact is on a beat. Mock the
     key frames first, then a 180px animatic, then the full render. The club's name must be on every video.
-    EP.07's "Two Points" uses the same studio: `ops/heist-heat3d.py` + `-board.py` (mock-up only so far).
+    **EP.07's film is TWO FUSES** (`ops/heist-fuse3d.py`, `-music.py`, `-finish.py`; owner on the photo-table mock-up: "not bland"):
+    two flames race down a corridor of the season, each at its player's REAL points (`brand/heist/nights/ep07/race.json`, from the
+    app's engine), to a vault that blows. The winners' panels are the owner's own uploads (`/lineup/epNN-champions.jpg`,
+    `/loot/epNN-<id>.jpg`): "why don't you use their custom pics" — use those before standard portraits. Sparks, flames and labels are
+    added after the render, in the scene's own space (`dump` writes the camera). 336 frames took 2h20 at W=648 on 4 cores.
   - STILL TO DO before 4 Jan: the Disco, Hip-hop and Khaliji looks, singles and album covers, walk-out songs, auto-complete cron and
     email backup for `hl_`, the sign-up post, kiosk checks through a full practice night.
 - Mockups: `ops/mock-headliners-{covers,boards,film,kiosk,looks,ig}.py`, rendered
