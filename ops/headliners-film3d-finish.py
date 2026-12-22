@@ -23,7 +23,7 @@ C_ = ImageFont.truetype(SEC, 58)
 def title(t):
     """"Urban Playground presents" over the needle; at the end the club's mark, TURN IT UP, the date."""
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    if .25 <= t < 2.4: k = out((t - .25) / .5); d.text((W / 2, 300), "Urban Playground presents", font=C_, fill=WT + (int(255 * k),), anchor="ma")
+    if .9 <= t < 2.4: k = out((t - .9) / .4); d.text((W / 2, 290), "Urban Playground presents", font=C_, fill=WT + (int(255 * k),), anchor="ma")
     if t >= 9.0:
         k = out((t - 9.0) / .22); d.text((W / 2, 508 - 14 * (1 - k)), "TURN IT UP", font=A.font_variant(size=int(196 * (1.22 - .22 * k))), fill=WT + (int(255 * min(1, .25 + k)),), anchor="mm")
         l = LOGO.copy(); l.putalpha(l.getchannel("A").point(lambda v: int(v * out((t - 9.0) / .4)))); im.alpha_composite(l, ((W - l.width) // 2, 222))
@@ -48,4 +48,4 @@ if __name__ == "__main__":
     assert n == list(range(0, 274, st)), f"missing frames: {sorted(set(range(0, 274, st)) - set(n))[:9]}"
     tmp = src.rstrip("/") + "-fin"; os.makedirs(tmp, exist_ok=True)
     with ProcessPoolExecutor(4) as ex: list(ex.map(one, [(f, f"{tmp}/{i:04d}.jpg", k / FPS) for i, (f, k) in enumerate(zip(fs, n))], chunksize=4))
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS / st), "-i", tmp + "/%04d.jpg", "-i", SP + "/film3d.wav", "-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-r", "24", "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", dst], check=True); print(dst, os.path.getsize(dst) // 1024, "KB")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS / st), "-i", tmp + "/%04d.jpg", "-i", SP + "/film3d.wav", "-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-r", "24", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", dst], check=True); print(dst, os.path.getsize(dst) // 1024, "KB")

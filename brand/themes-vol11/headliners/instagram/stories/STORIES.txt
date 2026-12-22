@@ -16,3 +16,5 @@ Post the film, or the still, not both. Each film ends on its still.
 
 Other versions: story-1b-record (the spinning record) can replace story 1,
 story-2b-dates (the poster with all ten dates) can replace story 2.
+
+NEW TEASER, use this one: story-1-teaser-3d.mp4 (11 seconds, with sound). The flat videos above are not for posting.
