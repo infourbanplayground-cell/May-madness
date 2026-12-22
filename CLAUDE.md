@@ -908,7 +908,7 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
 - App dir on VPS: `/opt/booking-app` — systemd: `booking-app` — port 3003
 - See `.claude/commands/deploy-booking-app.md` for full deploy steps
 
-### HEADLINERS (Vol.11 — LOCKED 22 Dec 2026, NOT BUILT YET)
+### HEADLINERS (Vol.11 — LOCKED 22 Dec 2026, IN BUILD, private at /preview/)
 - Ten Mon/Wed nights, **Mon 4 Jan to Wed 3 Feb 2027**, 5:30 PM, 7 OMR. A music
   tour: every night a different genre, look and sound. Rock is first.
   Everything is in **`headliners-season.json`**, including what is still
@@ -927,8 +927,31 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   `ops/mock-headliners-covers.py`: halftone, screen-print, engraving, contours.
   Placement needs each player's head position (`FACE` in `ops/mock-forts.py`,
   read by eye for 20 players): no face detector is available in this container.
-- To build it: inherit from Heist as every volume does. Port **3014**, tables
-  `hl_*`, host `headliners.urbanpadel.om`. Port 3010 is the tunnel's, 3012 photos.
+- **BUILT 22 Dec: https://headliners.urbanpadel.om/preview/** (root says 403 until the
+  announcement, Fri 1 Jan; `HOLD=1` on the deploy puts the "opens" page up, `ROOT=1` launches).
+  `python3 build-headliners-app.py && node ops/check-headliners-app.mjs && bash ops/deploy-headliners.sh`.
+  - The build runs `build-heist-app.py` itself on a transformed copy of Heist's modules, so
+    scoring, kiosk flow and saving are Heist's code and a fix there arrives at the next build.
+    Colours in heist.css become CHANNELS (`--c-bg`, `--c-fg`, `--c-hot`...): phone = PAPER,
+    big screen / share cards = STAGE. Words are the `COPY` table; screens that would still be
+    Heist's layout are replaced by name in `brand/headliners/headliners-screens.jsx`; shapes in
+    `headliners.css`. The build refuses on any surviving Heist word or any genre.
+  - **The reveal**: `ops/headliners-reveal.js` (cron, every minute) writes `/tour.js` and copies
+    `/looks/n<N>/` out of `/opt/headliners-api/tour` at 12:00 Muscat the day before. Nights are
+    stored as "Night 2" because `/state` is public. **Never name a night by its genre.**
+  - Services: `headliners-api` 3014 (`hl_*`, `ops/create-headliners.sh`), `headliners-art` 3015
+    (champion and line-up art; vhost + cron in `ops/create-headliners-web.sh`). Player portraits
+    are still uploaded on Heist's `/photos/` page: one store for both.
+  - Players are printed: `ops/headliners-prints.py` makes `/prints/<id>.webp` (a halftone cut-out)
+    from every portrait; run it, rebuild and deploy after new portraits (needs them in the
+    scratchpad's `portraits/`).
+  - The roster was carried on 22 Dec (365 players). **After Heist's final (Wed 30 Dec) run it
+    again**: `ops/build-roster-merge.py headliners`, scp, `node sync-roster-to-headliners.js`.
+  - Cloudflare injects its own `<meta name="agent:*">` tags into HTML, so a live page is never
+    byte-identical; the deploy compares the server's file and the build id.
+  - STILL TO DO before 4 Jan: the night looks (`brand/headliners/looks/n<N>/look.css` + `art.jpg`,
+    and the page loading them), singles and album covers, walk-out songs, auto-complete cron and
+    email backup for `hl_`, the sign-up post, kiosk checks through a full practice night.
 - Mockups: `ops/mock-headliners-{covers,boards,film,kiosk,looks,ig}.py`, rendered
   by `ops/render-headliners.mjs <mode>`. Launch posts and captions are in
   `brand/themes-vol11/headliners/instagram/`; nothing has been posted.
