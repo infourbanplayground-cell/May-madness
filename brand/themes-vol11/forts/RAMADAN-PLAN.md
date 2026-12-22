@@ -1,19 +1,42 @@
-# FORTS — the Ramadan 2027 season (owner, 22 Dec 2026: "this concept is good for Ramadan, a whole season around it")
+# FORTS: the Ramadan 2027 season (saved with the owner, 22 Dec 2026)
 
-NOT for January. Mockups: `ops/mock-forts.py`, this folder.
-
+NOT for January. Mockups: `ops/mock-forts.py`, this folder (their numbers are invented).
 Ramadan 2027 is expected about Mon 8 Feb to Tue 9 Mar (moon sighting decides).
-A January season ending Wed 3 Feb leaves only a few days between the two.
 
-## Open, for the owner to decide
-- Payment: full season up front, per night, or both.
-  Suggestion (not agreed): a season pass that holds your place in a house, plus
-  a dearer single-night guest price. Houses only work if people keep turning up.
-- Points: personal points as now; houses ranked on average points per player.
-  Needs a rule for a minimum number of players per house on a night.
-- Land: 3 to the best house, 1 to the second; last two nights double. Mockup rule only.
-- Prize pool: personal prizes, a prize for the winning house, per-night vouchers.
-- Nights a week, how many nights, start time (after Taraweeh), players per house, captains, draft date.
+## Agreed with the owner
+- **Pay per session, 9 OMR** (owner's call; 8 was suggested, because the match count is Heist's and Heist is 7).
+- **Partner anyone from any house.** You belong to one house all season; your points go to your own house.
+- **Every pair plays 3 to 6 matches**, with knockouts.
 
-Reference, the Heist numbers: 7 OMR a night, 14 OMR voucher to each of a night's
-two champions, 75/50/35 for the season.
+## The night (32 players, 16 pairs, 4 courts, about 3.5 hours)
+1. First stage: 3 matches each. First drawn at random, then winners meet winners.
+   Exactly 8 of 16 pairs finish with 2+ wins, so "win 2 of your 3 and you're through". No tie-breaks needed.
+2. Quarter-finals, semi-finals, final: 7 matches, 31 in all.
+- Timed: 20 minutes on one clock, 3 to change over; level at the buzzer = one last point.
+  Why timed: Heist's real matches took 22 to 29 minutes each (six nights, resultAt), so untimed nights run very long.
+- A win is 3 points for the player and their house, knockouts included.
+- Land: a house's score is the AVERAGE points per player that night. Best house takes 3 forts, second takes 1.
+  A house needs at least 4 players that night to take land. Houses have no size limit; new players go where needed.
+
+## Proposed, not yet confirmed
+- Nine nights: opening Sat 6 Feb (5:30 PM, before Ramadan); then after Taraweeh Wed 10, Sat 13, Mon 15, Wed 17,
+  Sat 20, Mon 22, Wed 24, finale Fri 26 Feb with double land (UPRISING skips that Friday). Ends before the last ten nights.
+- Finale: one last match for the capital between the best pairs of the two leading houses.
+- Prizes, about 520: winning house a session voucher each for members with 4+ nights (cap 200 in total);
+  best player per house 15 voucher (60); top three 60/40/20 on each player's best 5 nights; night's champions a
+  9 voucher each (162). Vouchers valid the season AFTER Ramadan. Trophy, printed map, team photo, first choice of places.
+- Paid places: money back after noon only if the place is taken by someone else.
+- Four house sponsors at 200 (a guess). Sponsor-funded prizes also keep prize money out of the entry fees.
+
+## The money (9 nights, all 32 places filled, before staff)
+Entry 32 x 9 x 9 = 2,592, less prizes about 520 = **about 2,070**. The same court hours booked out at 10 OMR an hour
+(owner's average): about 1,170. Break-even about 21 players a night. Sponsors would add up to 800.
+
+## Next: strategy and interaction (owner: "more twists and turns, players more interactive, strategy comes to play")
+Nothing chosen. Ideas to work through:
+- The house votes on its phones by 5 PM which fort to attack; another house can guess it and defend.
+- Fort powers: holding a fort gives a card (shield a fort, one match counts double, steal a point).
+- Truces: two houses agree not to attack each other for a night, and either can break it.
+- A pair secretly backs one of its first three matches to count double.
+- Spies: once a season a house sees a rival's plan before it is locked.
+Rule for all of them: strategy moves LAND only. Personal points and prizes come from winning matches.
