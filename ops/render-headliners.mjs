@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 const SP = '/tmp/claude-0/-home-user-May-madness/0e44f0ad-a683-5f0d-9de6-9459ae328963/scratchpad';
 const [mode, only] = process.argv.slice(2);
-const OUT = 'brand/themes-vol11/headliners' + (mode === 'covers' ? '/covers' : '');
+const OUT = mode === 'openroad' ? 'brand/themes-vol11/openroad2' : 'brand/themes-vol11/headliners' + (mode === 'covers' ? '/covers' : '');
 fs.mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
 const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
