@@ -49,7 +49,7 @@ S.update(name=T["name"], nameLine1="HEADLINERS", nameLine2="", volume=11, volume
 COPY = [
     ("MOST WANTED", "The charts"), ("Search Most Wanted", "Search the charts"), ("on Most Wanted", "in the charts"), ("Most Wanted", "The charts"),
     ("Most wanted · Rep", "Number one ·"), ('["wanted", "Wanted"]', '["wanted", "Charts"]'), ('["jobs", "Jobs"]', '["jobs", "Shows"]'),
-    ('["crew", "Crew"]', '["crew", "Artists"]'), ('title="JOBS"', 'title="Shows"'), ('label: "Jobs"', 'label: "Shows"'), ("Tonight's job", "Tonight"),
+    ('["crew", "Crew"]', '["crew", "Artists"]'), ('title="JOBS"', 'title="Shows"'), ('label: "Jobs"', 'label: "Shows"'), ("Tonight's job", "Tonight"), ("The next job", "The next show"), ("next job", "next show"),
     ("faces on the wanted list", "faces on the bill"), ("Nobody's wanted yet", "The charts open on night 1"), ("} episodes`", "} nights`"),
     ("Episode by episode", "Night by night"), ("Episode complete", "That was the night"), ("Your episode", "Your night"), ("each episode's champions", "each night's champions"),
     ("New crew card", "New artist card"), ("Crew card", "Artist card"), ("crew card", "artist card"), ("Open the crew", "All the artists"), ("Search the crew", "Search the artists"),
@@ -66,7 +66,7 @@ COPY = [
     ('"Mission "', '"Night "'), ("Mission passed ·", "The album is out ·"), ("before EP.01", "before night 1"), ('"EP.01"', '"Night 1"'),
     ('"EP." + String(n).padStart(2, "0")', '"Night " + n'), ("Add Muscat Heist to", "Add HEADLINERS to"), ("muscat-heist-", "headliners-"), ('"Muscat Heist"', '"HEADLINERS"'),
     ("heist.urbanpadel.om", T["host"]), ("Check in on the kiosk", "Soundcheck on the kiosk"), ("Rankings", "Charts"),
-    ("His lead", "The lead"), ("NOT VOTED", "Not voted"), ("group {g.toLowerCase()}", "Group {g}"), (">Check in</button>", ">Soundcheck</button>"), ('checkin: "Check in', 'checkin: "Soundcheck'), ("Early arrival · check in by 6 PM", "Soundcheck by 6 PM"), ("Early arrival · check in on the kiosk by 6 PM", "Soundcheck on the kiosk by 6 PM"), ("Early bonus closed", "Soundcheck bonus closed"), ("<span>Early arrival</span>", "<span>Soundcheck</span>"), ("Most wanted · all-time", "All-time charts"), ("Most wanted", "The charts"),  ("WHO ARE YOU?", "Who are you?"), ("OPEN ›", "Open ›"), (">FINALE<", ">Last night<"), ("Rep · {", "{"), ("REP {me", "{me"), ('"1ST"', '"1st"'), ('"2ND"', '"2nd"'), ('"3RD"', '"3rd"'), (" PTS", " pts"), ("PRIZE {", "Prize {"), ("THE NIGHT", "The night"), ("Social Padel League", "padel tour"),
+    ("His lead", "The lead"), ("Score settled", "Final score"), ("NOT VOTED", "Not voted"), ("group {g.toLowerCase()}", "Group {g}"), (">Check in</button>", ">Soundcheck</button>"), ('checkin: "Check in', 'checkin: "Soundcheck'), ("Early arrival · check in by 6 PM", "Soundcheck by 6 PM"), ("Early arrival · check in on the kiosk by 6 PM", "Soundcheck on the kiosk by 6 PM"), ("Early bonus closed", "Soundcheck bonus closed"), ("<span>Early arrival</span>", "<span>Soundcheck</span>"), ("Most wanted · all-time", "All-time charts"), ("Most wanted", "The charts"),  ("WHO ARE YOU?", "Who are you?"), ("OPEN ›", "Open ›"), (">FINALE<", ">Last night<"), ("Rep · {", "{"), ("REP {me", "{me"), ('"1ST"', '"1st"'), ('"2ND"', '"2nd"'), ('"3RD"', '"3rd"'), (" PTS", " pts"), ("PRIZE {", "Prize {"), ("THE NIGHT", "The night"), ("Social Padel League", "padel tour"),
 ]
 # ── channels: every colour value heist.css and the modules use, by the job it does ──
 CH = {"bg": "0F1B2B 0A101C 0A101A 0A0E1A 0D1726 13233A 07070B 0C1422", "bg2": "13202F 1A2638 23324A 2A2036", "ink": "07040D",
@@ -105,6 +105,7 @@ def theme():
     # capitals belong to the wordmark only: everything else is set as it is written
     rest = rest.replace("text-transform: uppercase", "text-transform: none")
     comp = "\n".join(l for l in root.split("\n"))
+    theme.comp = re.sub(r"/\*.*?\*/", "", comp, flags=re.S)
     v = lambda d: " ".join(f"--c-{k}: {x};" for k, x in d.items())
     return f":root {{ {v(PAPER)}\n{comp}\n}}\n{DARK} {{ {v(STAGE)}\n{comp}\n color: rgb(var(--c-fg)); }}\n" + rest + "\n" + rd(HL, "headliners.css")
 
@@ -131,6 +132,18 @@ def modules(dst):
         js = "\n".join(l if ("mhInitials = " in l or "koM.round" in l) else l.replace(".toUpperCase()", "") for l in js.split("\n"))   # names and dates as people write them
         js = js.replace("(o.artBase || \"\") + ep(no).art", "hlArt(o.artBase, ep(no).art)").replace("(o.artBase || \"\") + e.art", "hlArt(o.artBase, e.art)")
         js = js.replace('<img className="mhw-logo" src={mhLogoSrc() + ".webp"} alt="Urban Playground HEADLINERS" />', '<HlMark className="mhw-logo" />').replace('<img className="mhw-logo" src={mhLogoSrc() + ".webp"} alt="Urban Playground Muscat Heist" />', '<HlMark className="mhw-logo" />')
+        def one(a, b):
+            nonlocal js
+            assert js.count(a) >= 1, f"{f}: {a}"; js = js.replace(a, b)
+        if f == "heist-wall.jsx":
+            one('<div className="mhw" data-stage={stage}', '<div className="mhw" data-night={sv.no} data-stage={stage}')
+            one('size="var(--cf)"', 'size="var(--cf)" head={hlEp(HL_WALL.no).heads}')
+            one("const MhwPairFaces = ({ t, size, ring, dim }) => (", "const HL_WALL = { no: 0 };\nconst MhwPairFaces = ({ t, size, ring, dim, head }) => (")
+            one("=> <MhwFace key={i} p={p} size={size} ring={ring} dim={dim} />)", "=> head ? <HlHead key={i} p={p} size={size} /> : <MhwFace key={i} p={p} size={size} ring={ring} dim={dim} />)")
+            one("      <MhwBg sv={sv} D={D} />", "      {(HL_WALL.no = sv.no) && null}\n      <MhwBg sv={sv} D={D} />")
+        if f == "heist-adapter.jsx":
+            one("<Screen key={route.join(\"/\")}", "<div data-night={HL_NIGHT_PAGES.includes(name) ? arg : undefined} style={{ display: \"contents\" }}><Screen key={route.join(\"/\")}")
+            one("match={live} onLock={onLock} />", "match={live} onLock={onLock} /></div>")
         js = channels(js)
         if f == "heist-components.jsx": js += "\n" + ours
         open(os.path.join(dst, f), "w", encoding="utf-8").write(js)
@@ -182,7 +195,7 @@ def main():
 
     # ── after: the reveal file, then restamp ──
     p = g["DST"]; s = rd(p)
-    s = s.replace("<head>", '<head>\n<script src="/tour.js"></script><script>if(/[?&]classic/.test(location.search))document.documentElement.classList.add("hl-classic")</script>', 1).replace("assets/fonts/heist/fonts.css", "assets/fonts/headliners/fonts.css").replace("/preview/assets/heist-logo.webp", "/preview/assets/logo.webp")
+    s = s.replace("<head>", '<head>\n<script>(function(){var k=/[?&]peek=([a-f0-9]+)/.exec(location.search);document.write(\'<script src="\'+(k?"/peek/"+k[1]:"")+\'/tour.js"><\\/script>\')})();if(/[?&]classic/.test(location.search))document.documentElement.classList.add("hl-classic")</script>', 1).replace("assets/fonts/heist/fonts.css", "assets/fonts/headliners/fonts.css").replace("/preview/assets/heist-logo.webp", "/preview/assets/logo.webp")
     s = s.replace('window.MH_LOGO="assets/heist-logo"', 'window.MH_LOGO="assets/logo"').replace("assets/heist-noface.jpg", "assets/noface.jpg")
     # National's archived home and wall advertise Heist as the next season; here there is nothing to advertise
     s = s.replace("https://heist.urbanpadel.om/assets/art/art-ep08-crew-1200.webp", "assets/art/art-t1-1200.webp").replace("https://heist.urbanpadel.om/assets/heist-logo.webp", "assets/logo.webp").replace("heist.urbanpadel.om", T["host"])

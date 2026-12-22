@@ -25,6 +25,7 @@ if [ "${PAGE_ONLY:-}" != 1 ]; then
 fi
 echo "$BID" > $T/web/version.txt
 tar -C $T -czf - page web | ssh urbanpadel "set -e; X=\$(mktemp -d); tar -C \$X -xzf -; chmod -R a+rX \$X; mkdir -p $DIR; cp -r \$X/web/. $WEB/; mv \$X/page/index.html $DIR/index.html.new; cp -r \$X/page/. $DIR/; mv $DIR/index.html.new $DIR/index.html; rm -rf \$X"
+scp -q ops/headliners-reveal.js headliners-season.json urbanpadel:/opt/headliners-api/tour/
 if [ -d $B/looks ]; then tar -C $B -czf - looks | ssh urbanpadel 'tar -C /opt/headliners-api/tour -xzf -'; fi
 U=https://$H; PP=/preview/; [ "${ROOT:-}" = 1 ] && PP=/
 # Cloudflare adds its own <meta> tags to HTML on the way out, so the bytes are compared on the server and the visitor's copy by its build id

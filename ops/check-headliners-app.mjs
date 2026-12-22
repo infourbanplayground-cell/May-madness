@@ -13,7 +13,10 @@ const J = f => JSON.parse(fs.readFileSync(path.join(SC, 'hl', f), 'utf8')), S = 
 const launch = J('headliners.json').state, mid = J('heist.json').state;
 mid.sessions = mid.sessions.slice(0, 5).map((s, i) => ({ ...s, date: S.nights[i], name: `Night ${i + 1}`, doublePoints: false }));
 { const s = mid.sessions[4]; s.completed = false; s.bracket = {}; s.groupMatches.slice(10).forEach(m => { delete m.winner; delete m.score; delete m.lossType; delete m.resultAt; }); }
-const SCEN = { launch, mid }, saves = []; let cur = 'mid', tour = process.env.TOUR || '[]';
+// r1 / r1done: night ONE on its own, half played and finished, for a night's look
+const half = s => { s.completed = false; s.bracket = {}; s.groupMatches.slice(10).forEach(m => { delete m.winner; delete m.score; delete m.lossType; delete m.resultAt; }); return s; };
+const solo = f => { const st = J('heist.json').state; const s = { ...st.sessions[4], date: S.nights[0], name: 'Night 1', doublePoints: false }; st.sessions = [f(s)]; return st; };
+const SCEN = { launch, mid, r1: solo(half), r1done: solo(s => s) }, saves = []; let cur = 'mid', tour = process.env.TOUR || '[]';
 const T = { '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.json': 'application/json' };
 const DIRS = [['/assets/fonts/brand/', 'brand/fonts/'], ['/assets/fonts/headliners/', 'brand/headliners/fonts/'], ['/assets/art/', 'brand/headliners/art/'], ['/assets/up-logo-tight.png', 'brand/heist/up-logo-tight.png'], ['/assets/history.json', 'brand/national/history.json'], ['/assets/', 'brand/headliners/'], ['/prints/', 'brand/headliners/prints/'], ['/looks/', 'brand/headliners/looks/']];
 const APP = fs.readFileSync(path.join(ROOT, process.env.APP || 'headliners-index.html'));
@@ -51,7 +54,7 @@ const audit = p => p.evaluate(() => {
   while (w.nextNode()) { const t = w.currentNode, s = t.textContent.trim().replace(/^[■●›]$/, ''), e = t.parentElement; if (!s || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
     const r = document.createRange(); r.selectNodeContents(t); const q = r.getBoundingClientRect(); if (!q.width) continue; const cs = getComputedStyle(e);
     if (e.scrollWidth > e.clientWidth + 1 && cs.overflowX !== 'visible' && e.clientWidth && cs.textOverflow !== 'ellipsis') out.push(`cut: "${s.slice(0, 30)}"`);
-    if ((q.right > innerWidth + 1 || q.left < -1) && !e.closest('.hl-shelf,.mn-pills,.mh-clipgrid,[class*=pills]')) out.push(`off the glass: "${s.slice(0, 30)}"`);
+    if ((q.right > innerWidth + 1 || q.left < -1) && !e.closest('.mhw-tick,.mhw-foot,.hl-shelf,.mn-pills,.mh-clipgrid,[class*=pills]')) out.push(`off the glass: "${s.slice(0, 30)}"`);
     // the flat ground under the run: stop at a picture, a gradient or a positioned layer over one
     let bg = null, a = e, layers = []; for (; a; a = a.parentElement) { const c = getComputedStyle(a), v = rgb(c.backgroundColor); if (c.backgroundImage !== 'none' && !a.matches('.hl-ticket')) { layers = null; break; } if (a.matches('.hl-hero,.mn-hero,.mh-leader,.mh-takehero,.mh-loot,.mh-story,.mh-mback,.mh-split2,.mh-moment,.mh-slides')) { layers = null; break; }
       if (a.matches('.hl-ticket') && !a.hasAttribute('data-live')) { layers.push([255, 74, 20, 1]); break; } if (v.length && (v[3] === undefined || v[3] > 0)) { layers.push([v[0], v[1], v[2], v[3] ?? 1]); if ((v[3] ?? 1) === 1) break; } }
@@ -61,15 +64,29 @@ const audit = p => p.evaluate(() => {
   }
   return [...new Set(out)];
 });
+// WALL=1: the big screen and the kiosk. TOUR defaults to night 1 revealed with its look.
+if (process.env.WALL) {
+  const lk = f => fs.readFileSync(path.join(ROOT, 'brand/headliners/looks/n1', f)); tour = process.env.TOUR || JSON.stringify([{ n: 1, genre: 'Rock', album: 'No Let', look: 'x', ...JSON.parse(lk('look.json')) }]);
+  const V = [['kiosk', '/?kiosk&lite=0', 'r1'], ['pick', '/?kiosk&lite=0', 'r1', /enter a score/i], ['check', '/?kiosk&lite=0', 'r1', /soundcheck/i], ['flash', '/?tv=1&lite=0', 'r1'], ['done', `/?tv=1&lite=0&s=${SCEN.r1done.sessions[0].id}`, 'r1done'], ['tv', '/?tv=1&lite=0', 'r1', null, 1920, 1080], ['small', '/?kiosk&lite=0', 'r1', null, 1080, 1744]];
+  for (const [n, url, sc, tap, w = 1080, h = 1920] of V) { if (process.env.SCREENS && !process.env.SCREENS.split(',').includes(n)) continue;
+    const p = await open(sc, { admin: true, url, w, h }); await p.waitForTimeout(1800); if (n === 'flash') { const st = SCEN.r1.sessions[0], m = st.groupMatches.find(x => !x.winner), was = JSON.parse(JSON.stringify(m)); Object.assign(m, { winner: 'team1', score: { t1: 6, t2: 2 }, lossType: 'competitive', resultAt: Date.now() }); await p.waitForSelector('.mhw-flash', { timeout: 20000 }).catch(() => fails.add('flash: a new result did not take the screen over')); await p.waitForTimeout(1500); for (const k of Object.keys(m)) delete m[k]; Object.assign(m, was); }
+    if (tap) { await p.locator('button', { hasText: tap }).first().click(); await p.waitForTimeout(700); }
+    for (const x of await audit(p)) fails.add(`${n}: ${x}`); await p.screenshot({ path: path.join(OUT, `w-${n}.png`) }); await p.context().close(); }
+  await b.close(); srv.close(); console.log(fails.size ? [...fails].join('\n') : 'the big screen ok'); process.exit(fails.size ? 1 : 0);
+}
 const rank = await (async () => { const p = await open('mid'); const r = await p.evaluate(async () => { const st = (await (await fetch('/state')).json()).state; return st.players.map(x => ({ id: x.id, name: x.name, n: calcPlayerStats(x.id, st.sessions).totalPts })).filter(x => x.n > 0).sort((a, b) => b.n - a.n); }); await p.close(); return r; })();
-const me = rank[4], RUNS = { launch: ['home', 'jobs', 'wanted', 'me', 'crew', 'take', 'howto', 'who', 'session/1', 'loading'], mid: ['home', 'jobs', 'wanted', 'me', 'crew', 'card/' + rank[0].id, 'take', 'session/5', 'session/2', 'recap/2', 'rival', 'nightshare/2/champions', 'share/card/' + me.id] };
+const me = rank[4], RUNS = { ...(process.env.ONLY === 'r1done' ? { r1done: ['home', 'session/1', 'recap/1', ...['draw', 'tables', 'bracket', 'champions', 'points', 'lineup'].map(k => 'nightshare/1/' + k)] } : {}), launch: ['home', 'jobs', 'wanted', 'me', 'crew', 'take', 'howto', 'who', 'session/1', 'loading'], mid: ['home', 'jobs', 'wanted', 'me', 'crew', 'card/' + rank[0].id, 'take', 'session/5', 'session/2', 'recap/2', 'rival', 'nightshare/2/champions', 'share/card/' + me.id] };
 for (const [sc, list] of Object.entries(RUNS)) { if (process.env.ONLY && process.env.ONLY !== sc) continue;
-  const p = await open(sc, { me: sc === 'mid' ? me.id : null }), html = await p.content();
+  const p = await open(sc, { me: sc !== 'launch' ? me.id : null }), html = await p.content();
   for (const w of secrets) if (new RegExp(`(?<![\\w])${w}(?![\\w])`, 'i').test(html)) fails.add(`SECRET in the page: ${w}`);
   for (const h of list) { if (process.env.SCREENS && !process.env.SCREENS.split(',').some(x => h.startsWith(x))) continue;
     await p.evaluate(h => { location.hash = h; scrollTo(0, 0); }, h); await p.waitForTimeout(1300);
     for (const x of await audit(p)) fails.add(`${sc}/${h.replace(/p_\w+/, 'x')}: ${x}`);
     if (process.env.SHOTS) await p.screenshot({ path: path.join(OUT, `${sc}-${h.replace(/\W+/g, '-').slice(0, 24)}.png`), fullPage: !!process.env.FULL && !/loading|share|rival/.test(h) }); }
+  // the shared FILE carries the look too: red band, painted title (html-to-image re-draws the card)
+  if (sc === 'r1done') { await p.evaluate(() => { location.hash = 'nightshare/1/champions'; window.__o = URL.createObjectURL; URL.createObjectURL = b => { if (/png/.test(b.type)) { const f = new FileReader(); f.onload = () => { window.__png = f.result; }; f.readAsDataURL(b); } return window.__o(b); }; }); await p.waitForTimeout(900);
+    await p.locator('button', { hasText: 'Share image' }).first().click(); await p.waitForFunction(() => window.__png, null, { timeout: 25000 }).catch(() => fails.add('the post did not export'));
+    const png = await p.evaluate(() => window.__png || ''); if (png) { const b = Buffer.from(png.split(',')[1], 'base64'); fs.writeFileSync(path.join(OUT, 'export.png'), b); if (b.readUInt32BE(16) !== 1080 || b.readUInt32BE(20) !== 1920) fails.add('the export is not 1080x1920'); } }
   await p.context().close(); }
 if (!process.env.ONLY && !process.env.SCREENS) {
   const p = await open('mid', { admin: true, url: '/#wanted' }); await p.waitForTimeout(600);

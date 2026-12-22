@@ -949,8 +949,23 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     again**: `ops/build-roster-merge.py headliners`, scp, `node sync-roster-to-headliners.js`.
   - Cloudflare injects its own `<meta name="agent:*">` tags into HTML, so a live page is never
     byte-identical; the deploy compares the server's file and the build id.
-  - STILL TO DO before 4 Jan: the night looks (`brand/headliners/looks/n<N>/look.css` + `art.jpg`,
-    and the page loading them), singles and album covers, walk-out songs, auto-complete cron and
+  - **NIGHT LOOKS: ROCK (n1) IS BUILT** (22 Dec). Source `brand/headliners/looks-src/n<N>.css`
+    (header comment = the colour scopes, `&` = `[data-night="N"]`), painted parts in
+    `ops/render-headliners-look-art.mjs`, built by `python3.13 ops/build-headliners-looks.py <N>`
+    into `looks/n<N>/`. The wall sets `data-night` for the night it shows; the phone only on that
+    night's own pages and posts. On a light-ground look the courts draw `HlHead`: the player's
+    printed head (`/prints/h/<id>.webp`, positions in `brand/headliners/heads.json`, found from the
+    outline, 15 corrected by eye: LOOK at a new player's head once before their night).
+    A look on a dark ground needs its own head print (these are black ink on nothing).
+  - **Seeing a look before its reveal**: `/preview/?peek=<key>` (and `?kiosk&lite=0&peek=<key>`).
+    The key is `/opt/headliners-api/tour/peek.key` on the server, never in the repo. After a new
+    look: deploy, then `PEEK=$(cat peek.key) node headliners-reveal.js` in that folder.
+  - Checks: `node ops/check-headliners-app.mjs`; `WALL=1` = kiosk, pads, soundcheck, a result
+    taking the screen over, champions, landscape TV; `TOUR='[{"n":1,...,"look":"x","heads":1}]'
+    ONLY=r1done` = the night's page, all six posts and a real 1080x1920 export.
+  - **Launch stories**: `ops/headliners-stories.py` + `render-headliners.mjs stories` ->
+    `brand/themes-vol11/headliners/instagram/stories/` with STORIES.txt (dates, stickers).
+  - STILL TO DO before 4 Jan: the Disco, Hip-hop and Khaliji looks, singles and album covers, walk-out songs, auto-complete cron and
     email backup for `hl_`, the sign-up post, kiosk checks through a full practice night.
 - Mockups: `ops/mock-headliners-{covers,boards,film,kiosk,looks,ig}.py`, rendered
   by `ops/render-headliners.mjs <mode>`. Launch posts and captions are in
