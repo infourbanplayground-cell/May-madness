@@ -4,7 +4,8 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 const SP = '/tmp/claude-0/-home-user-May-madness/0e44f0ad-a683-5f0d-9de6-9459ae328963/scratchpad';
 const [mode, only] = process.argv.slice(2);
-const OUT = mode === 'openroad' ? 'brand/themes-vol11/openroad2' : 'brand/themes-vol11/headliners' + (mode === 'covers' ? '/covers' : '');
+const OUT = 'brand/themes-vol11/' + ({ openroad: 'openroad2', posters: 'nowshowing/posters', cities: 'destinations/cities', nsboards: 'nowshowing', dsboards: 'destinations' }[mode] || 'headliners' + (mode === 'covers' ? '/covers' : ''));
+const ART = ['covers', 'posters', 'cities'].includes(mode);
 fs.mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
 const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
@@ -17,8 +18,8 @@ const bad = await p.evaluate(() => {
       const r = document.createRange(); r.selectNodeContents(el);
       for (const q of r.getClientRects()) if (q.left < B.left + 20 || q.right > B.right - 20) { out.push(`${bd.id}: "${el.textContent.trim().slice(0, 40)}" off the side`); break; } } }
   return out; });
-const ids = await p.evaluate(s => [...document.querySelectorAll(s)].map(e => e.id), mode === 'covers' ? '.cv' : '.board');
-for (const id of ids) if (!only || only.split(',').includes(id)) await p.locator('#' + id).screenshot({ path: `${OUT}/${id}.${mode === 'covers' ? 'jpg' : 'png'}`, ...(mode === 'covers' ? { type: 'jpeg', quality: 93 } : {}) });
+const ids = await p.evaluate(s => [...document.querySelectorAll(s)].map(e => e.id), ART ? '.cv' : '.board');
+for (const id of ids) if (!only || only.split(',').includes(id)) await p.locator('#' + id).screenshot({ path: `${OUT}/${id}.${ART ? 'jpg' : 'png'}`, ...(ART ? { type: 'jpeg', quality: 93 } : {}) });
 await b.close();
 console.log(bad.length ? bad.join('\n') : `${ids.length} ${mode} ok`);
 process.exit(bad.length ? 1 : 0);
