@@ -42,6 +42,10 @@ TARGETS = {
     # is corrected by the next, and no session is ever written.
     "heist": dict(name="Muscat Heist", prefix="he_", api="/opt/heist-season-api",
                   extra=[dict(key="na", name="56 National Series", page="national-index.html", prefix="na_")]),
+    # Vol.11 carries Heist too. Run it again after Heist's final (Wed 30 Dec).
+    "headliners": dict(name="HEADLINERS", prefix="hl_", api="/opt/headliners-api",
+                  extra=[dict(key="na", name="56 National Series", page="national-index.html", prefix="na_"),
+                         dict(key="he", name="Muscat Heist", page="heist-index.html", prefix="he_", groups="ABCDE", early=True)]),
 }
 
 NEEDED = ["getPlayerTeam", "teamWon", "teamGroupResults", "calcGroupStandings",
@@ -76,9 +80,12 @@ def engine_for(src):
     if not m:
         sys.exit(f"{src['page']}: GROUP_COUNTED_GAMES not found")
     body = "\n".join([m.group(0)] + [grab(html, n) for n in NEEDED])
+    if src.get("early"):   # Heist's +2 for arriving by 6 PM is part of its engine
+        m = re.search(r"const MH_EARLY_FROM = .*?;", html, re.S)
+        body += "\n" + m.group(0) + "\n" + grab(html, "mhEarlyBonus")
     body += f"\nreturn calcPlayerStats;"
     return (f'const calc_{src["key"]} = (function () {{\n'
-            f'  const GROUPS = ["A", "B", "C", "D"];\n'
+            f'  const GROUPS = {json.dumps(list(src.get("groups", "ABCD")))};\n'
             f'  function getSessionGroups(session) {{ return GROUPS.slice(0, session?.groupCount || 4); }}\n'
             f'{body}\n}})();')
 
