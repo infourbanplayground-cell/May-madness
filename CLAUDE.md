@@ -996,6 +996,8 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     a simple head form and multiplied into the photo, so the face is never redrawn; keep the person's own skin lightness.
     **REJECTED as "childish" (owner): the neon rockstar, sunglasses, props, sparks, the ten themed stages AND the screen-print posters**
     (`headliners-rockstar.py`, `-stars.py`, `-props3d.py`, `mock-headliners-artist.py`: kept only as a record). Grown hair looked like a wig.
+    **The press look was "not good enough" too (owner, 22 Dec): portraits go through a real image model**, `ops/headliners-ai.py`
+    (OpenAI edits, key held as the environment's network secret). Crop the photo to the player first, adults only, ask the player.
     New player: `EYES=` read by eye. The outputs show the secret genres: private until each reveal.
   - STILL TO DO before 4 Jan: the Disco, Hip-hop and Khaliji looks, singles and album covers, walk-out songs, auto-complete cron and
     email backup for `hl_`, the sign-up post, kiosk checks through a full practice night.
