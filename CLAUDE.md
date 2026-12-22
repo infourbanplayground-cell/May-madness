@@ -908,6 +908,30 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
 - App dir on VPS: `/opt/booking-app` — systemd: `booking-app` — port 3003
 - See `.claude/commands/deploy-booking-app.md` for full deploy steps
 
+### HEADLINERS (Vol.11 — LOCKED 22 Dec 2026, NOT BUILT YET)
+- Ten Mon/Wed nights, **Mon 4 Jan to Wed 3 Feb 2027**, 5:30 PM, 7 OMR. A music
+  tour: every night a different genre, look and sound. Rock is first.
+  Everything is in **`headliners-season.json`**, including what is still
+  unconfirmed (prizes, nights 5 to 10). FORTS is parked for Ramadan
+  (`brand/themes-vol11/forts/RAMADAN-PLAN.md`).
+- **THE GENRES ARE SECRET until the day before each night.** No public post, page
+  or page SOURCE may name or show an unrevealed one. The mockups in
+  `brand/themes-vol11/headliners/` show all ten: never deploy or post them.
+- Agreed with the owner: champions get an ALBUM cover, every pair gets a SINGLE;
+  the table is The Charts; +2 by 6 PM is Soundcheck; walk-out songs before the
+  final; an awards night (The Encores) at the end. **Scoring does not change.**
+- **The kiosk changes its whole look each night but its buttons never move.**
+- Covers are made from the player's existing portrait cut-out (ISNet,
+  `ops/heist-cutouts.py`) by the print processes in
+  `ops/mock-headliners-covers.py`: halftone, screen-print, engraving, contours.
+  Placement needs each player's head position (`FACE` in `ops/mock-forts.py`,
+  read by eye for 20 players): no face detector is available in this container.
+- To build it: inherit from Heist as every volume does. Port **3014**, tables
+  `hl_*`, host `headliners.urbanpadel.om`. Port 3010 is the tunnel's, 3012 photos.
+- Mockups: `ops/mock-headliners-{covers,boards,film,kiosk,looks,ig}.py`, rendered
+  by `ops/render-headliners.mjs <mode>`. Launch posts and captions are in
+  `brand/themes-vol11/headliners/instagram/`; nothing has been posted.
+
 ### Muscat Heist (Vol.10 — IN BUILD, December 2026)
 - URL: https://heist.urbanpadel.om — nine Mon/Wed nights, Wed 2 Dec to Wed 30 Dec,
   17:30 at Al Hail North. **Mon 28 and Wed 30 Dec are double.**

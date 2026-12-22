@@ -1,0 +1,123 @@
+{
+  "_notes": [
+    "LOCKED by the owner 22 Dec 2026: name, Rock first, starts Mon 4 Jan, 7 OMR.",
+    "GENRES ARE SECRET until the day before each night. Nothing public may name an unrevealed genre, show its cover, or ship it in page source.",
+    "The kiosk's controls never move between looks. Scoring is Heist's, unchanged.",
+    "UNCONFIRMED, carried over from Heist: seasonPrizes, voucher, the order of nights 5 to 10, doubles on the last two."
+  ],
+  "name": "HEADLINERS",
+  "volume": 11,
+  "volumeLabel": "VOL.11",
+  "host": "headliners.urbanpadel.om",
+  "venue": "Al Hail North",
+  "schedule": "Mon & Wed, 5:30 PM",
+  "time": "17:30",
+  "sessions": 10,
+  "nights": [
+    "2027-01-04",
+    "2027-01-06",
+    "2027-01-11",
+    "2027-01-13",
+    "2027-01-18",
+    "2027-01-20",
+    "2027-01-25",
+    "2027-01-27",
+    "2027-02-01",
+    "2027-02-03"
+  ],
+  "doubleNights": [
+    "2027-02-01",
+    "2027-02-03"
+  ],
+  "finalsDate": "2027-02-03",
+  "genres": [
+    {
+      "night": 1,
+      "date": "2027-01-04",
+      "genre": "Rock",
+      "album": "No Let",
+      "reveal": "2027-01-03"
+    },
+    {
+      "night": 2,
+      "date": "2027-01-06",
+      "genre": "Disco",
+      "album": "Golden Point",
+      "reveal": "2027-01-05"
+    },
+    {
+      "night": 3,
+      "date": "2027-01-11",
+      "genre": "Hip-hop",
+      "album": "Off the Glass",
+      "reveal": "2027-01-10"
+    },
+    {
+      "night": 4,
+      "date": "2027-01-13",
+      "genre": "Khaliji",
+      "album": "ليالي مسقط",
+      "reveal": "2027-01-12"
+    },
+    {
+      "night": 5,
+      "date": "2027-01-18",
+      "genre": "Electronic",
+      "album": "Vibora",
+      "reveal": "2027-01-17"
+    },
+    {
+      "night": 6,
+      "date": "2027-01-20",
+      "genre": "Jazz",
+      "album": "The Slow Lob",
+      "reveal": "2027-01-19"
+    },
+    {
+      "night": 7,
+      "date": "2027-01-25",
+      "genre": "Pop",
+      "album": "Bandeja!",
+      "reveal": "2027-01-24"
+    },
+    {
+      "night": 8,
+      "date": "2027-01-27",
+      "genre": "Funk",
+      "album": "Chiquita",
+      "reveal": "2027-01-26"
+    },
+    {
+      "night": 9,
+      "date": "2027-02-01",
+      "genre": "Stadium",
+      "album": "Out of the Cage",
+      "reveal": "2027-01-31"
+    },
+    {
+      "night": 10,
+      "date": "2027-02-03",
+      "genre": "Encore",
+      "album": "One More Set",
+      "reveal": "2027-02-02"
+    }
+  ],
+  "entry": 7,
+  "voucher": 14,
+  "seasonPrizes": [
+    75,
+    50,
+    35
+  ],
+  "earlyBonus": {
+    "by": "18:00",
+    "points": 2,
+    "name": "Soundcheck"
+  },
+  "previousVolume": "Muscat Heist",
+  "api": {
+    "service": "headliners-api",
+    "port": 3014,
+    "tables": "hl_*"
+  }
+}
