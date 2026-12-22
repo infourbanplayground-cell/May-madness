@@ -39,4 +39,4 @@ Entry 32 x 9 x 9 = 2,592, less prizes about 520 = **about 2,070**. The same cour
 - Secret bet: one of a pair's first three matches counts double for its houses (+3 each); lose it and the extra goes to the winners' houses.
 - Strategy moves LAND only: personal points and prizes come from winning matches.
 - Ideas held back: truces, spies.
-The plan the owner is discussing with others is a Claude Doc, "FORTS: Ramadan 2027 plan": read it for changes before building.
+The plan for discussion is `plan/` here (Word and PDF, English and Arabic; `plan-docx.js`). The owner could not open the online doc.
