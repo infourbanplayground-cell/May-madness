@@ -13,14 +13,11 @@ from PIL import Image, ImageFilter
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); n = int(sys.argv[1])
 s = importlib.util.spec_from_file_location("c", os.path.join(H, "ops", "mock-headliners-covers.py")); c = importlib.util.module_from_spec(s); s.loader.exec_module(c)
 SRC, CUT = os.path.join(c.SP, "portraits"), os.path.join(c.SP, "hl", "cut"); OUT = os.path.join(H, "brand", "headliners", "looks", f"n{n}", "p")
-def lcd(im, px=6, lv=5):
-    """a grey-scale dot display: big square dots, five depths of ink, the gaps between them showing"""
-    import cv2
-    a = np.asarray(im).astype(np.float32); al = a[..., 3] / 255; G = a[..., 0] * .22 + a[..., 1] * .62 + a[..., 2] * .16; G = cv2.createCLAHE(2., (4, 4)).apply(G.clip(0, 255).astype("uint8")).astype(np.float32)
-    p, z = np.percentile(G[al > .5], (3, 97)); G = np.clip((G - p) / (z - p), 0, 1) ** 1.15; h, w = G.shape; G, al = (cv2.resize(v, (w // px, h // px), interpolation=cv2.INTER_AREA) for v in (G, al))
-    B = (np.array([[0, 2], [3, 1]]) / 4 - .375) / (lv - 1); G = np.clip(np.round((G + np.tile(B, (h // px // 2 + 1, w // px // 2 + 1))[:h // px, :w // px]) * (lv - 1)) / (lv - 1), 0, 1); G, al = (np.repeat(np.repeat(v, px, 0), px, 1) for v in (G, (al > .5).astype(np.float32)))
-    y, x = np.mgrid[:G.shape[0], :G.shape[1]]; G = np.where((x % px == 0) | (y % px == 0), G * .88 + .12, G); o = c.out(c.rgb("#241003") * (1 - G[..., None]) + c.rgb("#E8934F") * G[..., None], al); return o.resize(im.size, Image.NEAREST)
-PRINT = {1: lambda im: c.halftone(im, 7, "#0C0B0A", 32, .72, "#E9E3D2"), 2: lambda im: c.steps(im, ["#3B0D1A", "#8C1838", "#E0482A", "#FFB23E", "#FFE9C2"], .85), 3: lcd, 4: lambda im: im}[n]
+def mag(im):
+    """a black and white magazine photograph: the person's own tones, a little more contrast, warm paper"""
+    a = np.asarray(im).astype(np.float32); G = a[..., 0] * .34 + a[..., 1] * .5 + a[..., 2] * .16; m = a[..., 3] > 128; p, z = np.percentile(G[m], (1, 99.3)); G = np.clip((G - p) / (z - p), 0, 1); G = G * .55 + G * G * (3 - 2 * G) * .45
+    a[..., :3] = np.array([20, 18, 18.]) + G[..., None] * (np.array([255, 247, 234.]) - 20); return Image.fromarray(a.clip(0, 255).astype("uint8"), "RGBA")
+PRINT = {1: lambda im: c.halftone(im, 7, "#0C0B0A", 32, .72, "#E9E3D2"), 2: lambda im: c.steps(im, ["#3B0D1A", "#8C1838", "#E0482A", "#FFB23E", "#FFE9C2"], .85), 3: mag, 4: lambda im: im}[n]
 HEADS = json.load(open(os.path.join(H, "brand", "headliners", "heads.json")))
 def one(f):
     im = Image.open(os.path.join(CUT, f)); q = PRINT(im); q.save(os.path.join(OUT, f[:-4] + ".webp"), quality=62, method=4)

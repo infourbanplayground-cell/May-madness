@@ -1,5 +1,17 @@
-(()=>{const first = r => `${r.players[0].first} & ${r.players[1].first}`;
-function Pattern({
+(()=>{const first = r => `${r.players[0].first} & ${r.players[1].first}`,
+  LED = ["ledg", "ledg", "ledy", "ledr"];
+const Leds = ({
+  n,
+  on
+}) => React.createElement("span", {
+  className: "bx-leds"
+}, Array.from({
+  length: n
+}, (_, i) => React.createElement("i", {
+  key: i,
+  "data-c": i >= on ? "off" : i === n - 1 ? "r" : i >= Math.floor((n - 1) * .6) ? "y" : "g"
+})));
+function Boom({
   D,
   s,
   N
@@ -7,39 +19,40 @@ function Pattern({
   const gs = Object.keys(N.groups || {}),
     done = gs.every(g => N.groups[g].done);
   return React.createElement(HlPost, {
-    kind: "beat",
+    kind: "boom",
     label: `${hlNight(s)} night: the groups`
   }, React.createElement("div", {
-    className: "bt-head"
+    className: "bx-dial"
   }, React.createElement("div", {
     className: "hp-paint"
-  }, "The beat"), React.createElement("small", null, done ? "A red pad is a win. Faded is out." : "A red pad is a win")), React.createElement("div", {
-    className: "bt-body"
+  }, "The boombox"), React.createElement("small", null, done ? "Every light is a win. Faded is out." : "Every light is a win")), React.createElement("div", {
+    className: "bx-body",
+    "data-n": gs.length
   }, gs.map(g => {
     const G = N.groups[g],
       n = G.standings.length - 1;
     return React.createElement("div", {
       key: g,
-      className: "bt-screen"
-    }, React.createElement("h4", null, g), React.createElement("div", null, G.standings.map(r => React.createElement("div", {
+      className: "bx-win"
+    }, React.createElement("h4", null, "Group ", g), G.standings.map(r => React.createElement("div", {
       key: r.id,
-      className: "bt-row",
+      className: "bx-row",
       "data-out": done && !r.q ? "" : undefined
-    }, React.createElement("p", null, React.createElement("span", {
+    }, React.createElement("p", null, gs.length > 4 ? React.createElement("span", {
       className: "mh-fitline"
-    }, first(r))), React.createElement("span", {
-      className: "bt-pads"
-    }, Array.from({
-      length: n
-    }, (_, i) => React.createElement("i", {
-      key: i,
-      "data-on": i < r.w ? "" : undefined
-    })))))));
+    }, first(r)) : React.createElement(React.Fragment, null, React.createElement("span", {
+      className: "mh-fitline"
+    }, r.players[0].first, " &"), React.createElement("span", {
+      className: "mh-fitline"
+    }, r.players[1].first))), React.createElement(Leds, {
+      n: n,
+      on: r.w
+    }))));
   })), React.createElement(HlFoot, {
     s: s
   }));
 }
-function Patch({
+function Twin({
   D,
   s,
   N
@@ -49,40 +62,44 @@ function Patch({
     q = K.qf || [],
     sf = K.sf || [],
     po = K.po || [];
-  const scr = (m, t, x, y, w, h, key) => m && React.createElement("div", {
-    key: key,
-    className: "pt-screen",
-    style: {
-      left: x,
-      top: y,
-      width: w,
-      height: h
-    }
-  }, React.createElement("h4", null, t), ["a", "b"].map(k => React.createElement("div", {
+  const win = (m, t, k, big) => React.createElement("div", {
     key: k,
-    "data-lose": m.winner && m.winner !== k ? "" : undefined
-  }, React.createElement("span", {
-    className: "mh-fitline"
-  }, (k === "a" ? m.ta : m.tb) ? mhPairName(k === "a" ? m.ta : m.tb) : m[k] || "To come"), React.createElement("b", null, m.winner ? k === "a" ? m.ga : m.gb : ""))));
-  const say = (a, b, i) => React.createElement("div", {
-    key: "t" + i,
-    className: "pt-screen pt-say",
-    style: {
-      left: 14 + i * 198,
-      top: 92,
-      width: 190,
-      height: 54
-    }
-  }, React.createElement("h4", null, a), React.createElement("p", null, b));
+    className: "bx-win bx-ko",
+    "data-big": big ? "" : undefined
+  }, React.createElement("h4", null, t), ["a", "b"].map(z => {
+    const T = m && (z === "a" ? m.ta : m.tb),
+      v = m && m.winner ? +(z === "a" ? m.ga : m.gb) || 0 : 0;
+    return React.createElement("div", {
+      key: z,
+      className: "bx-side",
+      "data-lose": m && m.winner && m.winner !== z ? "" : undefined
+    }, React.createElement("p", null, React.createElement("span", {
+      className: "mh-fitline"
+    }, T ? mhPairName(T) : m && m[z] || "To come"), React.createElement("b", null, m && m.winner ? v : "")), React.createElement(Leds, {
+      n: big ? 9 : 6,
+      on: Math.min(v, big ? 9 : 6)
+    }));
+  }));
   return React.createElement(HlPost, {
-    kind: "patch",
+    kind: "twin",
     label: `${hlNight(s)} night: the knockout`
   }, React.createElement("div", {
-    className: "bt-head"
+    className: "bx-top"
   }, React.createElement("div", {
     className: "hp-paint"
-  }, hlNight(s)), React.createElement("small", null, "The knockout, ", mhDay(s.date))), po.length ? po.map((m, i) => scr(m, `Play-off ${i + 1}`, 14 + i * 198, 92, 190, 54, "p" + i)) : [say("Pairs", (N.teams || []).length || 16, 0), say("One album", "One night", 1)], q.map((m, i) => scr(m, `Quarter ${i + 1}`, 12, 158 + i * 96, 176, 86, i)), sf.map((m, i) => scr(m, `Semi ${i + 1}`, 230, 206 + i * 192, 166, 86, "s" + i)), K.final && scr(K.final, "The final", 12, 572, 214, 98, "f"), React.createElement("div", {
-    className: "pt-pad"
+  }, hlNight(s)), React.createElement("small", null, "The knockout", React.createElement("br", null), mhDay(s.date))), React.createElement("div", {
+    className: "bx-ladder",
+    "data-po": po.length ? "" : undefined
+  }, po.length > 0 && React.createElement("div", {
+    className: "bx-pair"
+  }, po.map((m, i) => win(m, `Play-off ${i + 1}`, "p" + i))), React.createElement("div", {
+    className: "bx-pair"
+  }, win(q[0], "Quarter 1", 0), win(q[2], "Quarter 3", 2)), React.createElement("div", {
+    className: "bx-pair"
+  }, win(q[1], "Quarter 2", 1), win(q[3], "Quarter 4", 3)), React.createElement("div", {
+    className: "bx-pair"
+  }, win(sf[0], "Semi 1", "s0"), win(sf[1], "Semi 2", "s1")), win(K.final, "The final", "f", 1)), React.createElement("div", {
+    className: "bx-champ"
   }, React.createElement("small", null, "Champions"), C ? React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mh-fitline"
   }, C.team.players[0].first, " &"), React.createElement("div", {
@@ -92,6 +109,6 @@ function Patch({
   }));
 }
 (window.HL_POSTS = window.HL_POSTS || {})[3] = {
-  tables: Pattern,
-  bracket: Patch
+  tables: Boom,
+  bracket: Twin
 };})();

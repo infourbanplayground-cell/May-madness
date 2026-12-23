@@ -974,7 +974,7 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     A relative url() in a custom property resolves against the PAGE, not look.css: set
     backgrounds directly in a look.
   - **NIGHTS 2-4 ARE BUILT (23 Dec), in the private preview.** n2 = GROOVE (was Disco: "i liked the retro 80s look, but change the name"),
-    n3 = Hip-hop as a BEAT MACHINE (owner's pick over graffiti), n4 = Khaliji: cassettes on a woven rug, an oud, ney and riq, walnut and old
+    n3 = Hip-hop as a BOOMBOX (see below), n4 = Khaliji: cassettes on a woven rug, an oud, ney and riq, walnut and old
     paper, everything in the calligraphic Aref Ruqaa ("i like the other font, add texture oud"). **The kiosk is VERTICAL ONLY** (owner): do
     not spend time on a landscape look. What the owner likes: warm, colourful, objects you could pick up. Rejected: gold/blackletter and grey
     concrete Hip-hop, muted photo strips (`hl2-*`, looks2, walls3d).
@@ -984,8 +984,8 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     - Heads per night: `ops/headliners-look-prints.py <N>` also writes `h/` (look.json `hp`), used by the courts. `p/` and `h/` are not in git:
       after a new portrait run it for nights 2, 3, 4, build the looks, deploy, then the reveal script with PEEK.
     - **THE TABLES AND THE KNOCKOUT ARE A DIFFERENT OBJECT EVERY NIGHT** (owner: "set lists and knock out needs to change for each"). Rock =
-      set lists, tour shirt; Groove = a jukebox, a record label (Side A / Side B are the bracket's halves); Hip-hop = a beat pattern (a red
-      pad is a win), screens patched with cables; Khaliji = tapes in their cases, an oud's strings to its rosette. They are
+      set lists, tour shirt; Groove = a jukebox, a record label (Side A / Side B are the bracket's halves); Hip-hop = a red
+      boombox and its yellow twin; Khaliji = tapes in their cases, an oud's strings to its rosette. They are
       `looks-src/n<N>.jsx`, compiled into the look's own `look.js` (`window.HL_POSTS[N]`), NOT in the page, which would give the genre away.
       A night without one falls back to Rock's. `NIGHT=n FIVE=1` tests them on a 20-team night with play-offs and very long names.
     - **THE POSTS ARE PHOTOGRAPHS WITH LIVE PRINT ON THEM** (owner, 23 Dec, on the drawn versions: "a bit comicy like not real ... these posts
@@ -994,8 +994,10 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
       at a time), `ops/headliners-post-convert.py`. Coordinates are the post's own 416 x 740 px; ink on paper is `mix-blend-mode: multiply`,
       cloth shading lies over the print (`shirtshade`), grain and lens fall-off over everything (`.hp-film`).
     - **23 Dec: "juke box is best one, hip hop could be better maybe its the theme".** The jukebox is the bar: ONE object everybody recognises, warm,
-      lit, made to carry names. Night 3 is being re-chosen: `ops/mock-headliners-night3*.{py,mjs}` -> `brand/themes-vol11/headliners/night3/`
-      (Hip-hop as a boombox / Latin painted tiles / Soul theatre sign). Awaiting the owner's pick; the Beat Machine stays in the preview until then.
+      lit, made to carry names. Night 3 was re-chosen from three mock-ups (`ops/mock-headliners-night3*`,
+      `brand/themes-vol11/headliners/night3/`): **HIP-HOP IS A BOOMBOX.** Red one = tables (a light per win), its yellow twin = knockout (a light
+      per game, champions on the big speaker), kiosk = its front, players = black and white magazine photos. Objects: `ops/headliners-boombox.py`.
+      The beat machine is gone. Unused and offered: the Soul theatre sign (keep for Jazz, night 6) and Latin painted tiles.
     - **THE EXPORTED FILE LOSES any picture in `::before`, `::after` or `border-image`** (the jukebox panels and the amber screens vanished from
       the download while the screen looked right). Pictures go on real elements (`.hp-gband`, `.hp-prop`, `.hp-shade`, `.hp-film`).
       `NIGHT=n EXPORT=1` shares every post through the button and compares file with screen: run it after ANY change to a post.
