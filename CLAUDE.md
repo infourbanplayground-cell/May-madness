@@ -998,6 +998,10 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     (`headliners-rockstar.py`, `-stars.py`, `-props3d.py`, `mock-headliners-artist.py`: kept only as a record). Grown hair looked like a wig.
     **The press look was "not good enough" too (owner, 22 Dec): portraits go through a real image model**, `ops/headliners-ai.py`
     (fal.ai: Nano Banana Pro or GPT Image; keys held as the environment's network secrets). Crop the photo to the player first, adults only, ask the player.
+    First real one: `headliners/ai/rock-1.jpg` (Nano Banana 2.1 through Figma Weave's free credits, 10 each, 23 Dec). Weave free plan refuses
+    Nano Banana Pro and GPT Image 2.6, and every Weave run needs the owner's OK; fal.ai (needs credit) is the one that runs unattended.
+    `ops/photo-handoff.sh put|rm` lends a photo by a hidden no-store link (swept after 20 min). Nano Banana 3 refuses our links: Cloudflare's
+    managed robots.txt blocks Google-Extended.
     New player: `EYES=` read by eye. The outputs show the secret genres: private until each reveal.
   - STILL TO DO before 4 Jan: the Disco, Hip-hop and Khaliji looks, singles and album covers, walk-out songs, auto-complete cron and
     email backup for `hl_`, the sign-up post, kiosk checks through a full practice night.
