@@ -34,7 +34,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "18c19ff0cb0e";
+  var V = "972ca1583cc4";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -13582,6 +13582,7 @@ function hlSeason(S) {
       e.art = t.look ? `${t.base || "/looks"}/n${t.n}/art.jpg` : e.art;
       e.heads = !!t.heads;
       e.prints = !!t.prints;
+      e.hp = !!t.hp;
       e.base = t.base || "/looks";
       if (t.look && typeof document !== "undefined") {
         const l = document.createElement("link");
@@ -13607,7 +13608,7 @@ const HlHead = ({
     height: `calc(var(--u) * ${size})`
   }
 }, hlHasHead(p) ? React.createElement("img", {
-  src: `/prints/h/${p.id}.webp?v=${HL_PRINTS[p.id]}`,
+  src: (e => `${e.hp ? `${e.base}/n${HL_WALL.no}` : "/prints"}/h/${p.id}.webp?v=${HL_PRINTS[p.id]}`)(hlEp(HL_WALL.no)),
   alt: p.name || ""
 }) : React.createElement("b", {
   "aria-hidden": "true"

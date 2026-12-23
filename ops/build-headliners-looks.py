@@ -15,12 +15,15 @@ sc = json.loads(src[a:b]); css = src[b + 3:]; at = f'[data-night="{n}"]'; out = 
 for v in sc.values():
     sel = v.pop("sel").replace("&", at); out += f"{sel} {{ " + " ".join(f"--c-{k}: {x};" for k, x in v.items()) + app.theme.comp + "\n color: rgb(var(--c-fg)); }\n"
 O = os.path.join(B, "looks", f"n{n}"); os.makedirs(O, exist_ok=True)
+if "/* use base */" in css: css = open(os.path.join(B, "looks-src", "base.css")).read() + css
 css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
 # html:not(#mh) carries an id's weight, so a look outranks the season's own shapes in any order
 css = re.sub(r"&(?=[.\s>:\[])", "html:not(#mh) " + at, css)
 css = re.sub(r"(--mn-font-[a-z]+)", r"\1", css)
 open(os.path.join(O, "look.css"), "w").write(out + css)
-for f in set(re.findall(r"url\('(\w+)\.woff2'\)", css)): shutil.copy(os.path.join(H, "brand/themes-vol11/fonts", f + "-latin.woff2"), os.path.join(O, f + ".woff2"))
-json.dump({**({"heads": 1} if "hl-head" in css else {}), **({"prints": 1} if os.path.isdir(os.path.join(O, "p")) else {})}, open(os.path.join(O, "look.json"), "w"))
+for f in set(re.findall(r"url\('([\w-]+)\.woff2'\)", css)): shutil.copy(os.path.join(H, "brand/themes-vol11/fonts", f + ("" if f.endswith("-arabic") else "-latin") + ".woff2"), os.path.join(O, f + ".woff2"))
+P = os.path.join(B, "looks-src", f"n{n}")      # the 3D parts (ops/headliners-sets3d.py), kept as pictures
+for f in (os.listdir(P) if os.path.isdir(P) else []): shutil.copy(os.path.join(P, f), os.path.join(O, f))
+json.dump({**({"heads": 1} if "hl-head" in css else {}), **({"prints": 1} if os.path.isdir(os.path.join(O, "p")) else {}), **({"hp": 1} if os.path.isdir(os.path.join(O, "h")) else {})}, open(os.path.join(O, "look.json"), "w"))
 subprocess.run(["node", os.path.join(H, "ops", "render-headliners-look-art.mjs"), str(n)], check=True)
 print("look", n, {f: os.path.getsize(os.path.join(O, f)) // 1024 for f in sorted(os.listdir(O)) if f != "p"}, "KB")

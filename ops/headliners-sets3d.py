@@ -1,7 +1,8 @@
 """HEADLINERS: real OBJECTS a night's kiosk is built from (owner, 23 Dec: "khaleeji cassettes were nice", "hiphop still no good").
-  $S/bv/bin/python ops/headliners-sets3d.py <cassettes|machine|brick> <out.png> [samples]
+  $S/bv/bin/python ops/headliners-sets3d.py <cassettes|machine|brick|a part> <out.png> [samples]
 Positions are the kiosk's own pixels (1080x1920), so the HTML's names, faces and scores land on the labels, screens and pads.
 cassettes = four tapes on their inlay cards on a woven rug; machine = a drum machine: a screen per court, the buttons are its pads;
+PARTS for the real app (any size, transparent, cut in nine by CSS): lcd, pad-red, pad-light, pad-dark, body, rug, tape0..tape3.
 brick = white-painted brick, multiplied over live "paint". No real product is copied."""
 import sys, math, bpy, numpy as np
 from mathutils import Vector
@@ -40,9 +41,32 @@ def disc(x, y, r, z0, z1, m, par=None, v=48):
     bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=z1 - z0, vertices=v, location=(x, y, (z0 + z1) / 2)); o = bpy.context.object; o.data.materials.append(m); d = o.modifiers.new("v", "BEVEL"); d.width = min(.03, (z1 - z0) * .3); d.segments = 3; d.limit_method = "ANGLE"
     if par: o.parent = par
     return o
+PART = {"lcd": (600, 300), "pad-red": (420, 220), "pad-light": (420, 220), "pad-dark": (420, 220), "body": (540, 960), "tape0": (540, 372), "tape1": (540, 372), "tape2": (540, 372), "tape3": (540, 372)}.get(kind)
+if PART:
+    sc.render.resolution_x, sc.render.resolution_y = PART; cam.data.ortho_scale = max(PART) / 100; sc.render.film_transparent = kind != "body"
+    if kind != "body": bpy.ops.mesh.primitive_plane_add(size=60); bpy.context.object.is_shadow_catcher = True
+def tape(e, i, q, cy, g):
+    """one cassette on empty e: shell, printed label (a photo strip, the names, a stripe), the window with its reels"""
+    lab = ["#E08A1E", "#C22A22", "#0E8379", "#2B4FA0"]; box(*q(0, cy), 4.9, 3.24, .05, .42, mat("#17120F", .28, 0, .5), .16, e, .05)
+    box(*q(0, cy - 22), 4.5, 2.4, .42, .435, mat("#F1E4C4", .6), .1, e); box(*q(0, cy - 84), 4.5, 1.16, .435, .438, mat(["#F2C27A", "#EE9E86", "#8CCBBB", "#9DB4E2"][i], .6), .1, e); box(*q(0, cy + 6), 4.5, .07, .435, .438, mat(lab[i], .6), .01, e); box(*q(0, cy + 14), 4.5, .035, .435, .438, mat(lab[(i + 1) % 4], .6), .01, e)
+    box(*q(0, cy + 56), 3.1, .72, .43, .45, mat("#0D0A09", .12, 0, 1), .36, e)
+    for s, k in ((-1, g[0]), (1, g[1])):
+        hx = s * 112; disc(*q(hx, cy + 56), .24 + k * .02, .45, .456, mat("#3E2115", .25, 0, .6), e); disc(*q(hx, cy + 56), .215, .45, .50, mat("#EFE6D2", .35), e); disc(*q(hx, cy + 56), .145, .50, .503, mat("#0B0908", .5), e)
+        for a in range(6): t = box(*q(hx, cy + 56), .042, .075, .50, .53, mat("#EFE6D2", .35), .01, e); t.location.x += .12 * math.cos(a * math.pi / 3); t.location.y += .12 * math.sin(a * math.pi / 3); t.rotation_euler.z = a * math.pi / 3 + math.pi / 2
+    box(*q(0, cy + 137), 3.1, .46, .42, .5, mat("#1D1714", .3, 0, .4), .06, e)
+    for a, b_ in ((-228, -145), (228, -145), (-228, 145), (228, 145)): disc(*q(a, cy + b_), .06, .42, .432, mat("#8d8478", .3, 1), e)
 def image(a, name):
     h, w_ = a.shape[:2]; i = bpy.data.images.new(name, w_, h, float_buffer=False); f = np.ones((h, w_, 4), np.float32); f[..., :3] = a[::-1] if a.ndim == 3 else a[::-1, :, None]; i.pixels.foreach_set(f.ravel()); i.pack(); return i
-if kind == "cassettes":
+if kind[:4] == "tape":
+    e = bpy.data.objects.new("e", None); sc.collection.objects.link(e); i = int(kind[4]); tape(e, i, lambda a, b: (a / 100, -b / 100), 0, ((4, 1), (2, 3), (1, 4), (3, 2))[i])
+    bg.inputs[0].default_value = (.75, .85, 1, 1); bg.inputs[1].default_value = .55; light("SUN", (-6, 7, 8), (0, 0, 0), 4.2, (1, .84, .62), angle=.03)
+elif PART:
+    w_, h_ = PART[0] / 100 - .24, PART[1] / 100 - .24; dark = mat("#1C1C1E", .5, grain=.2)
+    if kind == "body": box(0, 0, 12, 12, -.6, 0, mat("#BDB6A4", .55, grain=.3), .1)
+    elif kind == "lcd": box(0, 0, w_, h_, 0, .12, dark, .12); box(0, 0, w_ - .26, h_ - .26, .1, .125, mat("#EE7D08", .18, 0, .4, .42), .05, None, .002)
+    else: box(0, 0, w_, h_, 0, .03, mat("#0c0c0d", .5), .16); box(0, 0, w_ - .12, h_ - .12, .02, .3, mat({"red": "#E4382B", "light": "#D9D4C6", "dark": "#46464A"}[kind[4:]], .62, 0, 0, .35 if kind == "pad-red" else 0), .13, None, .09)
+    bg.inputs[0].default_value = (.8, .88, 1, 1); bg.inputs[1].default_value = .5; light("SUN", (-5, 8, 9), (0, 0, 0), 2.6, (1, .92, .8), angle=.3)
+elif kind in ("cassettes", "rug"):
     st = 5; nx, ny = 1080 // st, 1920 // st; u, v = np.meshgrid(np.arange(nx), np.arange(ny)); c = {k: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]) for k, h in dict(r="#A81F1C", d="#6E1014", k="#191314", w="#EBDCB6", o="#DE8420", t="#12706A").items()}
     A = np.zeros((ny, nx, 3)); A[:] = c["r"]
     def band(y0, h, g, ink, half=11):
@@ -56,7 +80,7 @@ if kind == "cassettes":
     bpy.ops.mesh.primitive_plane_add(size=1); o = bpy.context.object; o.scale = (W, H, 1); m = bpy.data.materials.new("rug"); m.use_nodes = True; T = m.node_tree; P = T.nodes["Principled BSDF"]; P.inputs["Roughness"].default_value = .95; P.inputs["Sheen Weight"].default_value = .25; o.data.materials.append(m)
     a = T.nodes.new("ShaderNodeTexImage"); a.image = image(np.clip(col, 0, 1), "a"); T.links.new(a.outputs[0], P.inputs["Base Color"]); b = T.nodes.new("ShaderNodeTexImage"); b.image = image(z, "z"); b.image.colorspace_settings.name = "Non-Color"; n = T.nodes.new("ShaderNodeBump"); n.inputs["Strength"].default_value = .7; n.inputs["Distance"].default_value = .05; T.links.new(b.outputs[0], n.inputs["Height"]); T.links.new(n.outputs["Normal"], P.inputs["Normal"])
     lab = ["#E08A1E", "#C22A22", "#0E8379", "#2B4FA0"]; rot = (-1.3, 1.1, 1.2, -1.0)
-    for i in range(4):
+    for i in range(4 if kind == "cassettes" else 0):
         px, py = 36 + (i % 2) * 514 + 247, 318 + (i // 2) * 494 + 240; e = bpy.data.objects.new("e", None); sc.collection.objects.link(e); e.location = (X(px), Y(py), 0); e.rotation_euler = (0, 0, math.radians(rot[i])); q = lambda a, b: (a / 100, -b / 100)
         box(*q(0, -100), 4.76, 2.76, .0, .05, mat(["#F0C98A", "#EBB59B", "#A9D2C4", "#AEC0E0"][i], .55), .03, e)              # the inlay card, for the faces
         cy = 74; box(*q(0, cy), 4.9, 3.24, .05, .42, mat("#17120F", .28, 0, .5), .16, e, .05)                          # the shell

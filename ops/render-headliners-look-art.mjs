@@ -7,18 +7,32 @@ const slabs = (ys, h, id, amp = 60) => `<svg style="position:absolute;inset:0" w
 // the front of an amplifier for the sleeve to lean on: just the grille cloth
 const amp = `<div style="position:absolute;inset:0;background:#141211 radial-gradient(#231f1c 1px,transparent 1.4px) 0 0/5px 5px"></div>
  <div style="position:absolute;inset:0;box-shadow:inset 0 0 90px #000;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,transparent 2px 5px),repeating-linear-gradient(-45deg,rgba(255,255,255,.045) 0 2px,transparent 2px 5px),radial-gradient(60% 34% at 50% 28%,#2a2523,#0d0c0b 100%)"></div>`;
+const pic = p => fs.existsSync(p) ? `data:image/webp;base64,${f64(p)}` : '', full = 'position:absolute;inset:0;';
+const RK = ['#FFE9C2', '#FF9A1F', '#F2541B', '#D81E5B', '#7A1033'], rings = (w, h, cx, cy, r, st, k = 5, bg = '#3B0D1A') => `<svg style="${full}" width="${w}" height="${h}">${bg ? `<rect width="${w}" height="${h}" fill="${bg}"/>` : ''}${Array.from({ length: k }, (_, i) => `<circle cx="${cx}" cy="${cy}" r="${r - i * st}" fill="${RK[i % 5]}"/>`).join('')}</svg>`;
+const record = `<svg style="${full}" width="360" height="360" viewBox="0 0 200 200"><circle cx="100" cy="100" r="98" fill="#14060B"/>${[56, 61, 66, 71, 76, 81, 86, 91].map(r => `<circle cx="100" cy="100" r="${r}" fill="none" stroke="#fff" stroke-opacity=".14"/>`).join('')}<path d="M100 100 L168 30 A98 98 0 0 1 190 62Z M100 100 L32 170 A98 98 0 0 1 10 138Z" fill="#fff" opacity=".14"/><circle cx="100" cy="100" r="50" fill="#F2541B"/></svg>`;
+// nights 2 and up: plain pictures, saved as they are
+const MORE = {
+  2: { band: [1200, 270, rings(1200, 270, 1140, 270, 300, 60)], record: [360, 360, record], stage: [832, 1480, rings(832, 1480, 416, 800, 590, 104) + `<div style="position:absolute;left:0;right:0;top:800px;height:680px;background:#3B0D1A"></div>`], sleeve: [800, 800, rings(800, 800, 400, 520, 900, 80, 11)],
+    art: [900, 1200, rings(900, 1200, 450, 760, 1040, 82, 13) + `<div style="${full}top:380px;text-align:center;font:212px/1 P;color:#FFE9C2;text-shadow:0 10px 0 #F2541B,0 20px 0 #D81E5B,0 30px 0 #3B0D1A">Groove</div>`] },
+  3: { stage: [832, 1480, `<div style="${full}background:#1b1b1d"></div>${[0, 1, 2, 3, 4, 5, 6, 7].map(r => [0, 1, 2, 3].map(q => `<img src="${n < 3 ? "" : pic(`${O}/pad-${(r * 4 + q) % 7 === 3 ? 'red' : 'dark'}.webp`)}" style="position:absolute;left:${q * 214 - 12}px;top:${r * 190 - 12}px;width:216px;height:194px">`).join('')).join('')}<div style="${full}background:rgba(12,12,13,.55)"></div>`],
+    art: [900, 1200, `<img src="${n < 3 ? "" : pic(`${O}/body.webp`)}" style="${full}width:900px;height:1200px"><div style="position:absolute;left:0;right:0;top:70px;text-align:center;font:900 178px/1 P;letter-spacing:-.085em;color:#1C1C1E">Hip-hop</div><img src="${n < 3 ? "" : pic(`${O}/lcd.webp`)}" style="position:absolute;left:40px;top:300px;width:820px;height:380px"><div style="position:absolute;left:110px;right:110px;top:380px;height:220px;display:flex;align-items:flex-end;gap:12px">${[5, 9, 6, 12, 8, 14, 10, 6, 11, 15, 9, 13, 7, 10, 5].map(h => `<i style="flex:1;height:${h * 14}px;background:repeating-linear-gradient(0deg,#2A1002 0 11px,transparent 11px 15px)"></i>`).join('')}</div>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<img src="${n < 3 ? "" : pic(`${O}/pad-${i === 2 ? 'red' : i === 5 ? 'light' : 'dark'}.webp`)}" style="position:absolute;left:${40 + (i % 4) * 206}px;top:${720 + (i >> 2) * 220}px;width:204px;height:212px">`).join('')}`] },
+  4: { stage: [832, 1480, [0, 1, 2].map(i => `<div style="position:absolute;left:0;top:${i * 500}px;width:832px;height:500px;background:url(${n < 3 ? "" : pic(`${O}/rug.webp`)}) -60px -1412px"></div>`).join('') + `<div style="${full}background:radial-gradient(70% 60% at 45% 35%,transparent,rgba(50,4,4,.5))"></div>`],
+    art: [900, 1200, `<img src="${n < 3 ? "" : pic(`${O}/rug.webp`)}" style="${full}width:900px;height:1600px"><div style="position:absolute;left:0;right:0;top:110px;text-align:center;font:210px/1.3 PA;color:#FFDF8A;text-shadow:0 8px 0 #4d0b0c">ليلة خليجية</div><img src="${pic(`${O}/oud.webp`)}" style="position:absolute;left:-170px;top:250px;width:1000px"><img src="${n < 3 ? "" : pic(`${O}/tape2.webp`)}" style="position:absolute;left:330px;top:820px;width:520px;transform:rotate(9deg)"><img src="${n < 3 ? "" : pic(`${O}/tape0.webp`)}" style="position:absolute;left:360px;top:500px;width:520px;transform:rotate(-6deg)">`] } };
 const ART = { 1: { stage: [832, 1480, amp], band: [1200, 330, slabs([-20, 50, 110], 330, 'a')],
-  art: [1200, 1600, `<div style="position:absolute;inset:0;background:#E9E3D2"></div>${slabs([440, 540, 640, 740, 840, 940], 1600, 'b', 80)}<div style="position:absolute;left:0;right:0;top:520px;text-align:center;font:560px/1 P;color:#0C0B0A;transform:rotate(-7deg);text-shadow:14px 14px 0 #E9E3D2">Rock</div>`] } }[n];
+  art: [1200, 1600, `<div style="position:absolute;inset:0;background:#E9E3D2"></div>${slabs([440, 540, 640, 740, 840, 940], 1600, 'b', 80)}<div style="position:absolute;left:0;right:0;top:520px;text-align:center;font:560px/1 P;color:#0C0B0A;transform:rotate(-7deg);text-shadow:14px 14px 0 #E9E3D2">Rock</div>`] } }[n] || MORE[n];
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-const face = { 1: 'ProtestRevolution' }[n];
+const face = { 1: 'ProtestRevolution', 2: 'Shrikhand', 3: 'ArchivoBlackX', 4: 'ArefRuqaa' }[n];
 for (const [k, [w, h, body]] of Object.entries(ART)) { const p = await b.newPage({ viewport: { width: w, height: h } });
-  await p.setContent(`<style>@font-face{font-family:P;src:url(data:font/woff2;base64,${f64(`${O}/${face}.woff2`)})}*{margin:0}</style>${body}`);
-  await p.evaluate(async () => { await document.fonts.load('40px P'); await document.fonts.ready; });
-  await p.screenshot({ path: `/tmp/look-${k}.png`, omitBackground: true }); await p.close(); }
+  await p.setContent(`<style>@font-face{font-family:P;src:url(data:font/woff2;base64,${f64(`${O}/${face}.woff2`)})}${n === 4 ? `@font-face{font-family:PA;src:url(data:font/woff2;base64,${f64(`${O}/ArefRuqaa-arabic.woff2`)})}` : ''}*{margin:0}</style>${body}`);
+  await p.evaluate(async () => { await document.fonts.load('40px P'); await document.fonts.load('40px PA', 'ل'); await Promise.all([...document.images].map(i => i.decode())); await document.fonts.ready; });
+  await p.screenshot({ path: `/tmp/look-n${n}-${k}.png`, omitBackground: true }); await p.close(); }
 await b.close();
+if (n > 1) { for (const k of Object.keys(ART)) execFileSync('python3.13', ['-c', `from PIL import Image
+im=Image.open('/tmp/look-n${n}-${k}.png')
+${k === 'art' ? `im.convert('RGB').save('${O}/art.jpg',quality=86)` : `im.save('${O}/${k}.webp',quality=84,method=5)`}`]); process.exit(0); }
 execFileSync('python3.13', ['-c', `from PIL import Image
-Image.open('/tmp/look-band.png').save('${O}/band.webp',quality=82,method=5)
-Image.open('/tmp/look-stage.png').convert('RGB').save('${O}/stage.webp',quality=80,method=5)
+Image.open('/tmp/look-n1-band.png').save('${O}/band.webp',quality=82,method=5)
+Image.open('/tmp/look-n1-stage.png').convert('RGB').save('${O}/stage.webp',quality=80,method=5)
 import numpy as np
 from PIL import ImageFilter
 # photocopied paper: folds, creases and toner specks
@@ -35,4 +49,4 @@ o=base+n[...,None]*16+cr[...,None]
 sp=(r.random((H,W))>.9996)*r.uniform(.25,1,(H,W));sp=np.asarray(Image.fromarray((sp*255).astype('uint8')).filter(ImageFilter.GaussianBlur(.7)),float)/255*2.4
 o=o*(1-np.clip(sp[...,None],0,1)*.6)
 Image.fromarray(np.clip(o,0,255).astype('uint8')).save('${O}/paper.webp',quality=72,method=5)
-Image.open('/tmp/look-art.png').convert('RGB').resize((900,1200)).save('${O}/art.jpg',quality=84)`]);
+Image.open('/tmp/look-n1-art.png').convert('RGB').resize((900,1200)).save('${O}/art.jpg',quality=84)`]);

@@ -1,0 +1,51 @@
+/* scopes: {
+ "paper": {"sel": "&.mhw", "bg":"189 182 164","bg2":"214 208 192","ink":"255 255 255","fg":"28 28 30","a1":"150 28 18","a2":"150 28 18","peach":"150 28 18","gold":"150 28 18","mist":"50 48 44","dim":"66 63 56","ok":"8 80 44","hot":"228 56 43","hotink":"28 28 30","hi":"28 28 30","panel":"214 208 192"},
+ "phone": {"sel": "& > .mh-page, & .mh-story", "bg":"207 201 186","bg2":"224 219 206","ink":"255 255 255","fg":"28 28 30","a1":"160 28 18","a2":"160 28 18","peach":"160 28 18","gold":"160 28 18","mist":"50 48 44","dim":"76 72 64","ok":"8 84 46","hot":"200 40 28","hotink":"255 255 255","hi":"28 28 30","panel":"224 219 206"},
+ "dark": {"sel": "&.mhw .mhk-flow, &.mhw .mhw-flash, &.mhw .mhk-ask, &.mhw .mhw-foot, &.mhw .mhw-now:has(.mhw-champs), & .mh-page .mn-hero, & .mh-slides", "bg":"28 28 30","bg2":"48 48 52","ink":"0 0 0","fg":"242 239 230","a1":"246 158 74","a2":"246 158 74","peach":"246 158 74","gold":"246 158 74","mist":"208 204 194","dim":"170 166 158","ok":"123 227 167","hot":"200 40 28","hotink":"255 255 255","hi":"255 255 255","panel":"48 48 52"},
+ "lcd": {"sel": "&.mhw .mhw-panel, &.mhw .mhw-court", "bg":"229 145 78","bg2":"240 166 104","ink":"255 255 255","fg":"30 12 2","a1":"66 14 4","a2":"66 14 4","peach":"66 14 4","gold":"66 14 4","mist":"48 22 6","dim":"64 32 12","ok":"6 52 26","hot":"66 14 4","hotink":"246 200 150","hi":"30 12 2","panel":"240 166 104"}
+} */
+/* use base */
+/* HIP-HOP: the kiosk is a beat machine. Glowing screens, and the buttons are its pads (ops/headliners-sets3d.py, cut in nine). */
+@font-face { font-family: 'ArchX'; src: url('ArchivoBlackX.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Press'; src: url('PressStart2P.woff2') format('woff2'); font-display: swap; }
+&.mhw { background: rgb(189 182 164) url('body.webp') center / cover; }
+&.mhw[data-kiosk]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 16.2); background: linear-gradient(rgb(14 14 15), rgb(38 38 40) calc(var(--u) * .5), rgb(30 30 32)); z-index: 0; }
+&.mhw .mhw-title { font: 900 calc(var(--u) * 6.3)/1.1 'ArchX', sans-serif; letter-spacing: -.085em !important; }
+&.mhw .mhw-time { font: 400 calc(var(--u) * 2)/1 'Press', monospace; color: rgb(30 12 2) !important; border: calc(var(--u) * .9) solid transparent; border-image: url('lcd.webp') 40 fill / calc(var(--u) * 1.7) / calc(var(--u) * .5) stretch; padding: calc(var(--u) * 1) calc(var(--u) * .7) calc(var(--u) * .8); }
+&.mhw .mhw-live { font: 700 calc(var(--u) * 1.5)/1 'Familjen Grotesk', sans-serif; }
+&.mhw .mhw-bar, &.mhw .mhw-bar i { border-radius: 0 !important; } &.mhw .mhw-bar i { background: rgb(228 56 43) !important; }
+&.mhw :is(.mhw-label, .mhw-ghead .mn-display) { font-family: 'Press', monospace !important; font-weight: 400 !important; }
+&.mhw .mhw-panel .mhw-label { font-size: calc(var(--u) * 1.6 * var(--t)); }
+&.mhw .mhw-panel .mhw-ghead .mn-display { font-size: calc(var(--u) * 1.15 * var(--t)); }
+&.mhw .mhw-panel { background: none !important; border: calc(var(--u) * 1.2) solid transparent !important; border-image: url('lcd.webp') 40 fill / calc(var(--u) * 2.1) / calc(var(--u) * .5) stretch !important; padding: calc(var(--u) * 1); border-radius: 0 !important; overflow: visible; }
+&.mhw .mhw-panel :is(.mhw-grow, .mhw-prow, .mhw-kmatch) { border-radius: 0 !important; }
+&.mhw .mhw-now .mhw-court { background: none !important; overflow: visible; border: calc(var(--u) * .7) solid transparent !important; border-image: url('lcd.webp') 40 fill / calc(var(--u) * 1.6) / calc(var(--u) * .4) stretch !important; border-radius: 0 !important; }
+@media (max-aspect-ratio: 1/1) { &.mhw .mhw-courts:is([data-n="1"], [data-n="2"], [data-n="3"], [data-n="4"]) { --cf: 5.2; gap: calc(var(--u) * .9); } }
+&.mhw .mhw-now .mhw-side .mhw-stack, &.mhw .mhw-now .mhw-ctag { height: calc(var(--u) * 1.7); }
+&.mhw .mhw-now .mhw-side .mhw-stack span { color: rgb(30 12 2); font-size: calc(var(--u) * 1.35) !important; }
+&.mhw .mhw-now .mhw-ctag { font: 400 calc(var(--u) * .78)/1 'Press', monospace !important; color: rgb(30 12 2); }
+&.mhw .mhw-now .mhw-vsword { font: 400 calc(var(--u) * 3)/1 'Press', monospace; color: rgb(30 12 2); margin-bottom: calc(var(--u) * 1.9); }
+&.mhw .mhw-now .hl-head b { font-family: 'Press', monospace; color: rgb(30 12 2); font-size: calc(var(--u) * 3); }
+&.mhw :is(.mhk-go, .mhk-fix, .mhk-tab) { background: none !important; border: calc(var(--u) * .8) solid transparent !important; border-radius: 0 !important; box-shadow: none !important; }
+&.mhw .mhk-go { font: 900 calc(var(--u) * 2.35)/1 'ArchX', sans-serif !important; letter-spacing: -.05em !important; white-space: nowrap; color: #fff !important; border-image: url('pad-red.webp') 40 fill / calc(var(--u) * 1.9) / calc(var(--u) * .5) stretch !important; text-shadow: 0 0 calc(var(--u) * .5) rgb(120 10 4); }
+&.mhw .mhk-fix { color: rgb(28 28 30) !important; border-image: url('pad-light.webp') 40 fill / calc(var(--u) * 1.9) / calc(var(--u) * .5) stretch !important; }
+&.mhw .mhk-tab { color: #fff !important; border-image: url('pad-dark.webp') 40 fill / calc(var(--u) * 1.7) / calc(var(--u) * .4) stretch !important; }
+&.mhw .mhk-tab[aria-pressed="true"], &.mhw .mhk-tab[data-on] { color: rgb(28 28 30) !important; border-image-source: url('pad-light.webp') !important; }
+&.mhw .mhk-chip[data-on] { background: rgb(246 158 74) !important; border-color: rgb(246 158 74) !important; color: rgb(28 28 30) !important; }
+&.mhw .mhw-flashbg, &.mhw .mhk-flow { background: rgb(28 28 30); }
+&.mhw :is(.mhw-fname, .mhw-fwhat, .mhk-h1, .mhw-champname) { font-family: 'ArchX', sans-serif !important; font-weight: 900 !important; letter-spacing: -.05em !important; }
+&.mhw .mhw-champname { font-size: calc(var(--u) * 3.7) !important; } &.mhw .mhk-flow .mhw-fkick, &.mhw .mhk-kick { font-size: calc(var(--u) * 1) !important; }
+&.mhw :is(.mhk-num, .mhw-fkick) { font-family: 'Press', monospace !important; font-weight: 400 !important; }
+& .mn-hero .mn-display { zoom: .88; font-family: 'ArchX', sans-serif; font-weight: 900; letter-spacing: -.07em !important; }
+& .mn-hero .mn-art { background: rgb(28 28 30) url('stage.webp') 50% 20% / cover !important; }
+& .hp { --ink: rgb(28 28 30); --paper: rgb(214 208 192); --hot: rgb(200 40 28); --paint: 'ArchX', sans-serif; --hand: 'Familjen Grotesk', sans-serif; font-weight: 600; }
+& .hp-ground { background: rgb(189 182 164) url('body.webp') center / cover; }
+& .hp:is([data-kind="album"], [data-kind="single"], [data-kind="sets"]) .hp-ground { background: rgb(28 28 30) url('stage.webp') center / cover; }
+& .hp :is(.hp-sleevetitle, .hp-paint, .hp-ripname, .hp-credit > div, .hp-onebar, .hp-bill p, .hp-ripres, .hp-winners > div) { font-weight: 900; letter-spacing: -.07em !important; }
+& .hp-sleeve, & .hp-ripground, & .hp-one { background: rgb(240 162 85); } & .hp-sleeveband { display: none; }
+& .hp-sleevetitle { color: #fff; background: rgb(200 40 28); text-shadow: none !important; scale: .6; rotate: 4deg; left: -26%; right: -26%; bottom: 3%; padding: .08em 0 .12em; } & .hp-sticker b { font-size: 1.2em; letter-spacing: -.06em; }
+& .hp-sheet { background: rgb(240 162 85); color: rgb(30 12 2); } & .hp-sheet h4 { font: 400 13px/1.3 'Press', monospace; color: rgb(66 14 4); } & .hp-sheet::before { display: none; } & .hp-sheet b { font: 400 16px/1 'Press', monospace; }
+& .hp-ripname, & .hp-onebar { font-size: 31px; } & .hp-credit > div { font-size: 34px; } & .hp-billhead .hp-paint { font-size: 74px; white-space: nowrap; } & .hp-back .hp-paint { font-size: 62px; } & .hp-bill p { font-size: 22px; line-height: 1.3; } & .hp-setshead .hp-paint { font-size: 52px; } & .hp-winners > div { font-size: 28px; }
+& .hp-onebar b { color: rgb(246 158 74); } & .hp-ripres { font: 400 23px/1 'Press', monospace !important; letter-spacing: -.08em !important; } & .hp-ripside[data-side="b"] .hp-ripname { background: rgb(200 40 28); }
+& .hp[data-kind="gig"] .hp-ground { background: rgb(214 208 192) url('body.webp') center / cover; } & .hp-back :is(.hp-paint, h4) { color: rgb(246 158 74); } & .hp[data-kind="shirt"] { background: rgb(189 182 164) url('body.webp') center / cover; }
+&.mhw .mhw-now:has(.mhw-soon) { background: none !important; border: calc(var(--u) * 1.2) solid transparent !important; border-image: url('lcd.webp') 40 fill / calc(var(--u) * 2.1) / calc(var(--u) * .5) stretch !important; border-radius: 0 !important; } &.mhw .mhw-now:has(.mhw-soon) * { color: rgb(30 12 2) !important; }

@@ -1,0 +1,42 @@
+/* shapes nights 2 and up share: heads over the names, the court's own label between the names */
+&.mhw .mhw-logo { order: 3; height: calc(var(--u) * 3); position: absolute; right: 0; top: calc(var(--u) * 6.6); }
+&.mhw .mhw-head { min-height: calc(var(--u) * 10.4); align-items: flex-start; }
+&.mhw :is(.mhw-code, .mhw-meta, .mhk-goicon) { display: none; }
+&.mhw .mhw-title { overflow: visible; margin: 0; }
+&.mhw .mhw-clock { display: flex; align-items: center; gap: calc(var(--u) * 1); }
+&.mhw .mhw-time { margin: 0; }
+&.mhw .mhw-head :not(.mhw-time), &.mhw .mhw-prog * { color: rgb(var(--c-fg)) !important; }
+&.mhw .mhw-bar { background: rgb(var(--c-fg) / .24); }
+&.mhw .mhw-panel :is(.mhw-grow, .mhw-prow, .mhw-kmatch, .mhw-crewrow, .mhw-spot, .mhw-tile) :is(span, b, div):not(.mhw-face):not(.mhw-face *) { color: rgb(var(--c-fg)); }
+&.mhw .mhw-panel :is(.mhw-gpts, .mhw-spotname) { color: rgb(var(--c-fg)) !important; }
+&.mhw .mhw-panel :is(.mhw-grow, .mhw-prow, .mhw-kmatch) { border-radius: 0 calc(var(--u) * .5) calc(var(--u) * .5) 0 !important; }
+&.mhw .mhw-key { margin-right: calc(var(--u) * 6); }
+&.mhw .mhw-now { background: none !important; padding: 0; overflow: visible; }
+&.mhw .mhw-now > .mhw-label { display: none; }
+&.mhw .mhw-now:has(.mhw-champs), &.mhw .mhw-now:has(.mhw-soon) { background: rgb(var(--c-bg2)) !important; padding: calc(var(--u) * 1.6); }
+@media (max-aspect-ratio: 1/1) { &.mhw .mhw-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 49fr) minmax(0, 51fr); gap: calc(var(--u) * 1); } &.mhw .mhw-courts:is([data-n="1"], [data-n="2"], [data-n="3"], [data-n="4"]) { grid-template-columns: 1fr; gap: calc(var(--u) * .7); --cf: 5.7; } &.mhw .mhw-courts[data-n] > :last-child { grid-column: auto; } }
+&.mhw .mhw-now .mhw-court { padding: 0; position: relative; overflow: hidden; animation: none; box-shadow: none !important; justify-content: stretch; gap: 0; }
+&.mhw .mhw-now .mhw-vs { flex: 1; min-height: 0; grid-template-columns: 1fr calc(var(--u) * 14.4) 1fr; gap: 0; align-items: stretch; }
+&.mhw .mhw-now .mhw-side { gap: 0; justify-content: flex-end; min-height: 0; } &.mhw .mhw-now .mhw-pairfaces { margin-top: calc(var(--u) * -1); }
+&.mhw .mhw-now .mhw-side .mhw-stack { flex-direction: row; justify-content: center; align-items: center; gap: .3em; width: 100%; height: calc(var(--u) * 2); flex: none; border-radius: 0 !important; }
+&.mhw .mhw-now .mhw-side .mhw-stack span { font: 700 calc(var(--u) * 1.45)/1 'Familjen Grotesk', sans-serif; font-size: calc(var(--u) * 1.45) !important; width: auto; max-width: none; flex: none; overflow: visible; }
+&.mhw .mhw-now .mhw-side .mhw-stack span + span::before { content: "\26\00a0"; }
+&.mhw .mhw-now .mhw-ctag { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 2); align-items: center; justify-content: center; font-size: calc(var(--u) * 1.15); letter-spacing: 0; pointer-events: none; z-index: 2; }
+&.mhw .mhw-now .mhw-ctag > span, &.mhw .mhw-now .mhw-next { display: none; }
+&.mhw .mhw-now .mhw-vsword { display: grid; place-items: center; margin-bottom: calc(var(--u) * 2); }
+&.mhw .mhw-now .hl-head { position: relative; flex: none; overflow: visible; background: none; box-shadow: none; }
+&.mhw .mhw-now .hl-head img { width: 100%; height: 100%; display: block; filter: none !important; }
+&.mhw .mhw-now .hl-head b { display: grid; place-items: center; height: 100%; font-size: calc(var(--u) * 4.4); line-height: 1; }
+&.mhw .mhw-courts[data-n="5"] .mhw-vs, &.mhw .mhw-courts[data-n="6"] .mhw-vs { grid-template-columns: 1fr calc(var(--u) * 4) 1fr; }
+&.mhw .mhw-courts:is([data-n="5"], [data-n="6"]) .mhw-stack { flex-direction: column; height: auto; padding: calc(var(--u) * .4) 0; }
+&.mhw .mhw-courts:is([data-n="5"], [data-n="6"]) .mhw-stack span { font-size: calc(var(--u) * 1.1) !important; }
+&.mhw .mhw-courts:is([data-n="5"], [data-n="6"]) .mhw-stack span + span::before { content: ""; }
+&.mhw .mhw-courts:is([data-n="5"], [data-n="6"]) .mhw-ctag { position: static; }
+&.mhw .mhw-fkick { border: 0; background: none; letter-spacing: 0; }
+&.mhw .mhw-fwhat { background: rgb(var(--c-hot)) !important; color: rgb(var(--c-hotink)) !important; }
+& > .mh-page { background: rgb(var(--c-bg)); }
+& .mn-hero-fade { background: none !important; } & .mn-hero-img, & .mn-hero-fade { clip-path: none !important; }
+& .mn-hero .mn-art img { display: none; }
+& > .mh-page :is(.mn-label) { font-weight: 700; }
+& .hp[data-kind="shirt"] .hp-ground { background: none; }
+@media (min-aspect-ratio: 1/1) { &.mhw .mhw-now .mhw-courts { --cf: 8; } &.mhw .mhw-now .mhw-side .mhw-stack span { font-size: calc(var(--u) * 1.5) !important; } &.mhw .mhw-now .mhw-vs { grid-template-columns: 1fr calc(var(--u) * 11) 1fr; } }

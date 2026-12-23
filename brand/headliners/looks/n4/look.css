@@ -1,0 +1,606 @@
+[data-night="4"].mhw { --c-bg: 132 24 22; --c-bg2: 96 14 14; --c-ink: 0 0 0; --c-fg: 255 241 207; --c-a1: 255 223 138; --c-a2: 255 223 138; --c-peach: 255 223 138; --c-gold: 255 223 138; --c-mist: 246 220 180; --c-dim: 240 204 160; --c-ok: 170 236 190; --c-hot: 255 210 110; --c-hotink: 255 241 207; --c-hi: 255 255 255; --c-panel: 96 14 14;
+  
+  --mn-navy: rgb(var(--c-bg));
+  --mn-navy-2: rgb(var(--c-bg2));
+  --mn-sand: rgb(var(--c-fg));
+  --mn-peach: rgb(var(--c-peach));
+  --mn-coral: rgb(var(--c-a1));
+  --mn-coral-2: rgb(var(--c-a2));
+  --mn-gold: rgb(var(--c-gold));
+  --mn-teal: rgb(var(--c-a1));
+  --mn-rose: rgb(var(--c-dim));
+  --mn-mist: rgb(var(--c-mist));
+  --mn-dim: rgb(var(--c-dim));
+  --mn-red: rgb(var(--c-a1));
+  --mn-silver: #D7DDE4;
+  --mn-bronze: #D9A27A;
+  --mn-line: rgb(var(--c-fg) / .10);
+  --mn-line-2: rgb(var(--c-fg) / .18);
+
+  --mn-grad-primary: linear-gradient(135deg, var(--mn-coral), var(--mn-coral-2));
+  
+  --mn-grad-nights: linear-gradient(90deg, var(--mn-coral), var(--mn-coral-2));
+  --mn-grad-title: linear-gradient(180deg, var(--mn-sand), var(--mn-sand));
+  --mn-sky: linear-gradient(180deg,#2A1650 0%,#6B2C8F 32%,rgb(var(--c-a1)) 56%,rgb(var(--c-a2)) 78%,rgb(var(--c-peach)) 95%);
+
+  --mn-glass-bg: rgb(var(--c-bg) / .62);
+  --mn-glass-border: 1px solid rgb(var(--c-a1) / .38);
+  --mn-glass-blur: blur(14px);
+
+  --mn-tier-legend: linear-gradient(135deg,rgb(var(--c-gold)),rgb(var(--c-a2)) 50%,rgb(var(--c-gold)));
+  --mn-tier-elite: linear-gradient(135deg,rgb(var(--c-a1)),rgb(var(--c-a2)));
+  --mn-tier-pro: linear-gradient(135deg,rgb(var(--c-a1)),rgb(var(--c-a1)));
+  --mn-tier-street: linear-gradient(135deg,rgb(var(--c-dim)),rgb(var(--c-mist)));
+
+  --mn-rep-rookie: var(--mn-dim);
+  --mn-rep-rising: var(--mn-teal);
+  --mn-rep-known: var(--mn-coral);
+  --mn-rep-legend: var(--mn-gold);
+
+  
+  --mn-font-display: 'Anton', 'Arial Narrow', sans-serif;
+  --mn-display-axes: normal;
+  --mn-font-serif: 'Familjen Grotesk', sans-serif;
+  --mn-serif-axes: normal;
+  
+  --mn-font-ui: 'Familjen Grotesk', system-ui, sans-serif;
+  --mn-font-mono: 'Familjen Grotesk', system-ui, sans-serif;
+
+  --mn-r-card: 6px;
+  --mn-r-hero: 6px;
+  --mn-r-pill: 999px;
+  --mn-r-nav: 10px;
+
+  --mn-shadow-card: 0 14px 30px rgba(0,0,0,.40);
+  --mn-shadow-title: 0 3px 0 rgb(var(--c-bg) / .55), 0 10px 22px rgba(0,0,0,.45);
+
+  --mn-cut-hero: polygon(0 0,100% 0,100% 82%,0 96%);
+  --mn-keyline: 3px solid var(--mn-sand);
+
+  --mn-s1: 4px; --mn-s2: 8px; --mn-s3: 12px; --mn-s4: 16px; --mn-s5: 20px; --mn-s6: 24px;
+  --mn-page-x: 20px;
+  --mn-min-text: 11px;
+
+  
+  --mn-art-filter: saturate(1.28) contrast(1.06) brightness(1.04);
+  --mn-art-tint: linear-gradient(180deg, rgba(255,140,90,.10), rgba(20,60,90,.08));
+  --mn-hero-fade: linear-gradient(180deg, rgb(var(--c-bg) / .32), rgb(var(--c-bg) / 0) 18%, rgb(var(--c-bg) / 0) 58%, rgb(var(--c-bg) / .82) 94%);
+  --mn-card-fade: linear-gradient(180deg, rgb(var(--c-bg2) / 0) 55%, var(--mn-navy-2));
+  --mn-foil: linear-gradient(115deg, transparent 25%, rgb(var(--c-fg) / .35) 40%, rgb(var(--c-peach) / .3) 48%, transparent 62%);
+  --mn-sun: radial-gradient(circle, rgb(var(--c-peach) / .55), rgb(var(--c-a1) / .25) 45%, rgb(var(--c-a1) / 0) 70%);
+  --mn-band-shadow: 0 8px 20px rgba(0,0,0,.4);
+  --mn-keyline-shadow: drop-shadow(0 0 5px rgba(0,0,0,.35));
+  --mn-text-glow: 0 2px 8px rgba(0,0,0,.6);
+  --mn-tag-bg: rgb(var(--c-bg) / .75);
+  --mn-scene-bg: rgb(var(--c-bg) / .72);
+  --mn-nav-bg: rgb(var(--c-bg) / .78);
+  --mn-nav-border: 1px solid rgb(var(--c-fg) / .14);
+  --mn-pill-border: 1px solid rgb(var(--c-fg) / .25);
+  --mn-ghost-border: 1.5px solid rgb(var(--c-fg) / .35);
+  --mn-track: rgb(var(--c-fg) / .12);
+  --mn-billing: rgb(var(--c-fg) / .72);
+  --mn-billing-dim: rgb(var(--c-fg) / .45);
+  --mn-title-filter: drop-shadow(0 3px 0 rgb(var(--c-bg) / .55)) drop-shadow(0 10px 22px rgba(0,0,0,.45));
+  --mn-rank-glow: 0 2px 8px rgba(0,0,0,.5);
+  --mn-teal-45: rgb(var(--c-a1) / .45);
+  --mn-teal-60: rgb(var(--c-a1) / .6);
+  --mn-teal-20: rgb(var(--c-a1) / .2);
+  --mn-teal-16: rgb(var(--c-a1) / .16);
+  --mn-coral-14: rgb(var(--c-a1) / .14);
+  --mn-coral-50: rgb(var(--c-a1) / .5);
+  --mn-gold-45: rgb(var(--c-gold) / .45);
+  --mn-gold-70: rgb(var(--c-gold) / .7);
+  --mn-faint: rgb(var(--c-fg) / .15);
+  --mn-leader-fade: linear-gradient(90deg, rgb(var(--c-bg) / .88), rgb(var(--c-bg) / 0) 65%);
+  --mn-grad-progress: linear-gradient(90deg, var(--mn-teal), var(--mn-coral));
+  --mn-grad-meter: linear-gradient(90deg, var(--mn-teal), var(--mn-peach));
+  
+  --mn-fade-session: linear-gradient(180deg, rgb(var(--c-bg) / .5), rgb(var(--c-bg) / 0) 40%, rgb(var(--c-bg) / .8));
+  --mn-fade-live: linear-gradient(180deg, rgb(var(--c-bg) / .4), rgb(var(--c-bg) / 0) 35%, rgb(var(--c-bg) / .75));
+  --mn-fade-recap: linear-gradient(180deg, rgb(var(--c-bg) / .4), rgb(var(--c-bg) / 0) 35%, rgb(var(--c-bg) / .85));
+  --mn-fade-slides: linear-gradient(180deg, rgb(var(--c-bg) / .6), rgb(var(--c-bg) / .1) 30%, rgb(var(--c-bg) / .92) 80%);
+  --mn-row-line: 1px solid rgb(var(--c-fg) / .08);
+  --mn-peach-50: rgb(var(--c-peach) / .5);
+  --mn-teal-50: rgb(var(--c-a1) / .5);
+  --mn-chip-bg: rgb(var(--c-bg) / .6);
+  --mn-seg-off: rgb(var(--c-fg) / .3);
+  --mn-slide-ring: 0 0 0 4px var(--mn-peach), 0 12px 30px rgba(0,0,0,.5);
+  
+  --mn-fade-none: none;
+  --mn-fade-settled: linear-gradient(180deg, rgb(var(--c-bg) / .3), rgb(var(--c-bg) / 0) 35%, rgb(var(--c-bg) / .9));
+  --mn-fade-finale: linear-gradient(180deg, rgb(var(--c-bg) / .5), rgb(var(--c-a1) / .12) 50%, rgb(var(--c-bg) / .9));
+  --mn-fade-split: linear-gradient(180deg, rgb(var(--c-bg) / .4), rgb(var(--c-bg) / 0) 30%, rgb(var(--c-bg) / 0) 60%, var(--mn-navy));
+  --mn-settled-filter: grayscale(.2);
+  --mn-gold-50: rgb(var(--c-gold) / .5);
+  --mn-rule-bg: rgb(var(--c-fg) / .05);
+  --mn-shout-shadow: 0 6px 24px rgba(0,0,0,.5);
+  --mn-grad-load: linear-gradient(90deg, var(--mn-coral), var(--mn-peach));
+  --mn-grad-lead: linear-gradient(90deg, var(--mn-red), var(--mn-coral));
+  
+  --mn-story-foot: linear-gradient(180deg, rgb(var(--c-bg) / 0), rgb(var(--c-bg) / .88) 45%, var(--mn-navy));
+  --mn-story-back: linear-gradient(180deg, rgb(var(--c-bg) / .55), rgb(var(--c-bg) / .05) 30%, rgb(var(--c-bg) / .35) 55%, rgb(var(--c-bg) / .95) 82%);
+  --mn-story-panel: linear-gradient(180deg, rgb(var(--c-bg) / 0) 55%, rgb(var(--c-bg) / .9));
+  --mn-story-shadow: 0 2px 12px rgba(0,0,0,.5);
+  --mn-logo-shadow: drop-shadow(0 2px 6px rgba(0,0,0,.6));
+  
+  --mn-ink: rgb(var(--c-ink));
+  --mn-ink-stroke: 0;
+  --mn-ink-drop: 0 .04em .12em rgba(0,0,0,.45);
+ color: rgb(var(--c-fg)); }
+[data-night="4"] > .mh-page, [data-night="4"] .mh-story { --c-bg: 241 228 196; --c-bg2: 248 238 214; --c-ink: 255 255 255; --c-fg: 58 13 12; --c-a1: 150 24 22; --c-a2: 150 24 22; --c-peach: 150 24 22; --c-gold: 150 24 22; --c-mist: 84 44 34; --c-dim: 110 70 52; --c-ok: 10 86 60; --c-hot: 163 22 26; --c-hotink: 255 255 255; --c-hi: 58 13 12; --c-panel: 248 238 214;
+  
+  --mn-navy: rgb(var(--c-bg));
+  --mn-navy-2: rgb(var(--c-bg2));
+  --mn-sand: rgb(var(--c-fg));
+  --mn-peach: rgb(var(--c-peach));
+  --mn-coral: rgb(var(--c-a1));
+  --mn-coral-2: rgb(var(--c-a2));
+  --mn-gold: rgb(var(--c-gold));
+  --mn-teal: rgb(var(--c-a1));
+  --mn-rose: rgb(var(--c-dim));
+  --mn-mist: rgb(var(--c-mist));
+  --mn-dim: rgb(var(--c-dim));
+  --mn-red: rgb(var(--c-a1));
+  --mn-silver: #D7DDE4;
+  --mn-bronze: #D9A27A;
+  --mn-line: rgb(var(--c-fg) / .10);
+  --mn-line-2: rgb(var(--c-fg) / .18);
+
+  --mn-grad-primary: linear-gradient(135deg, var(--mn-coral), var(--mn-coral-2));
+  
+  --mn-grad-nights: linear-gradient(90deg, var(--mn-coral), var(--mn-coral-2));
+  --mn-grad-title: linear-gradient(180deg, var(--mn-sand), var(--mn-sand));
+  --mn-sky: linear-gradient(180deg,#2A1650 0%,#6B2C8F 32%,rgb(var(--c-a1)) 56%,rgb(var(--c-a2)) 78%,rgb(var(--c-peach)) 95%);
+
+  --mn-glass-bg: rgb(var(--c-bg) / .62);
+  --mn-glass-border: 1px solid rgb(var(--c-a1) / .38);
+  --mn-glass-blur: blur(14px);
+
+  --mn-tier-legend: linear-gradient(135deg,rgb(var(--c-gold)),rgb(var(--c-a2)) 50%,rgb(var(--c-gold)));
+  --mn-tier-elite: linear-gradient(135deg,rgb(var(--c-a1)),rgb(var(--c-a2)));
+  --mn-tier-pro: linear-gradient(135deg,rgb(var(--c-a1)),rgb(var(--c-a1)));
+  --mn-tier-street: linear-gradient(135deg,rgb(var(--c-dim)),rgb(var(--c-mist)));
+
+  --mn-rep-rookie: var(--mn-dim);
+  --mn-rep-rising: var(--mn-teal);
+  --mn-rep-known: var(--mn-coral);
+  --mn-rep-legend: var(--mn-gold);
+
+  
+  --mn-font-display: 'Anton', 'Arial Narrow', sans-serif;
+  --mn-display-axes: normal;
+  --mn-font-serif: 'Familjen Grotesk', sans-serif;
+  --mn-serif-axes: normal;
+  
+  --mn-font-ui: 'Familjen Grotesk', system-ui, sans-serif;
+  --mn-font-mono: 'Familjen Grotesk', system-ui, sans-serif;
+
+  --mn-r-card: 6px;
+  --mn-r-hero: 6px;
+  --mn-r-pill: 999px;
+  --mn-r-nav: 10px;
+
+  --mn-shadow-card: 0 14px 30px rgba(0,0,0,.40);
+  --mn-shadow-title: 0 3px 0 rgb(var(--c-bg) / .55), 0 10px 22px rgba(0,0,0,.45);
+
+  --mn-cut-hero: polygon(0 0,100% 0,100% 82%,0 96%);
+  --mn-keyline: 3px solid var(--mn-sand);
+
+  --mn-s1: 4px; --mn-s2: 8px; --mn-s3: 12px; --mn-s4: 16px; --mn-s5: 20px; --mn-s6: 24px;
+  --mn-page-x: 20px;
+  --mn-min-text: 11px;
+
+  
+  --mn-art-filter: saturate(1.28) contrast(1.06) brightness(1.04);
+  --mn-art-tint: linear-gradient(180deg, rgba(255,140,90,.10), rgba(20,60,90,.08));
+  --mn-hero-fade: linear-gradient(180deg, rgb(var(--c-bg) / .32), rgb(var(--c-bg) / 0) 18%, rgb(var(--c-bg) / 0) 58%, rgb(var(--c-bg) / .82) 94%);
+  --mn-card-fade: linear-gradient(180deg, rgb(var(--c-bg2) / 0) 55%, var(--mn-navy-2));
+  --mn-foil: linear-gradient(115deg, transparent 25%, rgb(var(--c-fg) / .35) 40%, rgb(var(--c-peach) / .3) 48%, transparent 62%);
+  --mn-sun: radial-gradient(circle, rgb(var(--c-peach) / .55), rgb(var(--c-a1) / .25) 45%, rgb(var(--c-a1) / 0) 70%);
+  --mn-band-shadow: 0 8px 20px rgba(0,0,0,.4);
+  --mn-keyline-shadow: drop-shadow(0 0 5px rgba(0,0,0,.35));
+  --mn-text-glow: 0 2px 8px rgba(0,0,0,.6);
+  --mn-tag-bg: rgb(var(--c-bg) / .75);
+  --mn-scene-bg: rgb(var(--c-bg) / .72);
+  --mn-nav-bg: rgb(var(--c-bg) / .78);
+  --mn-nav-border: 1px solid rgb(var(--c-fg) / .14);
+  --mn-pill-border: 1px solid rgb(var(--c-fg) / .25);
+  --mn-ghost-border: 1.5px solid rgb(var(--c-fg) / .35);
+  --mn-track: rgb(var(--c-fg) / .12);
+  --mn-billing: rgb(var(--c-fg) / .72);
+  --mn-billing-dim: rgb(var(--c-fg) / .45);
+  --mn-title-filter: drop-shadow(0 3px 0 rgb(var(--c-bg) / .55)) drop-shadow(0 10px 22px rgba(0,0,0,.45));
+  --mn-rank-glow: 0 2px 8px rgba(0,0,0,.5);
+  --mn-teal-45: rgb(var(--c-a1) / .45);
+  --mn-teal-60: rgb(var(--c-a1) / .6);
+  --mn-teal-20: rgb(var(--c-a1) / .2);
+  --mn-teal-16: rgb(var(--c-a1) / .16);
+  --mn-coral-14: rgb(var(--c-a1) / .14);
+  --mn-coral-50: rgb(var(--c-a1) / .5);
+  --mn-gold-45: rgb(var(--c-gold) / .45);
+  --mn-gold-70: rgb(var(--c-gold) / .7);
+  --mn-faint: rgb(var(--c-fg) / .15);
+  --mn-leader-fade: linear-gradient(90deg, rgb(var(--c-bg) / .88), rgb(var(--c-bg) / 0) 65%);
+  --mn-grad-progress: linear-gradient(90deg, var(--mn-teal), var(--mn-coral));
+  --mn-grad-meter: linear-gradient(90deg, var(--mn-teal), var(--mn-peach));
+  
+  --mn-fade-session: linear-gradient(180deg, rgb(var(--c-bg) / .5), rgb(var(--c-bg) / 0) 40%, rgb(var(--c-bg) / .8));
+  --mn-fade-live: linear-gradient(180deg, rgb(var(--c-bg) / .4), rgb(var(--c-bg) / 0) 35%, rgb(var(--c-bg) / .75));
+  --mn-fade-recap: linear-gradient(180deg, rgb(var(--c-bg) / .4), rgb(var(--c-bg) / 0) 35%, rgb(var(--c-bg) / .85));
+  --mn-fade-slides: linear-gradient(180deg, rgb(var(--c-bg) / .6), rgb(var(--c-bg) / .1) 30%, rgb(var(--c-bg) / .92) 80%);
+  --mn-row-line: 1px solid rgb(var(--c-fg) / .08);
+  --mn-peach-50: rgb(var(--c-peach) / .5);
+  --mn-teal-50: rgb(var(--c-a1) / .5);
+  --mn-chip-bg: rgb(var(--c-bg) / .6);
+  --mn-seg-off: rgb(var(--c-fg) / .3);
+  --mn-slide-ring: 0 0 0 4px var(--mn-peach), 0 12px 30px rgba(0,0,0,.5);
+  
+  --mn-fade-none: none;
+  --mn-fade-settled: linear-gradient(180deg, rgb(var(--c-bg) / .3), rgb(var(--c-bg) / 0) 35%, rgb(var(--c-bg) / .9));
+  --mn-fade-finale: linear-gradient(180deg, rgb(var(--c-bg) / .5), rgb(var(--c-a1) / .12) 50%, rgb(var(--c-bg) / .9));
+  --mn-fade-split: linear-gradient(180deg, rgb(var(--c-bg) / .4), rgb(var(--c-bg) / 0) 30%, rgb(var(--c-bg) / 0) 60%, var(--mn-navy));
+  --mn-settled-filter: grayscale(.2);
+  --mn-gold-50: rgb(var(--c-gold) / .5);
+  --mn-rule-bg: rgb(var(--c-fg) / .05);
+  --mn-shout-shadow: 0 6px 24px rgba(0,0,0,.5);
+  --mn-grad-load: linear-gradient(90deg, var(--mn-coral), var(--mn-peach));
+  --mn-grad-lead: linear-gradient(90deg, var(--mn-red), var(--mn-coral));
+  
+  --mn-story-foot: linear-gradient(180deg, rgb(var(--c-bg) / 0), rgb(var(--c-bg) / .88) 45%, var(--mn-navy));
+  --mn-story-back: linear-gradient(180deg, rgb(var(--c-bg) / .55), rgb(var(--c-bg) / .05) 30%, rgb(var(--c-bg) / .35) 55%, rgb(var(--c-bg) / .95) 82%);
+  --mn-story-panel: linear-gradient(180deg, rgb(var(--c-bg) / 0) 55%, rgb(var(--c-bg) / .9));
+  --mn-story-shadow: 0 2px 12px rgba(0,0,0,.5);
+  --mn-logo-shadow: drop-shadow(0 2px 6px rgba(0,0,0,.6));
+  
+  --mn-ink: rgb(var(--c-ink));
+  --mn-ink-stroke: 0;
+  --mn-ink-drop: 0 .04em .12em rgba(0,0,0,.45);
+ color: rgb(var(--c-fg)); }
+[data-night="4"].mhw .mhw-panel, [data-night="4"].mhw .mhw-foot { --c-bg: 241 228 196; --c-bg2: 228 208 162; --c-ink: 255 255 255; --c-fg: 58 13 12; --c-a1: 150 24 22; --c-a2: 150 24 22; --c-peach: 150 24 22; --c-gold: 150 24 22; --c-mist: 84 44 34; --c-dim: 100 58 42; --c-ok: 10 86 60; --c-hot: 163 22 26; --c-hotink: 255 255 255; --c-hi: 58 13 12; --c-panel: 228 208 162;
+  
+  --mn-navy: rgb(var(--c-bg));
+  --mn-navy-2: rgb(var(--c-bg2));
+  --mn-sand: rgb(var(--c-fg));
+  --mn-peach: rgb(var(--c-peach));
+  --mn-coral: rgb(var(--c-a1));
+  --mn-coral-2: rgb(var(--c-a2));
+  --mn-gold: rgb(var(--c-gold));
+  --mn-teal: rgb(var(--c-a1));
+  --mn-rose: rgb(var(--c-dim));
+  --mn-mist: rgb(var(--c-mist));
+  --mn-dim: rgb(var(--c-dim));
+  --mn-red: rgb(var(--c-a1));
+  --mn-silver: #D7DDE4;
+  --mn-bronze: #D9A27A;
+  --mn-line: rgb(var(--c-fg) / .10);
+  --mn-line-2: rgb(var(--c-fg) / .18);
+
+  --mn-grad-primary: linear-gradient(135deg, var(--mn-coral), var(--mn-coral-2));
+  
+  --mn-grad-nights: linear-gradient(90deg, var(--mn-coral), var(--mn-coral-2));
+  --mn-grad-title: linear-gradient(180deg, var(--mn-sand), var(--mn-sand));
+  --mn-sky: linear-gradient(180deg,#2A1650 0%,#6B2C8F 32%,rgb(var(--c-a1)) 56%,rgb(var(--c-a2)) 78%,rgb(var(--c-peach)) 95%);
+
+  --mn-glass-bg: rgb(var(--c-bg) / .62);
+  --mn-glass-border: 1px solid rgb(var(--c-a1) / .38);
+  --mn-glass-blur: blur(14px);
+
+  --mn-tier-legend: linear-gradient(135deg,rgb(var(--c-gold)),rgb(var(--c-a2)) 50%,rgb(var(--c-gold)));
+  --mn-tier-elite: linear-gradient(135deg,rgb(var(--c-a1)),rgb(var(--c-a2)));
+  --mn-tier-pro: linear-gradient(135deg,rgb(var(--c-a1)),rgb(var(--c-a1)));
+  --mn-tier-street: linear-gradient(135deg,rgb(var(--c-dim)),rgb(var(--c-mist)));
+
+  --mn-rep-rookie: var(--mn-dim);
+  --mn-rep-rising: var(--mn-teal);
+  --mn-rep-known: var(--mn-coral);
+  --mn-rep-legend: var(--mn-gold);
+
+  
+  --mn-font-display: 'Anton', 'Arial Narrow', sans-serif;
+  --mn-display-axes: normal;
+  --mn-font-serif: 'Familjen Grotesk', sans-serif;
+  --mn-serif-axes: normal;
+  
+  --mn-font-ui: 'Familjen Grotesk', system-ui, sans-serif;
+  --mn-font-mono: 'Familjen Grotesk', system-ui, sans-serif;
+
+  --mn-r-card: 6px;
+  --mn-r-hero: 6px;
+  --mn-r-pill: 999px;
+  --mn-r-nav: 10px;
+
+  --mn-shadow-card: 0 14px 30px rgba(0,0,0,.40);
+  --mn-shadow-title: 0 3px 0 rgb(var(--c-bg) / .55), 0 10px 22px rgba(0,0,0,.45);
+
+  --mn-cut-hero: polygon(0 0,100% 0,100% 82%,0 96%);
+  --mn-keyline: 3px solid var(--mn-sand);
+
+  --mn-s1: 4px; --mn-s2: 8px; --mn-s3: 12px; --mn-s4: 16px; --mn-s5: 20px; --mn-s6: 24px;
+  --mn-page-x: 20px;
+  --mn-min-text: 11px;
+
+  
+  --mn-art-filter: saturate(1.28) contrast(1.06) brightness(1.04);
+  --mn-art-tint: linear-gradient(180deg, rgba(255,140,90,.10), rgba(20,60,90,.08));
+  --mn-hero-fade: linear-gradient(180deg, rgb(var(--c-bg) / .32), rgb(var(--c-bg) / 0) 18%, rgb(var(--c-bg) / 0) 58%, rgb(var(--c-bg) / .82) 94%);
+  --mn-card-fade: linear-gradient(180deg, rgb(var(--c-bg2) / 0) 55%, var(--mn-navy-2));
+  --mn-foil: linear-gradient(115deg, transparent 25%, rgb(var(--c-fg) / .35) 40%, rgb(var(--c-peach) / .3) 48%, transparent 62%);
+  --mn-sun: radial-gradient(circle, rgb(var(--c-peach) / .55), rgb(var(--c-a1) / .25) 45%, rgb(var(--c-a1) / 0) 70%);
+  --mn-band-shadow: 0 8px 20px rgba(0,0,0,.4);
+  --mn-keyline-shadow: drop-shadow(0 0 5px rgba(0,0,0,.35));
+  --mn-text-glow: 0 2px 8px rgba(0,0,0,.6);
+  --mn-tag-bg: rgb(var(--c-bg) / .75);
+  --mn-scene-bg: rgb(var(--c-bg) / .72);
+  --mn-nav-bg: rgb(var(--c-bg) / .78);
+  --mn-nav-border: 1px solid rgb(var(--c-fg) / .14);
+  --mn-pill-border: 1px solid rgb(var(--c-fg) / .25);
+  --mn-ghost-border: 1.5px solid rgb(var(--c-fg) / .35);
+  --mn-track: rgb(var(--c-fg) / .12);
+  --mn-billing: rgb(var(--c-fg) / .72);
+  --mn-billing-dim: rgb(var(--c-fg) / .45);
+  --mn-title-filter: drop-shadow(0 3px 0 rgb(var(--c-bg) / .55)) drop-shadow(0 10px 22px rgba(0,0,0,.45));
+  --mn-rank-glow: 0 2px 8px rgba(0,0,0,.5);
+  --mn-teal-45: rgb(var(--c-a1) / .45);
+  --mn-teal-60: rgb(var(--c-a1) / .6);
+  --mn-teal-20: rgb(var(--c-a1) / .2);
+  --mn-teal-16: rgb(var(--c-a1) / .16);
+  --mn-coral-14: rgb(var(--c-a1) / .14);
+  --mn-coral-50: rgb(var(--c-a1) / .5);
+  --mn-gold-45: rgb(var(--c-gold) / .45);
+  --mn-gold-70: rgb(var(--c-gold) / .7);
+  --mn-faint: rgb(var(--c-fg) / .15);
+  --mn-leader-fade: linear-gradient(90deg, rgb(var(--c-bg) / .88), rgb(var(--c-bg) / 0) 65%);
+  --mn-grad-progress: linear-gradient(90deg, var(--mn-teal), var(--mn-coral));
+  --mn-grad-meter: linear-gradient(90deg, var(--mn-teal), var(--mn-peach));
+  
+  --mn-fade-session: linear-gradient(180deg, rgb(var(--c-bg) / .5), rgb(var(--c-bg) / 0) 40%, rgb(var(--c-bg) / .8));
+  --mn-fade-live: linear-gradient(180deg, rgb(var(--c-bg) / .4), rgb(var(--c-bg) / 0) 35%, rgb(var(--c-bg) / .75));
+  --mn-fade-recap: linear-gradient(180deg, rgb(var(--c-bg) / .4), rgb(var(--c-bg) / 0) 35%, rgb(var(--c-bg) / .85));
+  --mn-fade-slides: linear-gradient(180deg, rgb(var(--c-bg) / .6), rgb(var(--c-bg) / .1) 30%, rgb(var(--c-bg) / .92) 80%);
+  --mn-row-line: 1px solid rgb(var(--c-fg) / .08);
+  --mn-peach-50: rgb(var(--c-peach) / .5);
+  --mn-teal-50: rgb(var(--c-a1) / .5);
+  --mn-chip-bg: rgb(var(--c-bg) / .6);
+  --mn-seg-off: rgb(var(--c-fg) / .3);
+  --mn-slide-ring: 0 0 0 4px var(--mn-peach), 0 12px 30px rgba(0,0,0,.5);
+  
+  --mn-fade-none: none;
+  --mn-fade-settled: linear-gradient(180deg, rgb(var(--c-bg) / .3), rgb(var(--c-bg) / 0) 35%, rgb(var(--c-bg) / .9));
+  --mn-fade-finale: linear-gradient(180deg, rgb(var(--c-bg) / .5), rgb(var(--c-a1) / .12) 50%, rgb(var(--c-bg) / .9));
+  --mn-fade-split: linear-gradient(180deg, rgb(var(--c-bg) / .4), rgb(var(--c-bg) / 0) 30%, rgb(var(--c-bg) / 0) 60%, var(--mn-navy));
+  --mn-settled-filter: grayscale(.2);
+  --mn-gold-50: rgb(var(--c-gold) / .5);
+  --mn-rule-bg: rgb(var(--c-fg) / .05);
+  --mn-shout-shadow: 0 6px 24px rgba(0,0,0,.5);
+  --mn-grad-load: linear-gradient(90deg, var(--mn-coral), var(--mn-peach));
+  --mn-grad-lead: linear-gradient(90deg, var(--mn-red), var(--mn-coral));
+  
+  --mn-story-foot: linear-gradient(180deg, rgb(var(--c-bg) / 0), rgb(var(--c-bg) / .88) 45%, var(--mn-navy));
+  --mn-story-back: linear-gradient(180deg, rgb(var(--c-bg) / .55), rgb(var(--c-bg) / .05) 30%, rgb(var(--c-bg) / .35) 55%, rgb(var(--c-bg) / .95) 82%);
+  --mn-story-panel: linear-gradient(180deg, rgb(var(--c-bg) / 0) 55%, rgb(var(--c-bg) / .9));
+  --mn-story-shadow: 0 2px 12px rgba(0,0,0,.5);
+  --mn-logo-shadow: drop-shadow(0 2px 6px rgba(0,0,0,.6));
+  
+  --mn-ink: rgb(var(--c-ink));
+  --mn-ink-stroke: 0;
+  --mn-ink-drop: 0 .04em .12em rgba(0,0,0,.45);
+ color: rgb(var(--c-fg)); }
+[data-night="4"].mhw .mhk-flow, [data-night="4"].mhw .mhw-flash, [data-night="4"].mhw .mhk-ask, [data-night="4"] .mh-page .mn-hero, [data-night="4"] .mh-slides { --c-bg: 23 18 15; --c-bg2: 52 38 30; --c-ink: 0 0 0; --c-fg: 241 228 196; --c-a1: 255 200 110; --c-a2: 255 200 110; --c-peach: 255 200 110; --c-gold: 255 200 110; --c-mist: 220 202 168; --c-dim: 190 168 136; --c-ok: 150 226 180; --c-hot: 163 22 26; --c-hotink: 255 255 255; --c-hi: 255 255 255; --c-panel: 52 38 30;
+  
+  --mn-navy: rgb(var(--c-bg));
+  --mn-navy-2: rgb(var(--c-bg2));
+  --mn-sand: rgb(var(--c-fg));
+  --mn-peach: rgb(var(--c-peach));
+  --mn-coral: rgb(var(--c-a1));
+  --mn-coral-2: rgb(var(--c-a2));
+  --mn-gold: rgb(var(--c-gold));
+  --mn-teal: rgb(var(--c-a1));
+  --mn-rose: rgb(var(--c-dim));
+  --mn-mist: rgb(var(--c-mist));
+  --mn-dim: rgb(var(--c-dim));
+  --mn-red: rgb(var(--c-a1));
+  --mn-silver: #D7DDE4;
+  --mn-bronze: #D9A27A;
+  --mn-line: rgb(var(--c-fg) / .10);
+  --mn-line-2: rgb(var(--c-fg) / .18);
+
+  --mn-grad-primary: linear-gradient(135deg, var(--mn-coral), var(--mn-coral-2));
+  
+  --mn-grad-nights: linear-gradient(90deg, var(--mn-coral), var(--mn-coral-2));
+  --mn-grad-title: linear-gradient(180deg, var(--mn-sand), var(--mn-sand));
+  --mn-sky: linear-gradient(180deg,#2A1650 0%,#6B2C8F 32%,rgb(var(--c-a1)) 56%,rgb(var(--c-a2)) 78%,rgb(var(--c-peach)) 95%);
+
+  --mn-glass-bg: rgb(var(--c-bg) / .62);
+  --mn-glass-border: 1px solid rgb(var(--c-a1) / .38);
+  --mn-glass-blur: blur(14px);
+
+  --mn-tier-legend: linear-gradient(135deg,rgb(var(--c-gold)),rgb(var(--c-a2)) 50%,rgb(var(--c-gold)));
+  --mn-tier-elite: linear-gradient(135deg,rgb(var(--c-a1)),rgb(var(--c-a2)));
+  --mn-tier-pro: linear-gradient(135deg,rgb(var(--c-a1)),rgb(var(--c-a1)));
+  --mn-tier-street: linear-gradient(135deg,rgb(var(--c-dim)),rgb(var(--c-mist)));
+
+  --mn-rep-rookie: var(--mn-dim);
+  --mn-rep-rising: var(--mn-teal);
+  --mn-rep-known: var(--mn-coral);
+  --mn-rep-legend: var(--mn-gold);
+
+  
+  --mn-font-display: 'Anton', 'Arial Narrow', sans-serif;
+  --mn-display-axes: normal;
+  --mn-font-serif: 'Familjen Grotesk', sans-serif;
+  --mn-serif-axes: normal;
+  
+  --mn-font-ui: 'Familjen Grotesk', system-ui, sans-serif;
+  --mn-font-mono: 'Familjen Grotesk', system-ui, sans-serif;
+
+  --mn-r-card: 6px;
+  --mn-r-hero: 6px;
+  --mn-r-pill: 999px;
+  --mn-r-nav: 10px;
+
+  --mn-shadow-card: 0 14px 30px rgba(0,0,0,.40);
+  --mn-shadow-title: 0 3px 0 rgb(var(--c-bg) / .55), 0 10px 22px rgba(0,0,0,.45);
+
+  --mn-cut-hero: polygon(0 0,100% 0,100% 82%,0 96%);
+  --mn-keyline: 3px solid var(--mn-sand);
+
+  --mn-s1: 4px; --mn-s2: 8px; --mn-s3: 12px; --mn-s4: 16px; --mn-s5: 20px; --mn-s6: 24px;
+  --mn-page-x: 20px;
+  --mn-min-text: 11px;
+
+  
+  --mn-art-filter: saturate(1.28) contrast(1.06) brightness(1.04);
+  --mn-art-tint: linear-gradient(180deg, rgba(255,140,90,.10), rgba(20,60,90,.08));
+  --mn-hero-fade: linear-gradient(180deg, rgb(var(--c-bg) / .32), rgb(var(--c-bg) / 0) 18%, rgb(var(--c-bg) / 0) 58%, rgb(var(--c-bg) / .82) 94%);
+  --mn-card-fade: linear-gradient(180deg, rgb(var(--c-bg2) / 0) 55%, var(--mn-navy-2));
+  --mn-foil: linear-gradient(115deg, transparent 25%, rgb(var(--c-fg) / .35) 40%, rgb(var(--c-peach) / .3) 48%, transparent 62%);
+  --mn-sun: radial-gradient(circle, rgb(var(--c-peach) / .55), rgb(var(--c-a1) / .25) 45%, rgb(var(--c-a1) / 0) 70%);
+  --mn-band-shadow: 0 8px 20px rgba(0,0,0,.4);
+  --mn-keyline-shadow: drop-shadow(0 0 5px rgba(0,0,0,.35));
+  --mn-text-glow: 0 2px 8px rgba(0,0,0,.6);
+  --mn-tag-bg: rgb(var(--c-bg) / .75);
+  --mn-scene-bg: rgb(var(--c-bg) / .72);
+  --mn-nav-bg: rgb(var(--c-bg) / .78);
+  --mn-nav-border: 1px solid rgb(var(--c-fg) / .14);
+  --mn-pill-border: 1px solid rgb(var(--c-fg) / .25);
+  --mn-ghost-border: 1.5px solid rgb(var(--c-fg) / .35);
+  --mn-track: rgb(var(--c-fg) / .12);
+  --mn-billing: rgb(var(--c-fg) / .72);
+  --mn-billing-dim: rgb(var(--c-fg) / .45);
+  --mn-title-filter: drop-shadow(0 3px 0 rgb(var(--c-bg) / .55)) drop-shadow(0 10px 22px rgba(0,0,0,.45));
+  --mn-rank-glow: 0 2px 8px rgba(0,0,0,.5);
+  --mn-teal-45: rgb(var(--c-a1) / .45);
+  --mn-teal-60: rgb(var(--c-a1) / .6);
+  --mn-teal-20: rgb(var(--c-a1) / .2);
+  --mn-teal-16: rgb(var(--c-a1) / .16);
+  --mn-coral-14: rgb(var(--c-a1) / .14);
+  --mn-coral-50: rgb(var(--c-a1) / .5);
+  --mn-gold-45: rgb(var(--c-gold) / .45);
+  --mn-gold-70: rgb(var(--c-gold) / .7);
+  --mn-faint: rgb(var(--c-fg) / .15);
+  --mn-leader-fade: linear-gradient(90deg, rgb(var(--c-bg) / .88), rgb(var(--c-bg) / 0) 65%);
+  --mn-grad-progress: linear-gradient(90deg, var(--mn-teal), var(--mn-coral));
+  --mn-grad-meter: linear-gradient(90deg, var(--mn-teal), var(--mn-peach));
+  
+  --mn-fade-session: linear-gradient(180deg, rgb(var(--c-bg) / .5), rgb(var(--c-bg) / 0) 40%, rgb(var(--c-bg) / .8));
+  --mn-fade-live: linear-gradient(180deg, rgb(var(--c-bg) / .4), rgb(var(--c-bg) / 0) 35%, rgb(var(--c-bg) / .75));
+  --mn-fade-recap: linear-gradient(180deg, rgb(var(--c-bg) / .4), rgb(var(--c-bg) / 0) 35%, rgb(var(--c-bg) / .85));
+  --mn-fade-slides: linear-gradient(180deg, rgb(var(--c-bg) / .6), rgb(var(--c-bg) / .1) 30%, rgb(var(--c-bg) / .92) 80%);
+  --mn-row-line: 1px solid rgb(var(--c-fg) / .08);
+  --mn-peach-50: rgb(var(--c-peach) / .5);
+  --mn-teal-50: rgb(var(--c-a1) / .5);
+  --mn-chip-bg: rgb(var(--c-bg) / .6);
+  --mn-seg-off: rgb(var(--c-fg) / .3);
+  --mn-slide-ring: 0 0 0 4px var(--mn-peach), 0 12px 30px rgba(0,0,0,.5);
+  
+  --mn-fade-none: none;
+  --mn-fade-settled: linear-gradient(180deg, rgb(var(--c-bg) / .3), rgb(var(--c-bg) / 0) 35%, rgb(var(--c-bg) / .9));
+  --mn-fade-finale: linear-gradient(180deg, rgb(var(--c-bg) / .5), rgb(var(--c-a1) / .12) 50%, rgb(var(--c-bg) / .9));
+  --mn-fade-split: linear-gradient(180deg, rgb(var(--c-bg) / .4), rgb(var(--c-bg) / 0) 30%, rgb(var(--c-bg) / 0) 60%, var(--mn-navy));
+  --mn-settled-filter: grayscale(.2);
+  --mn-gold-50: rgb(var(--c-gold) / .5);
+  --mn-rule-bg: rgb(var(--c-fg) / .05);
+  --mn-shout-shadow: 0 6px 24px rgba(0,0,0,.5);
+  --mn-grad-load: linear-gradient(90deg, var(--mn-coral), var(--mn-peach));
+  --mn-grad-lead: linear-gradient(90deg, var(--mn-red), var(--mn-coral));
+  
+  --mn-story-foot: linear-gradient(180deg, rgb(var(--c-bg) / 0), rgb(var(--c-bg) / .88) 45%, var(--mn-navy));
+  --mn-story-back: linear-gradient(180deg, rgb(var(--c-bg) / .55), rgb(var(--c-bg) / .05) 30%, rgb(var(--c-bg) / .35) 55%, rgb(var(--c-bg) / .95) 82%);
+  --mn-story-panel: linear-gradient(180deg, rgb(var(--c-bg) / 0) 55%, rgb(var(--c-bg) / .9));
+  --mn-story-shadow: 0 2px 12px rgba(0,0,0,.5);
+  --mn-logo-shadow: drop-shadow(0 2px 6px rgba(0,0,0,.6));
+  
+  --mn-ink: rgb(var(--c-ink));
+  --mn-ink-stroke: 0;
+  --mn-ink-drop: 0 .04em .12em rgba(0,0,0,.45);
+ color: rgb(var(--c-fg)); }
+
+html:not(#mh) [data-night="4"].mhw .mhw-logo { order: 3; height: calc(var(--u) * 3); position: absolute; right: 0; top: calc(var(--u) * 6.6); }
+html:not(#mh) [data-night="4"].mhw .mhw-head { min-height: calc(var(--u) * 10.4); align-items: flex-start; }
+html:not(#mh) [data-night="4"].mhw :is(.mhw-code, .mhw-meta, .mhk-goicon) { display: none; }
+html:not(#mh) [data-night="4"].mhw .mhw-title { overflow: visible; margin: 0; }
+html:not(#mh) [data-night="4"].mhw .mhw-clock { display: flex; align-items: center; gap: calc(var(--u) * 1); }
+html:not(#mh) [data-night="4"].mhw .mhw-time { margin: 0; }
+html:not(#mh) [data-night="4"].mhw .mhw-head :not(.mhw-time), html:not(#mh) [data-night="4"].mhw .mhw-prog * { color: rgb(var(--c-fg)) !important; }
+html:not(#mh) [data-night="4"].mhw .mhw-bar { background: rgb(var(--c-fg) / .24); }
+html:not(#mh) [data-night="4"].mhw .mhw-panel :is(.mhw-grow, .mhw-prow, .mhw-kmatch, .mhw-crewrow, .mhw-spot, .mhw-tile) :is(span, b, div):not(.mhw-face):not(.mhw-face *) { color: rgb(var(--c-fg)); }
+html:not(#mh) [data-night="4"].mhw .mhw-panel :is(.mhw-gpts, .mhw-spotname) { color: rgb(var(--c-fg)) !important; }
+html:not(#mh) [data-night="4"].mhw .mhw-panel :is(.mhw-grow, .mhw-prow, .mhw-kmatch) { border-radius: 0 calc(var(--u) * .5) calc(var(--u) * .5) 0 !important; }
+html:not(#mh) [data-night="4"].mhw .mhw-key { margin-right: calc(var(--u) * 6); }
+html:not(#mh) [data-night="4"].mhw .mhw-now { background: none !important; padding: 0; overflow: visible; }
+html:not(#mh) [data-night="4"].mhw .mhw-now > .mhw-label { display: none; }
+html:not(#mh) [data-night="4"].mhw .mhw-now:has(.mhw-champs), html:not(#mh) [data-night="4"].mhw .mhw-now:has(.mhw-soon) { background: rgb(var(--c-bg2)) !important; padding: calc(var(--u) * 1.6); }
+@media (max-aspect-ratio: 1/1) { html:not(#mh) [data-night="4"].mhw .mhw-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 49fr) minmax(0, 51fr); gap: calc(var(--u) * 1); } html:not(#mh) [data-night="4"].mhw .mhw-courts:is([data-n="1"], [data-n="2"], [data-n="3"], [data-n="4"]) { grid-template-columns: 1fr; gap: calc(var(--u) * .7); --cf: 5.7; } html:not(#mh) [data-night="4"].mhw .mhw-courts[data-n] > :last-child { grid-column: auto; } }
+html:not(#mh) [data-night="4"].mhw .mhw-now .mhw-court { padding: 0; position: relative; overflow: hidden; animation: none; box-shadow: none !important; justify-content: stretch; gap: 0; }
+html:not(#mh) [data-night="4"].mhw .mhw-now .mhw-vs { flex: 1; min-height: 0; grid-template-columns: 1fr calc(var(--u) * 14.4) 1fr; gap: 0; align-items: stretch; }
+html:not(#mh) [data-night="4"].mhw .mhw-now .mhw-side { gap: 0; justify-content: flex-end; min-height: 0; } html:not(#mh) [data-night="4"].mhw .mhw-now .mhw-pairfaces { margin-top: calc(var(--u) * -1); }
+html:not(#mh) [data-night="4"].mhw .mhw-now .mhw-side .mhw-stack { flex-direction: row; justify-content: center; align-items: center; gap: .3em; width: 100%; height: calc(var(--u) * 2); flex: none; border-radius: 0 !important; }
+html:not(#mh) [data-night="4"].mhw .mhw-now .mhw-side .mhw-stack span { font: 700 calc(var(--u) * 1.45)/1 'Familjen Grotesk', sans-serif; font-size: calc(var(--u) * 1.45) !important; width: auto; max-width: none; flex: none; overflow: visible; }
+html:not(#mh) [data-night="4"].mhw .mhw-now .mhw-side .mhw-stack span + span::before { content: "\26\00a0"; }
+html:not(#mh) [data-night="4"].mhw .mhw-now .mhw-ctag { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 2); align-items: center; justify-content: center; font-size: calc(var(--u) * 1.15); letter-spacing: 0; pointer-events: none; z-index: 2; }
+html:not(#mh) [data-night="4"].mhw .mhw-now .mhw-ctag > span, html:not(#mh) [data-night="4"].mhw .mhw-now .mhw-next { display: none; }
+html:not(#mh) [data-night="4"].mhw .mhw-now .mhw-vsword { display: grid; place-items: center; margin-bottom: calc(var(--u) * 2); }
+html:not(#mh) [data-night="4"].mhw .mhw-now .hl-head { position: relative; flex: none; overflow: visible; background: none; box-shadow: none; }
+html:not(#mh) [data-night="4"].mhw .mhw-now .hl-head img { width: 100%; height: 100%; display: block; filter: none !important; }
+html:not(#mh) [data-night="4"].mhw .mhw-now .hl-head b { display: grid; place-items: center; height: 100%; font-size: calc(var(--u) * 4.4); line-height: 1; }
+html:not(#mh) [data-night="4"].mhw .mhw-courts[data-n="5"] .mhw-vs, html:not(#mh) [data-night="4"].mhw .mhw-courts[data-n="6"] .mhw-vs { grid-template-columns: 1fr calc(var(--u) * 4) 1fr; }
+html:not(#mh) [data-night="4"].mhw .mhw-courts:is([data-n="5"], [data-n="6"]) .mhw-stack { flex-direction: column; height: auto; padding: calc(var(--u) * .4) 0; }
+html:not(#mh) [data-night="4"].mhw .mhw-courts:is([data-n="5"], [data-n="6"]) .mhw-stack span { font-size: calc(var(--u) * 1.1) !important; }
+html:not(#mh) [data-night="4"].mhw .mhw-courts:is([data-n="5"], [data-n="6"]) .mhw-stack span + span::before { content: ""; }
+html:not(#mh) [data-night="4"].mhw .mhw-courts:is([data-n="5"], [data-n="6"]) .mhw-ctag { position: static; }
+html:not(#mh) [data-night="4"].mhw .mhw-fkick { border: 0; background: none; letter-spacing: 0; }
+html:not(#mh) [data-night="4"].mhw .mhw-fwhat { background: rgb(var(--c-hot)) !important; color: rgb(var(--c-hotink)) !important; }
+html:not(#mh) [data-night="4"] > .mh-page { background: rgb(var(--c-bg)); }
+html:not(#mh) [data-night="4"] .mn-hero-fade { background: none !important; } html:not(#mh) [data-night="4"] .mn-hero-img, html:not(#mh) [data-night="4"] .mn-hero-fade { clip-path: none !important; }
+html:not(#mh) [data-night="4"] .mn-hero .mn-art img { display: none; }
+html:not(#mh) [data-night="4"] > .mh-page :is(.mn-label) { font-weight: 700; }
+html:not(#mh) [data-night="4"] .hp[data-kind="shirt"] .hp-ground { background: none; }
+@media (min-aspect-ratio: 1/1) { html:not(#mh) [data-night="4"].mhw .mhw-now .mhw-courts { --cf: 8; } html:not(#mh) [data-night="4"].mhw .mhw-now .mhw-side .mhw-stack span { font-size: calc(var(--u) * 1.5) !important; } html:not(#mh) [data-night="4"].mhw .mhw-now .mhw-vs { grid-template-columns: 1fr calc(var(--u) * 11) 1fr; } }
+
+
+
+@font-face { font-family: 'Aref'; src: url('ArefRuqaa-arabic.woff2') format('woff2'); font-display: swap; unicode-range: U+0600-06FF, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: 'Aref'; src: url('ArefRuqaa.woff2') format('woff2'); font-display: swap; unicode-range: U+0000-02FF, U+2000-206F; }
+html:not(#mh) [data-night="4"].mhw { background: url('oud.webp') calc(var(--u) * -11.2) calc(var(--u) * -5.6) / calc(var(--u) * 54) auto no-repeat, url('ney.webp') calc(var(--u) * -.4) calc(var(--u) * 21.6) / calc(var(--u) * 4) auto no-repeat, url('riq.webp') right calc(var(--u) * -8.6) top calc(var(--u) * 24) / calc(var(--u) * 19) auto no-repeat, rgb(150 26 24) url('rug.webp') 50% 0 / cover; }
+html:not(#mh) [data-night="4"].mhw[data-kiosk]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 16.6); background: rgb(48 23 13) url('wood.webp') 50% 0 / 100% 100%; z-index: 0; }
+html:not(#mh) [data-night="4"].mhw .mhw-head { padding-top: calc(var(--u) * 1.6); min-height: calc(var(--u) * 12.8); flex-direction: row-reverse; }
+html:not(#mh) [data-night="4"].mhw .mhw-prog { margin-left: calc(var(--u) * 16.5); }
+html:not(#mh) [data-night="4"].mhw .mhw-ep { text-align: right; } html:not(#mh) [data-night="4"].mhw .mhw-logo { right: auto; left: calc(var(--u) * 17); top: calc(var(--u) * 3); height: calc(var(--u) * 2.9); color: rgb(255 241 207) !important; }
+html:not(#mh) [data-night="4"].mhw .mhw-title { font-size: 0 !important; } html:not(#mh) [data-night="4"].mhw .mhw-title::after { content: "ليلة خليجية"; font: 700 calc(var(--u) * 8.4)/1.15 'Aref', sans-serif; color: rgb(255 223 138); text-shadow: 0 calc(var(--u) * .25) 0 rgb(77 11 12), 0 calc(var(--u) * .5) calc(var(--u) * .9) rgb(0 0 0 / .4); }
+html:not(#mh) [data-night="4"].mhw .mhw-clock { position: absolute; left: calc(var(--u) * 17); top: calc(var(--u) * 7); flex-direction: row-reverse; gap: calc(var(--u) * 1.6); } html:not(#mh) [data-night="4"].mhw .mhw-time { font: 700 calc(var(--u) * 3.8)/1 'Aref', sans-serif; text-shadow: 0 calc(var(--u) * .2) 0 rgb(77 11 12); }
+html:not(#mh) [data-night="4"].mhw .mhw-live { display: none; }
+html:not(#mh) [data-night="4"].mhw .mhw-bar { background: rgb(60 8 8); } html:not(#mh) [data-night="4"].mhw .mhw-bar i { background: rgb(255 210 110) !important; } html:not(#mh) [data-night="4"].mhw .mhw-prog * { text-shadow: 0 1px 4px rgb(60 8 8); }
+html:not(#mh) [data-night="4"].mhw :is(.mhw-label, .mhw-ghead .mn-display) { font-family: 'Aref', sans-serif !important; font-weight: 700 !important; }
+html:not(#mh) [data-night="4"].mhw .mhw-panel, html:not(#mh) [data-night="4"].mhw .mhw-foot { background: rgb(241 228 196) url('paper.webp') center / 100% 100% !important; }
+html:not(#mh) [data-night="4"].mhw .mhw-panel { border-radius: calc(var(--u) * .4) !important; box-shadow: 0 calc(var(--u) * .5) calc(var(--u) * 1.4) rgb(0 0 0 / .4); } html:not(#mh) [data-night="4"].mhw .mhw-panel .mhw-label { font-size: calc(var(--u) * 2.5 * var(--t)); }
+@media (max-aspect-ratio: 1/1) { html:not(#mh) [data-night="4"].mhw .mhw-main { grid-template-rows: minmax(0, 51fr) minmax(0, 49fr); gap: calc(var(--u) * 1); } html:not(#mh) [data-night="4"].mhw .mhw-courts:is([data-n="1"], [data-n="2"], [data-n="3"], [data-n="4"]) { grid-template-columns: 1fr 1fr; gap: calc(var(--u) * .3); --cf: 5; } html:not(#mh) [data-night="4"].mhw .mhw-courts[data-n="3"] > :last-child, html:not(#mh) [data-night="4"].mhw .mhw-courts[data-n="1"] > :last-child { grid-column: 1 / -1; } }
+html:not(#mh) [data-night="4"].mhw .mhw-courts:not([data-n="5"]):not([data-n="6"]) .mhw-court { container-type: size; aspect-ratio: 540 / 372; height: 100%; width: auto; justify-self: center; background: center / contain no-repeat !important; border-radius: 0 !important; }
+html:not(#mh) [data-night="4"].mhw .mhw-courts:not([data-n="5"]):not([data-n="6"]) { grid-auto-rows: minmax(0, 1fr); }
+html:not(#mh) [data-night="4"].mhw .mhw-courts:not([data-n="5"]):not([data-n="6"]) .mhw-court:nth-child(4n+1) { background-image: url('tape0.webp') !important; }
+html:not(#mh) [data-night="4"].mhw .mhw-courts:not([data-n="5"]):not([data-n="6"]) .mhw-court:nth-child(4n+2) { background-image: url('tape1.webp') !important; }
+html:not(#mh) [data-night="4"].mhw .mhw-courts:not([data-n="5"]):not([data-n="6"]) .mhw-court:nth-child(4n+3) { background-image: url('tape2.webp') !important; }
+html:not(#mh) [data-night="4"].mhw .mhw-courts:not([data-n="5"]):not([data-n="6"]) .mhw-court:nth-child(4n) { background-image: url('tape3.webp') !important; }
+html:not(#mh) [data-night="4"].mhw .mhw-courts:not([data-n="5"]):not([data-n="6"]) .mhw-vs { position: absolute; inset: 0; display: block; }
+html:not(#mh) [data-night="4"].mhw .mhw-courts:not([data-n="5"]):not([data-n="6"]) .mhw-side { position: absolute; left: 8.6%; width: 41%; top: 11.8%; height: 39.6%; }
+html:not(#mh) [data-night="4"].mhw .mhw-courts:not([data-n="5"]):not([data-n="6"]) .mhw-side:last-child { left: 50.4%; }
+html:not(#mh) [data-night="4"].mhw .mhw-courts:not([data-n="5"]):not([data-n="6"]) .mhw-side .hl-head { width: 31cqh !important; height: 31cqh !important; } html:not(#mh) [data-night="4"].mhw .mhw-courts:not([data-n="5"]):not([data-n="6"]) .mhw-pairfaces > * + * { margin-left: -4cqh; }
+html:not(#mh) [data-night="4"].mhw .mhw-courts:not([data-n="5"]):not([data-n="6"]) .mhw-side .mhw-stack { height: 8.4cqh; } html:not(#mh) [data-night="4"].mhw .mhw-courts:not([data-n="5"]):not([data-n="6"]) .mhw-side .mhw-stack span { font-size: 5.5cqh !important; color: rgb(30 18 14); }
+html:not(#mh) [data-night="4"].mhw .mhw-courts:not([data-n="5"]):not([data-n="6"]) .mhw-vsword { position: absolute; left: 34%; right: 34%; top: 55.4%; height: 19.4%; margin: 0; font: 700 15cqh/1 'Aref', sans-serif; color: rgb(255 231 168); padding-bottom: 3cqh; }
+html:not(#mh) [data-night="4"].mhw .mhw-courts:not([data-n="5"]):not([data-n="6"]) .mhw-ctag { left: 22%; right: 22%; bottom: 7.4%; height: 11.6%; font: 700 6.2cqh/1 'Familjen Grotesk', sans-serif !important; color: rgb(241 228 196); }
+html:not(#mh) [data-night="4"].mhw .mhw-now .hl-head b { font: 700 26cqh/1 'Aref', sans-serif; color: rgb(58 13 12); }
+html:not(#mh) [data-night="4"].mhw :is(.mhk-go, .mhk-fix, .mhk-tab) { border-radius: calc(var(--u) * .5) !important; }
+html:not(#mh) [data-night="4"].mhw .mhk-go { font: 700 calc(var(--u) * 3.3)/1 'Aref', sans-serif !important; white-space: nowrap; background: rgb(224 138 30) !important; color: rgb(23 18 15) !important; }
+html:not(#mh) [data-night="4"].mhw .mhk-fix { background: rgb(241 228 196) url('paper.webp') center / 100% 100% !important; color: rgb(23 18 15) !important; } html:not(#mh) [data-night="4"].mhw .mhk-tab { background: rgb(20 10 7 / .72) !important; border: 1px solid rgb(196 148 84 / .55) !important; color: rgb(241 228 196) !important; }
+html:not(#mh) [data-night="4"].mhw .mhk-tab[aria-pressed="true"], html:not(#mh) [data-night="4"].mhw .mhk-tab[data-on], html:not(#mh) [data-night="4"].mhw .mhk-chip[data-on] { background: rgb(224 138 30) !important; color: rgb(23 18 15) !important; }
+html:not(#mh) [data-night="4"].mhw .mhw-flashbg { background: rgb(23 18 15); } html:not(#mh) [data-night="4"].mhw .mhk-flow { background: rgb(23 18 15) url('wood.webp') 50% 0 / 100% auto no-repeat; }
+html:not(#mh) [data-night="4"].mhw :is(.mhw-fname, .mhw-fwhat, .mhk-h1, .mhw-champname, .mhk-num, .mhw-fkick) { font-family: 'Aref', sans-serif !important; font-weight: 700 !important; }
+html:not(#mh) [data-night="4"] .mn-hero .mn-display { font-family: 'Aref', sans-serif; font-weight: 700; } html:not(#mh) [data-night="4"] .mn-hero .mn-art { background: rgb(132 24 22) url('stage.webp') 50% 20% / cover !important; }
+html:not(#mh) [data-night="4"] .hp { --ink: rgb(42 14 12); --paper: rgb(241 228 196); --hot: rgb(163 22 26); --paint: 'Aref', sans-serif; --hand: 'Familjen Grotesk', sans-serif; font-weight: 600; }
+html:not(#mh) [data-night="4"] .hp:is([data-kind="album"], [data-kind="single"], [data-kind="sets"], [data-kind="shirt"]) .hp-ground { background: rgb(132 24 22) url('stage.webp') center / cover; }
+html:not(#mh) [data-night="4"] .hp-ground, html:not(#mh) [data-night="4"] .hp-sheet { background: rgb(241 228 196) url('paper.webp') center / 100% 100%; }
+html:not(#mh) [data-night="4"] .hp-sleeve, html:not(#mh) [data-night="4"] .hp-ripground, html:not(#mh) [data-night="4"] .hp-one { background: rgb(140 203 187); } html:not(#mh) [data-night="4"] .hp-sleeveband { display: none; }
+html:not(#mh) [data-night="4"] .hp-sleevetitle { color: rgb(255 223 138); background: rgb(163 22 26); text-shadow: none !important; left: -4%; right: -4%; bottom: 7%; padding: .04em 0 .1em; scale: .86; } html:not(#mh) [data-night="4"] .hp-back .hp-paint { font-size: 70px; padding-bottom: 12px; } html:not(#mh) [data-night="4"] .mn-hero .mn-display { line-height: 1.15 !important; } html:not(#mh) [data-night="4"] .hp-sticker b { font-size: 1.45em; }
+html:not(#mh) [data-night="4"] .hp[data-kind="album"] .hp-vinyl, html:not(#mh) [data-night="4"] .hp[data-kind="single"] .hp-vinyl { display: none; }
+html:not(#mh) [data-night="4"] .hp[data-kind="album"]::before { content: ""; position: absolute; right: -96px; top: 150px; width: 300px; height: 207px; background: url('tape1.webp') center / contain no-repeat; transform: rotate(74deg); z-index: 1; }
+html:not(#mh) [data-night="4"] .hp[data-kind="single"]::before { content: ""; position: absolute; left: 48px; top: 382px; width: 320px; height: 221px; background: url('tape3.webp') center / contain no-repeat; transform: rotate(-3deg); z-index: 1; }
+html:not(#mh) [data-night="4"] .hp-billhead .hp-paint { font-size: 118px; color: rgb(163 22 26); } html:not(#mh) [data-night="4"] .hp-onebar b, html:not(#mh) [data-night="4"] .hp-back :is(.hp-paint, h4) { color: rgb(255 200 110); }

@@ -15,7 +15,7 @@ function HlMark({ className = "", height, play, style }) {
 // THE TOUR. The page is built knowing only ten numbered nights; /tour.js names
 // the ones already revealed, and their artwork lives in /looks/n<N>/.
 function hlSeason(S) {
-  (window.HL_TOUR || []).forEach(t => { const e = S.episodes[t.n - 1]; if (e) { e.title = t.genre; e.album = t.album; e.revealed = true; e.art = t.look ? `${t.base || "/looks"}/n${t.n}/art.jpg` : e.art; e.heads = !!t.heads; e.prints = !!t.prints; e.base = t.base || "/looks";
+  (window.HL_TOUR || []).forEach(t => { const e = S.episodes[t.n - 1]; if (e) { e.title = t.genre; e.album = t.album; e.revealed = true; e.art = t.look ? `${t.base || "/looks"}/n${t.n}/art.jpg` : e.art; e.heads = !!t.heads; e.prints = !!t.prints; e.hp = !!t.hp; e.base = t.base || "/looks";
     if (t.look && typeof document !== "undefined") { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = `${t.base || "/looks"}/n${t.n}/look.css?v=${t.look}`; document.head.appendChild(l); } } });
   return S;
 }
@@ -26,7 +26,7 @@ function hlArt(base, a) { return !a ? "" : a[0] === "/" ? a : (base || "") + a; 
 const HL_NIGHT_PAGES = ["session", "live", "recap", "slides", "nightshare"];
 const HlHead = ({ p, size }) => (
   <div className="mhw-face hl-head" style={{ width: `calc(var(--u) * ${size})`, height: `calc(var(--u) * ${size})` }}>
-    {hlHasHead(p) ? <img src={`/prints/h/${p.id}.webp?v=${HL_PRINTS[p.id]}`} alt={p.name || ""} /> : <b aria-hidden="true">?</b>}</div>
+    {hlHasHead(p) ? <img src={(e => `${e.hp ? `${e.base}/n${HL_WALL.no}` : "/prints"}/h/${p.id}.webp?v=${HL_PRINTS[p.id]}`)(hlEp(HL_WALL.no))} alt={p.name || ""} /> : <b aria-hidden="true">?</b>}</div>
 );
 const hlHasHead = p => !!(p && p.id && typeof HL_PRINTS !== "undefined" && HL_PRINTS[p.id]);
 const hlEp = no => (MH.episodes || [])[no - 1] || {};

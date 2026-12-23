@@ -973,13 +973,18 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     keeps them). Run it BEFORE build-headliners-looks.py, which records that they exist.
     A relative url() in a custom property resolves against the PAGE, not look.css: set
     backgrounds directly in a look.
-  - **THE LOOKS OF NIGHTS 2-4, WHAT THE OWNER SAID (23 Dec).** Likes: Rock, the RETRO Disco (sunset arcs, records: "i liked the retro 80s look,
-    but change the name"), the Khaliji CASSETTES. Disliked: gold/blackletter Hip-hop ("cartoony") and grey concrete Hip-hop ("still no good").
-    So: warm, colourful, objects you could pick up; not muted "tasteful" photo strips (`hl2-*`, looks2, walls3d: superseded).
-    Current mock-ups `hl3-*.png` from `ops/mock-headliners-looks3.py`: retro (title "Groove" proposed), khaliji (real cassettes on a woven rug),
-    hiphop-a (a drum machine whose pads are the buttons), hiphop-b (graffiti on brick; the brick is a multiply layer so live text can sit
-    under it). Objects from `ops/headliners-sets3d.py` (Blender, 25 s each). WAITING for the owner's pick; not in the app; nights 5-10 have
-    no screen look. A score face must not confuse 4 and 9 (Silkscreen did).
+  - **NIGHTS 2-4 ARE BUILT (23 Dec), in the private preview.** n2 = GROOVE (was Disco: "i liked the retro 80s look, but change the name"),
+    n3 = Hip-hop as a BEAT MACHINE (owner's pick over graffiti), n4 = Khaliji: cassettes on a woven rug, an oud, ney and riq, walnut and old
+    paper, everything in the calligraphic Aref Ruqaa ("i like the other font, add texture oud"). **The kiosk is VERTICAL ONLY** (owner): do
+    not spend time on a landscape look. What the owner likes: warm, colourful, objects you could pick up. Rejected: gold/blackletter and grey
+    concrete Hip-hop, muted photo strips (`hl2-*`, looks2, walls3d).
+    - `looks-src/base.css` is the shared shape of nights 2 and up (a look opts in with `/* use base */`); pictures in `looks-src/n<N>/` are
+      copied into the look. 3D parts: `ops/headliners-sets3d.py lcd|pad-*|body|tape0-3|rug` and `ops/headliners-instruments.py`; screens and
+      pads are cut in nine by `border-image`, so they fit any size.
+    - Heads per night: `ops/headliners-look-prints.py <N>` also writes `h/` (look.json `hp`), used by the courts. `p/` and `h/` are not in git:
+      after a new portrait run it for nights 2, 3, 4, build the looks, deploy, then the reveal script with PEEK.
+    - Check a night: `NIGHT=3 WALL=1` (kiosk states, incl. `soon`), `NIGHT=3 ONLY=r1done SHOTS=1` (pages and posts), `NIGHT=3 LINEUPS=r1done`.
+      Pin a night on the kiosk with `&s=<session id>`. Nights 5-10 have no look yet.
   - Checks: `node ops/check-headliners-app.mjs`; `WALL=1` = kiosk, pads, soundcheck, a result
     taking the screen over, champions, landscape TV; `TOUR='[{"n":1,...,"look":"x","heads":1}]'
     ONLY=r1done` = the night's page, all six posts and a real 1080x1920 export.
@@ -1016,7 +1021,7 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     after the owner has seen them. Finalist art is `/loot/epNN-<id>.jpg`, the cover is `/lineup/epNN-champions.jpg` (the album post's sleeve).
     Scheduled task "HEADLINERS finalist portraits", Tue/Thu morning. Instagram: Metricool's connector is the route; never post without the owner's OK.
     New player: `EYES=` read by eye. The outputs show the secret genres: private until each reveal.
-  - STILL TO DO before 4 Jan: the Disco, Hip-hop and Khaliji looks, singles and album covers, walk-out songs, auto-complete cron and
+  - STILL TO DO before 4 Jan: looks for nights 5-10, walk-out songs, auto-complete cron and
     email backup for `hl_`, the sign-up post, kiosk checks through a full practice night.
 - Mockups: `ops/mock-headliners-{covers,boards,film,kiosk,looks,ig}.py`, rendered
   by `ops/render-headliners.mjs <mode>`. Launch posts and captions are in
