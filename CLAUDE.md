@@ -1750,6 +1750,12 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   - `node ops/check-heist-courts.mjs` (`SHOTS=1`) drives all of it through
     /save at portrait and landscape. Harnesses that tapped `.mhk-fix` now use
     `.mhk-fix:not([data-in])` — CHECK IN shares the class.
+- **THE KIOSK LOST TAPS TO ITS OWN REFRESH (EP.07, 23 Dec 2026: Amjad's check-in vanished).** A save landing marked everything
+    saved, a tap made while it was in flight included, and the next 10s pull replaced it; every pull was also saved back, so a save was
+    nearly always in flight and it undid changes made on the server. `_mhSynced` is the exact state the server holds: a pull lands only on it, a pull
+    is never saved back, a save counts only for what it sent. `ops/heist-merge-states.js` is the API's merge.js with check-ins merged.
+    `node ops/check-heist-tap-race.mjs` and `SCORES=1` (old build loses 2 of 11 and 1 of 5). A change made on the server while a kiosk on an
+    OLD build is open: save right after one of its saves and re-read 25s later. NOT DEPLOYED until the owner says so.
 - **The wall keeps MUSCAT TIME** (`mhwMuscat`): the kiosk tablet runs on UTC
     and showed 13:56 at 17:56.
   - **Small faces were pixelated** on the kiosk (Chrome 138, Android 10,
