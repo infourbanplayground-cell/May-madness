@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "7153cb79b315";
+  var V = "86932f86c125";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2881,6 +2881,7 @@ async function apiGet(action, params = {}) {
 let _lastSyncedPlayerPhotosJSON = "";
 let _lastSyncedSessionPhotosJSON = "";
 let _serverVersion = 0;
+let _mhSynced = null;
 async function apiPost(body) {
   if (body.action !== "saveState") return {
     ok: true
@@ -20566,7 +20567,7 @@ function MhKiosk({
   const [pending, setPending] = React.useState(0);
   const seen = React.useRef(state);
   React.useEffect(() => {
-    if (canScore && seen.current && state !== seen.current) setPending(n => n + 1);
+    if (canScore && seen.current && state !== seen.current) setPending(n => state === _mhSynced ? 0 : n + 1);
     seen.current = state;
   }, [state]);
   React.useEffect(() => {
@@ -22658,7 +22659,7 @@ function HeistShell(props) {
   const [pending, setPending] = React.useState(0);
   const seen = React.useRef(state);
   React.useEffect(() => {
-    if (canScore && seen.current && state !== seen.current) setPending(n => n + 1);
+    if (canScore && seen.current && state !== seen.current) setPending(n => state === _mhSynced ? 0 : n + 1);
     seen.current = state;
   }, [state]);
   React.useEffect(() => {
@@ -22796,7 +22797,7 @@ function App() {
   const [refreshing, setRefreshing] = useState(false);
   const [lastSync, setLastSync] = useState(null);
   const refreshNow = React.useCallback(async () => {
-    if (window.__mhDirty) return;
+    if (window.__mhDirty || canScoreRef.current && _mhSynced && stateRef.current !== _mhSynced) return;
     setRefreshing(true);
     setSync("syncing");
     try {
@@ -22804,13 +22805,14 @@ function App() {
         v0 = _serverVersion;
       const res = await apiGet("getState");
       if (stateRef.current !== s0 || window.__mhDirty) {
-        _serverVersion = v0;
+        _serverVersion = Math.min(v0, _serverVersion);
         setSync("idle");
         setTimeout(() => setRefreshing(false), 650);
         return;
       }
       if (res?.ok && res.state) {
-        setState(res.state);
+        _mhSynced = res.state;
+        setState(cur => cur === s0 ? res.state : cur);
         try {
           localStorage.setItem(LOCAL_KEY, JSON.stringify(stateForLocalCache(res.state)));
         } catch (e) {}
@@ -22828,6 +22830,8 @@ function App() {
   const pullY = usePullToRefresh(refreshNow, pullBlocked);
   const initialLoaded = useRef(false);
   const stateRef = useRef(null);
+  const canScoreRef = useRef(canScore);
+  canScoreRef.current = canScore;
   const tapRef = useRef({
     n: 0,
     t: 0
@@ -22853,6 +22857,7 @@ function App() {
       try {
         const res = await apiGet("getState");
         if (res?.ok && res.state) {
+          _mhSynced = res.state;
           setState(res.state);
           try {
             localStorage.setItem(LOCAL_KEY, JSON.stringify(stateForLocalCache(res.state)));
@@ -22884,21 +22889,31 @@ function App() {
     if (!canScore) return;
     clearTimeout(saveTimer.current);
     clearTimeout(retryTimer.current);
+    if (state === _mhSynced) return;
     setSync("syncing");
     const attempt = tryNo => {
       saveTimer.current = setTimeout(async () => {
         try {
+          const sent = stateRef.current,
+            base = _serverVersion;
           const res = await apiPost({
             action: "saveState",
-            state: stateRef.current
+            state: sent
           });
+          if (stateRef.current !== sent) {
+            if (res && res.merged) _serverVersion = base;
+            return;
+          }
+          if (!(res && res.merged)) _mhSynced = sent;
           setSync("saved");
           setSyncErr("");
           setLastSync(new Date());
           clearTimeout(savedFlash.current);
           savedFlash.current = setTimeout(() => setSync(s => s === "saved" ? "idle" : s), 1500);
           if (res && res.merged && res.mergedState) {
-            setState(prev => reattachPhotos(res.mergedState, prev));
+            const mg = reattachPhotos(res.mergedState, sent);
+            _mhSynced = mg;
+            setState(prev => prev === sent ? mg : prev);
           }
         } catch (e) {
           setSync("error");
@@ -22949,7 +22964,8 @@ function App() {
               action: "saveState",
               state
             });
-            setSync("idle");
+            _mhSynced = state;
+            setSync("saved");
             setSyncErr("");
           } catch (e) {
             setSync("error");

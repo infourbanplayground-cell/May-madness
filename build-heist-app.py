@@ -485,6 +485,50 @@ function generateReminderText(session, state, leaderboard) {
     s = once(s, "          setSync(\"saved\"); setSyncErr(\"\");\n          // brief",
              "          setSync(\"saved\"); setSyncErr(\"\"); setLastSync(new Date());\n          // brief",
              "save stamps lastSync")
+    # A TAP MUST NEVER BE CALLED SAVED BEFORE IT IS (EP.07, 23 Dec 2026: Amjad's
+    # check-in vanished). A save landing marked the WHOLE screen saved, a tap
+    # made while it was in flight included; the next 10s pull then replaced that
+    # tap with the older server copy. And every pull was itself saved back, so a
+    # save was in flight most of the time. `_mhSynced` is the exact state object
+    # the server is known to hold: a pull is taken only onto that object, a pull
+    # is never saved back, and a save only counts for the state it sent.
+    s = once(s, "let _serverVersion = 0;", "let _serverVersion = 0;\nlet _mhSynced = null;", "synced marker")
+    s = once(s, "    if (window.__mhDirty) return;\n    setRefreshing(true);",
+             "    if (window.__mhDirty || (canScoreRef.current && _mhSynced && stateRef.current !== _mhSynced)) return;\n    setRefreshing(true);", "pull waits for the save")
+    s = once(s, "        _serverVersion = v0; setSync(\"idle\"); setTimeout", "        _serverVersion = Math.min(v0, _serverVersion); setSync(\"idle\"); setTimeout", "version put back")
+    s = once(s, """        _serverVersion = Math.min(v0, _serverVersion); setSync("idle"); setTimeout(() => setRefreshing(false), 650); return;
+      }
+      if (res?.ok && res.state) {
+        setState(res.state);""", """        _serverVersion = Math.min(v0, _serverVersion); setSync("idle"); setTimeout(() => setRefreshing(false), 650); return;
+      }
+      if (res?.ok && res.state) {
+        _mhSynced = res.state;
+        setState(cur => cur === s0 ? res.state : cur);""", "pull only onto the synced state")
+    s = once(s, "  const stateRef = useRef(null);", "  const stateRef = useRef(null);\n  const canScoreRef = useRef(canScore); canScoreRef.current = canScore;", "canScore ref")
+    s = once(s, """        if (res?.ok && res.state) {
+          setState(res.state);""", """        if (res?.ok && res.state) {
+          _mhSynced = res.state;
+          setState(res.state);""", "first load is synced")
+    s = once(s, """    if (!canScore) return;
+    clearTimeout(saveTimer.current);
+    clearTimeout(retryTimer.current);""", """    if (!canScore) return;
+    clearTimeout(saveTimer.current);
+    clearTimeout(retryTimer.current);
+    if (state === _mhSynced) return;""", "a pull is not saved back")
+    s = once(s, """          const res = await apiPost({ action: "saveState", state: stateRef.current });
+          setSync("saved");""", """          const sent = stateRef.current, base = _serverVersion;
+          const res = await apiPost({ action: "saveState", state: sent });
+          if (stateRef.current !== sent) {
+            // something was tapped while this was on its way: its own save is
+            // queued. If the server merged, keep the old base so that merges too.
+            if (res && res.merged) _serverVersion = base;
+            return;
+          }
+          if (!(res && res.merged)) _mhSynced = sent;
+          setSync("saved");""", "a save counts for what it sent")
+    s = once(s, "            setState(prev => reattachPhotos(res.mergedState, prev));",
+             "            const mg = reattachPhotos(res.mergedState, sent); _mhSynced = mg;\n            setState(prev => prev === sent ? mg : prev);", "merge only onto what was sent")
+    s = once(s, 'await apiPost({ action: "saveState", state }); setSync("idle");', 'await apiPost({ action: "saveState", state }); _mhSynced = state; setSync("saved");', "sign-in save is synced")
     # THE WALL (?tv=) is the Heist's own (heist-wall.jsx); Blackout's WallPage
     # stays in the page unreferenced, and so do its route, session pick and poll
     s = once(s, "  if (tvMode()) return <WallPage state={state} refreshNow={refreshNow} lastSync={lastSync} />;",

@@ -67,7 +67,7 @@ function MhKiosk({ state, leaderboard, refreshNow, updateSession, canScore, open
   // the same guard the phone shell keeps (window.__mhDirty stops refreshNow)
   const [pending, setPending] = React.useState(0);
   const seen = React.useRef(state);
-  React.useEffect(() => { if (canScore && seen.current && state !== seen.current) setPending(n => n + 1); seen.current = state; }, [state]);
+  React.useEffect(() => { if (canScore && seen.current && state !== seen.current) setPending(n => state === _mhSynced ? 0 : n + 1); seen.current = state; }, [state]);
   React.useEffect(() => { if (sync === "saved") setPending(0); }, [sync]);
   React.useEffect(() => { window.__mhDirty = canScore && pending > 0; }, [canScore, pending, sync]);
 

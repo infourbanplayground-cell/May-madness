@@ -485,7 +485,7 @@ function HeistShell(props) {
   // while signed in is a change to send, and a save that lands clears them.
   const [pending, setPending] = React.useState(0);
   const seen = React.useRef(state);
-  React.useEffect(() => { if (canScore && seen.current && state !== seen.current) setPending(n => n + 1); seen.current = state; }, [state]);
+  React.useEffect(() => { if (canScore && seen.current && state !== seen.current) setPending(n => state === _mhSynced ? 0 : n + 1); seen.current = state; }, [state]);
   React.useEffect(() => { if (sync === "saved") setPending(0); }, [sync]);
   React.useEffect(() => { window.__mhDirty = canScore && pending > 0; }, [canScore, pending, sync]);
   // back in signal: nudge the save rather than wait out the backoff
