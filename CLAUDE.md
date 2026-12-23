@@ -983,6 +983,11 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
       pads are cut in nine by `border-image`, so they fit any size.
     - Heads per night: `ops/headliners-look-prints.py <N>` also writes `h/` (look.json `hp`), used by the courts. `p/` and `h/` are not in git:
       after a new portrait run it for nights 2, 3, 4, build the looks, deploy, then the reveal script with PEEK.
+    - **THE TABLES AND THE KNOCKOUT ARE A DIFFERENT OBJECT EVERY NIGHT** (owner: "set lists and knock out needs to change for each"). Rock =
+      set lists, tour shirt; Groove = a jukebox, a record label (Side A / Side B are the bracket's halves); Hip-hop = a beat pattern (a red
+      pad is a win), screens patched with cables; Khaliji = tapes in their cases, an oud's strings to its rosette. They are
+      `looks-src/n<N>.jsx`, compiled into the look's own `look.js` (`window.HL_POSTS[N]`), NOT in the page, which would give the genre away.
+      A night without one falls back to Rock's. `NIGHT=n FIVE=1` tests them on a 20-team night with play-offs and very long names.
     - Check a night: `NIGHT=3 WALL=1` (kiosk states, incl. `soon`), `NIGHT=3 ONLY=r1done SHOTS=1` (pages and posts), `NIGHT=3 LINEUPS=r1done`.
       Pin a night on the kiosk with `&s=<session id>`. Nights 5-10 have no look yet.
   - Checks: `node ops/check-headliners-app.mjs`; `WALL=1` = kiosk, pads, soundcheck, a result

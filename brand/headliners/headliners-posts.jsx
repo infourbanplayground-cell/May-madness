@@ -135,7 +135,17 @@ function MhNightDraw({ D, s, N }) {
   );
 }
 
-function MhNightTables({ D, s, N }) {
+// A night can bring its own object for the tables and the knockout (owner, 23 Dec: they "need to change for each").
+// It ships with the look, in looks/n<N>/look.js, so nothing here gives an unrevealed night away.
+function hlOwn(no, k) {
+  const [, set] = React.useState(0);
+  React.useEffect(() => { const f = () => set(x => x + 1); window.addEventListener("hl-look", f); return () => window.removeEventListener("hl-look", f); }, []);
+  return ((window.HL_POSTS || {})[no] || {})[k];
+}
+function MhNightTables(p) { const X = hlOwn(p.s.no, "tables"); return X ? <X {...p} /> : <HlSetLists {...p} />; }
+function MhNightBracket(p) { const X = hlOwn(p.s.no, "bracket"); return X ? <X {...p} /> : <HlTourShirt {...p} />; }
+
+function HlSetLists({ D, s, N }) {
   const gs = Object.keys(N.groups || {}), done = gs.every(g => N.groups[g].done);
   return (
     <HlPost kind="sets" label={`${hlNight(s)} night: the groups`}>
@@ -150,7 +160,7 @@ function MhNightTables({ D, s, N }) {
   );
 }
 
-function MhNightBracket({ D, s, N }) {
+function HlTourShirt({ D, s, N }) {
   const K = N.knockout || {}, C = N.champion;
   const row = (m, i) => { const w = m.winner; return <div key={i} className="hp-date"><span data-lose={w === "b" ? "" : undefined}>{m.ta ? mhPairName(m.ta) : m.a || "To come"}</span><b>{w ? `${m.ga}-${m.gb}` : "v"}</b><span data-lose={w === "a" ? "" : undefined}>{m.tb ? mhPairName(m.tb) : m.b || "To come"}</span></div>; };
   return (

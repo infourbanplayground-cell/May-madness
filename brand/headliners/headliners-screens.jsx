@@ -16,7 +16,8 @@ function HlMark({ className = "", height, play, style }) {
 // the ones already revealed, and their artwork lives in /looks/n<N>/.
 function hlSeason(S) {
   (window.HL_TOUR || []).forEach(t => { const e = S.episodes[t.n - 1]; if (e) { e.title = t.genre; e.album = t.album; e.revealed = true; e.art = t.look ? `${t.base || "/looks"}/n${t.n}/art.jpg` : e.art; e.heads = !!t.heads; e.prints = !!t.prints; e.hp = !!t.hp; e.base = t.base || "/looks";
-    if (t.look && typeof document !== "undefined") { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = `${t.base || "/looks"}/n${t.n}/look.css?v=${t.look}`; document.head.appendChild(l); } } });
+    if (t.look && typeof document !== "undefined") { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = `${t.base || "/looks"}/n${t.n}/look.css?v=${t.look}`; document.head.appendChild(l);
+      if (t.js) { const j = document.createElement("script"); j.src = `${t.base || "/looks"}/n${t.n}/look.js?v=${t.js}`; j.onload = () => window.dispatchEvent(new Event("hl-look")); document.head.appendChild(j); } } } });
   return S;
 }
 function hlArt(base, a) { return !a ? "" : a[0] === "/" ? a : (base || "") + a; }

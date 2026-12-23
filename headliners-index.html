@@ -34,7 +34,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "972ca1583cc4";
+  var V = "65930accf3a4";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -13589,6 +13589,12 @@ function hlSeason(S) {
         l.rel = "stylesheet";
         l.href = `${t.base || "/looks"}/n${t.n}/look.css?v=${t.look}`;
         document.head.appendChild(l);
+        if (t.js) {
+          const j = document.createElement("script");
+          j.src = `${t.base || "/looks"}/n${t.n}/look.js?v=${t.js}`;
+          j.onload = () => window.dispatchEvent(new Event("hl-look"));
+          document.head.appendChild(j);
+        }
       }
     }
   });
@@ -18974,7 +18980,24 @@ function MhNightDraw({
     left: `${(N.teams || []).length} pairs. ${s.doublePoints ? "Double points." : "One album."}`
   }));
 }
-function MhNightTables({
+function hlOwn(no, k) {
+  const [, set] = React.useState(0);
+  React.useEffect(() => {
+    const f = () => set(x => x + 1);
+    window.addEventListener("hl-look", f);
+    return () => window.removeEventListener("hl-look", f);
+  }, []);
+  return ((window.HL_POSTS || {})[no] || {})[k];
+}
+function MhNightTables(p) {
+  const X = hlOwn(p.s.no, "tables");
+  return X ? React.createElement(X, p) : React.createElement(HlSetLists, p);
+}
+function MhNightBracket(p) {
+  const X = hlOwn(p.s.no, "bracket");
+  return X ? React.createElement(X, p) : React.createElement(HlTourShirt, p);
+}
+function HlSetLists({
   D,
   s,
   N
@@ -19006,7 +19029,7 @@ function MhNightTables({
     left: "Number on the right: matches won"
   }));
 }
-function MhNightBracket({
+function HlTourShirt({
   D,
   s,
   N

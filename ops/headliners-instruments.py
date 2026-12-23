@@ -37,6 +37,10 @@ if what == "draw":
     for i in range(-1, 41):
         x = i * 27 + 13.5; tone = r.integers(-14, 14); pearl = (222 + tone, 224 + tone // 2, 212 - tone // 2); d.polygon([(x, 5), (x + 8, 13.5), (x, 22), (x - 8, 13.5)], fill=pearl); [d.polygon([(x + 13.5, yy_), (x + 17, yy_ + 3.5 * z), (x + 13.5, yy_ + 7 * z), (x + 10, yy_ + 3.5 * z)], fill=(176, 58, 40)) for yy_, z in ((5, 1), (22, -1))]
     im.save(D + "/wood.webp", quality=88, method=6)
+    K = 3; W, H = 416 * K, 740 * K; g = np.rot90(grain(W, H, (188, 122, 58), (226, 172, 100), .5, 4)); im = Image.fromarray(g.clip(0, 255).astype("uint8").copy()); d = ImageDraw.Draw(im)          # the soundboard close up, for the knockout post
+    rosette(d, 208 * K, 566 * K, 104 * K, (240, 226, 190), (30, 12, 7)); d.ellipse([(208 - 74) * K, (566 - 74) * K, (208 + 74) * K, (566 + 74) * K], fill=(30, 12, 7), outline=(240, 226, 190), width=5)
+    for off, wd, col in ((0, 9, (52, 22, 10)), (9, 5, (238, 222, 186)), (14, 3, (52, 22, 10))): d.rectangle([off * K, off * K, W - off * K, H - off * K], outline=col, width=wd * K)
+    im.resize((832, 1480), Image.LANCZOS).save(D + "/board.webp", quality=84, method=6)
     W, H = 700, 700; b = np.array([241, 228, 196.]) * np.ones((H, W, 1)); f = lambda s: np.asarray(Image.fromarray((r.random((H // s, W // s)) * 255).astype("uint8")).resize((W, H), Image.BICUBIC), float) / 255 - .5
     yy, xx = np.mgrid[:H, :W]; e = np.minimum(np.minimum(xx, W - xx), np.minimum(yy, H - yy)); b += (f(140) * 16 + f(20) * 7 + r.normal(0, 3, (H, W)))[..., None] - np.array([10, 20, 38.]) * np.exp(-(e + f(30) * 26) / 26)[..., None]; Image.fromarray(b.clip(0, 255).astype("uint8")).save(D + "/paper.webp", quality=80, method=6); sys.exit()
 import bpy; from mathutils import Vector
