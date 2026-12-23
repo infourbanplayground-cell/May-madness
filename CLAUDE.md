@@ -1055,7 +1055,9 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     New player: `EYES=` read by eye. The outputs show the secret genres: private until each reveal.
   - **THE CLUB IN 3D (started 23 Dec, for the Heist finale film on 30 Dec and later films)**: the owner's footage is in
     `brand/club-3d/ref/` (stills; the videos stay in the session's uploads). `ops/club-map.py` = the layout read from it, in metres,
-    `club-map-draft.png`: NOT yet confirmed by the owner. Courts 1-2 red, 3-4 blue, orange bent light poles, green turf walls.
+    `club-map-draft.png`: CONFIRMED by the owner 23 Dec. **`ops/club3d.py day|night <view>`** builds it in Blender (a film imports `build(night)`),
+    signs from `ops/club3d-signs.mjs`, lens and glow `ops/club3d-grade.py`, stills in `brand/club-3d/stills/`. The banners carry only the club's own name
+    (the real ones also carry MONDO and Premier Padel). Night footage still to come: match the lamps to it. About 60 s a 1600px frame, 4 s at 720.
   - STILL TO DO before 4 Jan: looks for nights 7-9, walk-out songs, auto-complete cron and
     email backup for `hl_`, the sign-up post, kiosk checks through a full practice night.
 - Mockups: `ops/mock-headliners-{covers,boards,film,kiosk,looks,ig}.py`, rendered
