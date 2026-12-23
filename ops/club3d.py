@@ -64,13 +64,13 @@ def materials(night):
     MT["check"] = tiles("check", srgb("cfc6b8"), srgb("c98d84"), .4, .4, 0, srgb("8f867a"), True); MT["paver"] = tiles("paver", srgb("a79f91"), srgb("958d80"), .22, .11, .5, srgb("6f685e")); MT["redpaver"] = tiles("redpaver", srgb("8d5a52"), srgb("7c4d46"), .22, .11, .5, srgb("5a413c"))
     MT["wire"] = wire("wire", .05, .006, srgb("20232a")); MT["net"] = wire("net", .045, .005, srgb("0c0d10"))
     m, nt, p = mat("glass", (1, 1, 1, 1), .0); nt.nodes.clear(); N, L = nt.nodes, nt.links; o = N.new("ShaderNodeOutputMaterial"); t = N.new("ShaderNodeBsdfTransparent"); t.inputs[0].default_value = (.90, .96, .94, 1); gl = N.new("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = .015; fr = N.new("ShaderNodeFresnel"); fr.inputs[0].default_value = 1.45; mx = N.new("ShaderNodeMixShader"); L.new(fr.outputs[0], mx.inputs[0]); L.new(t.outputs[0], mx.inputs[1]); L.new(gl.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], o.inputs[0]); MT["glass"] = m
-    MT["led"] = emit("led", (.93, .97, 1, 1), 7) if night else mat("led", srgb("50565e"), .3)[0]
+    MT["led_off"] = mat("led_off", srgb("50565e"), .3)[0]; MT["led"] = emit("led", (.93, .97, 1, 1), 7) if night else MT["led_off"]
     MT["win_on"] = emit("won", (1, .62, .25, 1), 1.6) if night else MT["darkglass"]; MT["inside"] = emit("inside", (.9, .95, 1, 1), 1.1) if night else MT["darkglass"]
-    MT["letters"] = emit("letters", (1, .98, .94, 1), 3.2) if night else mat("letters", srgb("f4f1ea"), .5)[0]; MT["dots"] = emit("dots", (1, .12, .03, 1), 3.0) if night else mat("dots", srgb("e2502c"), .5)[0]
+    g("dots_off", "8a3a24", .5); MT["blueglass"] = mat("blueglass", srgb("2f6fd0"), .12, 0, Specular_IOR_Level=.8)[0]; MT["letters"] = emit("letters", (1, .98, .94, 1), 3.2) if night else mat("letters", srgb("f4f1ea"), .5)[0]; MT["dots"] = emit("dots", (1, .12, .03, 1), 3.0) if night else mat("dots", srgb("e2502c"), .5)[0]
 
 
 LIGHTS = []
-def court(x, y, rot, floor, n, banner):
+def court(x, y, rot, floor, n, banner, lit=True, name=None):
     """A 20 x 10 court, its long side along local x. `banner` = the end that carries it (0 = local x 0, 1 = local x 20)."""
     T = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(rot, 4, "Z"); made = []; add = lambda o: made.append(o) or o
     add(flat("floor%d" % n, 0, 0, 20, 10, .03, MT[floor])); z = .036; w = .05
@@ -94,8 +94,8 @@ def court(x, y, rot, floor, n, banner):
         for a in (4, 16):
             pts = [(a, b + out * .1, 0), (a, b + out * .1, 4.3), (a, b + out * .95, 5.9), (a, b + out * .35, 6.9)]; add(boxes("pole", [beam(p, q, .13) for p, q in zip(pts, pts[1:])] + [((a, b + out * .1, .06), (.34, .34, .03), 0), ((a, b + out * .35, 6.93), (1.15, .08, .08), 0)], MT["orange"]))
             for k in (-.36, .36):
-                tilt = Matrix.Rotation(out * .42, 3, "X"); add(boxes("lamp", [((a + k, b + out * .2, 7.02), (.6, .46, .07), tilt)], MT["steel"])); add(boxes("face", [(Vector((a + k, b + out * .2, 7.02)) - tilt @ Vector((0, 0, .04)), (.52, .38, .012), tilt)], MT["led"]))
-            LIGHTS.append((T @ Vector((a, b + out * .1, 6.88)), T @ Vector((a + (1.5 if a < 10 else -1.5), 5, 0))))
+                tilt = Matrix.Rotation(out * .42, 3, "X"); add(boxes("lamp", [((a + k, b + out * .2, 7.02), (.6, .46, .07), tilt)], MT["steel"])); add(boxes("face", [(Vector((a + k, b + out * .2, 7.02)) - tilt @ Vector((0, 0, .04)), (.52, .38, .012), tilt)], MT["led" if lit else "led_off"]))
+            lit and LIGHTS.append((T @ Vector((a, b + out * .1, 6.88)), T @ Vector((a + (1.5 if a < 10 else -1.5), 5, 0))))
     add(boxes("frame%d" % n, S, MT["steel"]))
     for nm, L_, m in (("glass", G, "glass"), ("wire", W, "wire")):
         for a, b, c, d, h0, h1 in L_: L = math.hypot(c - a, d - b); add(quad(nm, [(a, b, h0), (c, d, h0), (c, d, h1), (a, b, h1)], MT[m], ((0, h0), (L, h0), (L, h1), (0, h1))))
@@ -103,8 +103,9 @@ def court(x, y, rot, floor, n, banner):
     for p in o.data.polygons:
         for li in p.loop_indices: q = o.data.vertices[o.data.loops[li].vertex_index].co; l.data[li].uv = (q.y, q.z)
     add(boxes("band", [((10, 10 * (i + .5) / 24, .90 - .04 * math.sin(math.pi * (i + .5) / 24)), (.03, 10 / 24 + .01, .06), 0) for i in range(24)] + [((10, b, .5), (.19, .19, 1.0), 0) for b in (.02, 9.98)] + [((10, 5, .45), (.012, .05, .85), 0)], MT["tape"]))
+    if name and n == 2: add(quad("ban2", [(5.0, -.12, 3.02), (15.0, -.12, 3.02), (15.0, -.12, 4.12), (5.0, -.12, 4.12)], picture("nm2s", name, False, .9 if lit else 0)))
     # banner over one end, the court's name round the corner, the decal on the glass (facing out)
-    e = 20 if banner else 0; o_ = .07 if banner else -.07; pic = lambda nm, p, k, a=False: add(quad(nm, p, MT.setdefault(k, picture(k, TEX + k + ".png", a)))); u, v_ = ((0, 10) if banner else (10, 0)); pic("ban", [(e + o_, u, 2.98), (e + o_, v_, 2.98), (e + o_, v_, 4.08), (e + o_, u, 4.08)], "banner")
+    e = 20 if banner else 0; o_ = .07 if banner else -.07; pic = lambda nm, p, k, a=False: add(quad(nm, p, MT.setdefault(k, picture(k, TEX + k + ".png", a)))); u, v_ = ((0, 10) if banner else (10, 0)); pic("ban", [(e + o_, u, 2.98), (e + o_, v_, 2.98), (e + o_, v_, 4.08), (e + o_, u, 4.08)], "banner") if not name else add(quad("ban", [(e + o_, u, 2.98), (e + o_, v_, 2.98), (e + o_, v_, 4.08), (e + o_, u, 4.08)], picture("nm" + str(n), name, False, .9 if lit else 0)))
     for b, s_ in ((0, -1), (10, 1)):
         a0, a1 = (17.7, 20) if banner else (0, 2.3); a0, a1 = (a0, a1) if s_ < 0 else (a1, a0); pic("nm", [(a0, b + s_ * .07, 2.98), (a1, b + s_ * .07, 2.98), (a1, b + s_ * .07, 4.08), (a0, b + s_ * .07, 4.08)], "court%d" % n)
         c0 = (16.6 if banner else 1.4); c0, c1 = (c0, c0 + 2.0) if s_ < 0 else (c0 + 2.0, c0); pic("dc", [(c0, b + s_ * .02, 1.05), (c1, b + s_ * .02, 1.05), (c1, b + s_ * .02, 1.6), (c0, b + s_ * .02, 1.6)], "decal%d" % n, True)
@@ -147,7 +148,7 @@ def tree(seed):
     return c
 
 
-def house(x, y, w, d, h, m, floors, seed, roof=True):
+def house(x, y, w, d, h, m, floors, seed, pane="darkglass"):
     r = random.Random(seed); b = [((x + w / 2, y + d / 2, h / 2), (w, d, h), 0)]; boxes("house", b, MT[m]); boxes("cap", [((x + w / 2, y + d / 2, h + .12), (w + .4, d + .4, .28), 0)], MT["cream" if m != "cream" else "pale"]); fh = h / floors; on, off, fr = [], [], []
     for k in range(floors):
         z = fh * k + fh * .55
@@ -157,62 +158,79 @@ def house(x, y, w, d, h, m, floors, seed, roof=True):
                 q = (i + .5) * L / n
                 for s in (0, 1):
                     c = (x + q, y + s * d + (.02 if s else -.02), z) if ax == 0 else (x + s * w + (.02 if s else -.02), y + q, z); dm = (1.05, .06, 1.5) if ax == 0 else (.06, 1.05, 1.5); (on if r.random() < .36 else off).append((c, dm, 0)); fr.append((c, (dm[0] + (.34 if ax == 0 else -.02), dm[1] + (.34 if ax else -.02), 1.84), 0))
-    boxes("wf", fr, MT["pale" if m != "pale" else "white"]); on and boxes("won", on, MT["win_on"]); off and boxes("wof", off, MT["darkglass"])
+    boxes("wf", fr, MT["pale" if m != "pale" else "white"]); on and boxes("won", on, MT["win_on"]); off and boxes("wof", off, MT[pane])
 
 
-def office():
-    """The blue office: the sign wall leans in over a glass front, the racket sign at its corner."""
-    x0, x1, y0, y1, H = 35, 46, 4.5, 11, 3.6; b = MT["bluewall"]
-    boxes("of", [((x0 + .15, (y0 + y1) / 2, H / 2), (.3, y1 - y0, H), 0), ((x1 - .15, (y0 + y1) / 2, H / 2), (.3, y1 - y0, H), 0), (((x0 + x1) / 2, y1 - .17, H / 2), (x1 - x0 - .06, .3, H - .02), 0), (((x0 + x1) / 2, y0 - .02, H - .54), (x1 - x0 + .04, .34, 1.14), 0), ((x1 - 1.35, y0, H / 2 - .02), (2.72, .34, H - .06), 0), ((39.9, y0 + .08, .06), (7.2, .5, .12), 0)], b); boxes("rf", [(((x0 + x1) / 2, (y0 + y1) / 2, H - .1), (x1 - x0 - .3, y1 - y0 - .3, .1), 0)], MT["white"])
-    quadp = [(x0 - .01, 0), (x0 + 1.5, 0), (x0 + 2.45, H - 1.08), (x0 - .01, H - 1.08)]; v = [(a, y0 - .17, c) for a, c in quadp] + [(a, y0 + .17, c) for a, c in quadp]; mesh("lean", v, [(0, 1, 2, 3), (4, 7, 6, 5), (1, 5, 6, 2), (0, 3, 7, 4)], b, False); boxes("trim", [beam((x0 + 1.52, y0 - .18, .05), (x0 + 2.47, y0 - .18, H - 1.1), .07)], MT["letters"])
-    quad("front", [(x0 + 1.4, y0 + .08, .1), (x1 - 2.6, y0 + .08, .1), (x1 - 2.6, y0 + .08, H - 1.1), (x0 + 1.4, y0 + .08, H - 1.1)], MT["glass"]); boxes("mull", [((a, y0 + .06, 1.25), (.05, .05, 2.4), 0) for a in (38.6, 40.0, 41.4)], MT["steel"])
-    flat("ofl", x0 + .2, y0 + .2, x1 - x0 - .4, y1 - y0 - .4, .1, MT["pale"]); boxes("desk", [((x0 + 3.2, y0 + 1.6, .6), (1.9, .7, 1.0), .25)], MT["white"]); boxes("desk2", [((x0 + 3.1, y0 + 1.24, .72), (.9, .03, .6), .25)], MT["bluewall"]); boxes("shelf", [((x0 + 5.5, y1 - .6, 1.1), (4, .4, 2), 0)], MT["concrete"])
-    # the sign
-    cx, cz, k = x0 + 1.25, H - .62, .0118; ov = lambda sc, z0: [(cx + (px - 60) * k * sc, y0 + z0, cz - (py - 71) * k * sc) for px, py in P_]; P_ = []
+def office(sign=True):
+    """The blue office, from the 2nd batch of photos: the SHORT wall with the sign faces the parking (-x), the long side
+    with its shop window faces Court 4. Built in its own frame (sign wall on local y = 0) and then stood at (35, 10.3)."""
+    old = set(D.objects); W, L, H, G = 5.8, 13.5, 3.6, 2.5; b = MT["bluewall"]; gl = MT["letters"] if sign else MT["white"]; dt = MT["dots"] if sign else MT["dots_off"]
+    boxes("of", [((W - .15, L / 2, H / 2), (.3, L, H), 0), ((W / 2, L - .17, H / 2), (W - .06, .3, H - .02), 0), ((W / 2, -.02, H - .54), (W + .04, .34, 1.14), 0), ((W - .45, 0, H / 2 - .02), (.92, .34, H - .06), 0),
+        ((.15, L / 2 + .16, H - .53), (.3, L - .34, 1.05), 0), ((.155, 1.0, (G + .03) / 2), (.3, 1.66, G + .03), 0), ((.155, 5.85, (G + .03) / 2), (.3, 1.3, G + .03), 0), ((.155, 10.6, (G + .03) / 2), (.3, 5.6, G + .03), 0), ((.15, 3.5, .16), (.28, 3.6, .3), 0)], b)
+    boxes("seams", [((-.012, y, H / 2), (.02, .025, H), 0) for y in (1.8, 5.2, 6.5, 7.8, 10.6)] + [((-.012, L / 2, G), (.02, L, .025), 0)], MT["steel"]); boxes("rf", [((W / 2, L / 2, H - .1), (W - .3, L - .3, .1), 0)], MT["white"])
+    q = [(-.01, 0), (1.05, 0), (1.95, G + .02), (-.01, G + .02)]; v = [(x, -.17, z) for x, z in q] + [(x, .17, z) for x, z in q]; mesh("lean", v, [(0, 1, 2, 3), (4, 7, 6, 5), (1, 5, 6, 2), (0, 3, 7, 4)], b, False)
+    quad("front", [(1.0, .08, .1), (W - .9, .08, .1), (W - .9, .08, G), (1.0, .08, G)], MT["glass"]); quad("side", [(.1, 5.2, .3), (.1, 1.8, .3), (.1, 1.8, G), (.1, 5.2, G)], MT["glass"]); quad("door", [(.1, 7.8, .1), (.1, 6.5, .1), (.1, 6.5, G), (.1, 7.8, G)], MT["glass"])
+    boxes("mull", [((x, .06, 1.25), (.03, .04, 2.4), 0) for x in (2.75, 3.9)] + [((3.75, .0, 1.15), (.03, .03, .5), 0)] + [((.08, y, 1.4), (.04, .04, 2.3), 0) for y in (3.0,)], MT["steel"]); boxes("step", [((W / 2 + .7, -.32, .08), (W - 1.4, .5, .16), 0)], MT["concrete"])
+    flat("ofl", .2, .2, W - .4, L - .4, .1, MT["pale"]); boxes("desk", [((1.9, 1.25, .62), (1.5, .6, 1.05), .1)], MT["white"]); boxes("desk2", [((1.95, .93, .8), (.7, .03, .5), .1)], b)
+    boxes("fridge", [((1.0, y, 1.15), (.7, .85, 2.0), 0) for y in (3.4, 4.4)], MT["steel"]); boxes("fl", [((.63, y, 1.2), (.02, .68, 1.6), 0) for y in (3.4, 4.4)], MT["inside"]); boxes("shelf", [((W - .6, 4, 1.2), (.5, 6, 2.1), 0)], MT["concrete"])
+    for k in range(3):
+        for z in (.7, 1.2, 1.7): boxes("bt", [((.61, 3.1 + i * .1 + (1.0 if k > 1 else 0), z), (.03, .06, .24), 0) for i in range(6)], MT[("cushion", "bluewall", "bin")[k]]) if k != 1 else None
+    boxes("pots", [((1.0, -.5, .28), (.34, .34, .5), .2), ((W - .4, -.5, .28), (.34, .34, .5), .5)], MT["white"])
+    # the sign: the racket at the corner, breaking over the top of the wall a little, then the name
+    cx, cz, k = 1.02, H - .82, .0135; P_ = []
     for a, c1, c2, e in (((60, 14), (93, 14), (108, 42), (107, 72)), ((107, 72), (106, 104), (84, 128), (60, 128)), ((60, 128), (36, 128), (14, 104), (13, 72)), ((13, 72), (12, 42), (27, 14), (60, 14))):
         for i in range(14): t = i / 14; P_.append(tuple((1 - t) ** 3 * a[j] + 3 * (1 - t) ** 2 * t * c1[j] + 3 * (1 - t) * t * t * c2[j] + t ** 3 * e[j] for j in (0, 1)))
-    n = len(P_); y = -.30
-    for a, b_, yy, m in ((1.0, .80, y, "letters"), (1.10, 1.0, y + .02, "dots")): v = ov(a, yy) + ov(b_, yy) + ov(a, -.17); mesh("ring", v, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [(i, 2 * n + i, 2 * n + (i + 1) % n, (i + 1) % n) for i in range(n)], MT[m], False)
-    for px, py, r in [(a, b_, 5.8) for a, b_ in ((40, 52), (80, 52), (40, 66), (53.5, 66), (67, 66), (80, 66), (40, 79.5), (53.5, 79.5), (67, 79.5), (80, 79.5), (53.5, 93), (67, 93))] + [(24, 34, 13)]: bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=r * k, depth=.08, location=(cx + (px - 60) * k, y0 + (y - .06 if r > 10 else -.21), cz - (py - 71) * k), rotation=(math.pi / 2, 0, 0)); bpy.context.object.data.materials.append(MT["dots"])
+    ov = lambda sc, y: [(cx + (px - 60) * k * sc, y, cz - (py - 71) * k * sc) for px, py in P_]; n = len(P_); y = -.30
+    for a, b_, yy, m in ((1.0, .80, y, gl), (1.08, 1.0, y + .02, dt)): v = ov(a, yy) + ov(b_, yy) + ov(a, -.17); mesh("ring", v, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [(i, 2 * n + i, 2 * n + (i + 1) % n, (i + 1) % n) for i in range(n)], m, False)
+    for px, py, r in [(a, b_, 5.8) for a, b_ in ((40, 52), (80, 52), (40, 66), (53.5, 66), (67, 66), (80, 66), (40, 79.5), (53.5, 79.5), (67, 79.5), (80, 79.5), (53.5, 93), (67, 93))] + [(24, 34, 13)]: bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=r * k, depth=.08, location=(cx + (px - 60) * k, y - .06 if r > 10 else -.21, cz - (py - 71) * k), rotation=(math.pi / 2, 0, 0)); bpy.context.object.data.materials.append(dt)
     X.FONT = D.fonts.load(TEX + "sign.ttf")
-    for s, z in (("URBAN", H - .35), ("PLAY GROUND", H - .80)): o = X.text(s, MT["letters"], .50, .035, (x0 + 2.35, y0 - .22, z)); o.data.align_x = "LEFT"; o.rotation_euler = (math.pi / 2, 0, 0)
+    for t_, z in (("URBAN", H - .33), ("PLAY GROUND", H - .70)): o = X.text(t_, gl, .395, .035, (2.0, -.22, z)); o.data.align_x = "LEFT"; o.rotation_euler = (math.pi / 2, 0, 0)
+    bpy.context.view_layer.update(); T = Matrix.Translation((35, 10.3, 0)) @ Matrix.Rotation(-math.pi / 2, 4, "Z")
+    for o in D.objects:
+        if o not in old: o.matrix_world = T @ o.matrix_world
+    boxes("nwall", [((35.4, .4, 1.4), (.25, 8.0, 2.8), 0)], MT["pale"])
 
 
-def build(night=True):
-    X.start(0); s = bpy.context.scene; X.CAM.data.clip_end = 400; X.CAM.data.clip_start = .05; s.cycles.max_bounces = 12; s.cycles.diffuse_bounces = 2; s.cycles.glossy_bounces = 3; s.cycles.transparent_max_bounces = 48; s.cycles.sample_clamp_indirect = 4; materials(night); LIGHTS.clear()
+def build(night=True, lit=(1, 2, 3, 4), names={}, sign=True, spill=1.0, sky=.55):
+    X.start(0); s = bpy.context.scene; X.CAM.data.clip_end = 400; X.CAM.data.clip_start = .05; s.cycles.max_bounces = 12; s.cycles.diffuse_bounces = 2; s.cycles.glossy_bounces = 3; s.cycles.transparent_max_bounces = 48; s.cycles.sample_clamp_indirect = 4; MT.clear(); materials(night); LIGHTS.clear()
     w = s.world; w.use_nodes = True; nt = w.node_tree; nt.nodes.clear(); o = nt.nodes.new("ShaderNodeOutputWorld"); bg = nt.nodes.new("ShaderNodeBackground"); nt.links.new(bg.outputs[0], o.inputs[0])
     if night:
-        tc = nt.nodes.new("ShaderNodeTexCoord"); sp = nt.nodes.new("ShaderNodeSeparateXYZ"); r = nt.nodes.new("ShaderNodeValToRGB"); nt.links.new(tc.outputs["Generated"], sp.inputs[0]); nt.links.new(sp.outputs[2], r.inputs[0]); e = r.color_ramp.elements; e[0].position = 0; e[0].color = (.30, .085, .055, 1); e[1].position = .55; e[1].color = (.006, .010, .040, 1); q = e.new(.10); q.color = (.10, .045, .085, 1); q = e.new(.24); q.color = (.022, .026, .095, 1); nt.links.new(r.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = .55
+        tc = nt.nodes.new("ShaderNodeTexCoord"); sp = nt.nodes.new("ShaderNodeSeparateXYZ"); r = nt.nodes.new("ShaderNodeValToRGB"); nt.links.new(tc.outputs["Generated"], sp.inputs[0]); nt.links.new(sp.outputs[2], r.inputs[0]); e = r.color_ramp.elements; e[0].position = 0; e[0].color = (.30, .085, .055, 1); e[1].position = .55; e[1].color = (.006, .010, .040, 1); q = e.new(.10); q.color = (.10, .045, .085, 1); q = e.new(.24); q.color = (.022, .026, .095, 1); nt.links.new(r.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = sky
     else:
         sk = nt.nodes.new("ShaderNodeTexSky"); sk.sky_type = "NISHITA"; sk.sun_elevation = math.radians(20); sk.sun_rotation = math.radians(150); sk.sun_disc = False; nt.links.new(sk.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = .16; l = D.lights.new("sun", "SUN"); l.energy = 3.6; l.color = (1, .86, .70); l.angle = .009; q = link(D.objects.new("sun", l)); q.rotation_euler = Vector((.62, .62, -.42)).to_track_quat("-Z", "Y").to_euler()
     s.view_settings.exposure = 0
     # ground
-    flat("land", -90, -80, 260, 260, -.03, MT["ground"]); flat("site", 4, 3, 54, 37, 0, MT["blue"]); flat("park", 4, -14, 60, 19.2, .008, MT["paver"]); flat("blue3", 15, -1, 3.2, 8, .012, MT["blue"]); flat("park2", 18.2, 3, 14.2, 11, .010, MT["paver"]); flat("rp", 33, -4, 16, 8.0, .013, MT["redpaver"]); flat("rp2", 18.2, -4, 5, 8, .013, MT["redpaver"]); flat("chk", 18.2, 14, 12.6, 12, .014, MT["check"])
-    for i in range(4): flat("bay", 34.5 + i * 3.4, -3.6, .09, 6.6, .018, MT["tape"])
-    boxes("kerb", [((33.2, 9.2, .12), (5.6, .22, .3), .0), ((30.4, 10.2, .12), (.2, 2.2, .3), 0), ((33.2, 11.2, .12), (5.6, .22, .3), 0)], MT["concrete"])
-    court(15, 6, math.pi / 2, "red", 1, 0); court(11, 27.2, 0, "red", 2, 1); court(34, 27.2, 0, "blue2", 3, 0); court(34, 14, 0, "blue2", 4, 0)
+    flat("land", -90, -80, 260, 260, -.03, MT["ground"]); flat("site", 4, 3, 54, 37, 0, MT["blue"]); flat("park", 4, -14, 60, 19.2, .008, MT["paver"]); flat("blue3", 15, -1, 3.2, 8, .012, MT["blue"]); flat("park2", 18.2, 3, 12.0, 10.6, .010, MT["paver"]); flat("park3", 30.2, 3, 4.8, 6.2, .010, MT["paver"]); flat("rp", 26.5, -3, 8.5, 12.2, .013, MT["redpaver"]); flat("rp2", 18.2, -4, 5, 8, .013, MT["redpaver"]); flat("chk", 18.2, 14, 12.6, 12, .014, MT["check"])
+    for i in range(4): flat("bay", 27.2, -2.4 + i * 3.1, 6.4, .09, .018, MT["tape"])
+    boxes("kerb", [((32.4, 9.3, .12), (5.0, .2, .3), .0), ((30.0, 9.9, .12), (.2, 1.4, .3), 0), ((32.4, 10.5, .12), (5.0, .2, .3), 0)], MT["concrete"])
+    court(15, 6, math.pi / 2, "red", 1, 0, 1 in lit, names.get(1)); court(11, 27.2, 0, "red", 2, 1, 2 in lit, names.get(2)); court(34, 27.2, 0, "blue2", 3, 0, 3 in lit, names.get(3)); court(34, 14, 0, "blue2", 4, 0, 4 in lit, names.get(4))
     # turf walls with their posts
     boxes("turf", [((31, 38.1, 1.5), (55, .12, 3.0), 0), ((56.2, 25, 1.5), (.12, 26.5, 3.0), 0), ((4.1, 28, 1.5), (.12, 20, 3.0), 0)], MT["green"])
     cs = [chair(False), chair(True), chair(False, True)]; pals = [palm(i) for i in range(4)]; tr = [tree(i) for i in range(2)]
-    for x, y, a in ((19.4, 16.4, 2.2), (19.6, 23.4, .9), (28.4, 17.2, -1.9), (28.6, 22.4, -1.2), (23.4, 24.4, .1), (31.8, 20.2, -1.57)):
+    for x, y, a in ((19.4, 16.4, 2.2), (19.6, 23.4, .9), (28.4, 17.2, -1.9), (28.6, 22.4, -1.2), (23.4, 24.4, .1), (31.8, 20.2, -1.57), (38.2, 11.9, 3.14)):
         R = lambda dx, dy: (x + dx * math.cos(a) - dy * math.sin(a), y + dx * math.sin(a) + dy * math.cos(a)); inst(cs[1], *R(0, .75), .014, a); inst(cs[0], *R(-1.25, -.2), .014, a + 1.35); inst(cs[0], *R(1.25, -.2), .014, a - 1.35); boxes("tb", [((*R(0, -.3), .36), (.8, .45, .03), a)] + [((*R(p, q), .18), (.03, .03, .36), a) for p in (-.36, .36) for q in (-.48, -.12)], MT["steel"])
-    for x, y, a in ((26.6, 15.4, 2.6), (32.6, 11.9, 3.0), (21, 25.2, .4)): inst(cs[2], x, y, .014, a)
+    for x, y, a in ((26.6, 15.4, 2.6), (32.2, 12.4, 2.2), (21, 25.2, .4)): inst(cs[2], x, y, .014, a)
     for i in range(12): inst(pals[i % 4], 4 + i * 2.9 + RN.uniform(-.8, .8), 41.2 + RN.uniform(-.6, 2.6), 0, RN.uniform(0, 6), RN.uniform(.82, 1.12))
     for x, y, k in ((59.5, 33, 1.15), (60, 11, 1.0), (59, 37.5, 1.25), (60.5, 29.5, .9), (37, 41.5, 1.15), (41.5, 42.5, 1.3), (47, 41.3, 1.05), (52.5, 42.5, 1.25)): inst(tr[int(x) % 2], x, y, 0, x, k)
-    for i in range(7): inst(tr[i % 2], 30.8 + i * .75, 10.2 + RN.uniform(-.3, .3), -.42, i, .16)
-    office(); house(-14, 4, 16, 34, 15.5, "pale", 5, 3); house(63, 14, 13, 14, 10.5, "yellow", 3, 5); house(66, 32, 12, 12, 7.5, "cream", 2, 6); house(66, -4, 12, 12, 7, "white", 2, 7); house(80, 20, 16, 18, 9, "pale", 2, 8); house(24, 56, 16, 12, 7.4, "cream", 2, 9); house(46, 58, 14, 12, 8, "pale", 2, 10); house(82, 44, 14, 14, 8, "white", 2, 12)
+    for i in range(7): inst(tr[i % 2], 30.4 + i * .62, 9.9 + RN.uniform(-.2, .2), -.30, i, .11)
+    office(sign); house(-14, -12, 16.5, 38, 15.5, "pale", 5, 3, "blueglass"); house(38, -14, 14, 9, 5.6, "pale", 1, 14); house(63, 14, 13, 14, 10.5, "yellow", 3, 5); house(66, 32, 12, 12, 7.5, "cream", 2, 6); house(66, -4, 12, 12, 7, "white", 2, 7); house(80, 20, 16, 18, 9, "pale", 2, 8); house(24, 56, 16, 12, 7.4, "cream", 2, 9); house(46, 58, 14, 12, 8, "pale", 2, 10); house(82, 44, 14, 14, 8, "white", 2, 12)
     boxes("bin", [((32.6, 27.6, .5), (.55, .55, 1.0), 0), ((15.8, 6.4, .5), (.55, .55, 1.0), 0)], MT["bin"])
+    # between Courts 3 and 4: a red strip with grey benches
+    flat("strip", 40.5, 24.3, 6.0, 2.6, .012, MT["red"]); boxes("bench", [q for x in (38.4, 42.6, 45.6) for y, d in ((24.9, 1), (26.4, -1)) for q in (((x, y, .42), (1.25, .5, .05), 0), ((x, y - d * .26, .68), (1.25, .05, .46), 0), ((x - .58, y, .21), (.05, .5, .42), 0), ((x + .58, y, .21), (.05, .5, .42), 0))], MT["concrete"])
+    # SERVE SMASH POINT over the door of Court 1, and the neon bubble on the palm wall behind Court 2's net
+    quad("ssp", [(15.12, 15.2, 2.15), (15.12, 16.8, 2.15), (15.12, 16.8, 3.95), (15.12, 15.2, 3.95)], picture("ssp", TEX + "ssp.png")); boxes("sspb", [((15.06, 16, 3.05), (.08, 1.62, 1.82), 0)], MT["bluewall"])
+    quad("neon", [(19.4, 37.95, 1.05), (22.6, 37.95, 1.05), (22.6, 37.95, 2.75), (19.4, 37.95, 2.75)], picture("neon", TEX + "neon.png", True, 4 if night and 2 in lit else 0))
     if night:
         for p, t in LIGHTS: X.light(p, t, 1.1, 330, (.92, .96, 1), .4)
-        for a, b, c in ((23.5, 20, 46), (24, 9, 30)): X.light((a, b, 7.5), (a, b, 0), 9, c * 6, (1, .74, .50), 7)      # the warm spill over the seats
-        X.light((39.5, 2.2, 5.2), (39.5, 4.4, 2.0), 7, 90, (1, .86, .72), .5)                                       # on the sign wall
-        l = X.light((40.5, 7.8, 3.3), (40.5, 7.8, 0), 5, 150, (1, .95, .88), 3)
+        for a, b, c in ((23.5, 20, 46), (24, 9, 30)): X.light((a, b, 7.5), (a, b, 0), 9, c * 6 * spill, (1, .74, .50), 7)      # the warm spill over the seats
+        X.light((32.8, 7.4, 5.0), (35, 7.4, 2.0), 5, 70 * spill, (1, .86, .72), .5)                                       # on the sign wall
+        sign and X.light((41, 7.4, 3.3), (41, 7.4, 0), 8, 150, (1, .95, .88), 3)
     return s
 
 
 VIEWS = {  # eye, target, lens, portrait?
     "match": ((10.6, 1.9, 7.2), (23.0, 17.2, -.6), 19, 2),
-    "roof": ((9.5, -5.5, 8.6), (30, 24, 0.2), 22, 0), "plaza": ((19.5, 12.4, 1.65), (39, 20.5, 1.9), 22, 0), "front": ((33.0, -6.2, 1.8), (38.5, 12, 2.6), 24, 0), "court4": ((35.2, 19, 1.5), (54, 19.2, 1.5), 20, 0), "court1": ((9.0, 8.0, 1.6), (13, 34, 1.6), 20, 0), "air": ((66, -20, 38), (29, 21, 0), 30, 0), "story": ((24.5, 8.6, 2.1), (40.0, 22.5, 3.6), 20, 1)}
+    "roof": ((9.5, -5.5, 8.6), (30, 24, 0.2), 22, 0), "plaza": ((19.5, 12.4, 1.65), (39, 20.5, 1.9), 22, 0), "front": ((25.4, 8.6, 1.7), (36.5, 9.3, 2.0), 24, 0), "alley": ((28.6, 14.2, 1.6), (38.5, 7.6, 1.9), 20, 0), "gap": ((37.5, 16, 1.6), (44.5, 29.5, 1.6), 20, 0), "court4": ((35.2, 19, 1.5), (54, 19.2, 1.5), 20, 0), "court1": ((9.0, 8.0, 1.6), (13, 34, 1.6), 20, 0), "air": ((66, -20, 38), (29, 21, 0), 30, 0), "story": ((24.5, 8.6, 2.1), (40.0, 22.5, 3.6), 20, 1)}
 if __name__ == "__main__":
     night = sys.argv[1] == "night"; t = time.time(); s = build(night); print("built", round(time.time() - t, 1), len(D.objects), flush=True)
     for v in sys.argv[2:]:
