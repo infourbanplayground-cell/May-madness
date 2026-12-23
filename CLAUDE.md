@@ -1004,6 +1004,14 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
       gold: sheet music (a note a win), an opera house of boxes with the champions in the royal box. `python3.13 ops/headliners-post-convert.py 5 6 10`
       converts only those nights. Nights 7 (Pop), 8 (Funk) and 9 (Stadium) have no look yet. Colours used: red, maroon, red/yellow, rug red, cobalt,
       emerald, purple: keep 7 to 9 away from red.
+    - **ALL SEVEN POSTS ARE A DIFFERENT OBJECT EVERY NIGHT** (owner, 23 Dec: "customized towards every session and its theme, i dont want a
+      reppetive style"). `looks-src/n<N>.jsx` sets `HL_POSTS[N] = {tables, bracket, champions, single, lineup, draw, points}`; the shared layout in
+      `headliners-posts.jsx` (album, 45, ripped posters, bill, chart) is ROCK's own and only a fallback. Objects: `ops/headliners-nightposts.py`.
+      n2 gold record, giant 45, dance floor, four TVs, stripes; n3 magazine, mixtape case, brick wall, shoe boxes, gold chain; n4 window at night, photo
+      and cassette, two arches, brass tray, drum; n5 main stage, deck screen, LED towers, timetable, levels; n6 poster case, ticket, open programme, club
+      tables, chalkboard; n10 oil painting, sealed invitation, two spotlights, seating plan, honours board. Never reuse one of these on a new night.
+      Helpers: `HlDuo`, `HlSolo`, `HlAt`, `HlFit`, `HlTracks`, `HlTop`, `HlPairs`. The uploaded album cover (`bg`) replaces the pair's cut-outs.
+      Checks: `FIVE=1` now runs all seven with "?" for missing portraits; `LINEUPS=r1done` works on every design.
     - **THE EXPORTED FILE LOSES any picture in `::before`, `::after` or `border-image`** (the jukebox panels and the amber screens vanished from
       the download while the screen looked right). Pictures go on real elements (`.hp-gband`, `.hp-prop`, `.hp-shade`, `.hp-film`).
       `NIGHT=n EXPORT=1` shares every post through the button and compares file with screen: run it after ANY change to a post.

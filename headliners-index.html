@@ -34,7 +34,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "cd05ded301dc";
+  var V = "9414d96a1ff7";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2932,6 +2932,11 @@ html:not(#mh) .hp .hp-ripres { border-radius: 50% !important; }
 .hp-chart i { font: 400 27px/1 var(--paint); } .hp-chart b { font: 400 25px/1 var(--paint); } .hp-tiny { position: relative; height: 41px; overflow: hidden; }
 
 .hp-film, .hp-shade, .hp-prop { position: absolute; pointer-events: none; display: none; } .hp-gband { display: none; }
+
+/* a night's own posts (looks-src/n<N>.jsx): plain boxes placed on the picture */
+.hp-duo, .hp-at { position: absolute; overflow: hidden; } .hp-at { overflow: visible; z-index: 3; } .hp-duo { z-index: 2; } .hp-duophoto { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block; }
+.hp-rows { display: flex; flex-direction: column; justify-content: space-between; } .hp-rows > div { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; min-width: 0; } .hp-rows > div > * { min-width: 0; }
+.hp-c { text-align: center; } .hp-mul { mix-blend-mode: multiply; }
 
 </style>
 <style id="heist-classic">
@@ -18785,7 +18790,7 @@ function hlTracks(N, id) {
   add(K.final, "Final");
   return out;
 }
-function MhNightChampions({
+function HlAlbumPost({
   D,
   s,
   N,
@@ -18832,7 +18837,7 @@ function MhNightChampions({
     s: s
   }));
 }
-function HlNightSingle({
+function HlSinglePost({
   D,
   s,
   N,
@@ -18878,7 +18883,7 @@ const HL_RIP = Array.from({
   length: 53
 }, (_, i) => [i * 8, 384 - i * .62 + i * 37 % 11 - 5 + (i % 7 === 3 ? 7 : 0) - (i % 9 === 5 ? 6 : 0)]);
 const hlRip = d => `polygon(0 0, 416px 0, ${HL_RIP.slice().reverse().map(([x, y], i) => `${x}px ${(y + (d ? d + i * 23 % 7 : 0)).toFixed(1)}px`).join(", ")})`;
-function MhNightLineup({
+function HlGigPost({
   D,
   s,
   m,
@@ -18887,14 +18892,6 @@ function MhNightLineup({
   ns
 }) {
   if (!m) return null;
-  if (bg) return React.createElement(MhNightLineupArt, {
-    D: D,
-    s: s,
-    m: m,
-    bg: bg,
-    N: N || {},
-    ns: ns
-  });
   const done = !!m.winner,
     label = m.round ? `${MH_ROUND_NAME[m.round]}${m.round !== "final" ? " " + m.n : ""}` : `Group ${m.group}`;
   const next = {
@@ -18960,7 +18957,7 @@ function MhNightLineup({
     left: done ? `${mhDay(s.date)}, ${MH.venue}` : `${mhDay(s.date)}, ${s.time}, ${MH.venue}`
   }));
 }
-function MhNightDraw({
+function HlBillPost({
   D,
   s,
   N
@@ -19006,6 +19003,183 @@ function MhNightTables(p) {
   const X = hlOwn(p.s.no, "tables");
   return X ? React.createElement(X, p) : React.createElement(HlSetLists, p);
 }
+function MhNightChampions(p) {
+  const X = hlOwn(p.s.no, "champions");
+  return !p.N.champion ? null : X ? React.createElement(X, p) : React.createElement(HlAlbumPost, p);
+}
+function HlNightSingle(p) {
+  const X = hlOwn(p.s.no, "single");
+  return !p.t ? null : X ? React.createElement(X, _extends({}, p, hlBest(p))) : React.createElement(HlSinglePost, p);
+}
+function MhNightLineup(p) {
+  const X = hlOwn(p.s.no, "lineup");
+  return !p.m ? null : p.bg ? React.createElement(MhNightLineupArt, _extends({}, p, {
+    N: p.N || {}
+  })) : X ? React.createElement(X, _extends({}, p, hlMatch(p))) : React.createElement(HlGigPost, p);
+}
+function MhNightDraw(p) {
+  const X = hlOwn(p.s.no, "draw");
+  return X ? React.createElement(X, _extends({}, p, {
+    gs: Object.keys(p.N.groups || {}).map(g => [g, p.N.groups[g].standings.slice().sort((a, b) => a.team.localeCompare(b.team))])
+  })) : React.createElement(HlBillPost, p);
+}
+function MhNightPoints(p) {
+  const X = hlOwn(p.s.no, "points"),
+    T = (p.N.tonight ? p.N.tonight() : []).slice(0, 8);
+  return !T[0] ? null : X ? React.createElement(X, _extends({}, p, {
+    T: T.map((x, i) => ({
+      ...x,
+      rank: i && T[i - 1].points === x.points ? "=" : i + 1
+    })),
+    note: `Points from ${hlNight(p.s)} night. Streak bonus not included.`
+  })) : React.createElement(HlChartPost, p);
+}
+function hlBest({
+  N,
+  t,
+  ns
+}) {
+  const T = hlTracks(N, t.id),
+    w = T.filter(x => x.won),
+    b = (w.length ? w : T).slice().sort((x, y) => y.me - y.them - (x.me - x.them))[0];
+  return {
+    best: b,
+    wins: w.length,
+    played: T.length,
+    title: !b || ns ? `${t.players[0].first} + ${t.players[1].first}` : `${HL_NUM[b.me] || b.me} ${HL_NUM[b.them] || b.them}`,
+    line: b ? `${b.won ? "Beat" : "Played"} ${b.opp}${ns ? "" : ` ${b.me}-${b.them}`}` : "Out tonight"
+  };
+}
+function hlMatch({
+  m,
+  ns
+}) {
+  const done = !!m.winner;
+  return {
+    done,
+    label: m.round ? `${MH_ROUND_NAME[m.round]}${m.round !== "final" ? " " + m.n : ""}` : `Group ${m.group}`,
+    score: done && !ns ? `${m.ga}-${m.gb}` : "vs",
+    next: done && !ns ? {
+      po: "Into the quarters",
+      qf: "Into the semis",
+      sf: "Into the final",
+      final: "Champions"
+    }[m.round] || "Winners" : null
+  };
+}
+function HlDuo({
+  s,
+  pair,
+  x,
+  y,
+  w,
+  h,
+  k = .46,
+  at = .42,
+  gap = .36,
+  bg,
+  className = "",
+  children
+}) {
+  const H = h * k;
+  return React.createElement("div", {
+    className: "hp-duo " + className,
+    style: {
+      left: x,
+      top: y,
+      width: w,
+      height: h
+    }
+  }, bg ? React.createElement("img", {
+    className: "hp-duophoto",
+    src: bg,
+    alt: ""
+  }) : React.createElement(React.Fragment, null, React.createElement(HlCut, {
+    p: pair[1],
+    s: s,
+    x: w * (.5 + gap / 2),
+    y: h * (at + .04),
+    h: H * .9
+  }), React.createElement(HlCut, {
+    p: pair[0],
+    s: s,
+    x: w * (.5 - gap / 2),
+    y: h * at,
+    h: H
+  })), children);
+}
+const HlSolo = ({
+  s,
+  p,
+  x,
+  y,
+  w,
+  h,
+  k = .56,
+  at = .46,
+  className = ""
+}) => React.createElement("div", {
+  className: "hp-duo " + className,
+  style: {
+    left: x,
+    top: y,
+    width: w,
+    height: h
+  }
+}, React.createElement(HlCut, {
+  p: p,
+  s: s,
+  x: w / 2,
+  y: h * at,
+  h: h * k
+}));
+const HlAt = ({
+  x,
+  y,
+  w,
+  h,
+  c = "",
+  children,
+  style
+}) => React.createElement("div", {
+  className: "hp-at " + c,
+  style: {
+    left: x,
+    top: y,
+    width: w,
+    height: h,
+    ...style
+  }
+}, children);
+const HlTracks = ({
+  N,
+  id,
+  ns
+}) => React.createElement(React.Fragment, null, hlTracks(N, id).map((t, i) => React.createElement("div", {
+  key: i
+}, React.createElement("i", null, i + 1), React.createElement("span", {
+  className: "mh-fitline"
+}, t.r === "Group" ? "" : t.r + ": ", t.opp), React.createElement("b", null, ns ? "" : `${t.me}-${t.them}`))));
+const HlTop = ({
+  T
+}) => React.createElement(React.Fragment, null, T.map(p => React.createElement("div", {
+  key: p.id
+}, React.createElement("i", null, p.rank), React.createElement("span", {
+  className: "mh-fitline"
+}, p.name), React.createElement("b", null, "+", p.points))));
+const HlPairs = ({
+  L
+}) => React.createElement(React.Fragment, null, L.map(r => React.createElement("div", {
+  key: r.id,
+  className: "mh-fitline"
+}, r.players[0].first, " & ", r.players[1].first)));
+const hlVoucher = () => `Champions. ${MH.voucher} OMR voucher each.`;
+const HlFit = ({
+  children,
+  c = ""
+}) => React.createElement("div", {
+  className: "mh-fitline " + c
+}, children);
 function MhNightBracket(p) {
   const X = hlOwn(p.s.no, "bracket");
   return X ? React.createElement(X, p) : React.createElement(HlTourShirt, p);
@@ -19092,7 +19266,7 @@ function HlTourShirt({
     s: s
   }));
 }
-function MhNightPoints({
+function HlChartPost({
   D,
   s,
   N

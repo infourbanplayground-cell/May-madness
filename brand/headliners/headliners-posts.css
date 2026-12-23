@@ -84,3 +84,8 @@ html:not(#mh) .hp .hp-ripres { border-radius: 50% !important; }
 .hp-chart i { font: 400 27px/1 var(--paint); } .hp-chart b { font: 400 25px/1 var(--paint); } .hp-tiny { position: relative; height: 41px; overflow: hidden; }
 
 .hp-film, .hp-shade, .hp-prop { position: absolute; pointer-events: none; display: none; } .hp-gband { display: none; }
+
+/* a night's own posts (looks-src/n<N>.jsx): plain boxes placed on the picture */
+.hp-duo, .hp-at { position: absolute; overflow: hidden; } .hp-at { overflow: visible; z-index: 3; } .hp-duo { z-index: 2; } .hp-duophoto { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block; }
+.hp-rows { display: flex; flex-direction: column; justify-content: space-between; } .hp-rows > div { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; min-width: 0; } .hp-rows > div > * { min-width: 0; }
+.hp-c { text-align: center; } .hp-mul { mix-blend-mode: multiply; }

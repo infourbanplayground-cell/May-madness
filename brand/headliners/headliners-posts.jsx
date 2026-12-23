@@ -67,7 +67,7 @@ function hlTracks(N, id) {
   return out;
 }
 
-function MhNightChampions({ D, s, N, ns, bg }) {
+function HlAlbumPost({ D, s, N, ns, bg }) {
   const C = N.champion; if (!C) return null;
   const T = hlTracks(N, C.team.id);
   return (
@@ -82,7 +82,7 @@ function MhNightChampions({ D, s, N, ns, bg }) {
   );
 }
 
-function HlNightSingle({ D, s, N, t, ns }) {
+function HlSinglePost({ D, s, N, t, ns }) {
   if (!t) return null;
   const T = hlTracks(N, t.id), wins = T.filter(x => x.won), best = (wins.length ? wins : T).slice().sort((a, b) => (b.me - b.them) - (a.me - a.them))[0];
   const title = !best || ns ? (t.players[0].first + " + " + t.players[1].first) : `${HL_NUM[best.me] || best.me} ${HL_NUM[best.them] || best.them}`;
@@ -100,9 +100,8 @@ function HlNightSingle({ D, s, N, t, ns }) {
 // two gig posters pasted over each other, the top one ripped to show the pair underneath
 const HL_RIP = Array.from({ length: 53 }, (_, i) => [i * 8, 384 - i * .62 + ((i * 37) % 11) - 5 + (i % 7 === 3 ? 7 : 0) - (i % 9 === 5 ? 6 : 0)]);
 const hlRip = d => `polygon(0 0, 416px 0, ${HL_RIP.slice().reverse().map(([x, y], i) => `${x}px ${(y + (d ? d + (i * 23) % 7 : 0)).toFixed(1)}px`).join(", ")})`;
-function MhNightLineup({ D, s, m, bg, N, ns }) {
+function HlGigPost({ D, s, m, bg, N, ns }) {
   if (!m) return null;
-  if (bg) return <MhNightLineupArt D={D} s={s} m={m} bg={bg} N={N || {}} ns={ns} />;
   const done = !!m.winner, label = m.round ? `${MH_ROUND_NAME[m.round]}${m.round !== "final" ? " " + m.n : ""}` : `Group ${m.group}`;
   const next = { po: "Into the quarters", qf: "Into the semis", sf: "Into the final", final: "Champions" }[m.round] || "Winners";
   const side = (t, k) => <div className="hp-ripside" data-side={k}>
@@ -122,7 +121,7 @@ function MhNightLineup({ D, s, m, bg, N, ns }) {
   );
 }
 
-function MhNightDraw({ D, s, N }) {
+function HlBillPost({ D, s, N }) {
   const gs = Object.keys(N.groups || {});
   return (
     <HlPost kind="bill" label={`${hlNight(s)} night: the draw`}>
@@ -144,6 +143,27 @@ function hlOwn(no, k) {
   return ((window.HL_POSTS || {})[no] || {})[k];
 }
 function MhNightTables(p) { const X = hlOwn(p.s.no, "tables"); return X ? <X {...p} /> : <HlSetLists {...p} />; }
+// (owner, 23 Dec: "customized towards every session and its theme, i dont want a reppetive style"): the other five are the night's own too
+function MhNightChampions(p) { const X = hlOwn(p.s.no, "champions"); return !p.N.champion ? null : X ? <X {...p} /> : <HlAlbumPost {...p} />; }
+function HlNightSingle(p) { const X = hlOwn(p.s.no, "single"); return !p.t ? null : X ? <X {...p} {...hlBest(p)} /> : <HlSinglePost {...p} />; }
+function MhNightLineup(p) { const X = hlOwn(p.s.no, "lineup"); return !p.m ? null : p.bg ? <MhNightLineupArt {...p} N={p.N || {}} /> : X ? <X {...p} {...hlMatch(p)} /> : <HlGigPost {...p} />; }
+function MhNightDraw(p) { const X = hlOwn(p.s.no, "draw"); return X ? <X {...p} gs={Object.keys(p.N.groups || {}).map(g => [g, p.N.groups[g].standings.slice().sort((a, b) => a.team.localeCompare(b.team))])} /> : <HlBillPost {...p} />; }
+function MhNightPoints(p) { const X = hlOwn(p.s.no, "points"), T = (p.N.tonight ? p.N.tonight() : []).slice(0, 8); return !T[0] ? null : X ? <X {...p} T={T.map((x, i) => ({ ...x, rank: i && T[i - 1].points === x.points ? "=" : i + 1 }))} note={`Points from ${hlNight(p.s)} night. Streak bonus not included.`} /> : <HlChartPost {...p} />; }
+// what a night's own post needs worked out: a pair's best match, a match's words
+function hlBest({ N, t, ns }) { const T = hlTracks(N, t.id), w = T.filter(x => x.won), b = (w.length ? w : T).slice().sort((x, y) => (y.me - y.them) - (x.me - x.them))[0];
+  return { best: b, wins: w.length, played: T.length, title: !b || ns ? `${t.players[0].first} + ${t.players[1].first}` : `${HL_NUM[b.me] || b.me} ${HL_NUM[b.them] || b.them}`, line: b ? `${b.won ? "Beat" : "Played"} ${b.opp}${ns ? "" : ` ${b.me}-${b.them}`}` : "Out tonight" }; }
+function hlMatch({ m, ns }) { const done = !!m.winner; return { done, label: m.round ? `${MH_ROUND_NAME[m.round]}${m.round !== "final" ? " " + m.n : ""}` : `Group ${m.group}`, score: done && !ns ? `${m.ga}-${m.gb}` : "vs", next: done && !ns ? ({ po: "Into the quarters", qf: "Into the semis", sf: "Into the final", final: "Champions" }[m.round] || "Winners") : null }; }
+// two faces in a window of any shape (or the owner's own picture of them); k = head height as a share of the window's
+function HlDuo({ s, pair, x, y, w, h, k = .46, at = .42, gap = .36, bg, className = "", children }) {
+  const H = h * k; return <div className={"hp-duo " + className} style={{ left: x, top: y, width: w, height: h }}>{bg ? <img className="hp-duophoto" src={bg} alt="" /> : <><HlCut p={pair[1]} s={s} x={w * (.5 + gap / 2)} y={h * (at + .04)} h={H * .9} /><HlCut p={pair[0]} s={s} x={w * (.5 - gap / 2)} y={h * at} h={H} /></>}{children}</div>;
+}
+const HlSolo = ({ s, p, x, y, w, h, k = .56, at = .46, className = "" }) => <div className={"hp-duo " + className} style={{ left: x, top: y, width: w, height: h }}><HlCut p={p} s={s} x={w / 2} y={h * at} h={h * k} /></div>;
+const HlAt = ({ x, y, w, h, c = "", children, style }) => <div className={"hp-at " + c} style={{ left: x, top: y, width: w, height: h, ...style }}>{children}</div>;
+const HlTracks = ({ N, id, ns }) => <>{hlTracks(N, id).map((t, i) => <div key={i}><i>{i + 1}</i><span className="mh-fitline">{t.r === "Group" ? "" : t.r + ": "}{t.opp}</span><b>{ns ? "" : `${t.me}-${t.them}`}</b></div>)}</>;
+const HlTop = ({ T }) => <>{T.map(p => <div key={p.id}><i>{p.rank}</i><span className="mh-fitline">{p.name}</span><b>+{p.points}</b></div>)}</>;
+const HlPairs = ({ L }) => <>{L.map(r => <div key={r.id} className="mh-fitline">{r.players[0].first} & {r.players[1].first}</div>)}</>;
+const hlVoucher = () => `Champions. ${MH.voucher} OMR voucher each.`;
+const HlFit = ({ children, c = "" }) => <div className={"mh-fitline " + c}>{children}</div>;
 function MhNightBracket(p) { const X = hlOwn(p.s.no, "bracket"); return X ? <X {...p} /> : <HlTourShirt {...p} />; }
 
 function HlSetLists({ D, s, N }) {
@@ -181,7 +201,7 @@ function HlTourShirt({ D, s, N }) {
   );
 }
 
-function MhNightPoints({ D, s, N }) {
+function HlChartPost({ D, s, N }) {
   const T = (N.tonight ? N.tonight() : []).slice(0, 8), top = T[0]; if (!top) return null;
   return (
     <HlPost kind="chart" label={`${hlNight(s)} night: points earned`}>

@@ -79,7 +79,256 @@ function Label({
     s: s
   }));
 }
+function Champs({
+  D,
+  s,
+  N,
+  ns,
+  bg
+}) {
+  const C = N.champion.team;
+  return React.createElement(HlPost, {
+    kind: "gold",
+    label: `Champions: ${mhPairName(C)}`
+  }, React.createElement(HlAt, {
+    x: 171,
+    y: 152,
+    w: 74,
+    h: 52,
+    c: "gd-label"
+  }, React.createElement("b", null, hlAlbum(s)), React.createElement("small", null, hlNight(s))), bg ? React.createElement(HlDuo, {
+    s: s,
+    pair: C.players,
+    x: 80,
+    y: 302,
+    w: 256,
+    h: 114,
+    bg: bg
+  }) : C.players.map((p, i) => React.createElement(HlSolo, {
+    key: i,
+    s: s,
+    p: p,
+    x: 80 + i * 138,
+    y: 302,
+    w: 118,
+    h: 114,
+    k: .62,
+    at: .5
+  })), React.createElement(HlAt, {
+    x: 98,
+    y: 436,
+    w: 220,
+    h: 74,
+    c: "gd-plate"
+  }, React.createElement("small", null, "Presented to"), React.createElement(HlFit, null, mhPairName(C)), React.createElement("small", null, "for the album ", hlAlbum(s))), React.createElement(HlAt, {
+    x: 24,
+    y: 556,
+    w: 368,
+    h: 24,
+    c: "gd-say"
+  }, hlVoucher()), React.createElement(HlAt, {
+    x: 24,
+    y: 588,
+    w: 368,
+    h: 92,
+    c: "gd-tracks"
+  }, React.createElement(HlTracks, {
+    N: N,
+    id: C.id,
+    ns: ns
+  })), React.createElement(HlFoot, {
+    s: s
+  }));
+}
+function Single({
+  D,
+  s,
+  N,
+  t,
+  title,
+  line
+}) {
+  return React.createElement(HlPost, {
+    kind: "big45",
+    label: `The single by ${mhPairName(t)}`
+  }, React.createElement(HlVinyl, {
+    size: 690,
+    label: "",
+    hole: 2,
+    style: {
+      left: -137,
+      top: -62
+    }
+  }), React.createElement(HlDuo, {
+    s: s,
+    pair: t.players,
+    x: 76,
+    y: 151,
+    w: 264,
+    h: 264,
+    k: .44,
+    at: .46,
+    className: "b45"
+  }), React.createElement(HlAt, {
+    x: 20,
+    y: 20,
+    w: 376,
+    h: 24,
+    c: "b45-top"
+  }, React.createElement("span", null, hlNight(s), " night"), React.createElement("span", null, "45 rpm")), React.createElement(HlAt, {
+    x: 34,
+    y: 478,
+    w: 348,
+    h: 166,
+    c: "b45-strip"
+  }, React.createElement(HlFit, {
+    c: "big"
+  }, title), React.createElement(HlFit, {
+    c: "who"
+  }, mhPairName(t)), React.createElement("small", null, line)), React.createElement(HlFoot, {
+    s: s
+  }));
+}
+function Lineup({
+  D,
+  s,
+  m,
+  label,
+  score,
+  next
+}) {
+  const four = [[m.ta.players[1], 156, 326, 104], [m.tb.players[0], 262, 326, 104], [m.ta.players[0], 66, 344, 116], [m.tb.players[1], 352, 344, 116]];
+  return React.createElement(HlPost, {
+    kind: "floor",
+    label: `${label}: ${mhPairName(m.ta)} v ${mhPairName(m.tb)}`
+  }, React.createElement(HlAt, {
+    x: 0,
+    y: 0,
+    w: 416,
+    h: 560,
+    c: "df-cast"
+  }, four.map(([p, x, y, h], i) => React.createElement(HlCut, {
+    key: i,
+    p: p,
+    s: s,
+    x: x,
+    y: y,
+    h: h
+  }))), React.createElement(HlAt, {
+    x: 128,
+    y: 76,
+    w: 160,
+    h: 90,
+    c: "df-score"
+  }, score), React.createElement(HlAt, {
+    x: 20,
+    y: 20,
+    w: 376,
+    h: 22,
+    c: "df-top"
+  }, React.createElement("span", null, label), React.createElement("span", null, hlNight(s), " night")), [m.ta, m.tb].map((t, i) => React.createElement(HlAt, {
+    key: i,
+    x: 8 + i * 204,
+    y: 486,
+    w: 196,
+    h: 92,
+    c: "df-strip"
+  }, React.createElement(HlFit, null, t.players[0].first, " &"), React.createElement(HlFit, null, t.players[1].first))), next && React.createElement(HlAt, {
+    x: m.winner === "a" ? 8 : 212,
+    y: 586,
+    w: 196,
+    h: 30,
+    c: "df-next"
+  }, next), React.createElement(HlFoot, {
+    s: s
+  }));
+}
+function Draw({
+  D,
+  s,
+  N,
+  gs
+}) {
+  return React.createElement(HlPost, {
+    kind: "tvs",
+    label: `${hlNight(s)} night: the draw`
+  }, React.createElement(HlAt, {
+    x: 20,
+    y: 24,
+    w: 376,
+    h: 70,
+    c: "tv-head"
+  }, React.createElement("div", {
+    className: "hp-paint"
+  }, "What's on"), React.createElement("small", null, hlNight(s), " night", React.createElement("br", null), mhDay(s.date))), React.createElement(HlAt, {
+    x: 8,
+    y: 104,
+    w: 400,
+    h: 572,
+    c: "tv-wall"
+  }, React.createElement("div", {
+    "data-n": gs.length
+  }, gs.map(([g, L]) => React.createElement("section", {
+    key: g
+  }, React.createElement("h4", null, "Channel ", g), React.createElement(HlPairs, {
+    L: L
+  }))))), React.createElement(HlFoot, {
+    s: s,
+    left: `${(N.teams || []).length} pairs, live at ${MH.venue}`
+  }));
+}
+function Points({
+  D,
+  s,
+  T,
+  note
+}) {
+  const max = T[0].points || 1;
+  return React.createElement(HlPost, {
+    kind: "stripes",
+    label: `${hlNight(s)} night: points earned`
+  }, React.createElement(HlSolo, {
+    s: s,
+    p: T[0],
+    x: 176,
+    y: 16,
+    w: 240,
+    h: 262,
+    k: .62,
+    at: .52
+  }), React.createElement(HlAt, {
+    x: 22,
+    y: 34,
+    w: 200,
+    h: 150,
+    c: "st-head"
+  }, React.createElement("div", {
+    className: "hp-paint"
+  }, "Top of", React.createElement("br", null), "the night"), React.createElement("small", null, hlNight(s), " night,", React.createElement("br", null), mhDay(s.date))), React.createElement(HlAt, {
+    x: 0,
+    y: 278,
+    w: 416,
+    h: 400,
+    c: "st-bars"
+  }, T.map((p, i) => React.createElement("div", {
+    key: p.id,
+    style: {
+      width: `${46 + 54 * p.points / max}%`
+    },
+    "data-c": i % 5
+  }, React.createElement("i", null, p.rank), React.createElement("span", {
+    className: "mh-fitline"
+  }, p.name), React.createElement("b", null, "+", p.points)))), React.createElement(HlFoot, {
+    s: s,
+    left: note
+  }));
+}
 (window.HL_POSTS = window.HL_POSTS || {})[2] = {
   tables: Juke,
-  bracket: Label
+  bracket: Label,
+  champions: Champs,
+  single: Single,
+  lineup: Lineup,
+  draw: Draw,
+  points: Points
 };})();
