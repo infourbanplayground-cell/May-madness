@@ -51,7 +51,7 @@ def b64(im, fmt="PNG", **k):
 
 def fonts():
     fam = {"Anton": "Anton", "Fam": "FamiljenGrotesk", "Protest": "ProtestRevolution", "Fraktur": "UnifrakturCook", "Shrik": "Shrikhand", "Lalezar": "Lalezar",
-           "Mich": "Michroma", "Jost": "Jost", "Bagel": "BagelFatOne", "Bodoni": "BodoniModa-italic", "Marker": "PermanentMarker", "Aref": "ArefRuqaa", "ArchX": "ArchivoBlackX"}
+           "Mich": "Michroma", "Jost": "Jost", "Bagel": "BagelFatOne", "Bodoni": "BodoniModa-italic", "Marker": "PermanentMarker", "Aref": "ArefRuqaa", "ArchX": "ArchivoBlackX", "Sedg": "SedgwickAveDisplay", "Press": "PressStart2P"}
     out = ""
     for f, n in fam.items():
         for sub, rng in (("latin", "U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212"), ("arabic", "U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF")):

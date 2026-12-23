@@ -973,12 +973,13 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     keeps them). Run it BEFORE build-headliners-looks.py, which records that they exist.
     A relative url() in a custom property resolves against the PAGE, not look.css: set
     backgrounds directly in a look.
-  - **THE LOOKS OF NIGHTS 2-4 WERE REDRAWN (owner, 23 Dec: "i like rock ... hip hop and khaleeji are too cartoony").** The rule for
-    every night: ONE real lit surface, two inks and ONE accent, one typeface that belongs to the music, players as photographs in one
-    ink, and nothing drawn as an icon (no rays, bling, cassettes, stickers, rainbows, vinyls). Disco = velvet curtain, Bodoni; Hip-hop
-    = concrete with the court cage's shadow, close-ups; Khaliji = carved stars, Aref Ruqaa. Mock-ups `hl2-*.png` from
-    `ops/mock-headliners-looks2.py`, surfaces from `ops/headliners-walls3d.py` (Blender). `hl-look-hiphop/khaliji` and the Disco
-    `hl-kiosk-*` are superseded. Proposed, not in the app yet; nights 5-10 have no screen look at all.
+  - **THE LOOKS OF NIGHTS 2-4, WHAT THE OWNER SAID (23 Dec).** Likes: Rock, the RETRO Disco (sunset arcs, records: "i liked the retro 80s look,
+    but change the name"), the Khaliji CASSETTES. Disliked: gold/blackletter Hip-hop ("cartoony") and grey concrete Hip-hop ("still no good").
+    So: warm, colourful, objects you could pick up; not muted "tasteful" photo strips (`hl2-*`, looks2, walls3d: superseded).
+    Current mock-ups `hl3-*.png` from `ops/mock-headliners-looks3.py`: retro (title "Groove" proposed), khaliji (real cassettes on a woven rug),
+    hiphop-a (a drum machine whose pads are the buttons), hiphop-b (graffiti on brick; the brick is a multiply layer so live text can sit
+    under it). Objects from `ops/headliners-sets3d.py` (Blender, 25 s each). WAITING for the owner's pick; not in the app; nights 5-10 have
+    no screen look. A score face must not confuse 4 and 9 (Silkscreen did).
   - Checks: `node ops/check-headliners-app.mjs`; `WALL=1` = kiosk, pads, soundcheck, a result
     taking the screen over, champions, landscape TV; `TOUR='[{"n":1,...,"look":"x","heads":1}]'
     ONLY=r1done` = the night's page, all six posts and a real 1080x1920 export.
