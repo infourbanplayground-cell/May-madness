@@ -998,11 +998,17 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
       `brand/themes-vol11/headliners/night3/`): **HIP-HOP IS A BOOMBOX.** Red one = tables (a light per win), its yellow twin = knockout (a light
       per game, champions on the big speaker), kiosk = its front, players = black and white magazine photos. Objects: `ops/headliners-boombox.py`.
       The beat machine is gone. Unused and offered: the Soul theatre sign (keep for Jazz, night 6) and Latin painted tiles.
+    - **NIGHTS 5, 6 AND 10 ARE BUILT (23 Dec)**, all in `ops/headliners-nights56.py`: n5 Electronic = white decks on cobalt (a fader per pair), festival
+      WRISTBANDS a match, a pass for the champions; n6 Jazz = the theatre sign in EMERALD (red would repeat Groove), a PIANO, seven matches on seven
+      keys; n10 = **ORCHESTRA** (owner: "lets do an orchestra one too"; it replaced the genre "Encore", album still "One More Set"), purple velvet and
+      gold: sheet music (a note a win), an opera house of boxes with the champions in the royal box. `python3.13 ops/headliners-post-convert.py 5 6 10`
+      converts only those nights. Nights 7 (Pop), 8 (Funk) and 9 (Stadium) have no look yet. Colours used: red, maroon, red/yellow, rug red, cobalt,
+      emerald, purple: keep 7 to 9 away from red.
     - **THE EXPORTED FILE LOSES any picture in `::before`, `::after` or `border-image`** (the jukebox panels and the amber screens vanished from
       the download while the screen looked right). Pictures go on real elements (`.hp-gband`, `.hp-prop`, `.hp-shade`, `.hp-film`).
       `NIGHT=n EXPORT=1` shares every post through the button and compares file with screen: run it after ANY change to a post.
     - Check a night: `NIGHT=3 WALL=1` (kiosk states, incl. `soon`), `NIGHT=3 ONLY=r1done SHOTS=1` (pages and posts), `NIGHT=3 LINEUPS=r1done`.
-      Pin a night on the kiosk with `&s=<session id>`. Nights 5-10 have no look yet.
+      Pin a night on the kiosk with `&s=<session id>`. 
   - Checks: `node ops/check-headliners-app.mjs`; `WALL=1` = kiosk, pads, soundcheck, a result
     taking the screen over, champions, landscape TV; `TOUR='[{"n":1,...,"look":"x","heads":1}]'
     ONLY=r1done` = the night's page, all six posts and a real 1080x1920 export.
@@ -1039,7 +1045,7 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     after the owner has seen them. Finalist art is `/loot/epNN-<id>.jpg`, the cover is `/lineup/epNN-champions.jpg` (the album post's sleeve).
     Scheduled task "HEADLINERS finalist portraits", Tue/Thu morning. Instagram: Metricool's connector is the route; never post without the owner's OK.
     New player: `EYES=` read by eye. The outputs show the secret genres: private until each reveal.
-  - STILL TO DO before 4 Jan: looks for nights 5-10, walk-out songs, auto-complete cron and
+  - STILL TO DO before 4 Jan: looks for nights 7-9, walk-out songs, auto-complete cron and
     email backup for `hl_`, the sign-up post, kiosk checks through a full practice night.
 - Mockups: `ops/mock-headliners-{covers,boards,film,kiosk,looks,ig}.py`, rendered
   by `ops/render-headliners.mjs <mode>`. Launch posts and captions are in

@@ -34,7 +34,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "48e269d3915b";
+  var V = "cd05ded301dc";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -20981,7 +20981,7 @@ function MhwChampions({
   }, React.createElement("div", {
     className: "mhw-label",
     "data-gold": ""
-  }, sv.finale ? "The big score" : "Tonight's champions"), React.createElement("div", {
+  }, sv.finale ? "Champions of the last night" : "Tonight's champions"), React.createElement("div", {
     className: "mhw-champfaces"
   }, c.team.players.map((p, i) => React.createElement(MhwFace, {
     key: i,
@@ -21247,7 +21247,7 @@ function MhwFlash({
     }
   }))), React.createElement("div", {
     className: "mhw-fkick"
-  }, final ? sv.finale ? "The big score" : "Champions" : "Result · " + r.label), React.createElement("div", {
+  }, final ? sv.finale ? "Champions of the last night" : "Champions" : "Result · " + r.label), React.createElement("div", {
     className: "mhw-fwin"
   }, React.createElement(MhwPairFaces, {
     t: w,

@@ -51,7 +51,7 @@ COPY = [
     ("Most wanted · Rep", "Number one ·"), ('["wanted", "Wanted"]', '["wanted", "Charts"]'), ('["jobs", "Jobs"]', '["jobs", "Shows"]'),
     ('["crew", "Crew"]', '["crew", "Artists"]'), ('title="JOBS"', 'title="Shows"'), ('label: "Jobs"', 'label: "Shows"'), ("Tonight's job", "Tonight"), ("The next job", "The next show"), ("next job", "next show"),
     ("faces on the wanted list", "faces on the bill"), ("Nobody's wanted yet", "The charts open on night 1"), ("} episodes`", "} nights`"),
-    ("Episode by episode", "Night by night"), ("Episode complete", "That was the night"), ("Your episode", "Your night"), ("each episode's champions", "each night's champions"),
+    ("The big score", "Champions of the last night"), ("Episode by episode", "Night by night"), ("Episode complete", "That was the night"), ("Your episode", "Your night"), ("each episode's champions", "each night's champions"),
     ("New crew card", "New artist card"), ("Crew card", "Artist card"), ("crew card", "artist card"), ("Open the crew", "All the artists"), ("Search the crew", "Search the artists"),
     ("The crew tonight", "On the bill tonight"), ("The crew", "The artists"), ("THE CREW", "The artists"), ("the crew list", "the artist list"), ("the Crew page", "the Artists page"), ("from the crew", "from the list"), ("crews ·", "pairs ·"),
     ("THE TAKE", "The prizes"), ("The Take", "The prizes"), ("BOUNTY", "PRIZE"), ('"Your loot"', '"Your records"'), ("'s loot`", "'s records`"),

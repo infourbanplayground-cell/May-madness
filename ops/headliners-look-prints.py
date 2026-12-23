@@ -17,7 +17,10 @@ def mag(im):
     """a black and white magazine photograph: the person's own tones, a little more contrast, warm paper"""
     a = np.asarray(im).astype(np.float32); G = a[..., 0] * .34 + a[..., 1] * .5 + a[..., 2] * .16; m = a[..., 3] > 128; p, z = np.percentile(G[m], (1, 99.3)); G = np.clip((G - p) / (z - p), 0, 1); G = G * .55 + G * G * (3 - 2 * G) * .45
     a[..., :3] = np.array([20, 18, 18.]) + G[..., None] * (np.array([255, 247, 234.]) - 20); return Image.fromarray(a.clip(0, 255).astype("uint8"), "RGBA")
-PRINT = {1: lambda im: c.halftone(im, 7, "#0C0B0A", 32, .72, "#E9E3D2"), 2: lambda im: c.steps(im, ["#3B0D1A", "#8C1838", "#E0482A", "#FFB23E", "#FFE9C2"], .85), 3: mag, 4: lambda im: im}[n]
+def tone(im, inks):
+    """the same photograph in two inks: night 5 deep blue on cream, night 6 the brown and gold of an old record sleeve"""
+    a = np.asarray(mag(im)).astype(np.float32).copy(); g = ((a[..., :1] - 20) / 235).clip(0, 1); d, l = (np.array(v, np.float32) for v in inks); a[..., :3] = d + (l - d) * g; return Image.fromarray(a.clip(0, 255).astype("uint8"), "RGBA")
+PRINT = {1: lambda im: c.halftone(im, 7, "#0C0B0A", 32, .72, "#E9E3D2"), 2: lambda im: c.steps(im, ["#3B0D1A", "#8C1838", "#E0482A", "#FFB23E", "#FFE9C2"], .85), 3: mag, 4: lambda im: im, 5: lambda im: tone(im, ((13, 20, 78), (255, 243, 228))), 6: lambda im: tone(im, ((26, 18, 10), (255, 236, 196))), 10: lambda im: tone(im, ((32, 10, 44), (255, 240, 218)))}[n]
 HEADS = json.load(open(os.path.join(H, "brand", "headliners", "heads.json")))
 def one(f):
     im = Image.open(os.path.join(CUT, f)); q = PRINT(im); q.save(os.path.join(OUT, f[:-4] + ".webp"), quality=62, method=4)
