@@ -1002,6 +1002,12 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     Nano Banana Pro and GPT Image 2.6, and every Weave run needs the owner's OK; fal.ai (needs credit) is the one that runs unattended.
     `ops/photo-handoff.sh put|rm` lends a photo by a hidden no-store link (swept after 20 min). Nano Banana 3 refuses our links: Cloudflare's
     managed robots.txt blocks Google-Extended.
+  - **FINALISTS GET THE PORTRAITS (owner, 23 Dec: "maybe just the winners or finalists")**: the night's four, the two champions also the album cover;
+    everyone else keeps their portrait. `/photos/` on headliners (`headliners-photos/`, `ops/deploy-headliners-photos.sh`, PIN, "said yes and is 18 or over"
+    ticked per player) stores phone photos PRIVATELY in `/opt/headliners-art/raw`. `python3.13 ops/headliners-finalists.py [n]` makes what is missing on fal.ai
+    (five pictures a night, needs credit; never pays twice; `FAKE=` to test) into `brand/headliners/nights/nNN/`; `... publish n` puts them in the app ONLY
+    after the owner has seen them. Finalist art is `/loot/epNN-<id>.jpg`, the cover is `/lineup/epNN-champions.jpg` (the album post's sleeve).
+    Scheduled task "HEADLINERS finalist portraits", Tue/Thu morning. Instagram: Metricool's connector is the route; never post without the owner's OK.
     New player: `EYES=` read by eye. The outputs show the secret genres: private until each reveal.
   - STILL TO DO before 4 Jan: the Disco, Hip-hop and Khaliji looks, singles and album covers, walk-out songs, auto-complete cron and
     email backup for `hl_`, the sign-up post, kiosk checks through a full practice night.

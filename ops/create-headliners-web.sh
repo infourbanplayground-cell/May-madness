@@ -75,3 +75,4 @@ P=$(curl -s $H/api/roster | python3 -c "import json,sys;print(next(p['heist'] fo
 for u in /state /tour.js /api/roster "/api/lineup?nights" /api/loot "$P" /looks/n1/look.css; do printf '%-44s %s\n' "$u" "$(curl -s -o /dev/null --max-time 20 -w '%{http_code} %{content_type}' "$H$u")"; done
 echo "tour.js: $(curl -s $H/tour.js)"
 curl -s "$H/state" "$H/api/loot" "$H/api/lineup?nights" | grep -ciE 'disco|khaliji|hip-hop|vibora' && { echo "!! a genre is public"; exit 1; } || echo "no genre is public"
+bash ops/deploy-headliners-photos.sh   # the finalists' photo page hangs on this service

@@ -27,7 +27,7 @@ const srv = http.createServer((q, r) => {
   if (u === '/version.txt') return send('text/plain', fs.readFileSync(path.join(ROOT, 'headliners-index.html.version')));
   if (u === '/state') return json({ ok: true, state: SCEN[cur], version: 1 });
   if (u === '/photos') return json(J('photos.json')); if (u === '/session-photos') return json({ ok: true, photos: {} });
-  if (u === '/api/roster') return json(J('roster.json')); if (u === '/api/loot' || u === '/api/lineup') return json({ ok: true, art: {} });
+  if (u === '/api/roster') return json(J('roster.json')); if (u === '/api/loot' || u === '/api/lineup') return json({ ok: true, art: process.env.ART ? JSON.parse(process.env.ART) : {} });
   if (u === '/save') { let b = ''; q.on('data', c => b += c); q.on('end', () => { saves.push(JSON.parse(b)); json({ ok: true, version: 2 }); }); return; }
   if (u.startsWith('/players/')) { const f = path.join(SC, 'portraits', path.basename(u)); if (fs.existsSync(f)) return send('image/jpeg', fs.readFileSync(f)); }
   for (const [a, b] of DIRS) if (u.startsWith(a)) { const f = path.join(ROOT, b + u.slice(a.length)); if (fs.existsSync(f) && fs.statSync(f).isFile()) return send(T[path.extname(f)] || 'x', fs.readFileSync(f)); }

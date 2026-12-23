@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0B0B0C"><title>Finalist photos</title>
+<style>
+:root{--bg:#0B0B0C;--card:#1C1D20;--fg:#F0F2F5;--dim:#CDD0D6;--hot:#FF4A14;--ok:#7BD88F}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,sans-serif}
+main{max-width:560px;margin:0 auto;padding:24px 16px 60px}h1{margin:0;font-size:30px;letter-spacing:-.02em}h2{font-size:19px;margin:28px 0 10px}p{color:var(--dim);margin:8px 0}
+ul.tips{color:var(--dim);padding-left:20px;margin:8px 0}
+.c{background:var(--card);border-radius:14px;padding:14px;margin:10px 0;display:flex;gap:14px;align-items:center}
+.c .pic{width:84px;height:105px;border-radius:10px;background:#2B2D31;flex:none;object-fit:cover;display:grid;place-items:center;color:var(--dim);font-size:13px;text-align:center}
+.c>div{min-width:0;flex:1}.c b{display:block;font-size:18px;overflow-wrap:anywhere}.c small{color:var(--dim);display:block;font-size:14px}.c small.ok{color:var(--ok)}.c small.err{color:#FF9B7A}
+button,.btn{font:600 16px system-ui,sans-serif;min-height:46px;padding:0 16px;border-radius:12px;border:0;background:var(--hot);color:#0B0B0C;display:inline-flex;align-items:center;cursor:pointer;margin-top:8px}
+.btn.q{background:#2B2D31;color:var(--fg)}button:disabled{opacity:.5}
+.btn:focus-within,button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}.btn input{position:absolute;opacity:0;width:1px;height:1px}
+input[type=password]{min-height:46px;border-radius:12px;border:1px solid #5C6169;background:var(--card);color:var(--fg);padding:0 12px;font-size:16px;width:150px}
+label.t{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;color:var(--fg)}label.t input{width:24px;height:24px;accent-color:var(--hot)}
+</style></head><body><main>
+<h1>Finalist photos</h1>
+<p>Take one photo of each finalist. Their artist portraits come back the next morning.</p>
+<ul class="tips"><li>Phone upright, head and chest, about an arm and a half away.</li><li>Light on the face, no hat or sunglasses.</li><li>No smile, chin slightly down. Straight after the match is best.</li></ul>
+<div id="auth"></div><div id="list"><p>Loading…</p></div>
+</main><script>
+"use strict";
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+let token=null,data=[];const pics={},msg={},ok={};
+try{token=localStorage.getItem("hl-photo-token")}catch(e){}
+const keep=t=>{token=t;try{t?localStorage.setItem("hl-photo-token",t):localStorage.removeItem("hl-photo-token")}catch(e){}};
+const live=()=>token&&+token.split(".")[1]>Date.now()/1000;
+function auth(){$("#auth").innerHTML=live()?"":'<form id="f"><label for="pin">Organiser PIN</label><br><input id="pin" type="password" inputmode="numeric" autocomplete="off"> <button>Sign in</button><p id="fm" role="alert"></p></form>';
+  const f=$("#f");if(f)f.onsubmit=async e=>{e.preventDefault();try{const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin:$("#pin").value})}),j=await r.json();
+    if(!j.ok){$("#fm").textContent=j.error;return}keep(j.token);auth();draw()}catch(e){$("#fm").textContent="No connection. Try again."}}}
+const day=d=>{const[y,m,x]=d.split("-").map(Number);return new Date(y,m-1,x).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})};
+function draw(){$("#list").innerHTML=data.length?data.map(n=>`<h2>Night ${n.no}, ${day(n.date)}</h2>`+n.players.map(p=>{const m=msg[p.id];
+  return `<div class="c">${pics[p.id]||p.art?`<img class="pic" alt="" src="${pics[p.id]||p.art}">`:`<div class="pic">${p.photo?"Photo in":"No photo"}</div>`}<div><b>${esc(p.name)}</b><small>${p.won===null?"In the final":p.won?"Champion":"Finalist"}</small>
+  <small class="${m?m.c:p.art||p.photo?"ok":""}" role="status">${m?esc(m.t):p.art?"Portrait made":p.photo?"Photo in, portrait on its way":"Photo needed"}</small>
+  ${live()?`<label class="t"><input type="checkbox" data-ok="${p.id}" ${ok[p.id]?"checked":""}> Said yes, and is 18 or over</label>${ok[p.id]?`<label class="btn ${p.photo?"q":""}">${p.photo?"Retake photo":"Take photo"}<input type="file" accept="image/*" capture="environment" data-id="${p.id}"></label>`:""}`:""}</div></div>`}).join("")).join(""):"<p>No final yet. The four finalists appear here as soon as both semi-finals are played.</p>"}
+async function load(){try{const j=await(await fetch("/api/finalists",{cache:"no-store"})).json();if(!j.ok)throw 0;data=j.nights;draw()}catch(e){if(!data.length)$("#list").innerHTML="<p>Could not load. It tries again by itself.</p>"}}
+$("#list").onchange=async e=>{const o=e.target.dataset.ok;if(o){ok[o]=e.target.checked;draw();return}
+  const id=e.target.dataset.id,f=e.target.files&&e.target.files[0];if(!id||!f)return;const say=(t,c="")=>{msg[id]={t,c};draw()};say("Sending…");
+  try{const url=URL.createObjectURL(f),i=new Image();await new Promise((y,n)=>{i.onload=y;i.onerror=()=>n(new Error("This picture could not be opened."));i.src=url});
+    const k=Math.min(1,2000/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    const image=c.toDataURL("image/jpeg",.9),r=await fetch("/api/raw/"+id,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({image,ok:true})}),j=await r.json().catch(()=>({}));
+    if(r.status===401){keep(null);auth()}if(!j.ok)throw new Error(j.error||"It did not send. Try again.");pics[id]=image;delete msg[id];await load()}catch(x){say(x instanceof TypeError?"No connection. Try again.":x.message,"err")}};
+auth();load();setInterval(()=>{if(!document.hidden&&!Object.values(msg).some(m=>m.t==="Sending…"))load()},20000);
+</script></body></html>

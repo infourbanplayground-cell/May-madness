@@ -145,6 +145,8 @@ def modules(dst):
         if f == "heist-adapter.jsx":
             one("<Screen key={route.join(\"/\")}", "<div data-night={HL_NIGHT_PAGES.includes(name) ? arg : undefined} style={{ display: \"contents\" }}><Screen key={route.join(\"/\")}")
             one("match={live} onLock={onLock} />", "match={live} onLock={onLock} /></div>")
+        if f == "heist-loot.jsx":   # every finalist gets a portrait (owner, 23 Dec), not only the champions
+            one('b.tier === "getaway" ? ((D.lootArt || {})[`${sv.no}/final`] || null)', 'b.tier === "getaway" ? ((D.lootArt || {})[`${sv.no}/${pid}`] || (D.lootArt || {})[`${sv.no}/final`] || null)')
         if f == "heist-night-share.jsx":
             one('["points", "Tonight"]]', '["points", "Tonight"], ["single", "Singles"]]')
             one("tables: !!N.started,", "tables: !!N.started, single: !!N.started && (N.teams || []).some(t => hlTracks(N, t.id).length),")
