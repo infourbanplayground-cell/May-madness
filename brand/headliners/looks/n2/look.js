@@ -58,42 +58,7 @@ function Label({
   return React.createElement(HlPost, {
     kind: "label",
     label: `${hlNight(s)} night: the knockout`
-  }, React.createElement("svg", {
-    className: "lb-disc",
-    viewBox: "0 0 416 740",
-    "aria-hidden": "true"
-  }, Array.from({
-    length: 26
-  }, (_, i) => React.createElement("circle", {
-    key: i,
-    cx: "208",
-    cy: "360",
-    r: 296 + i * 8,
-    fill: "none",
-    stroke: "#fff",
-    strokeOpacity: i % 5 ? .07 : .2
-  })), React.createElement("path", {
-    d: "M208 360 L420 -60 L520 60Z M208 360 L-4 780 L-104 660Z",
-    fill: "#fff",
-    opacity: ".1"
-  }), React.createElement("circle", {
-    cx: "208",
-    cy: "360",
-    r: "288",
-    fill: "#F2541B"
-  }), React.createElement("circle", {
-    cx: "208",
-    cy: "360",
-    r: "280",
-    fill: "none",
-    stroke: "#FFE9C2",
-    strokeWidth: "2"
-  }), React.createElement("circle", {
-    cx: "208",
-    cy: "360",
-    r: "13",
-    fill: "#14060B"
-  })), React.createElement("div", {
+  }, React.createElement("div", {
     className: "lb-top"
   }, React.createElement("div", {
     className: "hp-paint"

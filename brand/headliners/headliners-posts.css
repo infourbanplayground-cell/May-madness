@@ -82,3 +82,5 @@ html:not(#mh) .hp .hp-ripres { border-radius: 50% !important; }
 .hp-onebar { position: absolute; left: 0; right: 0; top: 290px; height: 66px; background: var(--ink); color: var(--paper); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 0 20px; transform: rotate(-1.2deg) scaleX(1.03); font: 400 40px/1.15 var(--paint); z-index: 2; } .hp-onebar b { font-weight: 400; color: var(--hot); }
 .hp-chart { position: absolute; left: 20px; right: 20px; top: 372px; } .hp-chart > div { display: grid; grid-template-columns: 34px 40px minmax(0, 1fr) auto; gap: 8px; align-items: center; height: 43px; border-bottom: 2px solid var(--ink); font: 600 18px/1.2 var(--body); }
 .hp-chart i { font: 400 27px/1 var(--paint); } .hp-chart b { font: 400 25px/1 var(--paint); } .hp-tiny { position: relative; height: 41px; overflow: hidden; }
+
+.hp-film, .hp-shade, .hp-prop { position: absolute; pointer-events: none; display: none; } .hp-gband { display: none; }

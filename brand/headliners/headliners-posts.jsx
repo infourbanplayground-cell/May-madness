@@ -25,7 +25,8 @@ function HlCut({ p, s, x, y, h, flip, dim }) {
 }
 const HlTape = ({ children, r = -1, className = "", style }) => <div className={"hp-tape " + className} style={{ transform: `rotate(${r}deg)`, ...style }}><span>{children}</span></div>;
 const HlFoot = ({ s, left }) => <div className="hp-foot"><HlMark /><span>{left || `${mhDay(s.date)}, ${MH.venue}`}</span></div>;
-const HlPost = ({ label, kind, children }) => <MhStoryFrame label={label}><div className="hp" data-kind={kind}><div className="hp-ground" aria-hidden="true" />{children}</div></MhStoryFrame>;
+// EVERY PICTURE SITS ON A REAL ELEMENT: the export drops one in ::before, ::after or border-image (ops/check-headliners-app.mjs EXPORT=1)
+const HlPost = ({ label, kind, children }) => <MhStoryFrame label={label}><div className="hp" data-kind={kind}><div className="hp-ground" aria-hidden="true"><i className="hp-gband" /></div>{children}<i className="hp-prop" aria-hidden="true" /><i className="hp-shade" aria-hidden="true" /><i className="hp-film" aria-hidden="true" /></div></MhStoryFrame>;
 
 // the record: grooves, a light across them, the label
 function HlVinyl({ size, label, hole = 9, style }) {

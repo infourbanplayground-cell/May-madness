@@ -75,6 +75,15 @@ if (process.env.WALL) {
     for (const x of await audit(p)) fails.add(`${n}: ${x}`); await p.screenshot({ path: path.join(OUT, `w-${n}.png`) }); await p.context().close(); }
   await b.close(); srv.close(); console.log(fails.size ? [...fails].join('\n') : 'the big screen ok'); process.exit(fails.size ? 1 : 0);
 }
+// EXPORT=1 NIGHT=n: the FILE of every post, through the Share button, beside what the screen shows (a picture the export drops is a hole on the club page; one name fitted a hair smaller reads up to 31, a dropped picture 48 and up)
+if (process.env.EXPORT) { for (const k of ['tables', 'bracket', 'champions', 'single', 'draw', 'points']) { if (process.env.SCREENS && !process.env.SCREENS.includes(k)) continue; const p = await open('r1done', { url: `/#nightshare/${NI}/${k}`, w: 430, h: 1100 }); await p.waitForTimeout(1500);
+    const shot = path.join(OUT, `see-${k}.png`), file = path.join(OUT, `file-${k}.png`); await p.locator('.mh-story').screenshot({ path: shot });
+    await p.locator('button', { hasText: 'Share image' }).first().click(); await p.waitForFunction(() => window.__mhLastExport, null, { timeout: 40000 }).catch(() => fails.add(k + ': did not export'));
+    fs.writeFileSync(file, Buffer.from(await p.evaluate(async () => { const f = new FileReader(); f.readAsDataURL(window.__mhLastExport); await new Promise(r => f.onload = r); return f.result.split(',')[1]; }), 'base64')); await p.context().close();
+    const { execFileSync } = await import('node:child_process'); const d = +execFileSync('python3.13', ['-c', `from PIL import Image, ImageFilter; import numpy as np
+a,b=[np.asarray(Image.open(f).convert('RGB').resize((208,370),Image.LANCZOS).filter(ImageFilter.GaussianBlur(2)),float) for f in ('${shot}','${file}')]
+d=abs(a-b).mean(-1)[8:-8,8:-8]; print(round(max(d.mean()*4, np.asarray(Image.fromarray(d.clip(0,255).astype('uint8')).resize((13,23),Image.BOX),float).max()),1))`]).toString(); console.log(NI, k, 'largest difference in any patch', d); if (d > 40) fails.add(`${k}: the file is not what the screen shows (${d})`); }
+  await b.close(); srv.close(); console.log(fails.size ? [...fails].join('\n') : 'the files match the screen'); process.exit(fails.size ? 1 : 0); }
 // FIVE=1 NIGHT=n: a 20-team night (five groups, two play-offs, the longest names) through the night's own tables and knockout posts
 if (process.env.FIVE) { const p = await open("r1done", { url: `/#nightshare/${NI}/tables`, w: 430, h: 780 }); await p.waitForTimeout(1500);
   for (const k of ['tables', 'bracket']) { const bad = await p.evaluate(async ([k, no]) => { const F = ['Mohammed', 'Muether', 'AlMuntaser', 'Abdulrahman', 'Hassan', 'Sulieman', 'Zak', 'Eathar', 'KB7', 'Muatasim'], T = i => ({ id: 't' + i, players: [0, 1].map(j => { const n = F[(i * 3 + j * 7) % 10]; return { id: 'x' + i + j, first: n, name: n }; }) }), M = (a, b2, x, y) => ({ ta: T(a), tb: T(b2), ga: x, gb: y, winner: x > y ? 'a' : 'b' });

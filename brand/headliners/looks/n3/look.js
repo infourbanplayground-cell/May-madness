@@ -48,8 +48,7 @@ function Patch({
     C = N.champion,
     q = K.qf || [],
     sf = K.sf || [],
-    po = K.po || [],
-    up = po.length ? 78 : 0;
+    po = K.po || [];
   const scr = (m, t, x, y, w, h, key) => m && React.createElement("div", {
     key: key,
     className: "pt-screen",
@@ -65,32 +64,16 @@ function Patch({
   }, React.createElement("span", {
     className: "mh-fitline"
   }, (k === "a" ? m.ta : m.tb) ? mhPairName(k === "a" ? m.ta : m.tb) : m[k] || "To come"), React.createElement("b", null, m.winner ? k === "a" ? m.ga : m.gb : ""))));
-  const H = po.length ? 80 : 98,
-    y = i => 104 + up + i * (H + 9),
-    sy = i => y(i * 2) + (H + 9) / 2,
-    fy = y(4) + 8,
-    fh = po.length ? 92 : 108;
-  const cable = (x1, y1, x2, y2, c, k) => React.createElement("g", {
-    key: k
-  }, React.createElement("path", {
-    d: `M${x1} ${y1} C${x1 + 34} ${y1 + 16} ${x2 - 34} ${y2 + 16} ${x2} ${y2}`,
-    stroke: "#000",
-    strokeOpacity: ".3",
-    strokeWidth: "6",
-    transform: "translate(2 5)"
-  }), React.createElement("path", {
-    d: `M${x1} ${y1} C${x1 + 34} ${y1 + 16} ${x2 - 34} ${y2 + 16} ${x2} ${y2}`,
-    stroke: c,
-    strokeWidth: "5"
-  }), [[x1, y1], [x2, y2]].map(([a, b], i) => React.createElement("circle", {
-    key: i,
-    cx: a,
-    cy: b,
-    r: "6",
-    fill: "#1C1C1E",
-    stroke: c,
-    strokeWidth: "2.5"
-  })));
+  const say = (a, b, i) => React.createElement("div", {
+    key: "t" + i,
+    className: "pt-screen pt-say",
+    style: {
+      left: 14 + i * 198,
+      top: 92,
+      width: 190,
+      height: 54
+    }
+  }, React.createElement("h4", null, a), React.createElement("p", null, b));
   return React.createElement(HlPost, {
     kind: "patch",
     label: `${hlNight(s)} night: the knockout`
@@ -98,55 +81,13 @@ function Patch({
     className: "bt-head"
   }, React.createElement("div", {
     className: "hp-paint"
-  }, hlNight(s)), React.createElement("small", null, "The knockout, ", mhDay(s.date))), po.map((m, i) => scr(m, `Play-off ${i + 1}`, 14 + i * 197, 98, 191, 72, "p" + i)), q.map((m, i) => scr(m, `Quarter ${i + 1}`, 14, y(i), 180, H, i)), sf.map((m, i) => scr(m, `Semi ${i + 1}`, 222, sy(i), 180, H, "s" + i)), K.final && scr(K.final, "The final", 14, fy, C ? 206 : 388, fh, "f"), C && React.createElement("div", {
-    className: "pt-pad",
-    style: {
-      left: 226,
-      top: fy,
-      width: 176,
-      height: fh
-    }
-  }, React.createElement("small", null, "Champions"), React.createElement("div", {
+  }, hlNight(s)), React.createElement("small", null, "The knockout, ", mhDay(s.date))), po.length ? po.map((m, i) => scr(m, `Play-off ${i + 1}`, 14 + i * 198, 92, 190, 54, "p" + i)) : [say("Pairs", (N.teams || []).length || 16, 0), say("One album", "One night", 1)], q.map((m, i) => scr(m, `Quarter ${i + 1}`, 12, 158 + i * 96, 176, 86, i)), sf.map((m, i) => scr(m, `Semi ${i + 1}`, 230, 206 + i * 192, 166, 86, "s" + i)), K.final && scr(K.final, "The final", 12, 572, 214, 98, "f"), React.createElement("div", {
+    className: "pt-pad"
+  }, React.createElement("small", null, "Champions"), C ? React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mh-fitline"
   }, C.team.players[0].first, " &"), React.createElement("div", {
     className: "mh-fitline"
-  }, C.team.players[1].first)), React.createElement("svg", {
-    className: "pt-wires",
-    "data-under": "",
-    viewBox: "0 0 416 740",
-    fill: "none",
-    strokeLinecap: "round",
-    "aria-hidden": "true"
-  }, K.final && sf.map((m, i) => React.createElement("g", {
-    key: "w" + i
-  }, [["#000", 6, 4, .3], [["#2E8C82", "#E4382B"][i], 5, 0, 1]].map(([c, w, o, a], j) => React.createElement("path", {
-    key: j,
-    transform: `translate(${o / 2} ${o})`,
-    d: `M${398 - i * 0} ${sy(i) + H * .5} C${i ? 424 : 436} ${sy(i) + H} ${i ? 420 : 416} ${fy - 30} ${i ? 214 : 170} ${fy - 1}`,
-    stroke: c,
-    strokeOpacity: a,
-    strokeWidth: w
-  })), React.createElement("circle", {
-    cx: "398",
-    cy: sy(i) + H * .5,
-    r: "6",
-    fill: "#1C1C1E",
-    stroke: ["#2E8C82", "#E4382B"][i],
-    strokeWidth: "2.5"
-  }), React.createElement("circle", {
-    cx: i ? 214 : 170,
-    cy: fy - 1,
-    r: "6",
-    fill: "#1C1C1E",
-    stroke: ["#2E8C82", "#E4382B"][i],
-    strokeWidth: "2.5"
-  })))), React.createElement("svg", {
-    className: "pt-wires",
-    viewBox: "0 0 416 740",
-    fill: "none",
-    strokeLinecap: "round",
-    "aria-hidden": "true"
-  }, q.map((m, i) => cable(190, y(i) + H * .5, 228, sy(i >> 1) + H * (i % 2 ? .72 : .34), ["#E4382B", "#F2EFE6", "#F2B21B", "#2E8C82"][i], i))), React.createElement(HlFoot, {
+  }, C.team.players[1].first)) : React.createElement("div", null, "?")), React.createElement(HlFoot, {
     s: s
   }));
 }

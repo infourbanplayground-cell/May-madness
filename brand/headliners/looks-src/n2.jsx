@@ -17,7 +17,6 @@ function Label({ D, s, N }) {
   const side = (n, a, b) => <div className="lb-side"><h4>Side {n}</h4>{a.map(row)}{b && <><small>Semi-final</small>{row(b, "s")}</>}</div>;
   return (
     <HlPost kind="label" label={`${hlNight(s)} night: the knockout`}>
-      <svg className="lb-disc" viewBox="0 0 416 740" aria-hidden="true">{Array.from({ length: 26 }, (_, i) => <circle key={i} cx="208" cy="360" r={296 + i * 8} fill="none" stroke="#fff" strokeOpacity={i % 5 ? .07 : .2} />)}<path d="M208 360 L420 -60 L520 60Z M208 360 L-4 780 L-104 660Z" fill="#fff" opacity=".1" /><circle cx="208" cy="360" r="288" fill="#F2541B" /><circle cx="208" cy="360" r="280" fill="none" stroke="#FFE9C2" strokeWidth="2" /><circle cx="208" cy="360" r="13" fill="#14060B" /></svg>
       <div className="lb-top"><div className="hp-paint">{hlNight(s)}</div><small>The knockout, {mhDay(s.date)}</small></div>
       <div className="lb-a" data-po={(K.po || []).length ? "" : undefined}>{(K.po || []).length > 0 && <div className="lb-side lb-po"><h4>Play-offs</h4>{K.po.map(row)}</div>}{side("A", q.slice(0, 2), sf[0])}</div>
       <div className="lb-b">{side("B", q.slice(2), sf[1])}

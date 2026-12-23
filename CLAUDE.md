@@ -988,6 +988,14 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
       pad is a win), screens patched with cables; Khaliji = tapes in their cases, an oud's strings to its rosette. They are
       `looks-src/n<N>.jsx`, compiled into the look's own `look.js` (`window.HL_POSTS[N]`), NOT in the page, which would give the genre away.
       A night without one falls back to Rock's. `NIGHT=n FIVE=1` tests them on a 20-team night with play-offs and very long names.
+    - **THE POSTS ARE PHOTOGRAPHS WITH LIVE PRINT ON THEM** (owner, 23 Dec, on the drawn versions: "a bit comicy like not real ... these posts
+      go on our page so its very paramount for it to look extremely well"). Never draw an object in SVG/CSS on a post. Build it in Blender,
+      lit, seen straight down: `ops/headliners-post-tex.py <scratch>/ps`, `ops/headliners-post-sets.py <name> <dir> 40` (about 80 s a plate, one
+      at a time), `ops/headliners-post-convert.py`. Coordinates are the post's own 416 x 740 px; ink on paper is `mix-blend-mode: multiply`,
+      cloth shading lies over the print (`shirtshade`), grain and lens fall-off over everything (`.hp-film`).
+    - **THE EXPORTED FILE LOSES any picture in `::before`, `::after` or `border-image`** (the jukebox panels and the amber screens vanished from
+      the download while the screen looked right). Pictures go on real elements (`.hp-gband`, `.hp-prop`, `.hp-shade`, `.hp-film`).
+      `NIGHT=n EXPORT=1` shares every post through the button and compares file with screen: run it after ANY change to a post.
     - Check a night: `NIGHT=3 WALL=1` (kiosk states, incl. `soon`), `NIGHT=3 ONLY=r1done SHOTS=1` (pages and posts), `NIGHT=3 LINEUPS=r1done`.
       Pin a night on the kiosk with `&s=<session id>`. Nights 5-10 have no look yet.
   - Checks: `node ops/check-headliners-app.mjs`; `WALL=1` = kiosk, pads, soundcheck, a result
