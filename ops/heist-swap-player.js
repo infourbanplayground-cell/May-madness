@@ -18,7 +18,10 @@ const BASE = `http://127.0.0.1:${process.env.PORT || 3013}`;
   console.log(`${t.group}: ${name(t.p1Id)} & ${name(t.p2Id)} -> ${OLD === t.p1Id ? name(NEW) : name(t.p1Id)} & ${OLD === t.p2Id ? name(NEW) : name(t.p2Id)}`);
   if (process.env.DRY) return;
   const teams = s.teams.map(x => x.id !== t.id ? x : { ...x, p1Id: x.p1Id === OLD ? NEW : x.p1Id, p2Id: x.p2Id === OLD ? NEW : x.p2Id });
-  const next = { ...state, sessions: state.sessions.map(x => x.id === s.id ? { ...x, teams } : x) };
+  // the check-in belongs to the person, so it moves with them
+  const mv = o => { if (!o || !o[OLD]) return o; const c = { ...o, [NEW]: o[NEW] || o[OLD] }; delete c[OLD]; return c; };
+  const ci = {}; for (const k of ["checkIn", "checkInWas"]) if (s[k]) ci[k] = mv(s[k]);
+  const next = { ...state, sessions: state.sessions.map(x => x.id === s.id ? { ...x, teams, ...ci } : x) };
   const login = await (await fetch(BASE + "/login", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ pin: process.env.SCORER_PIN || process.env.ADMIN_PIN }) })).json();
   if (!login.ok) throw new Error("login refused");
