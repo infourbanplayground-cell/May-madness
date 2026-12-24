@@ -98,6 +98,7 @@ def picture(t, i, t1):
     for _ in range(5):
         f = s * (1 + k * (q - .3)); mx = cx + (X - sx * (q - .3) * 2) / f; my = cy + (Y - sy * (q - .3) * 2) / f; mx = mx.astype(np.float32); my = my.astype(np.float32); q = cv2.remap(d, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     o = cv2.remap(im, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+    globals()['MAP'] = (mx, my)                                     # where every pixel came from: a cut-out can follow it
     # lens: out of focus with distance from the subject
     hs = cv2.resize(o, (PW // 2, PH // 2), interpolation=cv2.INTER_AREA); b1 = cv2.resize(cv2.GaussianBlur(hs, (0, 0), 2.2), (PW, PH)); b2 = cv2.resize(cv2.GaussianBlur(hs, (0, 0), 6), (PW, PH))
     co = np.clip((np.maximum(foc - q, (q - foc) * .6) - .20) / .5, 0, 1); a1 = np.clip(co * 2.4, 0, 1)[..., None]; a2 = np.clip(co * 2.0 - .8, 0, 1)[..., None]; o = o * (1 - a1) + b1 * a1; o = o * (1 - a2) + b2 * a2

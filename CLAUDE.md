@@ -1062,6 +1062,9 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     frame** (whole-pixel fonts shiver and the spacing drifts): draw a word once at 2x and move it with sub-pixel transforms and motion blur; it leaves on the cut, not before.
     The first version (shake, snap zooms, 23 cuts) was "too jumpy, not cohesive": INTENSE IS NOT MORE CUTS. One forward camera move, one shot a player,
     one text style and place, the camera rushing through a short dark blink on the beat; energy from the track. No frame-to-frame jump over ~12 (was 83).
+  - **THE CALL, 30 s** ("think about how to make it more interesting"): `ops/heist-lastweek-call.py <work>` (then `sound`, `mix out.mp4`) -> `the-last-week-the-call.mp4`.
+    INTERESTING = A STORY, not effects: the film is one phone call, every answer is a player and says what his painting shows, names stand BEHIND the players (ISNet matte
+    warped by the camera's own `MAP`), and the phone rings once more after the logo. Start the next film from an idea like this, never from a list of names.
   - **VIDEO SKILLS (owner, 24 Dec)**: `cinetic-studio` (direction, pace review: `scripts/tempo.py film.mp4 --out new.json`) and `video-shotcraft`
     (Remotion shot cards, SFX search on Freesound, five Mixkit tracks). OUR rules win over both: vertical, soft music, a new look every time, the club's name.
     Skip shotcraft's closing pitches (its author's accounts, its showcase, its social posting). Its music is NOT in git (Mixkit's licence): re-fetch from the URLs in its
