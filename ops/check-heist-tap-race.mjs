@@ -17,8 +17,9 @@ const PAGE = process.argv[2] || path.join(ROOT, 'heist-index.html');
 const { mergeStates } = createRequire(import.meta.url)(process.env.OLDMERGE || path.join(ROOT, 'ops/heist-merge-states.js'));
 const BID = (/__BUILD__?\s*=\s*"([^"]+)"/.exec(fs.readFileSync(PAGE, 'utf8')) || [])[1] || fs.readFileSync(PAGE.replace(/\.html$/, '') + (fs.existsSync(PAGE + '.version') ? '.html.version' : '.version'), 'utf8').trim();
 let raw = JSON.parse(fs.readFileSync(process.env.STATE || SC + '/club/live.json', 'utf8')); let DB = raw.state || raw, VER = 100;
-const m = new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10);
-DB.sessions.forEach(s => { if (/EP.07/.test(s.name)) { s.date = m; s.checkIn = process.env.SCORES ? Object.fromEntries(s.teams.flatMap(t => [t.p1Id, t.p2Id]).map(i => [i, Date.now() - 6e6])) : {}; s.checkInWas = {}; s.bracket = { qf: [], sf: [], final: null }; delete s.checkInFixed; s.groupMatches = []; s.completed = false; } else if (s.date === m) s.date = '2027-06-01'; });
+// only a SCHEDULED date is a night to the app, so the browser's clock is moved to EP.08 at 17:30 Muscat
+const m = '2026-12-28', SHIFT = Date.parse(m + 'T17:30:00+04:00') - Date.now();
+DB.sessions.forEach(s => { if (/EP.07/.test(s.name)) { s.date = m; s.checkIn = process.env.SCORES ? Object.fromEntries(s.teams.flatMap(t => [t.p1Id, t.p2Id]).map(i => [i, Date.now() + SHIFT - 6e6])) : {}; s.checkInWas = {}; s.bracket = { qf: [], sf: [], final: null }; delete s.checkInFixed; s.groupMatches = []; s.completed = false; delete s.autoCompletedAt; delete s.autoClosed; } else if (s.date === m) s.date = '2027-06-01'; });
 const night = () => DB.sessions.find(s => s.date === m);
 const maps = [['/assets/fonts/brand/', 'brand/fonts/'], ['/assets/fonts/heist/', 'brand/heist/fonts/'], ['/assets/art/', 'brand/heist/art/'], ['/assets/', 'brand/heist/']];
 let saves = 0;
@@ -38,6 +39,7 @@ const srv = http.createServer((q, r) => {
 const O = `http://127.0.0.1:${srv.address().port}`;
 const br = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
 const ctx = await br.newContext({ viewport: { width: 1080, height: 1744 } });
+await ctx.addInitScript(d => { const R = Date; window.Date = class extends R { constructor(...a) { a.length ? super(...a) : super(R.now() + d); } static now() { return R.now() + d; } }; }, SHIFT);
 await ctx.addInitScript(() => { const e = Math.floor(Date.now() / 1000) + 86400; localStorage.setItem('july-heat-admin', 'admin'); localStorage.setItem('july-heat-token', `admin.${e}.s`); });
 const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
 await pg.route(u => !u.href.startsWith(O), r => { const u = r.request().url(); if (!/unpkg/.test(u)) return r.fulfill({ status: 200, body: '' });

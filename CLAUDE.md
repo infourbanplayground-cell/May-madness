@@ -1060,6 +1060,8 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     The gaps are read from the table and it refuses to build once the top four moves (after Mon 28 Dec).
   - **THE 20-SECOND CUT** ("more intense, fix the text animation"): `ops/heist-lastweek-20.py <work>`, then `... mix out.mp4`. **Never re-set type at a new size each
     frame** (whole-pixel fonts shiver and the spacing drifts): draw a word once at 2x and move it with sub-pixel transforms and motion blur; it leaves on the cut, not before.
+    The first version (shake, snap zooms, 23 cuts) was "too jumpy, not cohesive": INTENSE IS NOT MORE CUTS. One forward camera move, one shot a player,
+    one text style and place, the camera rushing through a short dark blink on the beat; energy from the track. No frame-to-frame jump over ~12 (was 83).
   - **VIDEO SKILLS (owner, 24 Dec)**: `cinetic-studio` (direction, pace review: `scripts/tempo.py film.mp4 --out new.json`) and `video-shotcraft`
     (Remotion shot cards, SFX search on Freesound, five Mixkit tracks). OUR rules win over both: vertical, soft music, a new look every time, the club's name.
     Skip shotcraft's closing pitches (its author's accounts, its showcase, its social posting). Its music is NOT in git (Mixkit's licence): re-fetch from the URLs in its
@@ -1766,7 +1768,8 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     nearly always in flight and it undid changes made on the server. `_mhSynced` is the exact state the server holds: a pull lands only on it, a pull
     is never saved back, a save counts only for what it sent. `ops/heist-merge-states.js` is the API's merge.js with check-ins merged.
     `node ops/check-heist-tap-race.mjs` and `SCORES=1` (old build loses 2 of 11 and 1 of 5). A change made on the server while a kiosk on an
-    OLD build is open: save right after one of its saves and re-read 25s later. NOT DEPLOYED until the owner says so.
+    OLD build is open: save right after one of its saves and re-read 25s later. DEPLOYED Thu 24 Dec 12:30 (build 125f12f0558f,
+    merge.js with it; old copies in `/root/*kioskfix*`, `/root/merge.js.bak-*`). The kiosk must be reloaded once. HEADLINERS still needs both.
 - **The wall keeps MUSCAT TIME** (`mhwMuscat`): the kiosk tablet runs on UTC
     and showed 13:56 at 17:56.
   - **Small faces were pixelated** on the kiosk (Chrome 138, Android 10,
