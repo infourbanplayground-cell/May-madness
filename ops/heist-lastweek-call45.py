@@ -65,7 +65,7 @@ VO = [(2.4, 'Who is this?', GD, 'car', Y, [(0, 1.56)], 0), (5.7, 'Two nights lef
       (13.95, 'Eighteen behind. And smiling.', GD, 'car', Y, [(3.55, 3.84), (4.46, 5.70), (5.90, 7.34)], .24), (20.4, 'Qusai. Thirty-two.', CR, 'line', C, [(9.65, 10.28), (10.28, 11.62)], 0),
       (26.5, 'AlMuntaser. Forty.', CR, 'line', C, [(13.51, 14.50), (14.50, 15.16)], .1), (32.5, 'Both nights. Double points.', CR, 'room', C, [(17.06, 17.95), (17.95, 19.02)], .1),
       (36.6, 'Only one gets away with it.', CR, 'room', C, [(20.94, 23.0)], 0), (50.9, 'Now ask me who I am.', CR, 'room', 'v-ask', [(0, .56), (.95, 3.10)], .24), (56.0, 'Who is this?', GD, 'line', Y, [(0, 1.56)], 0), (42.6, 'Let them come.', GD, 'car', 'v-come', [(0, .36), (.90, 1.76)], .42),
-      (59.7, 'You watched all four of them.', CR, 'changer', X, [(0, 1.96)], 0), (63.9, 'You forgot about me.', OR, 'near', X, [(3.93, 5.66)], 0), (78.0, 'See you Monday.', CR, 'line', C, [(24.93, 25.77)], 0)]
+      (59.7, 'You watched all four of them.', CR, 'near', X, [(0, 1.96)], 0), (63.9, 'You forgot about me.', OR, 'near', X, [(3.93, 5.66)], 0), (78.0, 'See you Monday.', CR, 'silent', C, [(24.93, 25.77)], 0)]
 length = lambda v: sum(z - a for a, z in v[5]) + v[6] * (len(v[5]) - 1); first = lambda v: v[5][0][1] - v[5][0][0] + v[6]
 # seconds in, out, words, colour, when its second sentence starts. A line in three pieces opens on a breath: its words wait for it
 SAY = [(B(v[0]) + (first(v) if len(v[5]) == 3 else 0), B(v[0]) + max(length(v), 1.0) + .30, v[1], v[2], v[5][-2][1] - v[5][-2][0] + v[6] if len(v[5]) > 1 and v[1].count('.') > 1 else 0) for v in VO] + [(B(67.9), B(70.2), 'EP.08 · Mon 28 Dec', GD, 0), (B(70.9), B(73.2), 'EP.09 · Wed 30 Dec', GD, 0)]
@@ -286,11 +286,11 @@ def sound():
         x = np.tanh(x / (np.abs(x).max() + 1e-6) * 2.2) * .5; tmp = f'{F}-m.wav'
         with wave.open(tmp, 'w') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32000).astype('<i2').tobytes())
         return rd(tmp, 'lowpass=f=6500,' + af).mean(1)
+    hiss(B(58.95), .30, .07)                                                    # the voice changer dies as the chair turns: every word he says to the camera is his own
     vo = np.zeros(n_ + SR, np.float32); duck = np.zeros(n_ + SR, np.float32)
     for v in VO:
+        if v[3] == 'silent': continue                                           # words on the screen only: once he is seen, nobody speaks through the mask again
         src = f'{W}/sfx/{v[4]}.mp3'; x = masked(src, heard[v[3]]) if v[4] in (C, 'v-ask') else rd(src, heard[v[3]]).mean(1)
-        if v[3] == 'changer':                                                   # the mask fails on "all four of them": from here on it is his own voice
-            x = masked(src, heard['room']); own = rd(src, heard['near']).mean(1); n = min(len(x), len(own)); f = np.clip((np.arange(n) / SR - .66) / .10, 0, 1).astype(np.float32); g_ = lambda q: q / np.sqrt((q[np.abs(q) > .02] ** 2).mean()); x = (g_(x[:n]) * (1 - f) + g_(own[:n]) * f) * .15; hiss(B(v[0]) + .60, .16, .06)
         at = int(B(v[0]) * SR); y = []
         for k, (a, z) in enumerate(v[5]): c = x[int(a * SR):int(z * SR)].copy(); e = int(.012 * SR); c[:e] *= np.linspace(0, 1, e); c[-e * 3:] *= np.linspace(1, 0, e * 3); y += [c] + ([np.zeros(int(v[6] * SR), np.float32)] if k < len(v[5]) - 1 else [])
         y = np.concatenate(y); loud = np.abs(y) > .02; y *= .15 / np.sqrt((y[loud] ** 2).mean()); vo[at:at + len(y)] += y; duck[max(0, at - int(.06 * SR)):at + len(y)] = 1

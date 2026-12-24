@@ -1076,11 +1076,11 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     **Version 5**: four real moving clips from the owner (`<work>/k/room|walk|wheel|bench/`, 24 fps frames shown one for one at 30). The caller's nine monitors are filled live (`screens()`; corners read by eye on
     frame 1, carried by `ops/heist-call-screens.py`, ECC registration, under 1 px): the four players, then MON 28 / WED 30, then 2X. ISNet cut-outs per frame put 32 and 40 behind the walking players. Aamir has no
     generated picture: his ball still spinning on an empty bench stands for him, then the owner's painting. Clip brief that worked: "face, hair and clothes stay exactly the same", one slow action, no text.
-    **The 45 s cut (`ops/heist-lastweek-call45.py`) has the TWIST**: the caller turns his chair and is Hamed Amri (fifth, National's champion); his first sentence is in a voice changer (pitch .72), "You forgot about me" is
+    **The 45 s cut (`ops/heist-lastweek-call45.py`) has the TWIST**: the caller turns his chair and is Hamed Amri (fifth, National's champion); both his lines to the camera are
     his own voice. AI video CANNOT do a fast padel swing (racket flips, second ball): owner, "don't use the bad animations". Use a frozen slow-motion clip, or a still with our own shake and zoom; the ball filling the lens is the cut.
     **Read the script aloud as a conversation before rendering** (owner: "isn't hassan supposed to ask?"): every line must answer the one before it. "Let them come" answers "They're coming for you"; "Now ask me who I am" is
     answered by "Who is this?", the film's first line again.
-    **The caller is MASKED until the reveal** (owner): `masked()` puts a voice changer on every caller line; it fails halfway through "You watched all four of them". Transcribe after changing it: a heavier buzz made the players' names unreadable.
+    **The caller is MASKED until the reveal** (owner): `masked()` puts a voice changer on every caller line; it dies ON THE CHAIR TURN (owner: "the masking gets it wrong at the reveal"): no masked word while his face is on screen or after it, so "See you Monday" is words only. Transcribe after changing it: a heavier buzz made the players' names unreadable.
   - **Aamir Al Saadi (`p_mqf8rb1i_seau4`) is UNDER 18** (owner, 24 Dec): never send his picture to an image or video model, never tick "18 or over" for him on
     HEADLINERS `/photos/`, no finalist portrait. Use the artwork that already exists, unchanged.
   - **VIDEO SKILLS (owner, 24 Dec)**: `cinetic-studio` (direction, pace review: `scripts/tempo.py film.mp4 --out new.json`) and `video-shotcraft`
