@@ -6,6 +6,7 @@ real voice tracks, so it is full screen and SPOKEN. Pictures are used exactly as
 The big names stand BEHIND the players (ISNet matte carried by the camera's own map). VO = where
 each line is cut from; everything else (words on screen, music ducking) is timed from it.
 Sets, lens, rush and sprites come from heist-lastweek-film.py and heist-lastweek-20.py.
+  python3.13 ops/heist-call-screens.py <work>          (where the nine monitors are, frame by frame)
   python3.13 ops/heist-cutouts.py <isnet.onnx> <work>/loot <work>/matte c1-car c2-locker c3-parking c4-vault c5-walk
   python3.13 ops/heist-lastweek-call.py <work> [sheet | <t0> <t1> | sound | mix out.mp4]
 <work>/sfx/p1357.mp3 = Mixkit "Old telephone ring"; v-caller.mp3, v-hassan.mp3 = the voices."""
@@ -19,36 +20,38 @@ W, ROOT, CW, CH, BT, FPS, bk, embers = N.W, N.ROOT, 1080, 1920, N.BT, 30, N.bk, 
 M.PH = N.PH = PH = 1920; M.PY = N.PY = PY = 0; PW = 1080; M.base.cache_clear(); F = f'{W}/fc'
 B = lambda n: n * BT
 STOP, D0, END, STING, DUR = B(36.3), B(37.6), B(43.6), B(47.1), 30.0; TD = .24; sm = lambda v: v * v * (3 - 2 * v)
-H, A, Q, L, O = 'c1-car', 'ep01-p_mqf8rb1i_seau4', 'ep02-headroom', 'ep05-p_mptqpbkf_q9xn7', 'c6-office'
+H, A, Q, L, O = 'c1-car', 'ep01-p_mqf8rb1i_seau4', 'ep02-headroom', 'ep05-p_mptqpbkf_q9xn7', 'k:office'
 # Only Hassan is on the phone. The caller WATCHES the other three: each comes up as a camera feed, then breaks into colour.
 # beat, picture, zoom, centre from, to, dolly, slide, focus, police, haze
 R = [(0, 'shot-3a-phone', (1.10, 1.32), (.53, .54), (.56, .62), (0, .24), (-10, 10), .55, 0, .4),
      (3, H, (1.03, 1.13), (.5, .47), (.5, .44), (0, .16), (-14, 14), .55, 0, .2),
-     (5.2, O, (1.03, 1.08), (.5, .5), (.5, .52), (0, 0), (0, 0), .5, 0, .1),
+     (5.2, 'k:room', (1.04, 1.12), (.5, .5), (.5, .46), (0, 0), (0, 0), .5, 0, 0),
      (8, H, (1.30, 1.40), (.5, .42), (.52, .40), (0, .12), (-14, 14), .55, .15, .2),
      (10, 'eyes', 0, 0, 0, 0, 0, 0, 0, 0),
-     (12, A, (1.02, 1.12), (.50, .50), (.52, .46), (0, .22), (-16, 16), .6, 0, .4),
+     (12, 'k:bench', (1.04, 1.12), (.5, .55), (.45, .62), (0, 0), (0, 0), .5, 0, 0),
+     (13.9, A, (1.02, 1.12), (.50, .50), (.52, .46), (0, .22), (-16, 16), .6, 0, .4),
      (17.3, A, (1.62, 1.86), (.52, .30), (.52, .27), (0, .16), (-10, 10), .6, 0, .3),
-     (20, Q, (1.34, 1.06), (.40, .62), (.50, .46), (.14, 0), (-14, 14), .6, .3, .4),
-     (22.0, Q, (1.50, 1.72), (.46, .30), (.47, .26), (0, .16), (10, -10), .6, .3, .3),
-     (24, L, (1.30, 1.04), (.66, .30), (.50, .46), (.14, 0), (14, -14), .55, 0, .5),
-     (26.3, L, (1.55, 1.78), (.47, .32), (.46, .28), (0, .16), (-10, 10), .55, 0, .3),
-     (28, 'shot-2-plan', (1.06, 1.18), (.5, .42), (.48, .46), (0, .24), (-14, 14), .55, 0, .3),
-     (30.2, 'shot-2-plan', (1.42, 1.62), (.42, .52), (.40, .52), (0, .24), (10, -10), .55, 0, .3),
+     (20, 'k:walk', (1.04, 1.10), (.5, .5), (.5, .48), (0, 0), (0, 0), .5, 0, 0),
+     (22, 'k:walk', (1.42, 1.52), (.5, .34), (.5, .32), (0, 0), (0, 0), .5, 0, 0),
+     (24, 'k:wheel', (1.04, 1.10), (.5, .52), (.5, .54), (0, 0), (0, 0), .5, 0, 0),
+     (26.3, 'k:wheel', (1.26, 1.36), (.52, .52), (.52, .52), (0, 0), (0, 0), .5, 0, 0),
+     (28, 'k:room', (1.10, 1.18), (.5, .42), (.5, .38), (0, 0), (0, 0), .5, 0, 0),
+     (30.2, 'k:room', (1.24, 1.32), (.5, .38), (.5, .36), (0, 0), (0, 0), .5, 0, 0),
      (32, 'c5-walk', (1.06, 1.18), (.5, .54), (.5, .51), (0, .26), (-10, 10), .55, .3, .6),
      (34, 'quad', 0, 0, 0, 0, 0, 0, 0, 0),
      (37.6, 'shot-6-ask', (1.10, 1.20), (.55, .5), (.55, .48), (0, .24), (-14, 14), .3, .2, .5),
      (40.6, O, (1.03, 1.06), (.5, .5), (.52, .5), (0, 0), (0, 0), .5, 0, .1),
      (43.6, None, 0, 0, 0, 0, 0, 0, 0, 0)]
-HARD = {4, 6, 8, 10, 12, 14}                                                      # straight cuts, inside one thought; the rest go through the dark blink
-FEED = {5: (13.9, 'CAM 02', 'COURT 1'), 7: (20.5, 'CAM 03', 'PARKING'), 9: (24.7, 'CAM 04', 'THE VAULT')}      # until this beat it is camera footage
+HARD = {4, 6, 7, 9, 11, 13, 15}                                                  # straight cuts, inside one thought; the rest go through the dark blink
+FEED = {8: (20.5, 'CAM 03', 'PARKING'), 10: (24.7, 'CAM 04', 'THE VAULT')}       # until this beat it is camera footage; the bench stays in colour with the camera's print on it
+OFF = {2: 0, 5: 1.6, 8: .45, 9: 1.61, 10: 1.0, 11: 2.33, 12: 1.2, 13: 2.48, 17: 2.9}  # second of the clip each shot starts on
 FIRST = {A, Q, L}
 M.S = S = [(B(r[0]), *r[1:]) for r in R]
 CR, GD, DM = N.CR, N.GD, N.DM; g = lambda n: M.gap(n)
 # shot, name, screen y, colour: stands behind whoever is in that picture
 # shot, words, type size, screen y, colour, who stands in front of them, beat they come in on
-BIG = {3: ('HASSAN', 285, 640, CR, H, 8), 5: ('AAMIR', 285, 1300, CR, None, 13.9), 6: ('18', 700, 430, GD, A, 17.3), 7: ('QUSAI', 285, 1300, CR, None, 20.5), 8: ('32', 700, 440, GD, Q, 22.0), 9: ('ALMUNTASER', 285, 1320, CR, None, 24.7), 10: ('40', 700, 440, GD, L, 26.3),
-       12: ('2X', 620, 560, GD, None, 30.2), 15: ('NO WAY BACK', 330, 470, CR, None, 37.6), 16: ('THE BIG SCORE', 330, 520, CR, None, 40.6)}
+BIG = {3: ('HASSAN', 285, 640, CR, H, 8), 6: ('AAMIR', 285, 1300, CR, None, 13.9), 7: ('18', 700, 430, GD, A, 17.3), 8: ('QUSAI', 285, 1320, CR, None, 20.5), 9: ('32', 700, 470, GD, 'k:walk', 22), 10: ('ALMUNTASER', 285, 420, CR, None, 24.7), 11: ('40', 700, 600, GD, 'k:wheel', 26.3),
+       16: ('NO WAY BACK', 330, 470, CR, None, 37.6), 17: ('THE BIG SCORE', 330, 520, CR, None, 40.6)}
 assert (g('Aamir Al Saadi'), g('Qusai'), g('AlMuntaser')) == (18, 32, 40), 'the voices say 18, 32 and 40'
 # beat, words, who speaks, how it is heard, file, pieces of it (s), pause between them (s)
 C, Y = 'v-caller5', 'v-hassan2'
@@ -65,14 +68,40 @@ SAY = [(a, min(z, SAY[k + 1][0] - .1) if k < len(SAY) - 1 else z, *q) for k, (a,
 SUB = [(8.6, 9.95, f'1st · {M.lead["pts"]} points'), (12.5, 19.8, f'2nd · {g("Aamir Al Saadi")} points behind'), (20.6, 23.8, f'3rd · {g("Qusai")} points behind'), (24.7, 27.8, f'4th · {g("AlMuntaser")} points behind')]
 RING = [(.05, B(2.1)), (B(47.2), B(48.3))]
 ringing = lambda t: any(a <= t < z for a, z in RING)
-# the caller's office is a real moving clip (<work>/clip/0001.jpg.., 30 fps), so its picture depends on the time
-still = M.load; CLIP = [0]
+# 'k:name' is a real moving clip (<work>/k/name/0001.jpg.., 24 fps frames shown one for one), so its picture depends on the time
+still = M.load; CLIP = [0, 0, 0]
 def load(n):
-    if n != O: return still(n)
-    im = cv2.resize(cv2.imread(f'{W}/clip/{min(max(int(CLIP[0] * 30) + 1, 1), 146):04d}.jpg').astype(np.float32) / 255, (PW + 40, round((PW + 40) * 16 / 9))) ** .82; return im, np.full(im.shape[:2], .5, np.float32)
+    if n[:2] != 'k:': return still(n)
+    q = min(max(int(CLIP[0] * 30) + 1, 1), 119 if n != O else 146); im = cv2.imread(f'{W}/k/{n[2:]}/{q:04d}.jpg').astype(np.float32) / 255
+    if n == 'k:room': im = screens(im, q)
+    im = cv2.resize(im, (PW + 40, round((PW + 40) * 16 / 9))) if im.shape[1] != PW + 40 else im
+    return np.clip(im, 0, None) ** .84, np.full(im.shape[:2], .5, np.float32)
 M.load = load
-@functools.lru_cache(4)
+QUADS = lambda: np.load(f'{W}/k/screens.npy')
+def kframe(n, q): return cv2.imread(f'{W}/k/{n}/{q:04d}.jpg').astype(np.float32) / 255
+@functools.lru_cache(8)
+def plate(s, fg, bg):
+    im = Image.new('L', (400, 330), 0); f = M.font(210 if len(s) < 3 else 96, 900, 100); d = ImageDraw.Draw(im); ls = s.split(' ')
+    for k, w in enumerate(ls): d.text((200, 165 + (k - (len(ls) - 1) / 2) * 104), w, font=f, fill=255, anchor='mm')
+    a = np.asarray(im, np.float32)[..., None] / 255; return (np.array(bg[::-1], np.float32) * (1 - a) + np.array(fg[::-1], np.float32) * a) / 255
+def screens(im, q):
+    """what the caller is watching: first the four of them, later the two nights, then 2X on every screen"""
+    i, t = CLIP[1], CLIP[2]; P = QUADS()[q - 1]; g_ = im[..., 1]; h, w = g_.shape; lit = np.clip((cv2.GaussianBlur(g_, (0, 0), 1) * 255 - 34) / 22, 0, 1); o = im.copy(); f = lambda c, a, b, wd: crop_(c, a, b, wd, 400, 330)
+    for k in range(9):
+        if i == 2:
+            c = (lambda: f(still('shot-6-ask')[0], .55, .45, .8), lambda: f(still('ep07-p_mptqpbkf_p7qv5')[0], .54, .50, .62), lambda: f(kframe('bench', q), .5, .75, .8), lambda: f(kframe('walk', q), .5, .22, .52), lambda: f(still(A)[0], .52, .24, .62), lambda: f(kframe('wheel', q), .48, .62, .75),
+                 lambda: f(kframe('office', q), .7, .68, .5), lambda: f(still('shot-3a-phone')[0], .57, .66, .7), lambda: f(kframe('walk', q), .2, .62, .5))[k](); l = np.clip(c @ np.array([.2, .6, .2], np.float32), 0, 1) ** .75; c = l[..., None] * np.array([.95, .95, .74], np.float32) * .75 + c * .30; c = c + np.random.default_rng(q * 9 + k).normal(0, .03, (330, 400, 1)).astype(np.float32); c[::4] *= .75
+        else:
+            up = t >= B(30.2) + .05 * (k // 3) + .03 * (k % 3) if i == 13 else False; c = plate('2X', GD, (52, 26, 14)) if up else plate('MON 28' if k % 2 == 0 else 'WED 30', CR, (26, 34, 58)); c = c * (1 + .5 * max(0, 1 - (t - B(30.2) - .05 * (k // 3) - .03 * (k % 3)) / .3)) if up else c
+        M_ = cv2.getPerspectiveTransform(np.float32([(6, 6), (394, 6), (394, 324), (6, 324)]), P[k].astype(np.float32)); c = cv2.warpPerspective(c, M_, (w, h), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE)
+        m = np.zeros((h, w), np.uint8); cv2.fillConvexPoly(m, (P[k] + (P[k] - P[k].mean(0)) * .035).astype(np.int32), 1); m = (m * lit)[..., None]; o = o * (1 - m) + c * m
+    glow = cv2.resize(cv2.GaussianBlur(cv2.resize(o, (w // 8, h // 8), interpolation=cv2.INTER_AREA), (0, 0), 10), (w, h)); return o + glow * (.10 if i == 2 else .22)
+def crop_(im, cx, cy, wd, w, h): ih, iw = im.shape[:2]; k = w / (wd * iw); return cv2.warpAffine(im, np.float32([[k, 0, w / 2 - k * cx * iw], [0, k, h / 2 - k * cy * ih]]), (w, h), flags=cv2.INTER_AREA if k < .7 else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
 def matte(n):
+    if n[:2] == 'k:': return np.clip((cv2.resize(cv2.imread(f'{W}/kout/{n[2:]}{min(max(int(CLIP[0] * 30) + 1, 1), 119):04d}.png', -1)[..., 3].astype(np.float32) / 255, (PW + 40, round((PW + 40) * 16 / 9))) - .35) / .4, 0, 1)
+    return matte_(n)
+@functools.lru_cache(4)
+def matte_(n):
     im, _ = M.load(n); a = cv2.imread(f'{W}/matte/{n}.png', -1)[..., 3].astype(np.float32) / 255; a = np.clip((cv2.resize(a, (im.shape[1], im.shape[0]), interpolation=cv2.INTER_CUBIC) - .35) / .4, 0, 1); h, w = a.shape
     if n == H:                                                                  # the car's window frame is not Hassan: cut along his hair (pixels of the 1152 x 2048 picture)
         P = np.array([(0, 0), (0, 900), (425, 900), (425, 700), (450, 662), (480, 640), (515, 622), (545, 611), (565, 603), (600, 601), (652, 611), (712, 636), (743, 664), (774, 715), (778, 800), (1152, 800), (1152, 0)]) * [w / 1152, h / 2048]; k = np.ones((h, w), np.uint8); cv2.fillPoly(k, [P.astype(np.int32)], 0); a = a * cv2.GaussianBlur(k.astype(np.float32), (0, 0), 1.0)
@@ -82,24 +111,26 @@ def glass():                                                                    
     im, _ = M.load('shot-3a-phone'); h, w = im.shape[:2]; m = np.clip((im.min(2) - .62) / .2, 0, 1); k = np.zeros((h, w), np.float32); k[int(h * .60):int(h * .78), int(w * .36):int(w * .78)] = 1; return m * k
 warp = lambda m: cv2.remap(m, M.MAP[0], M.MAP[1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
 def shot(i, t):
-    t0 = S[i][0]; t1 = S[i + 1][0]; z = S[i]; a = 1 - bk(t, t0 - TD, t0 + TD) if i and i not in HARD else 0; b = bk(t, t1 - TD, t1 + TD) if i + 1 not in HARD else 0; hh = (1 - bk(t, t0, t0 + .32)) ** 3 if i in HARD else (1 - bk(t, B(FEED[i][0]), B(FEED[i][0]) + .32)) ** 3 * (t >= B(FEED[i][0])) if i in FEED else 0; v = .9 * a ** 2 + .9 * b ** 2; u = t - t0; CLIP[0] = u + (0 if i < 5 else 2.9)
+    t0 = S[i][0]; t1 = S[i + 1][0]; z = S[i]; a = 1 - bk(t, t0 - TD, t0 + TD) if i and i not in HARD else 0; b = bk(t, t1 - TD, t1 + TD) if i + 1 not in HARD else 0; hh = (1 - bk(t, t0, t0 + .32)) ** 3 if i in HARD else (1 - bk(t, B(FEED[i][0]), B(FEED[i][0]) + .32)) ** 3 * (t >= B(FEED[i][0])) if i in FEED else 0; v = .9 * a ** 2 + .9 * b ** 2; u = t - t0; CLIP[:] = [u + OFF.get(i, 0), i, t]
     if z[1] == 'eyes': return eyes(t)
     if z[1] == 'quad': return quad(t)
     M.S[i] = (z[0], z[1], tuple(q * (1 - (.13 if i not in BIG else 0) * a ** 3 + .05 * hh) for q in z[2]), *z[3:]); o = M.picture(t, i, t1); M.S[i] = z
     if i == 0:
         m = warp(glass()); on = ringing(t); p = (.75 + .35 * np.sin(t * 46)) if on else .10; o = o * (1 - m[..., None] * (1 - min(p, 1))); gl = cv2.resize(cv2.GaussianBlur(cv2.resize(m, (PW // 8, PH // 8), interpolation=cv2.INTER_AREA), (0, 0), 14), (PW, PH)); o = o * (.62 if not on else .80) + gl[..., None] * np.array([.75, .55, 1.0], np.float32) * p * .9
         if on: o = np.roll(o, int(round(2 * np.sin(t * 190))), 1)
+    if i == 5: k = osd(PW, PH, 'CAM 02', 'COURT 1', int(t) + 11)[..., None]; o = o * (1 - .85 * k) + .85 * k
     if S[i][1] == H:                                                            # street lights pass over the car
         x = ((t * .62) % 1 * 1.9 - .45) * PW; o = o * (1 + .85 * np.exp(-((M.base()[0] + .35 * M.base()[1] - 300 - x) / 210) ** 2))[..., None] * np.array([.92, 1.0, 1.06], np.float32)
     if S[i][1][0] == 'c' or S[i][1] in FIRST: lu = o.mean(2, keepdims=True); o = lu + (o - lu) * .84       # these six came already graded
     o = np.clip((o - .32) * 1.12 + .30, 0, None) * .94
     if i in FEED and t < B(FEED[i][0]): return tear(feed(o, t, *FEED[i][1:]), t, B(FEED[i][0]) - t)
-    if hh > 0: o = tear(o * (1 + .5 * hh), t, .10 * (1 - hh)) if i in FEED else o * (1 + .4 * hh)
+    if i == 5: o = tear(o, t, t1 - t)
+    if hh > 0: o = tear(o * (1 + .5 * hh), t, .10 * (1 - hh)) if i in FEED or i == 6 else o * (1 + .4 * hh)
     if i in BIG:                                                                # the name lives in the picture, so the camera takes it along
-        s, px, y, col, who, on = BIG[i]; u = max(t - B(on), 0); _, _, ink, q = N.sprite(s, px, 0., True); e = 1 - (1 - bk(u, .0 if i in FEED else .06, .45 if i in FEED else .95)) ** 4; y = y - PY + (1 - e) * (260 if who else 90)
+        s, px, y, col, who, on = BIG[i]; u = max(t - B(on), 0); _, _, ink, q = N.sprite(s, px, 0., True); e = 1 - (1 - bk(u, .0 if i in FEED or i == 6 else .06, .45 if i in FEED or i == 6 else .95)) ** 4; y = y - PY + (1 - e) * (260 if who else 90)
         m = N.place(ink, 1.0 + .05 * u / (t1 - t0), CW / 2, 0, y)[:PH]; 
         if m.shape[0] < PH: m = np.pad(m, ((0, PH - m.shape[0]), (0, 0)))
-        m = np.clip(m, 0, 1) * sm(bk(u, .02, .30 if who else .16 if i in FEED else .6)); front = warp(matte(who)) if who else 0
+        m = np.clip(m, 0, 1) * sm(bk(u, .02, .30 if who else .16 if i in FEED or i == 6 else .6)); front = warp(matte(who)) if who else 0
         lo = cv2.resize(m, (PW // 4, PH // 4), interpolation=cv2.INTER_AREA); sh = cv2.resize(cv2.GaussianBlur(lo, (0, 0), 9), (PW, PH)); o = o * (1 - (.45 if who else .75) * sh * (1 - front))[..., None]
         C = np.array(col[::-1], np.float32) / 255; xx = np.arange(PW, dtype=np.float32); sw = np.exp(-((xx - (-250 + 1100 * (u - .5))) / 120) ** 2) * .4; C = C * (1 - sw[:, None]) + sw[:, None]
         if who: edge = cv2.GaussianBlur(cv2.resize(front, (PW // 2, PH // 2)), (0, 0), 7); C = C[None] * (1 - .55 * cv2.resize(edge, (PW, PH)))[..., None]      # the player's shadow falls on the letters
@@ -246,7 +277,7 @@ if __name__ == '__main__':
     os.makedirs(F, exist_ok=True); arg = sys.argv[2:]; tot = int(DUR * FPS)
     if arg[:1] == ['sound']: sound(); sys.exit()
     if arg[:1] == ['mix']: movie(arg[1]); sys.exit()
-    if arg[:1] == ['sheet']: ns = [int(B(x) * FPS) for x in (1.2, 3.6, 6.5, 9, 10.35, 10.9, 11.8, 12.6, 13.6, 14, 15.5, 17.5, 19.5, 20.4, 20.8, 21.3, 21.9, 23.5, 24.4, 25.6, 26.6, 27.6, 29, 30.5, 31.5, 33.4, 34.3, 35.2, 36, 36.4, 38.6, 42)]
+    if arg[:1] == ['sheet']: ns = [int(B(x) * FPS) for x in (5.7, 6.6, 7.6, 13.6, 13.95, 30.3, 30.6, 31.5)]
     elif len(arg) > 1: ns = list(range(int(float(arg[0]) * FPS), int(float(arg[1]) * FPS)))
     else: ns = list(range(tot))
     with Pool(4) as p: p.map(frame, ns, chunksize=1 if len(ns) < 60 else 6)
