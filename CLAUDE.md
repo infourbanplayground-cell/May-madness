@@ -1053,6 +1053,11 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     after the owner has seen them. Finalist art is `/loot/epNN-<id>.jpg`, the cover is `/lineup/epNN-champions.jpg` (the album post's sleeve).
     Scheduled task "HEADLINERS finalist portraits", Tue/Thu morning. Instagram: Metricool's connector is the route; never post without the owner's OK.
     New player: `EYES=` read by eye. The outputs show the secret genres: private until each reveal.
+  - **THE MOVIE TEASER (24 Dec, "a proper movie teaser for the last week")**: `ops/heist-lastweek-film.py <work>` then `... mix out.mp4` -> `brand/heist/posts/lastweek/`.
+    The owner's own champion paintings as film sets: Depth Anything V2 (onnx from Hugging Face, `dep.py` recipe = 728px, ImageNet mean) gives each a depth map, so the camera
+    dollies inside it with focus, haze behind the players, police light on the bodies, streaks, grain; 3:4 between cinema bars, 24 fps. Cut to Mixkit music 76 "Epic Games" (103.5 BPM, beat from
+    20.62 s) and Mixkit trailer effects (`assets.mixkit.co/music/N/N.mp3`, `.../active_storage/sfx/N/N-preview.mp3`). ONE gain on the mix, never `loudnorm`: it flattens the build.
+    The gaps are read from the table and it refuses to build once the top four moves (after Mon 28 Dec).
   - **VIDEO SKILLS (owner, 24 Dec)**: `cinetic-studio` (direction, pace review: `scripts/tempo.py film.mp4 --out new.json`) and `video-shotcraft`
     (Remotion shot cards, SFX search on Freesound, five Mixkit tracks). OUR rules win over both: vertical, soft music, a new look every time, the club's name.
     Skip shotcraft's closing pitches (its author's accounts, its showcase, its social posting). Its music is NOT in git (Mixkit's licence): re-fetch from the URLs in its
