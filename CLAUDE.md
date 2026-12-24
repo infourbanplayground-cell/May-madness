@@ -1080,6 +1080,7 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     his own voice. AI video CANNOT do a fast padel swing (racket flips, second ball): owner, "don't use the bad animations". Use a frozen slow-motion clip, or a still with our own shake and zoom; the ball filling the lens is the cut.
     **Read the script aloud as a conversation before rendering** (owner: "isn't hassan supposed to ask?"): every line must answer the one before it. "Let them come" answers "They're coming for you"; "Now ask me who I am" is
     answered by "Who is this?", the film's first line again.
+    **The caller is MASKED until the reveal** (owner): `masked()` puts a voice changer on every caller line; it fails halfway through "You watched all four of them". Transcribe after changing it: a heavier buzz made the players' names unreadable.
   - **Aamir Al Saadi (`p_mqf8rb1i_seau4`) is UNDER 18** (owner, 24 Dec): never send his picture to an image or video model, never tick "18 or over" for him on
     HEADLINERS `/photos/`, no finalist portrait. Use the artwork that already exists, unchanged.
   - **VIDEO SKILLS (owner, 24 Dec)**: `cinetic-studio` (direction, pace review: `scripts/tempo.py film.mp4 --out new.json`) and `video-shotcraft`
