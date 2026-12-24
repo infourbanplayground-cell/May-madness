@@ -140,16 +140,16 @@ def eyes(t):
         c = crop(n, cx + .012 * (u - .6) * (1 if k % 2 else -1), cy, .335 - .02 * u, PW, h); c = c + (c - cv2.GaussianBlur(c, (0, 0), 3)) * .6; lu = c.mean(2, keepdims=True); c = lu + (c - lu) * .9; c = np.clip((c - .02) * 1.05, 0, None) * (1 + .5 * (1 - bk(t, B(at), B(at) + .3)) ** 2); xx = np.linspace(-1, 1, PW, dtype=np.float32); c = c * (1 - .35 * xx ** 2)[:, None]
         x = int((1 - e) * PW * (1 if k % 2 else -1)); y = k * (h + 12); c = cv2.warpAffine(c, np.float32([[1, 0, x], [0, 1, 0]]), (PW, h)); o[y:y + h] = c
     return o
-TICK = np.cumsum([0, .30, .27, .24, .21, .17, .14, .11, .09, .08, .07, .06, .06, .06, .06, .06, .06, .06, .06]); TICK = B(34.15) + TICK * (B(36.2) - B(34.15)) / TICK[-1]
+TICK = np.cumsum([0, .30, .26, .22, .19, .16, .14, .13, .13]); TICK = B(34.15) + TICK * (B(36.2) - B(34.15)) / TICK[-1]      # it speeds up but GLOWS from screen to screen: never a strobe
 def quad(t):
     """Only one gets away: four screens, the light runs between them and never lands"""
-    o = np.zeros((PH, PW, 3), np.float32); w, h = 534, 954; u = t - B(34); j = int(np.searchsorted(TICK, t, 'right')) - 1; on = [0, 1, 3, 2][j % 4] if 0 <= j < len(TICK) - 1 else -1; dead = bk(t, B(36.2), B(36.2) + .30)
+    o = np.zeros((PH, PW, 3), np.float32); w, h = 534, 954; u = t - B(34); dead = bk(t, B(36.2), B(36.2) + .30)
     for k, (n, cx, cy, wd, cam, who) in enumerate((('ep07-p_mptqpbkf_p7qv5', .56, .52, .60, 'CAM 01', 'HASSAN'), (A, .53, .38, .62, 'CAM 02', 'AAMIR'), (Q, .47, .36, .60, 'CAM 03', 'QUSAI'), (L, .46, .36, .60, 'CAM 04', 'ALMUNTASER'))):
-        c = crop(n, cx, cy, wd * (1 - .05 * u), w, h); hot = k == on
-        c = feed(c, t + k * .17, cam, who, .92 if hot else 0) * (1.12 if hot else .74)
-        if hot: cv2.rectangle(c, (4, 4), (w - 5, h - 5), (.29, .76, 1.0), 10)
+        c = crop(n, cx, cy, wd * (1 - .05 * u), w, h); hot = max([float(np.exp(-max(t - q - .10, 0) / .11) * bk(t, q - .05, q + .05)) for i, q in enumerate(TICK[:-1]) if [0, 1, 3, 2][i % 4] == k and t > q - .05] or [0.])
+        c = feed(c, t + k * .17, cam, who, .92 * hot) * (.74 + .34 * hot)
+        if hot > .02: fr = c.copy(); cv2.rectangle(fr, (4, 4), (w - 5, h - 5), (.29, .76, 1.0), 10); c = c * (1 - hot) + fr * hot
         if dead > 0:
-            st = np.random.default_rng(int(t * 30) * 9 + k).random((h // 4, w // 4, 1)).astype(np.float32); st = cv2.resize(st, (w, h), interpolation=cv2.INTER_NEAREST)[..., None] * .55; gone = dead * 4 > k; c = st * (1 - dead) if gone else c
+            st = np.random.default_rng(int(t * 10) * 9 + k).random((h // 4, w // 4, 1)).astype(np.float32); st = cv2.resize(st, (w, h), interpolation=cv2.INTER_NEAREST)[..., None] * .28; gone = dead * 4 > k; c = st * (1 - dead) if gone else c
         o[(k // 2) * (h + 12):(k // 2) * (h + 12) + h, (k % 2) * (w + 12):(k % 2) * (w + 12) + w] = c
     return o
 @functools.lru_cache(40)
