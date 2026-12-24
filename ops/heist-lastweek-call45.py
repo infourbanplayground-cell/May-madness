@@ -1,7 +1,7 @@
 #!/usr/bin/env python3.13
 """THE LAST WEEK · THE CALL, the 45 s cut with the twist (24 Dec). Same film as heist-lastweek-call.py up to the four
-screens; then the deep voice says "Now ask me who I am", Hassan sees headlights ("Let them come"), three padel hits,
-the chair turns and it is HAMED AMRI, last season's champion, fifth: his first sentence is still in the voice changer,
+screens; then Hassan sees headlights ("Let them come": his answer to "They're coming for you"), three padel hits, black,
+"Now ask me who I am", Hassan down the line asks what he asked at the start ("Who is this?"), the chair turns and it is HAMED AMRI, last season's champion, fifth: his first sentence is still in the voice changer,
 "You forgot about me" is his own voice. Every picture and voice is the owner's. Padel: the generated swings bent, so only
 the frozen smash clip is used; the racket and the ball are stills moved here (the ball fills the lens and is the cut).
   python3.13 ops/heist-lastweek-call45.py <work> [sheet | <t0> <t1> | sound | mix out.mp4]"""
@@ -14,7 +14,7 @@ N = importlib.util.module_from_spec(sp); sp.loader.exec_module(N); M = N.M
 W, ROOT, CW, CH, BT, FPS, bk, embers = N.W, N.ROOT, 1080, 1920, N.BT, 30, N.bk, N.embers
 M.PH = N.PH = PH = 1920; M.PY = N.PY = PY = 0; PW = 1080; M.base.cache_clear(); F = f'{W}/fc45'
 B = lambda n: n * BT
-STOP, D0, END, STING, DUR = B(40.3), B(66), B(72), B(75.3), B(79); TD = .24; sm = lambda v: v * v * (3 - 2 * v)
+STOP, D0, END, STING, DUR = B(40.3), B(67.4), B(73.4), B(76.7), B(80.4); TD = .24; sm = lambda v: v * v * (3 - 2 * v)
 H, A, Q, L, O = 'c1-car', 'ep01-p_mqf8rb1i_seau4', 'ep02-headroom', 'ep05-p_mptqpbkf_q9xn7', 'k:office'
 # Only Hassan is on the phone. The caller WATCHES the other three: each comes up as a camera feed, then breaks into colour.
 # beat, picture, zoom, centre from, to, dolly, slide, focus, police, haze
@@ -34,21 +34,20 @@ R = [(0, 'shot-3a-phone', (1.10, 1.32), (.53, .54), (.56, .62), (0, .24), (-10, 
      (34.2, 'k:room', (1.24, 1.32), (.5, .38), (.5, .36), (0, 0), (0, 0), .5, 0, 0),
      (36, 'c5-walk', (1.06, 1.18), (.5, .54), (.5, .51), (0, .26), (-10, 10), .55, .3, .6),
      (38, 'quad', 0, 0, 0, 0, 0, 0, 0, 0),
-     (41, 'k:room', (1.06, 1.22), (.5, .5), (.47, .52), (0, 0), (0, 0), .5, 0, 0),
-     (46.6, 'k:mirror', (1.04, 1.16), (.5, .52), (.54, .46), (0, 0), (0, 0), .5, 0, 0),
-     (52, 's-racket', (1.06, 1.34), (.52, .42), (.56, .34), (0, .30), (-20, 20), .7, 0, .2),
-     (53, 'k:smash', (1.02, 1.16), (.5, .5), (.52, .42), (0, 0), (0, 0), .5, 0, 0),
-     (54.6, 's-glass', (1.02, 1.10), (.5, .5), (.56, .54), (0, .24), (0, 0), .7, 0, .2),
-     (56.6, 'k:room', (1.16, 1.20), (.5, .52), (.5, .52), (0, 0), (0, 0), .5, 0, 0),
-     (57.6, 'k:face', (1.12, 1.24), (.46, .57), (.44, .56), (0, 0), (0, 0), .5, 0, 0),
-     (66, 'shot-6-ask', (1.10, 1.20), (.55, .5), (.55, .48), (0, .24), (-14, 14), .3, .2, .5),
-     (69, O, (1.03, 1.06), (.5, .5), (.52, .5), (0, 0), (0, 0), .5, 0, .1),
-     (72, None, 0, 0, 0, 0, 0, 0, 0, 0)]
-HARD = {4, 6, 7, 9, 11, 13, 15, 16, 18, 19, 20, 21, 22}                           # straight cuts, inside one thought; the rest go through the dark blink
-SOFT = {16, 21, 22}                                                              # cut, but without the hit
+     (41, 'k:mirror', (1.04, 1.16), (.5, .52), (.54, .46), (0, 0), (0, 0), .5, 0, 0),
+     (46, 's-racket', (1.06, 1.34), (.52, .42), (.56, .34), (0, .30), (-20, 20), .7, 0, .2),
+     (47, 'k:smash', (1.02, 1.16), (.5, .5), (.52, .42), (0, 0), (0, 0), .5, 0, 0),
+     (48.6, 's-glass', (1.02, 1.10), (.5, .5), (.56, .54), (0, .24), (0, 0), .7, 0, .2),
+     (50.6, 'k:room', (1.06, 1.42), (.5, .5), (.47, .54), (0, 0), (0, 0), .5, 0, 0),
+     (59, 'k:face', (1.12, 1.24), (.46, .57), (.44, .56), (0, 0), (0, 0), .5, 0, 0),
+     (67.4, 'shot-6-ask', (1.10, 1.20), (.55, .5), (.55, .48), (0, .24), (-14, 14), .3, .2, .5),
+     (70.4, O, (1.03, 1.06), (.5, .5), (.52, .5), (0, 0), (0, 0), .5, 0, .1),
+     (73.4, None, 0, 0, 0, 0, 0, 0, 0, 0)]
+HARD = {4, 6, 7, 9, 11, 13, 15, 16, 17, 18, 19, 20, 21}                           # straight cuts, inside one thought; the rest go through the dark blink
+SOFT = {16, 20, 21}                                                              # cut, but without the hit
 FEED = {8: (20.5, 'CAM 03', 'PARKING'), 10: (26.7, 'CAM 04', 'THE VAULT')}
-OFF = {2: 0, 5: 1.6, 8: .45, 9: .45 + 2.2 * BT, 10: .5, 11: .5 + 2.4 * BT, 12: 1.2, 13: 2.48, 16: .2, 17: .5, 19: .3, 21: 3.2, 22: 0, 24: 2.9}; SPEED = {17: .95, 19: 2.4, 22: .80}      # second of the clip each shot starts on, and how fast it runs
-DARK = [(40.25, 41.0), (55.92, 56.7)]
+OFF = {2: 0, 5: 1.6, 8: .45, 9: .45 + 2.2 * BT, 10: .5, 11: .5 + 2.4 * BT, 12: 1.2, 13: 2.48, 16: .9, 18: .3, 20: .2, 21: 0, 23: 2.9}; SPEED = {16: 1.05, 18: 2.4, 20: .72, 21: .80}      # second of the clip each shot starts on, and how fast it runs
+DARK = [(40.25, 41.0), (49.92, 50.7)]
 FIRST = {A, Q, L}
 M.S = S = [(B(r[0]), *r[1:]) for r in R]
 CR, GD, DM = N.CR, N.GD, N.DM; g = lambda n: M.gap(n)
@@ -56,7 +55,7 @@ CR, GD, DM = N.CR, N.GD, N.DM; g = lambda n: M.gap(n)
 # shot, words, type size, screen y, colour, who stands in front of them, beat they come in on
 OR = (255, 138, 58)
 BIG = {3: ('HASSAN', 285, 640, CR, H, 8), 6: ('AAMIR', 285, 1300, CR, None, 13.9), 7: ('18', 700, 430, GD, A, 17.3), 8: ('QUSAI', 285, 1320, CR, None, 20.5), 9: ('32', 700, 470, GD, 'k:walk', 22.2), 10: ('ALMUNTASER', 285, 420, CR, None, 26.7), 11: ('40', 700, 600, GD, 'k:wheel', 28.4),
-       22: ('HAMED', 285, 555, OR, 'k:face', 62.5), 23: ('NO WAY BACK', 330, 470, CR, None, 66), 24: ('THE BIG SCORE', 330, 520, CR, None, 69)}
+       21: ('HAMED', 285, 555, OR, 'k:face', 63.9), 22: ('NO WAY BACK', 330, 470, CR, None, 67.4), 23: ('THE BIG SCORE', 330, 520, CR, None, 70.4)}
 assert M.TB[4]['name'] == 'Hamed Amri' and g('Hamed Amri') == 50, 'he is fifth, 50 behind'
 assert (g('Aamir Al Saadi'), g('Qusai'), g('AlMuntaser')) == (18, 32, 40), 'the voices say 18, 32 and 40'
 # beat, words, who speaks, how it is heard, file, pieces of it (s), pause between them (s)
@@ -65,15 +64,15 @@ VO = [(2.4, 'Who is this?', GD, 'car', Y, [(0, 1.56)], 0), (5.7, 'Two nights lef
       (8.5, 'Hassan. They’re coming for you.', CR, 'line', C, [(3.15, 3.70), (3.92, 5.08)], .42), (12.5, 'And the kid?', CR, 'line', C, [(6.99, 7.72)], 0),
       (13.95, 'Eighteen behind. And smiling.', GD, 'car', Y, [(3.55, 3.84), (4.46, 5.70), (5.90, 7.34)], .24), (20.4, 'Qusai. Thirty-two.', CR, 'line', C, [(9.65, 10.28), (10.28, 11.62)], 0),
       (26.5, 'AlMuntaser. Forty.', CR, 'line', C, [(13.51, 14.50), (14.50, 15.16)], .1), (32.5, 'Both nights. Double points.', CR, 'room', C, [(17.06, 17.95), (17.95, 19.02)], .1),
-      (36.6, 'Only one gets away with it.', CR, 'room', C, [(20.94, 23.0)], 0), (41.2, 'Now ask me who I am.', CR, 'room', 'v-ask', [(0, .56), (.95, 3.10)], .34), (48.2, 'Let them come.', GD, 'car', 'v-come', [(0, .36), (.90, 1.76)], .42),
-      (58.3, 'You watched all four of them.', CR, 'changer', X, [(0, 1.96)], 0), (62.5, 'You forgot about me.', OR, 'near', X, [(3.93, 5.66)], 0), (76.6, 'See you Monday.', CR, 'line', C, [(24.93, 25.77)], 0)]
+      (36.6, 'Only one gets away with it.', CR, 'room', C, [(20.94, 23.0)], 0), (50.9, 'Now ask me who I am.', CR, 'room', 'v-ask', [(0, .56), (.95, 3.10)], .24), (56.0, 'Who is this?', GD, 'line', Y, [(0, 1.56)], 0), (42.6, 'Let them come.', GD, 'car', 'v-come', [(0, .36), (.90, 1.76)], .42),
+      (59.7, 'You watched all four of them.', CR, 'changer', X, [(0, 1.96)], 0), (63.9, 'You forgot about me.', OR, 'near', X, [(3.93, 5.66)], 0), (78.0, 'See you Monday.', CR, 'line', C, [(24.93, 25.77)], 0)]
 length = lambda v: sum(z - a for a, z in v[5]) + v[6] * (len(v[5]) - 1); first = lambda v: v[5][0][1] - v[5][0][0] + v[6]
 # seconds in, out, words, colour, when its second sentence starts. A line in three pieces opens on a breath: its words wait for it
-SAY = [(B(v[0]) + (first(v) if len(v[5]) == 3 else 0), B(v[0]) + max(length(v), 1.0) + .30, v[1], v[2], v[5][-2][1] - v[5][-2][0] + v[6] if len(v[5]) > 1 and v[1].count('.') > 1 else 0) for v in VO] + [(B(66.5), B(68.8), 'EP.08 · Mon 28 Dec', GD, 0), (B(69.5), B(71.8), 'EP.09 · Wed 30 Dec', GD, 0)]
+SAY = [(B(v[0]) + (first(v) if len(v[5]) == 3 else 0), B(v[0]) + max(length(v), 1.0) + .30, v[1], v[2], v[5][-2][1] - v[5][-2][0] + v[6] if len(v[5]) > 1 and v[1].count('.') > 1 else 0) for v in VO] + [(B(67.9), B(70.2), 'EP.08 · Mon 28 Dec', GD, 0), (B(70.9), B(73.2), 'EP.09 · Wed 30 Dec', GD, 0)]
 SAY.sort()
 SAY = [(a, min(z, SAY[k + 1][0] - .1) if k < len(SAY) - 1 else z, *q) for k, (a, z, *q) in enumerate(SAY)]      # never two lines at once
-SUB = [(8.6, 9.95, f'1st · {M.lead["pts"]} points'), (12.5, 19.8, f'2nd · {g("Aamir Al Saadi")} points behind'), (20.6, 25.8, f'3rd · {g("Qusai")} points behind'), (26.8, 31.8, f'4th · {g("AlMuntaser")} points behind'), (62.9, 65.8, f'5th · {g("Hamed Amri")} points behind · last season’s champion')]
-RING = [(.05, B(2.1)), (B(75.3), B(76.4))]
+SUB = [(8.6, 9.95, f'1st · {M.lead["pts"]} points'), (12.5, 19.8, f'2nd · {g("Aamir Al Saadi")} points behind'), (20.6, 25.8, f'3rd · {g("Qusai")} points behind'), (26.8, 31.8, f'4th · {g("AlMuntaser")} points behind'), (64.3, 67.2, f'5th · {g("Hamed Amri")} points behind · last season’s champion')]
+RING = [(.05, B(2.1)), (B(76.7), B(77.8))]
 ringing = lambda t: any(a <= t < z for a, z in RING)
 # 'k:name' is a real moving clip (<work>/k/name/0001.jpg.., 24 fps frames shown one for one), so its picture depends on the time
 still = M.load; CLIP = [0, 0, 0]
@@ -99,7 +98,7 @@ def screens(im, q):
         if i == 2:
             c = (lambda: f(still('shot-6-ask')[0], .55, .45, .8), lambda: f(still('ep07-p_mptqpbkf_p7qv5')[0], .54, .50, .62), lambda: f(kframe('bench', q), .5, .75, .8), lambda: f(kframe('walk', q), .5, .22, .52), lambda: f(still(A)[0], .52, .24, .62), lambda: f(kframe('wheel', q), .48, .62, .75),
                  lambda: f(kframe('office', q), .7, .68, .5), lambda: f(still('shot-3a-phone')[0], .57, .66, .7), lambda: f(kframe('walk', q), .2, .62, .5))[k](); l = np.clip(c @ np.array([.2, .6, .2], np.float32), 0, 1) ** .75; c = l[..., None] * np.array([.95, .95, .74], np.float32) * .75 + c * .30; c = c + np.random.default_rng(q * 9 + k).normal(0, .03, (330, 400, 1)).astype(np.float32); c[::4] *= .75
-        elif i in (16, 21): c = plate('NO SIGNAL', (74, 84, 108), (12, 15, 26)) * (.9 + .1 * np.sin(t * 7 + k * 2)) + np.random.default_rng(int(t * 12) * 9 + k).normal(0, .022, (330, 400, 1)).astype(np.float32)
+        elif i == 20: c = plate('NO SIGNAL', (74, 84, 108), (12, 15, 26)) * (.9 + .1 * np.sin(t * 7 + k * 2)) + np.random.default_rng(int(t * 12) * 9 + k).normal(0, .022, (330, 400, 1)).astype(np.float32)
         else:
             up = t >= B(34.2) + .05 * (k // 3) + .03 * (k % 3) if i == 13 else False; c = plate('2X', GD, (52, 26, 14)) if up else plate('MON 28' if k % 2 == 0 else 'WED 30', CR, (26, 34, 58)); c = c * (1 + .5 * max(0, 1 - (t - B(34.2) - .05 * (k // 3) - .03 * (k % 3)) / .3)) if up else c
         M_ = cv2.getPerspectiveTransform(np.float32([(6, 6), (394, 6), (394, 324), (6, 324)]), P[k].astype(np.float32)); c = cv2.warpPerspective(c, M_, (w, h), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE)
@@ -124,11 +123,11 @@ def shot(i, t):
     if z[1] == 'eyes': return eyes(t)
     if z[1] == 'quad': return quad(t)
     M.S[i] = (z[0], z[1], tuple(q * (1 - (.13 if i not in BIG else 0) * a ** 3 + .05 * hh) for q in z[2]), *z[3:]); o = M.picture(t, i, t1); M.S[i] = z
-    if i in (18, 20):                                                           # the hit shakes the camera; then the ball comes at the lens
+    if i in (17, 19):                                                           # the hit shakes the camera; then the ball comes at the lens
         k = np.exp(-u * 7) * 26; o = cv2.warpAffine(o, np.float32([[1, 0, k * np.sin(u * 95)], [0, 1, k * np.cos(u * 83)]]), (PW, PH), borderMode=cv2.BORDER_REFLECT)
-        if i == 20: p = bk(u, .20, t1 - t0 - .10); z_ = 1 + 7.5 * p ** 3.2; bx, by = PW * .72, PH * .635; o = cv2.warpAffine(o, np.float32([[z_, 0, bx - z_ * bx + (PW / 2 - bx) * p ** 2], [0, z_, by - z_ * by + (PH / 2 - by) * p ** 2]]), (PW, PH), borderMode=cv2.BORDER_REFLECT)
-    if i in (21, 22):                                                           # the chair turns: one whip of the camera from his back to his face
-        c = B(57.6); d = max(0, 1 - abs(t - c) / .26); d = d * d
+        if i == 19: p = bk(u, .20, t1 - t0 - .10); z_ = 1 + 7.5 * p ** 3.2; bx, by = PW * .72, PH * .635; o = cv2.warpAffine(o, np.float32([[z_, 0, bx - z_ * bx + (PW / 2 - bx) * p ** 2], [0, z_, by - z_ * by + (PH / 2 - by) * p ** 2]]), (PW, PH), borderMode=cv2.BORDER_REFLECT)
+    if i in (20, 21):                                                           # the chair turns: one whip of the camera from his back to his face
+        c = B(59); d = max(0, 1 - abs(t - c) / .26); d = d * d
         if d > .01: o = cv2.blur(cv2.warpAffine(o, np.float32([[1, 0, (-1 if t < c else 1) * 620 * d], [0, 1, 0]]), (PW, PH), borderMode=cv2.BORDER_REFLECT), (int(520 * d) | 1, 1))
     if i == 0:
         m = warp(glass()); on = ringing(t); p = (.75 + .35 * np.sin(t * 46)) if on else .10; o = o * (1 - m[..., None] * (1 - min(p, 1))); gl = cv2.resize(cv2.GaussianBlur(cv2.resize(m, (PW // 8, PH // 8), interpolation=cv2.INTER_AREA), (0, 0), 14), (PW, PH)); o = o * (.62 if not on else .80) + gl[..., None] * np.array([.75, .55, 1.0], np.float32) * p * .9
@@ -229,11 +228,11 @@ def frame(n):
             k = near[0]; f = sm(bk(t, S[k][0] - TD * .22, S[k][0] + TD * .22)); o = shot(k - 1, t) * (1 - f); o = (o + (shot(k, t) * f if S[k][1] else 0)) * (1 - .72 * max(0, 1 - abs(t - S[k][0]) / (TD * .8)) ** 1.3)
         else: o = shot(i, t)
         o = o * sm(bk(t, 0, .25))
-        for a, z in DARK: o = o * (1 - sm(bk(t, B(a) - .03, B(a) + (.16 if a < 50 else .05))) * (1 - sm(bk(t, B(z) - .05, B(z) + .5))))
+        for a, z in DARK: o = o * (1 - sm(bk(t, B(a) - .03, B(a) + (.16 if a < 45 else .05))) * (1 - sm(bk(t, B(z) - .05, B(z) + .5))))
     elif t >= STING:                                                            # one more call
         M.S[0] = S[0]; u = t - STING; o = sting(t); o = o * sm(bk(u, 0, .5)) * (1 - sm(bk(t, DUR - .45, DUR - .08)))
     if o is not None:
-        o = embers(o, t, .35 if t < B(8) or t > STING else .6); r = np.ones(PH, np.float32); r = np.interp(np.arange(PH) / PH, [.64, .78, 1], [1, .40, .10]).astype(np.float32); full[PY:PY + PH] = o * (r[:, None, None] if not B(10) <= t < B(12) and not B(38) <= t < STOP and not B(52) <= t < B(56) else 1)
+        o = embers(o, t, .35 if t < B(8) or t > STING else .6); r = np.ones(PH, np.float32); r = np.interp(np.arange(PH) / PH, [.64, .78, 1], [1, .40, .10]).astype(np.float32); full[PY:PY + PH] = o * (r[:, None, None] if not B(10) <= t < B(12) and not B(38) <= t < STOP and not B(46) <= t < B(50) else 1)
     logo = END - .02 <= t < STING - .1
     if logo: full += embers(np.zeros_like(full), t, .5) * bk(t, END, END + .6) * (1 - bk(t, STING - .6, STING - .15))
     full += np.random.default_rng(n).normal(0, .016, (CH // 2, CW // 2, 1)).repeat(2, 0).repeat(2, 1).astype(np.float32) * (.35 + full.mean(2, keepdims=True))
@@ -241,7 +240,7 @@ def frame(n):
         u = t - END; X = np.asarray(Image.open(f'{ROOT}/brand/heist/heist-logo.png').convert('RGBA'), np.float32) / 255; X = X.copy(); X[..., :3] *= X[..., 3:]; k = 780 / X.shape[1] * (1 + .012 * u + .10 * (1 - bk(u, 0, .8)) ** 4)
         P = cv2.warpAffine(X, np.float32([[k, 0, CW / 2 - k * X.shape[1] / 2], [0, k, 790 - k * X.shape[0] / 2]]), (CW, CH), flags=cv2.INTER_AREA) * sm(bk(u, .06, .5)); hot = .6 * (1 - bk(u, .2, 1.1)) ** 2
         gl = cv2.resize(cv2.GaussianBlur(cv2.resize(P[..., :3], (CW // 4, CH // 4), interpolation=cv2.INTER_AREA), (0, 0), 12), (CW, CH))[..., ::-1]; full = full * (1 - P[..., 3:]) + P[..., 2::-1] * (1 + .6 * hot) + gl * (.35 + 1.1 * hot)
-        N.TX = [(72.7, 90, 'THE LAST WEEK', 124, 1210, GD, .02, 'sub'), (73.1, 90, 'DOUBLE POINTS BOTH NIGHTS', 58, 1340, CR, .04, 'sub'), (73.5, 90, 'HEIST.URBANPADEL.OM', 50, 1440, DM, .08, 'sub')]; N.DUR = 99; full = N.words(full, t); full = full * (1 - sm(bk(t, STING - .6, STING - .15)))
+        N.TX = [(74.1, 90, 'THE LAST WEEK', 124, 1210, GD, .02, 'sub'), (74.5, 90, 'DOUBLE POINTS BOTH NIGHTS', 58, 1340, CR, .04, 'sub'), (74.9, 90, 'HEIST.URBANPADEL.OM', 50, 1440, DM, .08, 'sub')]; N.DUR = 99; full = N.words(full, t); full = full * (1 - sm(bk(t, STING - .6, STING - .15)))
     full = say(full, t); cv2.imwrite(f'{F}/{n:04d}.jpg', (np.clip(full, 0, 1) * 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 95, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, 0x111111])
 def sting(t):
     """the phone again, closer, still pushing in"""
@@ -258,9 +257,9 @@ def sound():
     T = rd(f'{W}/mus/76.mp3'); x = T[int((20.62 - 8 * BT) * SR):int((20.62 + 32.3 * BT + .05) * SR)].copy(); tt = np.arange(len(x)) / SR / BT      # unbroken from the ring to the stop
     put(x * np.interp(tt, [0, 4, 7.9, 8, 16, 30, 40], [.22, .45, .72, 1.0, 1.05, 1.1, 1.15])[:, None].astype(np.float32), 0, 1, 1.0, .06)
     put(T[int((92.50 - 6 * BT) * SR):int(98.2 * SR)].copy(), D0, 1.12, .004, 1.6)                                                                  # its own last bars, the final chord on the logo
-    y = T[int((20.62 - 11.4 * BT) * SR):int(20.62 * SR)].copy(); put(y * np.linspace(.42, .95, len(y))[:, None].astype(np.float32), B(40.6), 1, .5, .03)       # its own build again, under the secret and the headlights
-    put(T[int((20.62 + 40 * BT) * SR):int((20.62 + 44 * BT) * SR)].copy(), B(52), 1.2, .003, .05)                                                      # its loudest bar for the padel
-    y = rd(f'{W}/mus/76.mp3', 'lowpass=f=900')[int((20.62 - 32 * BT) * SR):int((20.62 - 22.6 * BT) * SR)].copy(); put(y, B(56.6), .55, .6, .25)              # almost nothing under Hamed
+    y = T[int((20.62 - 5.4 * BT) * SR):int(20.62 * SR)].copy(); put(y * np.linspace(.55, .95, len(y))[:, None].astype(np.float32), B(40.6), 1, .5, .03)       # its own build again, under the secret and the headlights
+    put(T[int((20.62 + 40 * BT) * SR):int((20.62 + 44 * BT) * SR)].copy(), B(46), 1.2, .003, .05)                                                      # its loudest bar for the padel
+    y = rd(f'{W}/mus/76.mp3', 'lowpass=f=900')[int((20.62 - 32 * BT) * SR):int((20.62 - 15.4 * BT) * SR)].copy(); put(y, B(50.6), .55, .6, .25)              # almost nothing under Hamed
     @functools.lru_cache(40)
     def fx(k): x = rd(f'{W}/sfx/{k}.mp3'); return x / (np.abs(x).max() + 1e-6)
     def env(x): e = np.abs(x).max(1); m = len(e) // 480; return e[:m * 480].reshape(m, 480).max(1)
@@ -269,7 +268,7 @@ def sound():
     ring = rd(f'{W}/sfx/p1357.mp3', 'highpass=f=350,lowpass=f=3800,aecho=0.8:0.6:60|130:0.25|0.18'); ring /= np.abs(ring).max()
     for a, z in RING: put(ring[:int((z - a) * SR)].copy(), a, .20, .01, .15)
     rise(790, B(8) - .02, .30); hit(2908, B(8), .42, 3)
-    for k in (12, 20, 26, 32, 36, 46.6): hit(166, B(k) - .06, .16, 1)
+    for k in (12, 20, 26, 32, 36, 41): hit(166, B(k) - .06, .16, 1)
     for k in (13.9, 20.5, 26.7): hit(2919, B(k), .30, 2)
     for k in (17.3, 22.2, 28.4, 34.2): hit(2908, B(k), .26, 1.6)
     def hiss(at, ln, gn): x = np.random.default_rng(5).normal(0, 1, (int(ln * SR), 2)).astype(np.float32); x = x - cv2.blur(x, (1, 9)); put(x, at, gn, .004, .03)      # the signal tearing
@@ -277,8 +276,8 @@ def sound():
     for k in (10, 10.6, 11.2): hit(166, B(k), .22, .8)
     for k in TICK[:-1]: hit(498, k, .12, .10)
     hiss(B(40.0), .32, .07)
-    rise(790, STOP, .34); rise(790, B(52), .42); hit(2908, B(52), .55, 1.2); hit(2919, B(53), .45, 1.2); hit(2908, B(54.6), .55, 1.0); hit(166, B(55.7), .30, .6)
-    hit(166, B(57.5), .42, 1); hit(2902, B(57.75), .34, 3); hit(2901, B(62.5), .26, 2); rise(784, D0, .22); hit(2901, D0, .50, 2); hit(2919, B(69), .42, 1.8); hit(2902, END, .50, 4)
+    rise(790, STOP, .34); rise(790, B(46), .42); hit(2908, B(46), .55, 1.2); hit(2919, B(47), .45, 1.2); hit(2908, B(48.6), .55, 1.0); hit(166, B(49.7), .30, .6)
+    hit(166, B(58.9), .42, 1); hit(2902, B(59.15), .34, 3); hit(2901, B(63.9), .26, 2); rise(784, D0, .22); hit(2901, D0, .50, 2); hit(2919, B(70.4), .42, 1.8); hit(2902, END, .50, 4)
     # the voices: heard down the line, in his car, or in the caller's own office; the music steps back under them
     heard = {'near': 'highpass=f=70,bass=g=2:f=140,acompressor=threshold=0.15:ratio=2,aecho=0.9:0.5:31|57:0.10|0.06', 'changer': 'rubberband=pitch=0.72,highpass=f=70,lowpass=f=4600,bass=g=4:f=110,acompressor=threshold=0.12:ratio=2,aecho=0.9:0.6:47|83:0.14|0.10', 'line': 'highpass=f=210,lowpass=f=4200,acompressor=threshold=0.12:ratio=2:attack=6:release=120', 'car': 'highpass=f=90,acompressor=threshold=0.15:ratio=2,aecho=0.9:0.5:11|19:0.16|0.10', 'room': 'highpass=f=60,bass=g=3:f=120,acompressor=threshold=0.15:ratio=2,aecho=0.9:0.6:47|83|139:0.14|0.10|0.06'}
     vo = np.zeros(n_ + SR, np.float32); duck = np.zeros(n_ + SR, np.float32)
@@ -297,7 +296,7 @@ if __name__ == '__main__':
     os.makedirs(F, exist_ok=True); arg = sys.argv[2:]; tot = int(DUR * FPS)
     if arg[:1] == ['sound']: sound(); sys.exit()
     if arg[:1] == ['mix']: movie(arg[1]); sys.exit()
-    if arg[:1] == ['sheet']: ns = [int(B(x) * FPS) for x in (21.5, 23, 25.6, 27.5, 29, 31.7, 33, 35, 37, 39, 41.9, 44, 46.2, 47.6, 51.5, 52.15, 52.8, 53.3, 54.4, 54.75, 55.4, 55.75, 57.3, 57.5, 57.75, 58.6, 61, 62.8, 65, 67.5, 70.5, 74)]
+    if arg[:1] == ['sheet']: ns = [int(B(x) * FPS) for x in (39.8, 41.5, 43.5, 45.5, 46.3, 47.6, 48.8, 49.7, 51.5, 54, 56.6, 58.4, 58.9, 59.2, 61, 64.4, 67, 69, 72, 76, 79)]
     elif len(arg) > 1: ns = list(range(int(float(arg[0]) * FPS), int(float(arg[1]) * FPS)))
     else: ns = list(range(tot))
     with Pool(4) as p: p.map(frame, ns, chunksize=1 if len(ns) < 60 else 6)
