@@ -1070,6 +1070,9 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     check a mix by transcribing it (`faster-whisper`, audio decoded by ffmpeg). Pictures and voices live in the session's work folder, not in git.
     **Voices (owner: "too monotone")**: ask the generator for ONE emotion a line; never write a word in CAPITALS in a voice prompt (it spelled out T-W-O and K-I-D). Compare takes by
     pitch range per line (`librosa.pyin`), compress lightly. The caller's office is a real moving clip (image-to-video of the picture; no real person's face in it).
+    **Version 4 (owner: "why are the others on the phone?", "wouldn't changing the pictures add more spice?")**: four portraits in a row with a phone at the ear are ONE picture. Now only Hassan is
+    on the phone and the caller WATCHES the others: each is a security-camera feed (`feed`) of the owner's own champion painting that tears (`tear`) into colour, name low in front, gap as a huge
+    number behind the head; eyes strips on "They're coming for you"; four screens with a running light that never lands on "Only one". Before a film, line up all shots small: same pose twice = change one.
   - **Aamir Al Saadi (`p_mqf8rb1i_seau4`) is UNDER 18** (owner, 24 Dec): never send his picture to an image or video model, never tick "18 or over" for him on
     HEADLINERS `/photos/`, no finalist portrait. Use the artwork that already exists, unchanged.
   - **VIDEO SKILLS (owner, 24 Dec)**: `cinetic-studio` (direction, pace review: `scripts/tempo.py film.mp4 --out new.json`) and `video-shotcraft`

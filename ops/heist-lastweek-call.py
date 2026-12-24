@@ -19,24 +19,36 @@ W, ROOT, CW, CH, BT, FPS, bk, embers = N.W, N.ROOT, 1080, 1920, N.BT, 30, N.bk, 
 M.PH = N.PH = PH = 1920; M.PY = N.PY = PY = 0; PW = 1080; M.base.cache_clear(); F = f'{W}/fc'
 B = lambda n: n * BT
 STOP, D0, END, STING, DUR = B(36.3), B(37.6), B(43.6), B(47.1), 30.0; TD = .24; sm = lambda v: v * v * (3 - 2 * v)
-H, A, Q, L, O = 'c1-car', 'c2-locker', 'c3-parking', 'c4-vault', 'c6-office'
+H, A, Q, L, O = 'c1-car', 'ep01-p_mqf8rb1i_seau4', 'ep02-headroom', 'ep05-p_mptqpbkf_q9xn7', 'c6-office'
+# Only Hassan is on the phone. The caller WATCHES the other three: each comes up as a camera feed, then breaks into colour.
 # beat, picture, zoom, centre from, to, dolly, slide, focus, police, haze
-R = [(0, 'shot-3a-phone', (1.06, 1.32), (.52, .52), (.56, .62), (0, .24), (-10, 10), .55, 0, .4),
+R = [(0, 'shot-3a-phone', (1.10, 1.32), (.53, .54), (.56, .62), (0, .24), (-10, 10), .55, 0, .4),
      (3, H, (1.03, 1.13), (.5, .47), (.5, .44), (0, .16), (-14, 14), .55, 0, .2),
      (5.2, O, (1.03, 1.08), (.5, .5), (.5, .52), (0, 0), (0, 0), .5, 0, .1),
-     (8, H, (1.30, 1.46), (.5, .42), (.52, .40), (0, .16), (-14, 14), .55, .15, .2),
-     (12, A, (1.14, 1.34), (.5, .55), (.5, .53), (0, .20), (-16, 16), .65, 0, .4),
-     (20, Q, (1.14, 1.28), (.5, .55), (.48, .53), (0, .20), (-14, 14), .65, .1, .4),
-     (24, L, (1.12, 1.28), (.5, .55), (.48, .53), (0, .20), (-14, 14), .65, .1, .5),
-     (28, 'shot-2-plan', (1.06, 1.26), (.5, .42), (.48, .46), (0, .28), (-14, 14), .55, 0, .3),
-     (32, 'c5-walk', (1.06, 1.24), (.5, .54), (.5, .50), (0, .30), (-10, 10), .55, .3, .6),
+     (8, H, (1.30, 1.40), (.5, .42), (.52, .40), (0, .12), (-14, 14), .55, .15, .2),
+     (10, 'eyes', 0, 0, 0, 0, 0, 0, 0, 0),
+     (12, A, (1.02, 1.12), (.50, .50), (.52, .46), (0, .22), (-16, 16), .6, 0, .4),
+     (17.3, A, (1.62, 1.86), (.52, .30), (.52, .27), (0, .16), (-10, 10), .6, 0, .3),
+     (20, Q, (1.34, 1.06), (.40, .62), (.50, .46), (.14, 0), (-14, 14), .6, .3, .4),
+     (22.0, Q, (1.50, 1.72), (.46, .30), (.47, .26), (0, .16), (10, -10), .6, .3, .3),
+     (24, L, (1.30, 1.04), (.66, .30), (.50, .46), (.14, 0), (14, -14), .55, 0, .5),
+     (26.3, L, (1.55, 1.78), (.47, .32), (.46, .28), (0, .16), (-10, 10), .55, 0, .3),
+     (28, 'shot-2-plan', (1.06, 1.18), (.5, .42), (.48, .46), (0, .24), (-14, 14), .55, 0, .3),
+     (30.2, 'shot-2-plan', (1.42, 1.62), (.42, .52), (.40, .52), (0, .24), (10, -10), .55, 0, .3),
+     (32, 'c5-walk', (1.06, 1.18), (.5, .54), (.5, .51), (0, .26), (-10, 10), .55, .3, .6),
+     (34, 'quad', 0, 0, 0, 0, 0, 0, 0, 0),
      (37.6, 'shot-6-ask', (1.10, 1.20), (.55, .5), (.55, .48), (0, .24), (-14, 14), .3, .2, .5),
      (40.6, O, (1.03, 1.06), (.5, .5), (.52, .5), (0, 0), (0, 0), .5, 0, .1),
      (43.6, None, 0, 0, 0, 0, 0, 0, 0, 0)]
+HARD = {4, 6, 8, 10, 12, 14}                                                      # straight cuts, inside one thought; the rest go through the dark blink
+FEED = {5: (13.9, 'CAM 02', 'COURT 1'), 7: (20.5, 'CAM 03', 'PARKING'), 9: (24.7, 'CAM 04', 'THE VAULT')}      # until this beat it is camera footage
+FIRST = {A, Q, L}
 M.S = S = [(B(r[0]), *r[1:]) for r in R]
 CR, GD, DM = N.CR, N.GD, N.DM; g = lambda n: M.gap(n)
 # shot, name, screen y, colour: stands behind whoever is in that picture
-BIG = {3: ('HASSAN', 640, CR, H), 4: ('AAMIR', 590, CR, A), 5: ('QUSAI', 610, CR, Q), 6: ('ALMUNTASER', 600, CR, L), 9: ('NO WAY BACK', 470, CR, None), 10: ('THE BIG SCORE', 520, CR, None)}
+# shot, words, type size, screen y, colour, who stands in front of them, beat they come in on
+BIG = {3: ('HASSAN', 285, 640, CR, H, 8), 5: ('AAMIR', 285, 1300, CR, None, 13.9), 6: ('18', 700, 430, GD, A, 17.3), 7: ('QUSAI', 285, 1300, CR, None, 20.5), 8: ('32', 700, 440, GD, Q, 22.0), 9: ('ALMUNTASER', 285, 1320, CR, None, 24.7), 10: ('40', 700, 440, GD, L, 26.3),
+       12: ('2X', 620, 560, GD, None, 30.2), 15: ('NO WAY BACK', 330, 470, CR, None, 37.6), 16: ('THE BIG SCORE', 330, 520, CR, None, 40.6)}
 assert (g('Aamir Al Saadi'), g('Qusai'), g('AlMuntaser')) == (18, 32, 40), 'the voices say 18, 32 and 40'
 # beat, words, who speaks, how it is heard, file, pieces of it (s), pause between them (s)
 C, Y = 'v-caller5', 'v-hassan2'
@@ -50,8 +62,8 @@ length = lambda v: sum(z - a for a, z in v[5]) + v[6] * (len(v[5]) - 1); first =
 SAY = [(B(v[0]) + (first(v) if len(v[5]) == 3 else 0), B(v[0]) + max(length(v), 1.0) + .30, v[1], v[2], v[5][-2][1] - v[5][-2][0] + v[6] if len(v[5]) > 1 else 0) for v in VO] + [(B(38.2), B(40.4), 'EP.08 · Mon 28 Dec', GD, 0), (B(41.2), B(43.4), 'EP.09 · Wed 30 Dec', GD, 0)]
 SAY.sort()
 SAY = [(a, min(z, SAY[k + 1][0] - .1) if k < len(SAY) - 1 else z, *q) for k, (a, z, *q) in enumerate(SAY)]      # never two lines at once
-SUB = [(8.8, 11.8, f'1st · {M.lead["pts"]} points'), (12.5, 19.8, f'2nd · {g("Aamir Al Saadi")} points behind'), (20.6, 23.8, f'3rd · {g("Qusai")} points behind'), (24.7, 27.8, f'4th · {g("AlMuntaser")} points behind')]
-RING = [(B(.3), B(2.3)), (B(47.2), B(48.3))]
+SUB = [(8.6, 9.95, f'1st · {M.lead["pts"]} points'), (12.5, 19.8, f'2nd · {g("Aamir Al Saadi")} points behind'), (20.6, 23.8, f'3rd · {g("Qusai")} points behind'), (24.7, 27.8, f'4th · {g("AlMuntaser")} points behind')]
+RING = [(.05, B(2.1)), (B(47.2), B(48.3))]
 ringing = lambda t: any(a <= t < z for a, z in RING)
 # the caller's office is a real moving clip (<work>/clip/0001.jpg.., 30 fps), so its picture depends on the time
 still = M.load; CLIP = [0]
@@ -64,28 +76,31 @@ def matte(n):
     im, _ = M.load(n); a = cv2.imread(f'{W}/matte/{n}.png', -1)[..., 3].astype(np.float32) / 255; a = np.clip((cv2.resize(a, (im.shape[1], im.shape[0]), interpolation=cv2.INTER_CUBIC) - .35) / .4, 0, 1); h, w = a.shape
     if n == H:                                                                  # the car's window frame is not Hassan: cut along his hair (pixels of the 1152 x 2048 picture)
         P = np.array([(0, 0), (0, 900), (425, 900), (425, 700), (450, 662), (480, 640), (515, 622), (545, 611), (565, 603), (600, 601), (652, 611), (712, 636), (743, 664), (774, 715), (778, 800), (1152, 800), (1152, 0)]) * [w / 1152, h / 2048]; k = np.ones((h, w), np.uint8); cv2.fillPoly(k, [P.astype(np.int32)], 0); a = a * cv2.GaussianBlur(k.astype(np.float32), (0, 0), 1.0)
-    if n == L: a[:int(h * .50), :int(w * .285)] = 0                            # nor is the vault's rim AlMuntaser
     return a
 @functools.lru_cache(2)
 def glass():                                                                    # the phone's screen, found by its white
     im, _ = M.load('shot-3a-phone'); h, w = im.shape[:2]; m = np.clip((im.min(2) - .62) / .2, 0, 1); k = np.zeros((h, w), np.float32); k[int(h * .60):int(h * .78), int(w * .36):int(w * .78)] = 1; return m * k
 warp = lambda m: cv2.remap(m, M.MAP[0], M.MAP[1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
 def shot(i, t):
-    t0 = S[i][0]; t1 = S[i + 1][0]; z = S[i]; a = 1 - bk(t, t0 - TD, t0 + TD) if i else 0; b = bk(t, t1 - TD, t1 + TD); v = .9 * a ** 2 + .9 * b ** 2; u = t - t0; CLIP[0] = u + (0 if i < 5 else 2.9)
-    M.S[i] = (z[0], z[1], tuple(q * (1 - (.13 if i not in BIG else 0) * a ** 3) for q in z[2]), *z[3:]); o = M.picture(t, i, t1); M.S[i] = z
+    t0 = S[i][0]; t1 = S[i + 1][0]; z = S[i]; a = 1 - bk(t, t0 - TD, t0 + TD) if i and i not in HARD else 0; b = bk(t, t1 - TD, t1 + TD) if i + 1 not in HARD else 0; hh = (1 - bk(t, t0, t0 + .32)) ** 3 if i in HARD else (1 - bk(t, B(FEED[i][0]), B(FEED[i][0]) + .32)) ** 3 * (t >= B(FEED[i][0])) if i in FEED else 0; v = .9 * a ** 2 + .9 * b ** 2; u = t - t0; CLIP[0] = u + (0 if i < 5 else 2.9)
+    if z[1] == 'eyes': return eyes(t)
+    if z[1] == 'quad': return quad(t)
+    M.S[i] = (z[0], z[1], tuple(q * (1 - (.13 if i not in BIG else 0) * a ** 3 + .05 * hh) for q in z[2]), *z[3:]); o = M.picture(t, i, t1); M.S[i] = z
     if i == 0:
         m = warp(glass()); on = ringing(t); p = (.75 + .35 * np.sin(t * 46)) if on else .10; o = o * (1 - m[..., None] * (1 - min(p, 1))); gl = cv2.resize(cv2.GaussianBlur(cv2.resize(m, (PW // 8, PH // 8), interpolation=cv2.INTER_AREA), (0, 0), 14), (PW, PH)); o = o * (.62 if not on else .80) + gl[..., None] * np.array([.75, .55, 1.0], np.float32) * p * .9
         if on: o = np.roll(o, int(round(2 * np.sin(t * 190))), 1)
     if S[i][1] == H:                                                            # street lights pass over the car
         x = ((t * .62) % 1 * 1.9 - .45) * PW; o = o * (1 + .85 * np.exp(-((M.base()[0] + .35 * M.base()[1] - 300 - x) / 210) ** 2))[..., None] * np.array([.92, 1.0, 1.06], np.float32)
-    if S[i][1][0] == 'c': lu = o.mean(2, keepdims=True); o = lu + (o - lu) * .84       # these six came already graded
+    if S[i][1][0] == 'c' or S[i][1] in FIRST: lu = o.mean(2, keepdims=True); o = lu + (o - lu) * .84       # these six came already graded
     o = np.clip((o - .32) * 1.12 + .30, 0, None) * .94
+    if i in FEED and t < B(FEED[i][0]): return tear(feed(o, t, *FEED[i][1:]), t, B(FEED[i][0]) - t)
+    if hh > 0: o = tear(o * (1 + .5 * hh), t, .10 * (1 - hh)) if i in FEED else o * (1 + .4 * hh)
     if i in BIG:                                                                # the name lives in the picture, so the camera takes it along
-        s, y, col, who = BIG[i]; _, _, ink, q = N.sprite(s, 285 if who else 330, 0., True); e = 1 - (1 - bk(u, .06, .95)) ** 4; y = y - PY + (1 - e) * (300 if who else 90)
+        s, px, y, col, who, on = BIG[i]; u = max(t - B(on), 0); _, _, ink, q = N.sprite(s, px, 0., True); e = 1 - (1 - bk(u, .0 if i in FEED else .06, .45 if i in FEED else .95)) ** 4; y = y - PY + (1 - e) * (260 if who else 90)
         m = N.place(ink, 1.0 + .05 * u / (t1 - t0), CW / 2, 0, y)[:PH]; 
         if m.shape[0] < PH: m = np.pad(m, ((0, PH - m.shape[0]), (0, 0)))
-        m = np.clip(m, 0, 1) * sm(bk(u, .02, .30 if who else .6)); front = warp(matte(who)) if who else 0
-        lo = cv2.resize(m, (PW // 4, PH // 4), interpolation=cv2.INTER_AREA); sh = cv2.resize(cv2.GaussianBlur(lo, (0, 0), 9), (PW, PH)); o = o * (1 - .45 * sh * (1 - front))[..., None]
+        m = np.clip(m, 0, 1) * sm(bk(u, .02, .30 if who else .16 if i in FEED else .6)); front = warp(matte(who)) if who else 0
+        lo = cv2.resize(m, (PW // 4, PH // 4), interpolation=cv2.INTER_AREA); sh = cv2.resize(cv2.GaussianBlur(lo, (0, 0), 9), (PW, PH)); o = o * (1 - (.45 if who else .75) * sh * (1 - front))[..., None]
         C = np.array(col[::-1], np.float32) / 255; xx = np.arange(PW, dtype=np.float32); sw = np.exp(-((xx - (-250 + 1100 * (u - .5))) / 120) ** 2) * .4; C = C * (1 - sw[:, None]) + sw[:, None]
         if who: edge = cv2.GaussianBlur(cv2.resize(front, (PW // 2, PH // 2)), (0, 0), 7); C = C[None] * (1 - .55 * cv2.resize(edge, (PW, PH)))[..., None]      # the player's shadow falls on the letters
         k = (m * (1 - front))[..., None]; o = o * (1 - k) + C * k
@@ -93,6 +108,49 @@ def shot(i, t):
         k0 = 1 + .34 * b ** 3; w = .30 * v; acc = 0
         for q in range(13): k = k0 * (1 + w * q / 12); acc = acc + cv2.warpAffine(o, np.float32([[k, 0, PW / 2 * (1 - k)], [0, k, PH * .42 * (1 - k)]]), (PW, PH), borderMode=cv2.BORDER_REFLECT)
         o = acc / 13
+    return o
+@functools.lru_cache(16)
+def osd(w, h, cam, place, sec):
+    """what a security camera prints on its picture"""
+    im = Image.new('L', (w, h), 0); d = ImageDraw.Draw(im); k = w / 1080; m = int(70 * k); top = int(230 * k) if w == PW else int(46 * k); f = M.font(max(20, int(40 * k)) if w == PW else 25, 700, 100); q = int(70 * k) if w == PW else 34
+    for x, y, sx, sy in ((m, top, 1, 1), (w - m, top, -1, 1), (m, h - (int(430 * k) if w == PW else m), 1, -1), (w - m, h - (int(430 * k) if w == PW else m), -1, -1)): d.line([(x, y + sy * q), (x, y), (x + sx * q, y)], fill=230, width=max(3, int(5 * k)))
+    d.text((m + 24, top + 20), cam, font=f, fill=255); d.text((m + 24, top + 20 + f.size * 1.25), place, font=f, fill=200)
+    if w == PW: d.text((w - m - 24, top + 20), f'21:47:{sec:02d}', font=f, fill=255, anchor='ra')
+    return np.asarray(im, np.float32) / 255
+def feed(o, t, cam, place, live=0.):
+    h, w = o.shape[:2]; l = np.clip(o @ np.array([.2, .6, .2], np.float32), 0, 1) ** .72; rn = np.random.default_rng(int(t * 24) + w + len(place)); n = cv2.resize(rn.normal(0, 1, (h // 3, w // 3)).astype(np.float32), (w, h))
+    c = cv2.GaussianBlur(l, (0, 0), 1.6); yy = np.arange(h, dtype=np.float32); c = (c - .5) * 1.25 + .5 + n * .055; c *= (.80 + .20 * np.sin(yy * 2 * np.pi / 5))[:, None] * (1 + .10 * np.exp(-((yy - (t * .45 % 1.2) * h) / (h * .05)) ** 2))[:, None]
+    c = np.clip(c, 0, 1)[..., None] * np.array([1.0, .98, .72], np.float32) * .95 + np.array([.05, .035, .01], np.float32); c = c * (1 - live) + o * live; k = osd(w, h, cam, place, int(t) + 11)[..., None]; c = c * (1 - .85 * k) + .85 * k * np.array([.92, 1, .95], np.float32)
+    if t % 1 < .6: cv2.circle(c, (w - int(w * .09) - 24, int(320 if w == PW else 62)), 13 if w == PW else 9, (.15, .12, 1.0), -1, cv2.LINE_AA)
+    return c
+def tear(o, t, left):
+    """the signal breaks for a tenth of a second on either side of the change"""
+    if left > .10: return o
+    rn = np.random.default_rng(int(t * 30)); o = o.copy(); y = 0; h = o.shape[0]; k = 1 - left / .10
+    while y < h: b = int(rn.integers(24, 190)); o[y:y + b] = np.roll(o[y:y + b], int(rn.normal(0, 70 * k)), 1); y += b
+    return o * (1 + .25 * k)
+def crop(n, cx, cy, wd, w, h):
+    im, _ = M.load(n); ih, iw = im.shape[:2]; ww = wd * iw; k = w / ww; return cv2.warpAffine(im, np.float32([[k, 0, w / 2 - k * cx * iw], [0, k, h / 2 - k * cy * ih]]), (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+def eyes(t):
+    """They are coming for you: three pairs of eyes, second to fourth"""
+    o = np.zeros((PH, PW, 3), np.float32); h = 480; u = t - B(10)
+    for k, (n, cx, cy, at) in enumerate((('c2-locker', .515, .527, 10.0), ('c3-parking', .505, .522, 10.6), ('c4-vault', .520, .527, 11.2))):
+        e = 1 - (1 - bk(t, B(at), B(at) + .26)) ** 4
+        if e <= 0: continue
+        c = crop(n, cx + .012 * (u - .6) * (1 if k % 2 else -1), cy, .335 - .02 * u, PW, h); c = c + (c - cv2.GaussianBlur(c, (0, 0), 3)) * .6; lu = c.mean(2, keepdims=True); c = lu + (c - lu) * .9; c = np.clip((c - .02) * 1.05, 0, None) * (1 + .5 * (1 - bk(t, B(at), B(at) + .3)) ** 2); xx = np.linspace(-1, 1, PW, dtype=np.float32); c = c * (1 - .35 * xx ** 2)[:, None]
+        x = int((1 - e) * PW * (1 if k % 2 else -1)); y = k * (h + 12); c = cv2.warpAffine(c, np.float32([[1, 0, x], [0, 1, 0]]), (PW, h)); o[y:y + h] = c
+    return o
+TICK = np.cumsum([0, .30, .27, .24, .21, .17, .14, .11, .09, .08, .07, .06, .06, .06, .06, .06, .06, .06, .06]); TICK = B(34.15) + TICK * (B(36.2) - B(34.15)) / TICK[-1]
+def quad(t):
+    """Only one gets away: four screens, the light runs between them and never lands"""
+    o = np.zeros((PH, PW, 3), np.float32); w, h = 534, 954; u = t - B(34); j = int(np.searchsorted(TICK, t, 'right')) - 1; on = [0, 1, 3, 2][j % 4] if 0 <= j < len(TICK) - 1 else -1; dead = bk(t, B(36.2), B(36.2) + .30)
+    for k, (n, cx, cy, wd, cam, who) in enumerate((('ep07-p_mptqpbkf_p7qv5', .56, .52, .60, 'CAM 01', 'HASSAN'), (A, .53, .38, .62, 'CAM 02', 'AAMIR'), (Q, .47, .36, .60, 'CAM 03', 'QUSAI'), (L, .46, .36, .60, 'CAM 04', 'ALMUNTASER'))):
+        c = crop(n, cx, cy, wd * (1 - .05 * u), w, h); hot = k == on
+        c = feed(c, t + k * .17, cam, who, .92 if hot else 0) * (1.12 if hot else .74)
+        if hot: cv2.rectangle(c, (4, 4), (w - 5, h - 5), (.29, .76, 1.0), 10)
+        if dead > 0:
+            st = np.random.default_rng(int(t * 30) * 9 + k).random((h // 4, w // 4, 1)).astype(np.float32); st = cv2.resize(st, (w, h), interpolation=cv2.INTER_NEAREST)[..., None] * .55; gone = dead * 4 > k; c = st * (1 - dead) if gone else c
+        o[(k // 2) * (h + 12):(k // 2) * (h + 12) + h, (k % 2) * (w + 12):(k % 2) * (w + 12) + w] = c
     return o
 @functools.lru_cache(40)
 def line(s, px):
@@ -120,15 +178,15 @@ def ink_on(full, m, col):
 def frame(n):
     t = n / FPS + 1e-4; full = np.zeros((CH, CW, 3), np.float32); o = None; tc = t
     if t < END + TD:
-        i = max(k for k, s in enumerate(S) if t >= s[0]); near = [k for k in range(1, len(S)) if abs(t - S[k][0]) < TD]
+        i = max(k for k, s in enumerate(S) if t >= s[0]); near = [k for k in range(1, len(S)) if k not in HARD and abs(t - S[k][0]) < TD]
         if near:
             k = near[0]; f = sm(bk(t, S[k][0] - TD * .22, S[k][0] + TD * .22)); o = shot(k - 1, t) * (1 - f); o = (o + (shot(k, t) * f if S[k][1] else 0)) * (1 - .72 * max(0, 1 - abs(t - S[k][0]) / (TD * .8)) ** 1.3)
         else: o = shot(i, t)
-        o = o * (1 - .93 * sm(bk(t, STOP - .05, STOP + .22)) * (1 - bk(t, D0 - .1, D0 + .1))) * sm(bk(t, 0, .8))
+        o = o * (1 - .93 * sm(bk(t, STOP - .05, STOP + .22)) * (1 - bk(t, D0 - .1, D0 + .1))) * sm(bk(t, 0, .25))
     elif t >= STING:                                                            # one more call
         M.S[0] = S[0]; u = t - STING; o = sting(t); o = o * sm(bk(u, 0, .5)) * (1 - sm(bk(t, DUR - .45, DUR - .08)))
     if o is not None:
-        o = embers(o, t, .35 if t < B(8) or t > STING else .6); r = np.ones(PH, np.float32); r = np.interp(np.arange(PH) / PH, [.64, .78, 1], [1, .40, .10]).astype(np.float32); full[PY:PY + PH] = o * r[:, None, None]
+        o = embers(o, t, .35 if t < B(8) or t > STING else .6); r = np.ones(PH, np.float32); r = np.interp(np.arange(PH) / PH, [.64, .78, 1], [1, .40, .10]).astype(np.float32); full[PY:PY + PH] = o * (r[:, None, None] if not B(10) <= t < B(12) and not B(34) <= t < STOP else 1)
     logo = END - .02 <= t < STING - .1
     if logo: full += embers(np.zeros_like(full), t, .5) * bk(t, END, END + .6) * (1 - bk(t, STING - .6, STING - .15))
     full += np.random.default_rng(n).normal(0, .016, (CH // 2, CW // 2, 1)).repeat(2, 0).repeat(2, 1).astype(np.float32) * (.35 + full.mean(2, keepdims=True))
@@ -162,7 +220,13 @@ def sound():
     for a, z in RING: put(ring[:int((z - a) * SR)].copy(), a, .20, .01, .15)
     rise(790, B(8) - .02, .30); hit(2908, B(8), .42, 3)
     for k in (12, 20, 24, 28, 32): hit(166, B(k) - .06, .16, 1)
-    for k in (20, 24): hit(2919, B(k), .24, 2)
+    for k in (13.9, 20.5, 24.7): hit(2919, B(k), .30, 2)
+    for k in (17.3, 22.0, 26.3, 30.2): hit(2908, B(k), .26, 1.6)
+    def hiss(at, ln, gn): x = np.random.default_rng(5).normal(0, 1, (int(ln * SR), 2)).astype(np.float32); x = x - cv2.blur(x, (1, 9)); put(x, at, gn, .004, .03)      # the signal tearing
+    for k in (13.9, 20.5, 24.7): hiss(B(k) - .10, .20, .05)
+    for k in (10, 10.6, 11.2): hit(166, B(k), .22, .8)
+    for k in TICK[:-1]: hit(498, k, .12, .10)
+    hiss(B(36.2), .32, .07)
     rise(790, STOP, .34); rise(784, D0, .22); hit(2901, D0, .50, 2); hit(2919, B(40.6), .42, 1.8); hit(2902, END, .50, 4)
     # the voices: heard down the line, in his car, or in the caller's own office; the music steps back under them
     heard = {'line': 'highpass=f=210,lowpass=f=4200,acompressor=threshold=0.12:ratio=2:attack=6:release=120', 'car': 'highpass=f=90,acompressor=threshold=0.15:ratio=2,aecho=0.9:0.5:11|19:0.16|0.10', 'room': 'highpass=f=60,bass=g=3:f=120,acompressor=threshold=0.15:ratio=2,aecho=0.9:0.6:47|83|139:0.14|0.10|0.06'}
@@ -182,7 +246,7 @@ if __name__ == '__main__':
     os.makedirs(F, exist_ok=True); arg = sys.argv[2:]; tot = int(DUR * FPS)
     if arg[:1] == ['sound']: sound(); sys.exit()
     if arg[:1] == ['mix']: movie(arg[1]); sys.exit()
-    if arg[:1] == ['sheet']: ns = [int(B(x) * FPS) for x in (1.2, 3.6, 5.7, 6.5, 7.6, 9, 11.4, 12.6, 13.6, 15.5, 19.5, 21, 23.5, 25.2, 27.5, 29, 31.5, 33.4, 36, 38.6, 40, 41, 42, 43.1, 46, 47.8, 49.5)]
+    if arg[:1] == ['sheet']: ns = [int(B(x) * FPS) for x in (1.2, 3.6, 6.5, 9, 10.35, 10.9, 11.8, 12.6, 13.6, 14, 15.5, 17.5, 19.5, 20.4, 20.8, 21.3, 21.9, 23.5, 24.4, 25.6, 26.6, 27.6, 29, 30.5, 31.5, 33.4, 34.3, 35.2, 36, 36.4, 38.6, 42)]
     elif len(arg) > 1: ns = list(range(int(float(arg[0]) * FPS), int(float(arg[1]) * FPS)))
     else: ns = list(range(tot))
     with Pool(4) as p: p.map(frame, ns, chunksize=1 if len(ns) < 60 else 6)
