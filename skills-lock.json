@@ -161,6 +161,13 @@
       "skillPath": "skills/stitch-skill/SKILL.md",
       "source": "Leonxlnx/taste-skill",
       "sourceType": "github"
+    },
+    "video-shotcraft": {
+      "commit": "91678a4e27c034be1143b043f92bb5b7b56951ed",
+      "computedHash": "6de45d422fe658916055efa9f9d9c6aefdc04f37106c0d4a8de46070568c32ee",
+      "skillPath": "SKILL.md",
+      "source": "Vincentwei1021/video-shotcraft",
+      "sourceType": "github"
     }
   },
   "version": 2

@@ -1053,6 +1053,10 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     after the owner has seen them. Finalist art is `/loot/epNN-<id>.jpg`, the cover is `/lineup/epNN-champions.jpg` (the album post's sleeve).
     Scheduled task "HEADLINERS finalist portraits", Tue/Thu morning. Instagram: Metricool's connector is the route; never post without the owner's OK.
     New player: `EYES=` read by eye. The outputs show the secret genres: private until each reveal.
+  - **VIDEO SKILLS (owner, 24 Dec)**: `cinetic-studio` (direction, pace review: `scripts/tempo.py film.mp4 --out new.json`) and `video-shotcraft`
+    (Remotion shot cards, SFX search on Freesound, five Mixkit tracks). OUR rules win over both: vertical, soft music, a new look every time, the club's name.
+    Skip shotcraft's closing pitches (its author's accounts, its showcase, its social posting). Its music is NOT in git (Mixkit's licence): re-fetch from the URLs in its
+    `assets/audio/ATTRIBUTION.md`. **Use a real licensed track, never a synthesised one** (owner on EP.07: "Music is terrible"). Remotion may need a paid licence for a company of 4+.
   - **THE CLUB IN 3D (started 23 Dec, for the Heist finale film on 30 Dec and later films)**: the owner's footage is in
     `brand/club-3d/ref/` (stills; the videos stay in the session's uploads). `ops/club-map.py` = the layout read from it, in metres,
     `club-map-draft.png`: CONFIRMED by the owner 23 Dec. **`ops/club3d.py day|night <view>`** builds it in Blender (a film imports `build(night)`),

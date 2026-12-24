@@ -21,3 +21,9 @@ node_modules/simple-swizzle/
 ops/models/face_recognition_sface_2021dec.onnx
 brand/headliners/looks/*/p/
 brand/headliners/looks/*/h/
+
+# video-shotcraft: stock music (Mixkit, not ours to redistribute) and the author's readme/sponsor pictures
+.claude/skills/video-shotcraft/assets/audio/bgm/
+.claude/skills/video-shotcraft/assets/readme/
+.claude/skills/video-shotcraft/assets/wechat-*
+.claude/skills/video-shotcraft/README_*.md
