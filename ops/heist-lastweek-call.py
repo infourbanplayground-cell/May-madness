@@ -55,7 +55,8 @@ ringing = lambda t: any(a <= t < z for a, z in RING)
 @functools.lru_cache(4)
 def matte(n):
     im, _ = M.load(n); a = cv2.imread(f'{W}/matte/{n}.png', -1)[..., 3].astype(np.float32) / 255; a = np.clip((cv2.resize(a, (im.shape[1], im.shape[0]), interpolation=cv2.INTER_CUBIC) - .35) / .4, 0, 1); h, w = a.shape
-    if n == H: a[:int(h * .288)] = 0; a[:int(h * .42), :int(w * .36)] = 0      # the car's window frame is not Hassan
+    if n == H:                                                                  # the car's window frame is not Hassan: cut along his hair (pixels of the 1152 x 2048 picture)
+        P = np.array([(0, 0), (0, 900), (425, 900), (425, 700), (450, 662), (480, 640), (515, 622), (545, 611), (565, 603), (600, 601), (652, 611), (712, 636), (743, 664), (774, 715), (778, 800), (1152, 800), (1152, 0)]) * [w / 1152, h / 2048]; k = np.ones((h, w), np.uint8); cv2.fillPoly(k, [P.astype(np.int32)], 0); a = a * cv2.GaussianBlur(k.astype(np.float32), (0, 0), 1.0)
     if n == L: a[:int(h * .50), :int(w * .285)] = 0                            # nor is the vault's rim AlMuntaser
     return a
 @functools.lru_cache(2)
