@@ -1081,7 +1081,7 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     **Read the script aloud as a conversation before rendering** (owner: "isn't hassan supposed to ask?"): every line must answer the one before it. "Let them come" answers "They're coming for you"; "Now ask me who I am" is
     answered by "Who is this?", the film's first line again.
     Nobody may say what they cannot see: "And smiling" is gone from both films (Hassan is in a car), and so is the close-up of the smile; Aamir's 18 lands on his ball on the empty bench.
-    **The caller is MASKED until the reveal** (owner): `masked()` puts a voice changer on every caller line; it dies ON THE CHAIR TURN (owner: "the masking gets it wrong at the reveal"): no masked word while his face is on screen or after it, so "See you Monday" is words only. Transcribe after changing it: a heavier buzz made the players' names unreadable.
+    **The caller is MASKED until the reveal** (owner): `masked()` puts a voice changer on every caller line, in the 30 s film too (all of it: no reveal there); in the 45 s it dies ON THE CHAIR TURN (owner: "the masking gets it wrong at the reveal"): no masked word while his face is on screen or after it, so "See you Monday" is words only. Transcribe after changing it: a heavier buzz made the players' names unreadable.
   - **Aamir Al Saadi (`p_mqf8rb1i_seau4`) is UNDER 18** (owner, 24 Dec): never send his picture to an image or video model, never tick "18 or over" for him on
     HEADLINERS `/photos/`, no finalist portrait. Use the artwork that already exists, unchanged.
   - **VIDEO SKILLS (owner, 24 Dec)**: `cinetic-studio` (direction, pace review: `scripts/tempo.py film.mp4 --out new.json`) and `video-shotcraft`

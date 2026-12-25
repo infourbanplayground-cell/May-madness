@@ -261,9 +261,15 @@ def sound():
     rise(790, STOP, .34); rise(784, D0, .22); hit(2901, D0, .50, 2); hit(2919, B(40.6), .42, 1.8); hit(2902, END, .50, 4)
     # the voices: heard down the line, in his car, or in the caller's own office; the music steps back under them
     heard = {'line': 'highpass=f=210,lowpass=f=4200,acompressor=threshold=0.12:ratio=2:attack=6:release=120', 'car': 'highpass=f=90,acompressor=threshold=0.15:ratio=2,aecho=0.9:0.5:11|19:0.16|0.10', 'room': 'highpass=f=60,bass=g=3:f=120,acompressor=threshold=0.15:ratio=2,aecho=0.9:0.6:47|83|139:0.14|0.10|0.06'}
+    def masked(src, af):
+        """the voice changer: the voice pushed down, a second one an octave-ish under it, and a buzz riding on both"""
+        a_, b_, c_ = (rd(src, f'rubberband=pitch={q}:formant=shifted').mean(1) for q in (.76, .55, 1.0)); n = min(len(a_), len(b_), len(c_)); t = np.arange(n) / SR; x = a_[:n] + .32 * b_[:n] + .22 * c_[:n]; x = x * (.82 + .18 * np.sign(np.sin(2 * np.pi * 58 * t))); d = int(.011 * SR); x[d:] += .28 * x[:-d].copy()
+        x = np.tanh(x / (np.abs(x).max() + 1e-6) * 2.2) * .5; tmp = f'{F}-m.wav'
+        with wave.open(tmp, 'w') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32000).astype('<i2').tobytes())
+        return rd(tmp, 'lowpass=f=6500,' + af).mean(1)
     vo = np.zeros(n_ + SR, np.float32); duck = np.zeros(n_ + SR, np.float32)
     for v in VO:
-        x = rd(f'{W}/sfx/{v[4]}.mp3', ('rubberband=pitch=0.92,' if v[4] == C else '') + heard[v[3]]).mean(1); at = int(B(v[0]) * SR); y = []
+        src = f'{W}/sfx/{v[4]}.mp3'; x = masked(src, heard[v[3]]) if v[4] == C else rd(src, heard[v[3]]).mean(1); at = int(B(v[0]) * SR); y = []
         for k, (a, z) in enumerate(v[5]): c = x[int(a * SR):int(z * SR)].copy(); e = int(.012 * SR); c[:e] *= np.linspace(0, 1, e); c[-e * 3:] *= np.linspace(1, 0, e * 3); y += [c] + ([np.zeros(int(v[6] * SR), np.float32)] if k < len(v[5]) - 1 else [])
         y = np.concatenate(y); loud = np.abs(y) > .02; y *= .15 / np.sqrt((y[loud] ** 2).mean()); vo[at:at + len(y)] += y; duck[max(0, at - int(.06 * SR)):at + len(y)] = 1
     duck = cv2.blur(duck[None], (int(.22 * SR), 1))[0]; print('music under the voices, voice / music rms:', [round(float(np.sqrt((vo[int(B(v[0]) * SR):][:SR] ** 2).mean()) / (np.sqrt((mix[int(B(v[0]) * SR):][:SR] ** 2).mean()) * .18 / 1.5 + 1e-6)), 1) for v in VO])
