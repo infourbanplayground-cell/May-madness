@@ -30,7 +30,7 @@ R = [(0, 'shot-3a-phone', (1.10, 1.32), (.53, .54), (.56, .62), (0, .24), (-10, 
      (10, 'eyes', 0, 0, 0, 0, 0, 0, 0, 0),
      (12, 'k:bench', (1.04, 1.12), (.5, .55), (.45, .62), (0, 0), (0, 0), .5, 0, 0),
      (13.9, A, (1.02, 1.12), (.50, .50), (.52, .46), (0, .22), (-16, 16), .6, 0, .4),
-     (17.3, A, (1.62, 1.86), (.52, .30), (.52, .27), (0, .16), (-10, 10), .6, 0, .3),
+     (17.3, 'k:bench', (1.42, 1.60), (.36, .66), (.33, .70), (0, 0), (0, 0), .5, 0, 0),
      (20, 'k:walk', (1.04, 1.10), (.5, .5), (.5, .48), (0, 0), (0, 0), .5, 0, 0),
      (22, 'k:walk', (1.42, 1.52), (.5, .34), (.5, .32), (0, 0), (0, 0), .5, 0, 0),
      (24, 'k:wheel', (1.04, 1.10), (.5, .52), (.5, .54), (0, 0), (0, 0), .5, 0, 0),
@@ -44,20 +44,20 @@ R = [(0, 'shot-3a-phone', (1.10, 1.32), (.53, .54), (.56, .62), (0, .24), (-10, 
      (43.6, None, 0, 0, 0, 0, 0, 0, 0, 0)]
 HARD = {4, 6, 7, 9, 11, 13, 15}                                                  # straight cuts, inside one thought; the rest go through the dark blink
 FEED = {8: (20.5, 'CAM 03', 'PARKING'), 10: (24.7, 'CAM 04', 'THE VAULT')}       # until this beat it is camera footage; the bench stays in colour with the camera's print on it
-OFF = {2: 0, 5: 1.6, 8: .45, 9: 1.61, 10: 1.0, 11: 2.33, 12: 1.2, 13: 2.48, 17: 2.9}  # second of the clip each shot starts on
+OFF = {2: 0, 5: 1.6, 7: 2.3, 8: .45, 9: 1.61, 10: 1.0, 11: 2.33, 12: 1.2, 13: 2.48, 17: 2.9}  # second of the clip each shot starts on
 FIRST = {A, Q, L}
 M.S = S = [(B(r[0]), *r[1:]) for r in R]
 CR, GD, DM = N.CR, N.GD, N.DM; g = lambda n: M.gap(n)
 # shot, name, screen y, colour: stands behind whoever is in that picture
 # shot, words, type size, screen y, colour, who stands in front of them, beat they come in on
-BIG = {3: ('HASSAN', 285, 640, CR, H, 8), 6: ('AAMIR', 285, 1300, CR, None, 13.9), 7: ('18', 700, 430, GD, A, 17.3), 8: ('QUSAI', 285, 1320, CR, None, 20.5), 9: ('32', 700, 470, GD, 'k:walk', 22), 10: ('ALMUNTASER', 285, 420, CR, None, 24.7), 11: ('40', 700, 600, GD, 'k:wheel', 26.3),
+BIG = {3: ('HASSAN', 285, 640, CR, H, 8), 6: ('AAMIR', 285, 1300, CR, None, 13.9), 7: ('18', 700, 470, GD, None, 17.3), 8: ('QUSAI', 285, 1320, CR, None, 20.5), 9: ('32', 700, 470, GD, 'k:walk', 22), 10: ('ALMUNTASER', 285, 420, CR, None, 24.7), 11: ('40', 700, 600, GD, 'k:wheel', 26.3),
        16: ('NO WAY BACK', 330, 470, CR, None, 37.6), 17: ('THE BIG SCORE', 330, 520, CR, None, 40.6)}
 assert (g('Aamir Al Saadi'), g('Qusai'), g('AlMuntaser')) == (18, 32, 40), 'the voices say 18, 32 and 40'
 # beat, words, who speaks, how it is heard, file, pieces of it (s), pause between them (s)
 C, Y = 'v-caller5', 'v-hassan2'
 VO = [(2.4, 'Who is this?', GD, 'car', Y, [(0, 1.56)], 0), (5.7, 'Two nights left.', CR, 'room', C, [(0, 1.24)], 0),
       (8.5, 'Hassan. They’re coming for you.', CR, 'line', C, [(3.15, 3.70), (3.92, 5.08)], .42), (12.5, 'And the kid?', CR, 'line', C, [(6.99, 7.72)], 0),
-      (13.95, 'Eighteen behind. And smiling.', GD, 'car', Y, [(3.55, 3.84), (4.46, 5.70), (5.90, 7.34)], .24), (20.4, 'Qusai. Thirty-two.', CR, 'line', C, [(9.65, 10.28), (10.28, 11.62)], 0),
+      (17.35, 'Eighteen behind.', GD, 'car', Y, [(4.46, 5.70)], 0), (20.4, 'Qusai. Thirty-two.', CR, 'line', C, [(9.65, 10.28), (10.28, 11.62)], 0),
       (24.5, 'AlMuntaser. Forty.', CR, 'line', C, [(13.51, 14.50), (14.50, 15.16)], .1), (28.5, 'Both nights. Double points.', CR, 'room', C, [(17.06, 17.95), (17.95, 19.02)], .1),
       (32.6, 'Only one gets away with it.', CR, 'room', C, [(20.94, 23.0)], 0), (48.6, 'See you Monday.', CR, 'line', C, [(24.93, 25.77)], 0)]
 length = lambda v: sum(z - a for a, z in v[5]) + v[6] * (len(v[5]) - 1); first = lambda v: v[5][0][1] - v[5][0][0] + v[6]
