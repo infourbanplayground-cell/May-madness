@@ -1092,6 +1092,8 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     a track whose own fade and return carry the lamp going off and on; never fill a picture's edge by mirroring (it folds arms); captions at y 1425, above Instagram's bar.
   - **EP.08's film is IN THE MIRROR** (27 Dec, `ops/heist-mirror3d.py`, `-finish.py`): one unbroken drive, the players' own art on road signs overhead, the chasers' headlights
     filling the mirror ("Points in mirror are closer than they appear"). 475 frames, 85 min at W=720. Gaps come from the table (`GAP=`); it says TONIGHT, so it is for the night itself.
+    `ops/heist-mirror-game.py` = the open-world-game cut of the same frames (90 s to make): radar, wanted level in padel balls, score, mission title, police light, radio. Our own screen,
+    never another game's logo, type, sounds or "wasted". The game screen sits in the band beside the road's end (y 650-915): at the top it covered faces on the signs.
   - **Aamir Al Saadi (`p_mqf8rb1i_seau4`) is UNDER 18** (owner, 24 Dec): never send his picture to an image or video model, never tick "18 or over" for him on
     HEADLINERS `/photos/`, no finalist portrait. Use the artwork that already exists, unchanged.
   - **VIDEO SKILLS (owner, 24 Dec)**: `cinetic-studio` (direction, pace review: `scripts/tempo.py film.mp4 --out new.json`) and `video-shotcraft`
