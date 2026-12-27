@@ -81,10 +81,25 @@ def city(f):
     f = min(max(f, 0), N - 1); p = f"{SRC}/{f:04d}.png"
     if not os.path.exists(p): return None
     a = cv2.imread(p).astype(np.float32) / 255; h = a.shape[0]
-    g = cv2.GaussianBlur(cv2.cvtColor(a, cv2.COLOR_BGR2GRAY), (0, 0), h / 1900); g2 = cv2.GaussianBlur(g, (0, 0), h / 900); ink = np.clip((g2 - g) * 9 - .10, 0, .62); a = a * (1 - cv2.resize(ink, (a.shape[1], h))[..., None])      # a drawn line round every shape, as in the paintings
-    a = cv2.resize(a, (W, H), interpolation=cv2.INTER_CUBIC); a += (a - cv2.GaussianBlur(a, (0, 0), 2)) * .5
-    s = cv2.resize(a, (W // 4, H // 4), interpolation=cv2.INTER_AREA); b = np.clip(s - .62, 0, 1); b = cv2.GaussianBlur(b, (0, 0), 6) + cv2.GaussianBlur(b, (0, 0), 24) * 1.2; a += cv2.resize(b, (W, H)) * .9
-    l = a.mean(2, keepdims=True); k = ss((X.cam(f / FPS)[2] - 150) / 250) * (1 - .6 * ss((f / FPS - X.NIGHT[0]) / 3)); a = l + (a - l) * lerp(1.18, 1.06, k); return np.clip(a * lerp(1.12, 1.02, k), 0, 1)
+    a = cv2.resize(a, (W, H), interpolation=cv2.INTER_CUBIC); a += (a - cv2.GaussianBlur(a, (0, 0), 1.6)) * .55; return lens(a, f / FPS)
+@functools.lru_cache(None)
+def cloud(k):
+    """Thin cloud, drawn once from layered noise: something real to fall through."""
+    r = np.random.default_rng(40 + k); n = np.zeros((1024, 1024), np.float32)
+    for o in range(7): q = 2 ** (o + 2); g = r.random((q, q)).astype(np.float32); g = np.pad(g, 1, mode="wrap"); z = cv2.resize(g, None, fx=1024 / q, fy=1024 / q, interpolation=cv2.INTER_CUBIC); e = 1024 // q; n += z[e:e + 1024, e:e + 1024] * .56 ** o
+    n = (n - n.min()) / (n.max() - n.min()); return np.clip((n - .50) / .30, 0, 1) ** 1.3
+def lens(a, t):
+    """What a camera adds: air between it and the ground, thin cloud on the way down, light spilling off every lamp, a streak across the brightest."""
+    (ex, ey, h), e, psi = X.eye(t); night = ss((t - X.NIGHT[0]) / (X.NIGHT[1] - X.NIGHT[0])); f = W / 2 / math.tan(math.radians(X.HFOV / 2)); a = np.clip(a, 0, 1)
+    hz = .13 * (1 - math.exp(-h / 2600)) * (1 - .7 * night); a = a * (1 - hz) + np.float32([.80, .72, .74]) * hz          # aerial haze (BGR)
+    for k, (z, s, al) in enumerate(((1500, 2600, .62), (900, 1700, .50))):
+        d = h - z
+        if d < 12: continue
+        c, s_ = math.cos(-psi), math.sin(-psi); m = d / f * 1024 / s; o = np.float32([(ex + 26 * t) / s * 1024, -(ey + 9 * t) / s * 1024]); A = np.float32([[m * c, m * s_, o[0] - m * (c * W / 2 + s_ * H / 2)], [-m * s_, m * c, o[1] - m * (-s_ * W / 2 + c * H / 2)]]); q = cv2.warpAffine(cloud(k), A, (W, H), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_WRAP); q *= al * ss((d - 12) / 260) * (1 - .55 * night)
+        sh = cv2.warpAffine(cloud(k), np.float32([[m * c, m * s_, A[0, 2] + 60], [-m * s_, m * c, A[1, 2] - 60]]), (W // 1, H), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_WRAP) * al * .35 * ss((d - 12) / 260); a *= 1 - sh[..., None]; a = a * (1 - q[..., None]) + np.float32([.84, .88, .98]) * q[..., None]
+    s = cv2.resize(a, (W // 2, H // 2), interpolation=cv2.INTER_AREA); l = s.max(2, keepdims=True); b = s * np.clip((l - .80) / .20, 0, 1) ** 1.5; g = lambda v, *sg: cv2.GaussianBlur(v, (0, 0), *sg); k = lerp(.45, 1.0, night) * (1 - .55 * ss((h - 200) / 500)); bl = g(b, 2.2) * .55 + g(b, 9) * .75 + g(cv2.resize(b, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA), 9).repeat(4, 0).repeat(4, 1)[:H // 2, :W // 2] * 1.1
+    st = cv2.GaussianBlur(b, (0, 0), 46, sigmaY=.9) * np.float32([1.5, 1.05, .85]) * 1.5; bl = (bl + st) * k; a = 1 - (1 - np.clip(a, 0, 1)) * (1 - np.clip(cv2.resize(bl, (W, H), interpolation=cv2.INTER_LINEAR), 0, .96))      # screened, so faces and lines survive it
+    l = a.mean(2, keepdims=True); a = np.clip(l + (a - l) * 1.10, 0, 1); a = a + (a - .42) * .10 * (1 - night) + .02 * (1 - night); x = np.linspace(-1, 1, W)[None]; ca = 1.0016; M = lambda q: np.float32([[q, 0, W / 2 * (1 - q)], [0, q, H / 2 * (1 - q)]]); a[..., 2] = cv2.warpAffine(a[..., 2], M(ca), (W, H), borderMode=cv2.BORDER_REPLICATE); a[..., 0] = cv2.warpAffine(a[..., 0], M(2 - ca), (W, H), borderMode=cv2.BORDER_REPLICATE); return np.clip(a, 0, 1)
 @functools.lru_cache(None)
 def pin(n):
     R = 72; S = R * 2 + 24; c = np.zeros((S, S, 3), np.float32); a = np.zeros((S, S), np.float32); col = np.float32((GOLD if n in ("HASSAN", "BALL") else CREAM)[::-1]) / 255; yy, xx = np.mgrid[0:S, 0:S].astype(np.float32); r = np.hypot(xx - S / 2 + .5, yy - S / 2 + .5); m = lambda q: np.clip(q - r + .5, 0, 1)
@@ -96,9 +111,9 @@ def pin(n):
         return c, a, 12
     f, fx, fy, w = FACE[n]; im = cv2.imread(f"{WK}/v/src/{f}.jpg").astype(np.float32) / 255; q = w * im.shape[1]; x, y = fx * im.shape[1], fy * im.shape[0]; q = cv2.resize(im[int(max(0, y - q)):int(y + q), int(x - q):int(x + q)], (S - 24, S - 24), interpolation=cv2.INTER_AREA); full = np.zeros_like(c); full[12:-12, 12:-12] = q; k = m(R - 7)[..., None]; c = c * (1 - k) + full * k; return c, a, 12
 T30 = X.ROUTE; h0 = X.hassan(T30); TURN = [x - X.DRIVE for x in X.LIT]; _g = lambda k: X.arrive(k, TURN[k])[:2]       # each route runs until its car turns up in the street
-WAY = dict(ALMUNTASER=[ST[1][1], (205, 60), (118, 60), (118, -30), _g(0)], QUSAI=[ST[2][1], (-158, 116), (-44, 116), (-44, -30), _g(1)], AAMIR=[ST[3][1], (-178, -120), (-118, -120), (-118, -30), _g(2)], HASSAN=[h0, (74, X.HWY(74) - 4), (74, 60), (118, 60), (118, -30), _g(3)])
+WAY = {n: ([h0] if n == "HASSAN" else []) + [tuple(p) for p in X.MAP["way"][n]][:-1] + [(52, -46)] for n in X.WHO}       # the real roads from each of them to the club
 def along(P, u): P = np.float32(P); s = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; q = u * s[-1]; i = min(int(np.searchsorted(s, q, "right")), len(P) - 1); k = (q - s[i - 1]) / max(1e-6, s[i] - s[i - 1]); return [tuple(p) for p in P[:i]] + [tuple(P[i - 1] + (P[i] - P[i - 1]) * k)]
-OFF = dict(ALMUNTASER=(-205, 95), QUSAI=(-72, 200), AAMIR=(78, 200), HASSAN=(205, 95), HAMED=(-95, -85))         # where the pins stand while the club is still small
+OFF = dict(ALMUNTASER=(150, -150), QUSAI=(-205, 20), AAMIR=(-40, 290), HASSAN=(215, 110), HAMED=(-110, -120))         # where the pins stand while the club is still small
 def board(im, t):
     """What the map carries: the club, the players, first place as a gold ball until he is met, and at the end the way in."""
     h = X.cam(t)[2]; late = t > X.ROUTE; q = ss((h - 150) / 130) if not late else ss((t - ST[4][3] - .5) / .3)
@@ -122,7 +137,7 @@ def board(im, t):
         if n == "HASSAN" and ST[3][3] < t < L: k *= 1.12 + .10 * math.cos((t - L) / B * 2 * math.pi)
         put(im, pin(face), x, y - 72 * k, f, "m", k)
 def shade(im, y0, y1, k): g = cl; v = np.clip((np.arange(H) - y0) / (y1 - y0), 0, 1); v = (v * v * (3 - 2 * v) * k)[:, None, None]; im *= 1 - v; im += v * np.float32([.10, .03, .05])
-PLACE = ["THE COURTS", "THE VAULT", "THE CAR PARK", "BELOW THE FORT", "THE COAST ROAD"]; RANK = ["5TH", "4TH", "3RD", "2ND", "1ST"]
+PLACE = ["THE COURTS", "THE VAULT", "THE CAR PARK", "BELOW THE FORT", "SULTAN QABOOS ST."]; RANK = ["5TH", "4TH", "3RD", "2ND", "1ST"]
 CLK = [(0, 278.), (ST[0][2], 281), (ST[1][2], 291), (ST[2][2], 301), (ST[3][2], 311), (ST[4][2], 322), (T30, 326), (X.LIT[0], 330), (99, 330)]     # minutes after noon; 5:30 is the first court's light
 def clock(t): i = max(k for k, (a, _) in enumerate(CLK) if a <= t); (a, v), (b, w) = CLK[i], CLK[min(i + 1, len(CLK) - 1)]; m = int(v + (w - v) * cl((t - a) / max(1e-6, b - a)) + 1e-6); return f"{m // 60}:{m % 60:02d} PM"
 def words(im, t):
@@ -143,7 +158,7 @@ def card(im, t):
     if q <= 0: return
     v = np.clip((900 - np.arange(H)) / 420, 0, 1); im *= 1 - (.55 * q * v)[:, None, None]; r = lambda d: 30 * (1 - ss((t - c - d) / .35)); k = lambda d: ss((t - c - d) / .25)
     put(im, logo(), W / 2, 176 + r(0), k(0), "m"); put(im, word("TONIGHT 5:30 PM", 124, CREAM, 74), W / 2, 512 + r(.35), k(.35), "m"); put(im, word("DOUBLE POINTS", 72, GOLD, 82, 850), W / 2, 646 + r(.6), k(.6), "m")
-    put(im, word("URBAN PLAYGROUND, AL HAIL NORTH", 52, CREAM, 82, 850), W / 2, 1546 + r(.9), k(.9), "m"); put(im, word("heist.urbanpadel.om", 46, CREAM, 88, 650), W / 2, 1616 + r(.9), k(.9), "m")
+    put(im, word("URBAN PLAYGROUND, AL HAIL NORTH", 52, CREAM, 82, 850), W / 2, 1546 + r(.9), k(.9), "m"); put(im, word("heist.urbanpadel.om", 46, CREAM, 88, 650), W / 2, 1616 + r(.9), k(.9), "m"); put(im, word("Map data: OpenStreetMap contributors, Microsoft", 24, (190, 180, 168), 100, 500), W / 2, 1684, k(1.2) * .8, "m")
 def one(f):
     t = f / FPS; im = None
     for n, _, L, l, _ in ST:
