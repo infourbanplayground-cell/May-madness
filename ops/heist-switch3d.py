@@ -208,7 +208,7 @@ def city():
 if __name__ == "__main__":
     import time; t0 = time.time(); S = city(); import bpy; print("built", round(time.time() - t0), len(bpy.data.objects), flush=True); OUT = os.environ["OUT"]; os.makedirs(OUT, exist_ok=True)
     a, b = int(sys.argv[1]), int(sys.argv[2]); st = int(sys.argv[3]) if len(sys.argv) > 3 else 1
-    need = lambda f: not any(L + .30 < f / FPS < l - .06 for _, _, L, l, _ in ST)     # behind a painting nobody sees the city
+    need = lambda f: not any(L + .16 < f / FPS < l - .20 for _, _, L, l, _ in ST)     # behind a painting nobody sees the city
     for f in (json.loads(os.environ["FR"]) if "FR" in os.environ else [f for f in range(a, b, st) if need(f)]):
         p = f"{OUT}/{f:04d}.png"
         if os.path.exists(p): continue
