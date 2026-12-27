@@ -1094,6 +1094,9 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     filling the mirror ("Points in mirror are closer than they appear"). 475 frames, 85 min at W=720. Gaps come from the table (`GAP=`); it says TONIGHT, so it is for the night itself.
     `ops/heist-mirror-game.py` = the open-world-game cut of the same frames (90 s to make): radar, wanted level in padel balls, score, mission title, police light, radio. Our own screen,
     never another game's logo, type, sounds or "wasted". The game screen sits in the band beside the road's end (y 650-915): at the top it covered faces on the signs.
+  - **EP.08's second film is THE SWITCH** (28 Dec, `ops/heist-switch3d.py` + `ops/heist-switch.py`, `ep08-the-switch.mp4`, 30 s; owner: "how would you make it more GTA", then "rethink"): our own 3D dusk Muscat, the camera
+    pulls up from one player and drops on the next, each landing opening into the owner's painting; a clock runs 4:40 to 5:30 and a court lights up as each car pulls in. Never the real game's logo, type or sounds. The critic's lessons: hold on the
+    ground over half a second before the painting; say the stakes; a different camera move per player (Aamir: a plain slow push only); something must happen at the end. A police light is a SOFT turn, never a hard flash. Both scripts resume; `PTS=` sets the points.
   - **Aamir Al Saadi (`p_mqf8rb1i_seau4`) is UNDER 18** (owner, 24 Dec): never send his picture to an image or video model, never tick "18 or over" for him on
     HEADLINERS `/photos/`, no finalist portrait. Use the artwork that already exists, unchanged.
   - **VIDEO SKILLS (owner, 24 Dec)**: `cinetic-studio` (direction, pace review: `scripts/tempo.py film.mp4 --out new.json`) and `video-shotcraft`

@@ -141,8 +141,8 @@ def city():
         return e
     def person(x, y, z, a, shirt, arm=0, sit=False):
         e = D.objects.new("man", None); bpy.context.collection.objects.link(e); q = lambda n, r, c, sc: (bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=r, location=c), setattr(bpy.context.object, "scale", sc), bpy.context.object.data.materials.append(MT[n]), setattr(bpy.context.object, "parent", e), bpy.ops.object.shade_smooth())
-        h = .85 if sit else 1.45; q(shirt, .26, (0, 0, h), (.75, 1.05, 1.15)); q("skin", .125, (.03, 0, h + .43), (1, .9, 1.15)); q("hair", .13, (-.02, 0, h + .49), (1, 1, .9)); [q("skin", .07, (.24, s * .3, h + .02 + arm * (s > 0)), (3.0, .9, .9)) for s in (-1, 1)]
-        if not sit: [q("black", .10, (0, s * .12, .55), (1, 1, 5)) for s in (-1, 1)]
+        h = .85 if sit else 1.45; q(shirt, .26, (0, 0, h - (0 if sit else .12)), (.75, 1.05, 1.15 if sit else 1.55)); q("skin", .125, (.03, 0, h + .43), (1, .9, 1.15)); q("hair", .13, (-.02, 0, h + .49), (1, 1, .9)); [q("skin", .07, (.24, s * .3, h + .02 + arm * (s > 0)), (3.0, .9, .9)) for s in (-1, 1)]
+        if not sit: [q("black", .12, (0, s * .12, .58), (1, 1, 4.8)) for s in (-1, 1)]
         q("black", .16, (.62, .34, h + .1 + arm), (1, .2, 1.2)); e.location = (x, y, z); e.rotation_euler = (0, 0, a); return e
     MOV = []                                                # who drives where: (object, function of time)
     red = car(None, "redcar", False); person(.05, .40, .02, 0, "black", .2, True).parent = red; MOV.append((red, lambda t: (*hassan(t), .02, math.atan((HWY(CAR(t) + 1) - HWY(CAR(t)))))))
@@ -217,7 +217,8 @@ def city():
         t = f / FPS; E, e, psi = eye(max(0, t)); c.location = E; r = -psi
         c.rotation_mode = "XYZ"; c.rotation_euler = (e, 0, r); c.keyframe_insert("location", frame=f); c.keyframe_insert("rotation_euler", frame=f)
         for o, fn in MOV: x, y, z, a = fn(t); o.location = (x, y, z); o.rotation_euler = (0, 0, a); o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_euler", frame=f)
-        q = t * 2.4 % 1; on = lambda a: 1. if a <= q < a + .10 or a + .17 <= q < a + .27 else .02; key(em("sirR"), 26 * on(.05), f); key(em("sirB"), 40 * on(.55), f); key(pk("pR"), 1.5 * on(.05), f); key(pk("pB"), 2.2 * on(.55), f)
+        q = t * 1.15 % 1; on = lambda a: .02 + .5 * max(0, math.sin(2 * math.pi * (q - a + .05))) ** 1.5   # a soft turn from red to blue: a hard flash beside the end card was a strobe
+        key(em("sirR"), 26 * on(.05), f); key(em("sirB"), 40 * on(.55), f); key(pk("pR"), 1.5 * on(.05), f); key(pk("pB"), 2.2 * on(.55), f)
         key(pk("pO"), .55 * (1 - .55 * ss((cam(max(0, t))[2] - 70) / 120)) * (.45 if t > 38 * B else 1), f); g = ss((t - NIGHT[0]) / (NIGHT[1] - NIGHT[0])); key(l, 5.4 * (1 - g) ** 1.3 + .02, f, "energy"); key(BG, lerp(.62, .20, g), f)
         for k in range(4): h = 0 if t < LIT[k] else (1 if t > LIT[k] + .22 or (t - LIT[k]) * FPS % 3 < 1.6 else .25); key(LED[k].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"], .02 + 16 * h, f); [key(z, 950 * h, f, "energy") for z in LMP[k]]
     return S
