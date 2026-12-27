@@ -1020,6 +1020,11 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   - Checks: `node ops/check-headliners-app.mjs`; `WALL=1` = kiosk, pads, soundcheck, a result
     taking the screen over, champions, landscape TV; `TOUR='[{"n":1,...,"look":"x","heads":1}]'
     ONLY=r1done` = the night's page, all six posts and a real 1080x1920 export.
+  - **THE ANNOUNCEMENT FILM IS "THE DIAL"** (27 Dec, for Fri 1 Jan; `story-2-the-dial.mp4`, `DIAL-CAPTION.txt`): the volume knob IS the seasons (July Heat 5 ... Muscat Heist 10),
+    "The dial stops at 10. So we added one.", the taped 11, then the ten letters = ten channels = ten dates, each sound under black tape. `ops/headliners-dial3d.py` (Blender, `pip install bpy fonttools
+    brotli opencv-python-headless`; 7 s a frame at W=648, resumable) and `ops/headliners-dial-finish.py` (words, grade, sound; music Mixkit 371 "Cat Walk", 130 bpm, drop at 29.54 s: the knob really is its volume).
+    **The club's logo is music themed here** (owner's ask): `ops/up_mark_trace.py` traces the artwork into parts and `emblem()` builds it as a loudspeaker on walnut: dots = level lamps, ball = power lamp, URBAN lights
+    like meters. Only the lamps move, never the shapes, and the letters stay lit once on (a dimmed top read "UHHHN"). Critic's lessons: say "padel" in the film, show WHAT the turn unlocked, warm not steel.
   - **Launch stories**: `ops/headliners-stories.py` + `render-headliners.mjs stories` ->
     `brand/themes-vol11/headliners/instagram/stories/` with STORIES.txt (dates, stickers).
     1 and 2 are the owner's pick of the FIRST set (sound bars; ten tiles: "I like these two"); keep them.
