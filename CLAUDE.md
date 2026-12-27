@@ -1097,6 +1097,11 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   - **EP.08's second film is THE SWITCH** (28 Dec, `ops/heist-switch3d.py` + `ops/heist-switch.py`, `ep08-the-switch.mp4`, 30 s; owner: "how would you make it more GTA", then "rethink"): our own 3D dusk Muscat, the camera
     pulls up from one player and drops on the next, each landing opening into the owner's painting; a clock runs 4:40 to 5:30 and a court lights up as each car pulls in. Never the real game's logo, type or sounds. The critic's lessons: hold on the
     ground over half a second before the painting; say the stakes; a different camera move per player (Aamir: a plain slow push only); something must happen at the end. A police light is a SOFT turn, never a hard flash. Both scripts resume; `PTS=` sets the points.
+    **Version 2 (28 Dec, owner: "less boxy", "look at the actual location and remap", "realistic, glare, motion")**: the town is the REAL Al Hail North. `brand/club-3d/al-hail-map.json.gz` = every road
+    (OpenStreetMap) and 7,271 building outlines (Microsoft), both ODbL (credit on the end card and in the caption), turned 26.9 degrees so the club's courts sit square; made by `ops/club-map-real-1.py` and `-2.py`; pin 23.65508, 58.20705
+    (the first half of a Google place id is NOT the location: ask the embed page). Cars and people are `ops/switch_kit.py`: our own smooth car shells, and Quaternius' CC0 animated human (`UAL=<AnimationLibrary_Godot_Standard.glb>`,
+    opengameart.org/content/universal-animation-library), dressed by bone. Overlapping see-through discs at ONE height swallow each other: step their z. The vault, the fort and the court below it are film sets on empty plots; mosques are left out of the map.
+    About 17 s a frame at W=900 (2.5 h for the film).
   - **Aamir Al Saadi (`p_mqf8rb1i_seau4`) is UNDER 18** (owner, 24 Dec): never send his picture to an image or video model, never tick "18 or over" for him on
     HEADLINERS `/photos/`, no finalist portrait. Use the artwork that already exists, unchanged.
   - **VIDEO SKILLS (owner, 24 Dec)**: `cinetic-studio` (direction, pace review: `scripts/tempo.py film.mp4 --out new.json`) and `video-shotcraft`

@@ -14,3 +14,5 @@ Two nights left. Double points tonight.
 
 STICKER: a link to https://heist.urbanpadel.om at the top, above the logo.
 Points are the table before EP.08. If a score is corrected first, rebuild with PTS= (ops/heist-switch.py).
+
+(Keep this line in the Instagram caption:) Map data © OpenStreetMap contributors, Microsoft.
