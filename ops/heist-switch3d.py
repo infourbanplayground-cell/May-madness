@@ -11,34 +11,41 @@ cl = lambda v: max(0., min(1., v)); ss = lambda v: (lambda u: u * u * (3 - 2 * u
 HFOV = 42
 HWY = lambda x: 300 + 26 * math.sin(x / 170)                # the coast road
 COAST = lambda x: 372 + 26 * math.sin(x / 170) + 9 * math.sin(x / 41 + 1)
-CAR = lambda t: -150 + 27 * (t - 20 * B)                    # Hassan's x on it
+CAR = lambda t: -150 + 27 * (t - 24 * B)                    # Hassan's x on it
 def hassan(t): x = CAR(t); return (x, HWY(x) - 4.2)
 CLUB = (32, 19)
 #      name, where, lands, leaves, heading (0 = north up)
-ST = [("HAMED", (17.5, 31.2), 4 * B, 7 * B - .1, .30), ("ALMUNTASER", (205, 96), 8 * B, 11 * B - .1, -.55), ("QUSAI", (-158, 148), 12 * B, 15 * B - .1, .5),
-      ("AAMIR", (-178, -168), 16 * B, 19 * B - .1, -.3), ("HASSAN", None, 24 * B, 28 * B - .1, -math.pi / 2 + .35)]
-ROUTE = (30.5 * B, 34 * B); LIT = [34 * B, 35 * B, 36 * B, 37 * B]; CARD = 38 * B; DUR = 46 * B; N = round(DUR * FPS); NIGHT = (28 * B, 34 * B)
+ST = [("HAMED", (17.5, 31.2), 4 * B, 6.7 * B, .30), ("ALMUNTASER", (205, 96), 9 * B, 11.7 * B, -.55), ("QUSAI", (-158, 148), 14 * B, 16.7 * B, .5),
+      ("AAMIR", (-178, -168), 19 * B, 22 * B, -.3), ("HASSAN", None, 28 * B, 32 * B, -math.pi / 2 + .35)]
+ROUTE = 34.4 * B; LIT = [40 * B, 41 * B, 42 * B, 43 * B]; CARD = 42.4 * B; DUR = 48 * B; N = round(DUR * FPS); NIGHT = (32 * B, 38.5 * B)
+WHO = ["ALMUNTASER", "QUSAI", "AAMIR", "HASSAN"]; BAY = [15.8, 26., 36.2, 46.4]; SIDE = [1, -1, -1, 1]; DRIVE = 2.3      # who pulls in as each court lights, into which bay, from which side
+def arrive(k, t):
+    """A car coming in off the street: where, and which way it points."""
+    x, s = BAY[k], SIDE[k]; A, C, r = 52., 21.4, 5.; L = A - r + r * math.pi / 2 + C - r; u = cl((t - LIT[k] + DRIVE) / DRIVE); q = L * (1 - (1 - u) ** 1.7)
+    if q < A - r: return x + s * (A - q), -30., math.pi if s > 0 else 0.
+    if q < A - r + r * math.pi / 2: a = (q - A + r) / r; return x + s * (r - r * math.sin(a)), -30 + r * (1 - math.cos(a)), (math.pi - a) if s > 0 else a
+    return x, -30 + r + q - (A - r + r * math.pi / 2), math.pi / 2
 at = lambda i, t: ST[i][1] or hassan(t)
-LOW, TILT = 10., math.radians(50); LO = (13, 17, 11.5, 15, 13); DOWN = .30      # each place's own height; on the ground this long before the picture comes in
+LOW, TILT = 10., math.radians(50); LO = (13, 17, 11.5, 15, 13); DOWN = .58      # each place's own height; on the ground this long before the picture comes in
 def cam(t):
     """What the camera looks at, its height, its tilt from straight down, its heading."""
     tilt = lambda h: TILT * (1 - ss(math.log(max(h, 18) / 18) / math.log(6)))
     if t <= ST[0][2]:                                       # the first fall
-        u = cl(t / (ST[0][2] - DOWN)); q = cl((u - .30) / .70); h = math.exp(lerp(math.log(930 - 60 * u), math.log(LO[0]), 1 - (1 - q ** 1.9) ** 1.5)) - max(0, t - ST[0][2] + DOWN); p = ss(q * 1.35); a = at(0, t)
+        u = cl(t / (ST[0][2] - DOWN)); q = cl((u - .16) / .84); h = math.exp(lerp(math.log(930 - 60 * u), math.log(LO[0]), 1 - (1 - q ** 1.9) ** 1.5)) - max(0, t - ST[0][2] + DOWN); p = ss(q * 1.35); a = at(0, t)
         return lerp(10, a[0], p), lerp(70, a[1], p), h, tilt(h), lerp(-.10, ST[0][4], ss(u))
     for i in range(4):
         L, l = ST[i][3], ST[i + 1][2]
         if t <= ST[i][3]: a = at(i, t); return (*a, LO[i] - DOWN, TILT, ST[i][4])
         if t <= l:
-            u = cl((t - L) / (l - DOWN - L)); big = i == 3; hm = 900 if big else 235; a, b = at(i, t), at(i + 1, t); up, dn = (.30, .62) if big else (.44, .52)
-            k = (1 - (1 - cl(u / up)) ** 2.2) * (1 - cl((u - dn) / (1 - dn)) ** (2.2 if big else 1.8)) ** 1.5; h = math.exp(lerp(math.log(LO[i] if u < .5 else LO[i + 1]), math.log(hm), k)) - max(0, t - l + DOWN); p = ss((u - .12) / .70)
+            u = cl((t - L) / (l - DOWN - L)); big = i == 3; hm = 900 if big else 430; a, b = at(i, t), at(i + 1, t); up, dn = (.26, .74) if big else (.38, .60)
+            k = (1 - (1 - cl(u / up)) ** 2.2) * (1 - cl((u - dn) / (1 - dn)) ** (2.2 if big else 1.8)) ** 1.5; h = math.exp(lerp(math.log(LO[i] if u < .5 else LO[i + 1]), math.log(hm), k)) - max(0, t - l + DOWN); p = ss((u - .08) / .80)
             x, y = lerp(a[0], b[0], p), lerp(a[1], b[1], p)
-            if big: c = ss(u / .3) * (1 - ss((u - .58) / .34)); p = ss((u - .5) / .4); x, y = lerp(lerp(a[0], b[0], p), 0, c), lerp(lerp(a[1], b[1], p), 60, c)
-            return x, y, h, tilt(h), lerp(ST[i][4], ST[i + 1][4], ss((u - .1) / .8)) if not big else lerp(lerp(ST[i][4], ST[i + 1][4], ss((u - .55) / .42)), 0, c)
+            if big: c = ss(u / .26) * (1 - ss((u - .72) / .26)); p = ss((u - .66) / .3); x, y = lerp(lerp(a[0], b[0], p), 0, c), lerp(lerp(a[1], b[1], p), 60, c)
+            return x, y, h, tilt(h), lerp(ST[i][4], ST[i + 1][4], ss((u - .1) / .8)) if not big else lerp(lerp(ST[i][4], ST[i + 1][4], ss((u - .72) / .27)), 0, c)
     a = at(4, t); L = ST[4][3]
     if t <= L: return (*a, LO[4] - DOWN, TILT, ST[4][4])
-    u = cl((t - L) / (2.4 * B)); k = 1 - (1 - u) ** 2.4; f = ss((t - 31.5 * B) / (4.2 * B)); g = ss((t - 32 * B) / (6 * B)); d = cl((t - 36 * B) / (10 * B)); h = math.exp(lerp(lerp(math.log(LO[4]), math.log(900), k), math.log(58), f)) - 7 * d; e = lerp(tilt(h) if f < .01 else 0, math.radians(50), ss((t - 33 * B) / (4 * B))); p = max(ss(u), 0)
-    x, y = lerp(a[0], 0, p), lerp(a[1], 60, p); return lerp(x, 32, f), lerp(y, 23, f), h, e, lerp(lerp(ST[4][4], 0, ss(u)), .16 + .10 * d, g)
+    u = cl((t - L) / (2.2 * B)); k = 1 - (1 - u) ** 2.4; f = ss((t - 36.6 * B) / (4.2 * B)); g = ss((t - 37 * B) / (6 * B)); d = cl((t - 40 * B) / (8 * B)); h = math.exp(lerp(lerp(math.log(LO[4]), math.log(900), k), math.log(66), f)) - 7 * d; e = lerp(tilt(h) if f < .01 else 0, math.radians(50), ss((t - 38 * B) / (3.6 * B))); p = ss(u)
+    x, y = lerp(a[0], 0, p), lerp(a[1], 60, p); return lerp(x, 33.5, f), lerp(y, 21, f), h, e, lerp(lerp(ST[4][4], 0, ss(u)), .16 + .10 * d, g)
 def eye(t):
     x, y, h, e, psi = cam(t); f = (math.sin(psi), math.cos(psi)); k = h * math.tan(e); return (x - f[0] * k, y - f[1] * k, h), e, psi
 def project(t, P, W=1080, H=1920):
@@ -52,8 +59,8 @@ def city():
     s_ = importlib.util.spec_from_file_location("c3", ROOT + "/ops/club3d.py"); C = importlib.util.module_from_spec(s_); s_.loader.exec_module(C); X, D = C.X, bpy.data; X.SP = os.environ["OUT"] + "-tex"; os.makedirs(X.SP, exist_ok=True); shutil.copy(ROOT + "/brand/club-3d/tex/sign.ttf", X.SP + "/anton.ttf"); R = random.Random(8)
     X.start(0); S = bpy.context.scene; C.MT.clear(); C.LIGHTS.clear(); C.materials(True); MT = C.MT
     def m(n, hx, ro=.85, em=0, ec=None): MT[n] = X.mat(n, C.srgb(hx), ro, 0, **({"Emission_Color": C.srgb(ec or hx), "Emission_Strength": em} if em else {}))[0]; return MT[n]
-    for n, h in (("w1", "efe3d6"), ("w2", "e2cdb8"), ("w3", "d9b79a"), ("w4", "c9a58c"), ("roof", "b99c8c"), ("ac", "8f8490"), ("tar", "3a3348"), ("tar2", "4a4058"), ("sand", "a9785f"), ("rock", "7d4a4c"), ("fort", "c98d5e"), ("fort2", "a86f4b"), ("park", "4f6b3f"), ("beach", "dcae83"), ("kerb", "cdbfb6"), ("redcar", "e0142a"), ("black", "14121c"), ("cwhite", "f2ede6"), ("cgrey", "77748a"), ("skin", "a8683f"), ("tyre", "0b0a10"), ("gold", "e8a93c"), ("green2", "2e5b3a"), ("hair", "17110f"), ("seat", "5a1420"), ("orangeT", "f0673a"), ("navyT", "20264a")): m(n, h, .3 if n in ("redcar", "black", "cwhite", "cgrey") else .85)
-    m("line", "f3e6d2", .8, .25); m("won", "ffb04a", .5, 3.2); m("wdark", "2c2946", .25); m("hl", "fff0cf", .5, 30); m("tl", "ff2018", .5, 9); m("lampO", "ffb45e", .5, 26); m("glowG", "ffb02a", .5, 9); m("sirR", "ff1230", .5, 0.01); m("sirB", "2050ff", .5, 0.01); m("foam", "ffe6d8", .8, .15); m("cash", "7fae6a", .9)
+    for n, h in (("w1", "f4ece4"), ("w2", "e6d6c8"), ("w3", "d6bba8"), ("w4", "b99a92"), ("roof", "a8928e"), ("ac", "8f8490"), ("tar", "332d44"), ("tar2", "3b3450"), ("sand", "8c6460"), ("rock", "7d4a4c"), ("fort", "c98d5e"), ("fort2", "a86f4b"), ("park", "4f6b3f"), ("beach", "dcae83"), ("kerb", "cdbfb6"), ("redcar", "e0142a"), ("black", "14121c"), ("cwhite", "f2ede6"), ("cgrey", "77748a"), ("skin", "a8683f"), ("tyre", "0b0a10"), ("gold", "e8a93c"), ("green2", "2e5b3a"), ("hair", "17110f"), ("seat", "5a1420"), ("orangeT", "f0673a"), ("navyT", "20264a")): m(n, h, .3 if n in ("redcar", "black", "cwhite", "cgrey") else .85)
+    m("line", "f3e6d2", .8, .25); m("won", "ffb04a", .5, 3.2); m("wdark", "2c2946", .25); m("hl", "fff0cf", .5, 30); m("tl", "ff2018", .5, 9); m("lampO", "ffb45e", .5, 26); m("glowG", "ffb02a", .5, 9); m("sirR", "ff1230", .5, 0.01); m("sirB", "2050ff", .5, 0.01); m("foam", "ffe6d8", .8, .15); m("cash", "7fae6a", .9); m("ballY", "e4f04a", .8, 5)
     sea = X.mat("sea", C.srgb("3a2a66"), .16, 0)[0]; nt = sea.node_tree; n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = .11; n.inputs["Detail"].default_value = 5; tc = nt.nodes.new("ShaderNodeTexCoord"); bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = .5; bp.inputs["Distance"].default_value = 2.4; nt.links.new(tc.outputs["Object"], n.inputs[0]); nt.links.new(n.outputs[0], bp.inputs["Height"]); nt.links.new(bp.outputs[0], nt.nodes["Principled BSDF"].inputs["Normal"]); MT["sea"] = sea
     def pool(n, col, k):                                    # a pool of light lying on the ground
         q = D.materials.new(n); q.use_nodes = True; T = q.node_tree; T.nodes.clear(); L = T.links; o = T.nodes.new("ShaderNodeOutputMaterial"); a = T.nodes.new("ShaderNodeAddShader"); e = T.nodes.new("ShaderNodeEmission"); r = T.nodes.new("ShaderNodeBsdfTransparent"); uv = T.nodes.new("ShaderNodeUVMap"); g = T.nodes.new("ShaderNodeTexGradient"); g.gradient_type = "SPHERICAL"; p = T.nodes.new("ShaderNodeMath"); p.operation = "POWER"; p.inputs[1].default_value = 1.7; mu = T.nodes.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; mu.inputs[1].default_value = k
@@ -75,7 +82,7 @@ def city():
     for x in range(-640, 640, 1):
         if x % 9 < 4:
             for o in (-4.8, -8, 4.8, 8): bx("line", ((x, HWY(x) + o, .02), (1.02, .16, .01), math.atan((HWY(x + 1) - HWY(x)))))
-        if x % 34 == 0: bx("ac", ((x, HWY(x), 4.4), (.2, .2, 8.8), 0), ((x, HWY(x), 8.8), (.2, 6, .16), 0)); bx("lampO", ((x, HWY(x) - 3, 8.7), (.5, 1.1, .1), 0), ((x, HWY(x) + 3, 8.7), (.5, 1.1, .1), 0)); P_ += [(x, HWY(x) - 5, .05, 13, 10, 0), (x, HWY(x) + 5, .05, 13, 10, 0)]
+        if x % 34 == 0 and not -130 < x < -50: bx("ac", ((x, HWY(x), 4.4), (.2, .2, 8.8), 0), ((x, HWY(x), 8.8), (.2, 6, .16), 0)); bx("lampO", ((x, HWY(x) - 3, 8.7), (.5, 1.1, .1), 0), ((x, HWY(x) + 3, 8.7), (.5, 1.1, .1), 0)); P_ += [(x, HWY(x) - 5, .05, 13, 10, 0), (x, HWY(x) + 5, .05, 13, 10, 0)]
     # streets: a loose grid that stops at the hills and the coast road
     VX = [-478, -402, -330, -240, -205, -118, -44, -28, 74, 118, 166, 240, 306, 344, 430, 486]; HY = [-262, -214, -120, -46, -28, 60, 116, 180, 240]; ZONES = [(-22, 74, -26, 58), (-216, -138, -190, -122), (173, 238, 62, 116), (-198, -122, 118, 170)]
     ok = lambda x, y, r=0: near(x, y) > 11 + 1.6 * r and not any(a - r < x < b + r and c - r < y < d + r for a, b, c, d in ZONES)
@@ -90,7 +97,7 @@ def city():
     for q in range(10, int(L_), 30):
         for o in (-6, 6): bx("lampO", ((*BLV(q, o * .5), 8), (.5, 1.2, .1), W_)); P_.append((*BLV(q, o), .05, 13, 11, W_))
         bx("line", *[((*BLV(q + z, o), .012), (3, .16, .01), W_) for z in (0, 10, 20) for o in (-5.4, 5.4)])
-    disc("pO", P_)
+    P_ = [q for q in P_ if not (-14 < q[0] < 84 and -66 < q[1] < -9)]; disc("pO", P_)
     # houses: white boxes with parapets, tanks and air conditioners
     def house(x, y, w, d, h, a=0):
         c, s = math.cos(a), math.sin(a); T = lambda p, q: (x + p * c - q * s, y + p * s + q * c); wm = R.choice(("w1", "w1", "w2", "w3", "w4")); bx(wm, ((x, y, h / 2), (w, d, h), a)); bx("roof", ((x, y, h + .02), (w - .7, d - .7, .06), a))
@@ -180,18 +187,29 @@ def city():
     C.office(True); boxes_ = C.boxes("turf", [((31, 38.1, 1.5), (55, .12, 3.0), 0), ((56.2, 25, 1.5), (.12, 26.5, 3.0), 0), ((4.1, 28, 1.5), (.12, 20, 3.0), 0)], MT["green"]); person(17.5, 31.0, .03, -1.9, "orangeT", .1); bpy.ops.mesh.primitive_uv_sphere_add(radius=.09, location=(18.4, 30.4, 1.9)); bpy.context.object.data.materials.append(MT["won"])
     ch = [C.chair(False), C.chair(True)]
     for a, b, w in ((19.6, 16.4, 2.2), (28.4, 17.2, -1.9), (28.6, 22.4, -1.2), (23.4, 24.2, .1), (20.4, 22.6, .9)): C.inst(ch[1], a, b, .014, w); C.inst(ch[0], a + 1.3 * math.cos(w + 2), b + 1.3 * math.sin(w + 2), .014, w + 1.3)
-    [fix(car(None, R.choice(("cwhite", "cgrey", "black", "redcar")), parked=True), 9 + 3.4 * i, -8.6, math.pi / 2) for i in range(14) if R.random() < .75]
+    [fix(car(None, R.choice(("cwhite", "cgrey", "black", "redcar")), parked=True), 9 + 3.4 * i, -8.6, math.pi / 2) for i in range(14) if i not in (2, 5, 8, 11) and R.random() < .8]
+    pol = []
+    for k, c_ in enumerate(("black", "cgrey", "cwhite", "redcar")):
+        e = car(None, c_, k < 3, big=1.3 if k < 2 else 1.0); k == 3 and [setattr(person(.05, .40, .02, 0, "black", .2, True), "parent", e)]; MOV.append((e, lambda t, k=k: (lambda q: (q[0], q[1], .02 if t > LIT[k] - DRIVE else -30, q[2]))(arrive(k, t))))
+    for k, (x, a) in enumerate(((51.5, 2.75), (39.5, .40))): e = car(None, "cwhite", police=True); MOV.append((e, lambda t, x=x, a=a, k=k: (x + (70 + 20 * k) * (1 - ss((t - LIT[3] + 1.5) / 2.1)) ** 1.5, -20 - 9 * (1 - ss((t - LIT[3]) / .7)), .02 if t > LIT[3] - 1.4 else -30, lerp(math.pi, a if k == 0 else math.pi + .35, ss((t - LIT[3]) / .7)))))
+    COURTS = [(5, 6, 15, 26, 1), (11, 27.2, 31, 37.2, 0), (34, 27.2, 54, 37.2, 0), (34, 14, 54, 24, 0)]      # court, whose long side runs up the map?
+    for k, (x0, y0, x1, y1, up) in enumerate(COURTS):
+        spot = [(x0 + (x1 - x0) * a, y0 + (y1 - y0) * b) for a, b in (((.28, .30), (.72, .26), (.30, .74), (.70, .70)) if up else ((.30, .28), (.26, .72), (.74, .30), (.70, .70)))]
+        for j, (x, y) in enumerate(spot):
+            if k == 1 and j == 0: continue
+            e = person(x, y, .03, 0, ("cwhite", "redcar", "navyT", "orangeT", "gold")[(k * 2 + j) % 5], .1); ph = R.uniform(0, 6); MOV.append((e, lambda t, x=x, y=y, k=k, ph=ph, a=math.atan2((y0 + y1) / 2 - y, (x0 + x1) / 2 - x): (x + .8 * math.sin(t * 2.3 + ph), y + .9 * math.sin(t * 1.9 + ph * 2), .03 if t > LIT[k] else -30, a + .3 * math.sin(t * 3 + ph))))
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=.16, location=(0, 0, 0)); o = bpy.context.object; o.data.materials.append(MT["ballY"]); MOV.append((o, lambda t, sp=spot, k=k: (lambda n, w: (lambda a, b: (lerp(a[0], b[0], w), lerp(a[1], b[1], w), (1.0 + 7.5 * w * (1 - w)) if t > LIT[k] + .3 else -30, 0))(sp[(0, 2, 1, 3)[n % 4]], sp[(2, 1, 3, 0)[n % 4]]))(int(t / 1.05 + k * .4), (t / 1.05 + k * .4) % 1)))
     pals = [C.palm(i) for i in range(3)]; tr = [C.tree(i) for i in range(2)]
     for i in range(16): C.inst(pals[i % 3], 4 + i * 3.4, 42 + R.uniform(-.6, 2), 0, R.uniform(0, 6), R.uniform(.85, 1.1))
-    for i in range(-620, 620, 17): C.inst(pals[R.randrange(3)], i, HWY(i) + 15 + R.uniform(-1, 3), 0, R.uniform(0, 6), R.uniform(.8, 1.2)); i % 2 and C.inst(pals[R.randrange(3)], i + 5, HWY(i + 5) - 15 - R.uniform(0, 2), 0, R.uniform(0, 6), R.uniform(.8, 1.2))
+    for i in range(-620, 620, 17): -140 < i < -50 or C.inst(pals[R.randrange(3)], i, HWY(i) + 15 + R.uniform(-1, 3), 0, R.uniform(0, 6), R.uniform(.8, 1.2)); i % 2 and not -140 < i < -40 and C.inst(pals[R.randrange(3)], i + 5, HWY(i + 5) - 15 - R.uniform(0, 2), 0, R.uniform(0, 6), R.uniform(.8, 1.2))
     for a, b in trees: C.inst(R.choice(pals) if R.random() < .5 else R.choice(tr), a, b, 0, R.uniform(0, 6), R.uniform(.6, 1))
     for k, (x, y) in enumerate((at(1, 0), at(2, 0), at(3, 0))): [C.inst(R.choice(pals), x + a + R.uniform(-1, 1), y + b, 0, R.uniform(0, 6), 1) for a, b in ((-24, -12), (24, -14), (-22, -2 if k < 2 else -12))]
     for a, b, w in ((-120, 455, .4), (-20, 480, 2.0), (130, 610, .1), (290, 560, -.8), (-190, 640, .9), (60, 520, -.3), (210, 440, 1.2), (-250, 540, 2.2)): bx("cwhite", ((a, b, 1), (9, 2.6, 1.6), w), ((a, b, 2.3), (3, 1.8, 1.4), w)); bx("won", ((a, b, 3.1), (.8, .8, .3), w))
     for n_, b in BX.items(): C.boxes("bt", b, MT[n_])
     # light: a low sun off the sea side, violet everywhere else
     w = S.world; w.node_tree.nodes["Background"].inputs[0].default_value = (.30, .12, .42, 1); BG = w.node_tree.nodes["Background"].inputs[1]
-    l = D.lights.new("sun", "SUN"); l.color = (1, .40, .16); l.angle = .02; o = D.objects.new("sun", l); bpy.context.collection.objects.link(o); o.rotation_euler = Vector((.80, -.42, -.46)).to_track_quat("-Z", "Y").to_euler()
-    c = X.CAM; c.data.sensor_fit = "HORIZONTAL"; c.data.angle = math.radians(HFOV); c.data.clip_start = .5; c.data.clip_end = 4000; c.data.dof.use_dof = False; S.view_settings.exposure = 0; Cy = S.cycles; Cy.max_bounces = 8; Cy.diffuse_bounces = 1; Cy.glossy_bounces = 2; Cy.transparent_max_bounces = 24; Cy.sample_clamp_indirect = 3; Cy.use_adaptive_sampling = False; Cy.use_light_tree = True; S.render.motion_blur_shutter = .5
+    l = D.lights.new("sun", "SUN"); l.color = (1, .47, .22); l.angle = .02; o = D.objects.new("sun", l); bpy.context.collection.objects.link(o); o.rotation_euler = Vector((.80, -.42, -.46)).to_track_quat("-Z", "Y").to_euler()
+    c = X.CAM; c.data.sensor_fit = "HORIZONTAL"; c.data.angle = math.radians(HFOV); c.data.clip_start = .5; c.data.clip_end = 4000; c.data.dof.use_dof = False; S.view_settings.exposure = 0; Cy = S.cycles; Cy.max_bounces = 8; Cy.diffuse_bounces = 1; Cy.glossy_bounces = 2; Cy.transparent_max_bounces = 24; Cy.sample_clamp_indirect = 3; Cy.use_adaptive_sampling = False; Cy.use_light_tree = True; S.render.motion_blur_shutter = .3
     bpy.context.preferences.edit.keyframe_new_interpolation_type = "LINEAR"; em = lambda n: MT[n].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]; pk = lambda n: next(q for q in MT[n].node_tree.nodes if q.type == "MATH" and q.operation == "MULTIPLY").inputs[1]
     def key(sock, v, f, p="default_value"): setattr(sock, p, v); sock.keyframe_insert(p, frame=f)
     pr = None
@@ -200,7 +218,7 @@ def city():
         c.rotation_mode = "XYZ"; c.rotation_euler = (e, 0, r); c.keyframe_insert("location", frame=f); c.keyframe_insert("rotation_euler", frame=f)
         for o, fn in MOV: x, y, z, a = fn(t); o.location = (x, y, z); o.rotation_euler = (0, 0, a); o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_euler", frame=f)
         q = t * 2.4 % 1; on = lambda a: 1. if a <= q < a + .10 or a + .17 <= q < a + .27 else .02; key(em("sirR"), 26 * on(.05), f); key(em("sirB"), 40 * on(.55), f); key(pk("pR"), 1.5 * on(.05), f); key(pk("pB"), 2.2 * on(.55), f)
-        g = ss((t - NIGHT[0]) / (NIGHT[1] - NIGHT[0])); key(l, 5.4 * (1 - g) ** 1.3 + .02, f, "energy"); key(BG, lerp(.62, .20, g), f)
+        key(pk("pO"), .55 * (1 - .55 * ss((cam(max(0, t))[2] - 70) / 120)) * (.45 if t > 38 * B else 1), f); g = ss((t - NIGHT[0]) / (NIGHT[1] - NIGHT[0])); key(l, 5.4 * (1 - g) ** 1.3 + .02, f, "energy"); key(BG, lerp(.62, .20, g), f)
         for k in range(4): h = 0 if t < LIT[k] else (1 if t > LIT[k] + .22 or (t - LIT[k]) * FPS % 3 < 1.6 else .25); key(LED[k].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"], .02 + 16 * h, f); [key(z, 950 * h, f, "energy") for z in LMP[k]]
     return S
 
