@@ -1090,6 +1090,8 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   - **THE REVEAL, 20 s (27 Dec, `ops/heist-hamed-reveal.py`)** answers the Instagram poll (`ops/heist-caller-poll.py`; the owner's real options were Muether, Faisal,
     Mutaz, Hamed: ASK what was posted, never assume). It replaces the 45 s film for posting. Lessons: crossing out three of four names IS the answer, so the reveal follows within 5 s; cut on
     a track whose own fade and return carry the lamp going off and on; never fill a picture's edge by mirroring (it folds arms); captions at y 1425, above Instagram's bar.
+  - **EP.08's film is IN THE MIRROR** (27 Dec, `ops/heist-mirror3d.py`, `-finish.py`): one unbroken drive, the players' own art on road signs overhead, the chasers' headlights
+    filling the mirror ("Points in mirror are closer than they appear"). 475 frames, 85 min at W=720. Gaps come from the table (`GAP=`); it says TONIGHT, so it is for the night itself.
   - **Aamir Al Saadi (`p_mqf8rb1i_seau4`) is UNDER 18** (owner, 24 Dec): never send his picture to an image or video model, never tick "18 or over" for him on
     HEADLINERS `/photos/`, no finalist portrait. Use the artwork that already exists, unchanged.
   - **VIDEO SKILLS (owner, 24 Dec)**: `cinetic-studio` (direction, pace review: `scripts/tempo.py film.mp4 --out new.json`) and `video-shotcraft`
