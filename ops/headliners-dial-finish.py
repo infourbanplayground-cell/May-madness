@@ -25,8 +25,16 @@ def ink(s, px):
     f = ImageFont.truetype(FAM, px * 2); f.set_variation_by_axes([650]) if VAR else 0; im = Image.new("L", (W * 2, px * 4), 0); assert f.getlength(s) < 1960, s; ImageDraw.Draw(im).text((W, px * 2), s, font=f, fill=255, anchor="mm"); return np.asarray(im, np.float32) / 255
 
 
+def shutter(src, im, t):
+    """the frames have no motion blur; the two camera moves get one, half a frame long, along the real motion between neighbours"""
+    n = int(os.path.basename(src)[:4]); q = f"{os.path.dirname(src)}/{n + 1:04d}.png"
+    if not (X.LOOK < t < X.LOOK + 1.1 or TAPES + .05 < t < TAPES + 1.15) or not os.path.exists(q): return im
+    g = lambda x: cv2.cvtColor((x * 255).astype(np.uint8), cv2.COLOR_BGR2GRAY); fl = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM).calc(g(im), g(cv2.imread(q).astype(np.float32) / 255), None); fl = cv2.GaussianBlur(fl, (0, 0), 9); h, w = im.shape[:2]; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    return np.mean([cv2.remap(im, xx - fl[..., 0] * k, yy - fl[..., 1] * k, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for k in map(float, np.linspace(-.25, .25, 9))], 0).astype(np.float32)
+
+
 def one(a):
-    src, dst, t = a; im = cv2.imread(src).astype(np.float32) / 255; h0 = im.shape[0]; im = cv2.resize(im, (W, H), interpolation=cv2.INTER_LANCZOS4 if h0 < H else cv2.INTER_AREA); im = np.clip(im, 0, 1); im = im + (im - cv2.GaussianBlur(im, (0, 0), 1.6)) * .45
+    src, dst, t = a; im = cv2.imread(src).astype(np.float32) / 255; h0 = im.shape[0]; im = shutter(src, im, t); im = cv2.resize(im, (W, H), interpolation=cv2.INTER_LANCZOS4 if h0 < H else cv2.INTER_AREA); im = np.clip(im, 0, 1); im = im + (im - cv2.GaussianBlur(im, (0, 0), 1.6)) * .45
     red = np.clip((im[..., 2] - np.maximum(im[..., 1] * 1.25, im[..., 0]) - .14) * 2.6, 0, 1); im[..., 1] = np.clip(im[..., 1] * (1 + .24 * red), 0, 1); im[..., 0] *= 1 - .45 * red      # our orange, not coral
     sat = im.max(2) - im.min(2); hot = np.clip(im - .62, 0, 1) * (.25 + 1.5 * sat)[..., None]; s = cv2.resize(hot, (W // 4, H // 4), interpolation=cv2.INTER_AREA); gl = cv2.GaussianBlur(s, (0, 0), 6) * .7 + cv2.GaussianBlur(s, (0, 0), 28) * .9; im = im + cv2.resize(gl, (W, H)) * (1.1 if t < SLAM else .85 + 1.2 * np.exp(-(t - SLAM) * 5))
     im = im * (1 - .30 * VIG); kc = sm(bk(t, X.IN, X.IN + .2)) if t < END else .6; im = im * (1 - .62 * kc * np.clip((np.arange(H) - 1200) / 380, 0, 1) ** 1.3)[:, None, None].astype(np.float32)

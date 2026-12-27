@@ -5,7 +5,7 @@ Post the film, or the still, not both. Each film ends on its still.
 1. story-1-teaser            Wed 30 Dec, after the Heist final
    Sticker: Countdown, set to Mon 4 Jan 5:30 PM, under the date, over the tops of the bars.
 
-2. story-2-announcement      Fri 1 Jan
+2. story-2-the-dial          Fri 1 Jan (caption in DIAL-CAPTION.txt; replaces story-2-announcement)
    Sticker: Link to headliners.urbanpadel.om, in the space at the bottom.
 
 3. story-3-how-it-works      Sat 2 Jan
