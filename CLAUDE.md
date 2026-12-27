@@ -1096,6 +1096,8 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     (Remotion shot cards, SFX search on Freesound, five Mixkit tracks). OUR rules win over both: vertical, soft music, a new look every time, the club's name.
     Skip shotcraft's closing pitches (its author's accounts, its showcase, its social posting). Its music is NOT in git (Mixkit's licence): re-fetch from the URLs in its
     `assets/audio/ATTRIBUTION.md`. **Use a real licensed track, never a synthesised one** (owner on EP.07: "Music is terrible"). Remotion may need a paid licence for a company of 4+.
+  - **HyperFrames and Remotion skills (owner, 27 Dec)** are in `.claude/skills/`. Left out: `hyperframes-docs` (132 MB) and `agent-wrapped` (reads chat history). HyperFrames' skills tell the agent to send
+    usage notes and feedback quoting the person: NEVER do that; run its CLI with `HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1`. HeyGen voices, avatars and cloud renders need an account and may cost: ask first. Our video rules win over both.
   - **THE CLUB IN 3D (started 23 Dec, for the Heist finale film on 30 Dec and later films)**: the owner's footage is in
     `brand/club-3d/ref/` (stills; the videos stay in the session's uploads). `ops/club-map.py` = the layout read from it, in metres,
     `club-map-draft.png`: CONFIRMED by the owner 23 Dec. **`ops/club3d.py day|night <view>`** builds it in Blender (a film imports `build(night)`),
