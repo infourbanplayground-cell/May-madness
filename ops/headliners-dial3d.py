@@ -205,6 +205,7 @@ if __name__ == "__main__":
         tc = q.nodes.new("ShaderNodeTexCoord"); se = q.nodes.new("ShaderNodeSeparateXYZ"); q.links.new(tc.outputs["Object"], se.inputs[0]); r_ = q.nodes.new("ShaderNodeMapRange"); q.links.new(se.outputs[1], r_.inputs[0]); r_.inputs["To Min"].default_value = k; r_.inputs["To Max"].default_value = .02; q.links.new(r_.outputs[0], P.inputs["Emission Strength"]); return m, r_
     PT = UM.parts(); WH = (.92, .88, .78); cloth = mat("cloth", (.012, .012, .013), .8); wv = cloth.node_tree; w2 = wv.nodes.new("ShaderNodeTexVoronoi"); w2.inputs["Scale"].default_value = 90; b2 = wv.nodes.new("ShaderNodeBump"); b2.inputs["Strength"].default_value = .5; b2.inputs["Distance"].default_value = .003; t2 = wv.nodes.new("ShaderNodeTexCoord"); wv.links.new(t2.outputs["Object"], w2.inputs[0]); wv.links.new(w2.outputs[0], b2.inputs["Height"]); wv.links.new(b2.outputs[0], wv.nodes["Principled BSDF"].inputs["Normal"])
     cone = mat("cone", (.022, .022, .024), .5); UR = [lamp(f"ur{i}", WH, .95, True) for i in range(5)]; BL = lamp("ball", (.62, .95, .03)); WD = lamp("word", WH); DT = []; dts = sorted([ps for k, ps in PT if k == "dot"], key=lambda ps: sum(x for x, _ in ps[0]) / len(ps[0])); CX = sorted(sum(x for x, _ in ps[0]) / len(ps[0]) for ps in dts); CONES = []
+    RIM = mat("rim", (.88, .86, .80), .28, .35, Emission_Color=(*WH, 1), Emission_Strength=.42, Coat_Weight=.8, Coat_Roughness=.06)
     def emblem(loc, sc):
         made = []; nd = 0; gd = 0
         for k, ps in PT:
@@ -216,7 +217,7 @@ if __name__ == "__main__":
                 x = sum(a for a, _ in ps[0]) / len(ps[0]); y = sum(b for _, b in ps[0]) / len(ps[0])
                 if len(DT) < 12: c_ = min(range(4), key=lambda c: abs(x - (CX[0] + (CX[-1] - CX[0]) * c / 3))); DT.append((*lamp(f"dot{nd}", OR), c_, y))
                 m = DT[nd][0]; nd += 1
-            else: m = chrome if k == "rim" else BL[0] if k == "ball" else WD[0] if k == "word" else UR[int(k[-1])][0]
+            else: m = RIM if k == "rim" else BL[0] if k == "ball" else WD[0] if k == "word" else UR[int(k[-1])][0]
             cu.materials.append(m); o = link(D.objects.new("M", cu)); o.scale = (sc,) * 3; o.location = (loc[0], loc[1], loc[2] + sc * (.030 if k != "dot" else .050)); made.append(o)
         ex = [x for k, ps in PT if k == "rim" for x, _ in ps[0]]; ey = [y for k, ps in PT if k == "rim" for _, y in ps[0]]; mx, my = (min(ex) + max(ex)) / 2, (min(ey) + max(ey)) / 2; rx, ry = (max(ex) - min(ex)) / 2, (max(ey) - min(ey)) / 2
         prof = [(.95, .012), (.90, .020), (.86, .030), (.82, .020), (.78, .012)] + [(.78 - .56 * j / 14, .012 - .012 * j / 14 + (.0022 if j % 2 else 0)) for j in range(1, 15)] + [(.20, .012), (.12, .020), (0, .023)]

@@ -27,6 +27,7 @@ def ink(s, px):
 
 def one(a):
     src, dst, t = a; im = cv2.imread(src).astype(np.float32) / 255; h0 = im.shape[0]; im = cv2.resize(im, (W, H), interpolation=cv2.INTER_LANCZOS4 if h0 < H else cv2.INTER_AREA); im = np.clip(im, 0, 1); im = im + (im - cv2.GaussianBlur(im, (0, 0), 1.6)) * .45
+    red = np.clip((im[..., 2] - np.maximum(im[..., 1] * 1.25, im[..., 0]) - .14) * 2.6, 0, 1); im[..., 1] = np.clip(im[..., 1] * (1 + .24 * red), 0, 1); im[..., 0] *= 1 - .45 * red      # our orange, not coral
     sat = im.max(2) - im.min(2); hot = np.clip(im - .62, 0, 1) * (.25 + 1.5 * sat)[..., None]; s = cv2.resize(hot, (W // 4, H // 4), interpolation=cv2.INTER_AREA); gl = cv2.GaussianBlur(s, (0, 0), 6) * .7 + cv2.GaussianBlur(s, (0, 0), 28) * .9; im = im + cv2.resize(gl, (W, H)) * (1.1 if t < SLAM else .85 + 1.2 * np.exp(-(t - SLAM) * 5))
     im = im * (1 - .30 * VIG); kc = sm(bk(t, X.IN, X.IN + .2)) if t < END else .6; im = im * (1 - .62 * kc * np.clip((np.arange(H) - 1200) / 380, 0, 1) ** 1.3)[:, None, None].astype(np.float32)
     if SLAM <= t < SLAM + .3: im = im * (1 + .7 * (1 - bk(t, SLAM, SLAM + .3)) ** 2)
