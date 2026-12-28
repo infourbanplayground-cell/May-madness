@@ -1111,6 +1111,8 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     lit floor is a quarter-final. Two Blender plates, the rest is camera moves over them: about 5 minutes from the draw to the file. A script polled `/state` and rendered it by itself. Do not repeat the tower.
     `SEMI=1|2` = a 10 s film for one semi-final (owner: "each semi individually, shorter", so each tags its own four players): no power, a searchlight finds the first pair, a line of
     current climbs to the opponents and on to the roof sign. One minute to render; needs only that semi's two quarter-finals.
+  - **EP.08's final film is THE INKING** (28 Dec, `ops/heist-ink.py`, `ep08-the-final.mp4`, 13.6 s): the owner's own final artwork starts as a pen drawing on paper, one pair then the other, and the
+    colour floods out from the net when the track lifts. Works from ONE finished picture, no cut-outs; 22 s to render. The drawing is a filter over the picture, which is never altered. Do not repeat the effect.
   - **Aamir Al Saadi (`p_mqf8rb1i_seau4`) is UNDER 18** (owner, 24 Dec): never send his picture to an image or video model, never tick "18 or over" for him on
     HEADLINERS `/photos/`, no finalist portrait. Use the artwork that already exists, unchanged.
   - **VIDEO SKILLS (owner, 24 Dec)**: `cinetic-studio` (direction, pace review: `scripts/tempo.py film.mp4 --out new.json`) and `video-shotcraft`
