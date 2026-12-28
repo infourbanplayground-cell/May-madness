@@ -526,7 +526,7 @@ html:not(#mh) [data-night="10"].mhw .mhw-bar { background: rgb(var(--c-fg) / .24
 html:not(#mh) [data-night="10"].mhw .mhw-panel :is(.mhw-grow, .mhw-prow, .mhw-kmatch, .mhw-crewrow, .mhw-spot, .mhw-tile) :is(span, b, div):not(.mhw-face):not(.mhw-face *) { color: rgb(var(--c-fg)); }
 html:not(#mh) [data-night="10"].mhw .mhw-panel :is(.mhw-gpts, .mhw-spotname) { color: rgb(var(--c-fg)) !important; }
 html:not(#mh) [data-night="10"].mhw .mhw-panel :is(.mhw-grow, .mhw-prow, .mhw-kmatch) { border-radius: 0 calc(var(--u) * .5) calc(var(--u) * .5) 0 !important; }
-html:not(#mh) [data-night="10"].mhw .mhw-key { margin-right: calc(var(--u) * 6); }
+html:not(#mh) [data-night="10"].mhw .mhw-key { margin-right: calc(var(--u) * 7.2); }
 html:not(#mh) [data-night="10"].mhw .mhw-now { background: none !important; padding: 0; overflow: visible; }
 html:not(#mh) [data-night="10"].mhw .mhw-now > .mhw-label { display: none; }
 html:not(#mh) [data-night="10"].mhw .mhw-now:has(.mhw-champs), html:not(#mh) [data-night="10"].mhw .mhw-now:has(.mhw-soon) { background: rgb(var(--c-bg2)) !important; padding: calc(var(--u) * 1.6); }
@@ -634,3 +634,7 @@ html:not(#mh) [data-night="10"] .ti-head { display: flex; justify-content: space
 html:not(#mh) [data-night="10"] .hp[data-kind="honour"] { background: rgb(66 18 92); color: rgb(255 214 138); } html:not(#mh) [data-night="10"] .hp[data-kind="honour"] .hp-ground { background: url('honour.webp') center / 100% 100%; }
 html:not(#mh) [data-night="10"] .ho-face { clip-path: ellipse(47% 49%); background: radial-gradient(rgb(255 214 138), rgb(170 104 30)); } html:not(#mh) [data-night="10"] .ho-one { text-align: center; } html:not(#mh) [data-night="10"] .ho-one small { font: 700 15px/1.3 var(--body); } html:not(#mh) [data-night="10"] .ho-one > div { font: italic 700 38px/1.25 var(--paint); } html:not(#mh) [data-night="10"] .ho-rows > div { font: italic 700 21px/1.2 var(--paint); border-bottom: 1px solid rgb(255 214 138 / .35); padding-bottom: 4px; } html:not(#mh) [data-night="10"] .ho-rows i, html:not(#mh) [data-night="10"] .ho-rows b { font: 700 19px/1 var(--body); min-width: 20px; }
 html:not(#mh) [data-night="10"] .hp:is([data-kind="gallery"], [data-kind="spot"]) .hp-nohead { color: rgb(255 214 138); }
+
+
+html:not(#mh) [data-night="10"].mhw :is(.mhw-title, .mhw-fname, .mhw-fwhat, .mhk-h1, .mhw-champname), html:not(#mh) [data-night="10"] .hp * { font-variation-settings: 'opsz' 24 !important; }
+html:not(#mh) [data-night="10"].mhw .mhw-now .mhw-vsword { font-family: 'Familjen Grotesk', sans-serif !important; font-style: normal !important; }

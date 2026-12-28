@@ -526,7 +526,7 @@ html:not(#mh) [data-night="3"].mhw .mhw-bar { background: rgb(var(--c-fg) / .24)
 html:not(#mh) [data-night="3"].mhw .mhw-panel :is(.mhw-grow, .mhw-prow, .mhw-kmatch, .mhw-crewrow, .mhw-spot, .mhw-tile) :is(span, b, div):not(.mhw-face):not(.mhw-face *) { color: rgb(var(--c-fg)); }
 html:not(#mh) [data-night="3"].mhw .mhw-panel :is(.mhw-gpts, .mhw-spotname) { color: rgb(var(--c-fg)) !important; }
 html:not(#mh) [data-night="3"].mhw .mhw-panel :is(.mhw-grow, .mhw-prow, .mhw-kmatch) { border-radius: 0 calc(var(--u) * .5) calc(var(--u) * .5) 0 !important; }
-html:not(#mh) [data-night="3"].mhw .mhw-key { margin-right: calc(var(--u) * 6); }
+html:not(#mh) [data-night="3"].mhw .mhw-key { margin-right: calc(var(--u) * 7.2); }
 html:not(#mh) [data-night="3"].mhw .mhw-now { background: none !important; padding: 0; overflow: visible; }
 html:not(#mh) [data-night="3"].mhw .mhw-now > .mhw-label { display: none; }
 html:not(#mh) [data-night="3"].mhw .mhw-now:has(.mhw-champs), html:not(#mh) [data-night="3"].mhw .mhw-now:has(.mhw-soon) { background: rgb(var(--c-bg2)) !important; padding: calc(var(--u) * 1.6); }

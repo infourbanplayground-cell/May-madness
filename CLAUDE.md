@@ -1017,6 +1017,9 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
       `NIGHT=n EXPORT=1` shares every post through the button and compares file with screen: run it after ANY change to a post.
     - Check a night: `NIGHT=3 WALL=1` (kiosk states, incl. `soon`), `NIGHT=3 ONLY=r1done SHOTS=1` (pages and posts), `NIGHT=3 LINEUPS=r1done`.
       Pin a night on the kiosk with `&s=<session id>`. 
+  - **One-pass check, 28 Dec.** After a container restart: `SC=<scratchpad>` on the harness, and re-fetch `hl/{headliners,heist}.json` (`/state`), `photos.json`, `roster.json`, `vendor/`, `portraits/`, and
+    `looks/n*/{p,h}` from `/opt/headliners-api/tour` BEFORE building looks (they are not in git, and the build records whether they exist). It passed text the eye did not: a numeral cropped to a band (5 read as h), the ME rows
+    without their spacing, `mhwFit` ignoring padding. LOOK at contact sheets too. Known and left: `FIVE=1` still ellipsises "Abdulrahman & Mohammed" on five nights, and it cannot run night 1.
   - Checks: `node ops/check-headliners-app.mjs`; `WALL=1` = kiosk, pads, soundcheck, a result
     taking the screen over, champions, landscape TV; `TOUR='[{"n":1,...,"look":"x","heads":1}]'
     ONLY=r1done` = the night's page, all six posts and a real 1080x1920 export.

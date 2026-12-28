@@ -125,7 +125,7 @@ html:not(#mh) .mh-page .mn-avatar .mn-art, html:not(#mh) .mh-page .mn-avatar .mn
 .mh-loot-tier { text-shadow: none !important; }
 .mh-loot-lv, .mh-loot-code, .mh-loot-2x { background: rgb(11 11 12) !important; color: rgb(240 242 245) !important; }
 .mh-job { border: 0 !important; background: none !important; border-top: 2px solid rgb(var(--c-fg)) !important; border-radius: 0 !important; padding-left: 0; padding-right: 0; }
-.mh-job[data-state="live"] { background: rgb(255 74 20) !important; }
+.mh-job[data-state="live"] { background: rgb(255 74 20) !important; padding-right: 12px; }
 .mh-job[data-state="live"] * { color: rgb(11 11 12) !important; }
 .mh-job[data-state="live"] .mh-thumb { margin-left: 8px; }
 .mh-jobtitle { font-size: 22px !important; }
@@ -136,7 +136,13 @@ html:not(#mh) .mh-page .mn-avatar .mn-art, html:not(#mh) .mh-page .mn-avatar .mn
 .mh-eprow { grid-template-columns: 74px minmax(0, 1fr) auto !important; }
 .mh-eprow .mn-display { white-space: nowrap; }
 .mh-secret-line { color: var(--mn-dim) !important; opacity: 1 !important; }
-.mh-page .mn-hero-fade { background: linear-gradient(180deg, rgb(11 11 12 / .5), rgb(11 11 12 / 0) 35%, rgb(11 11 12 / .72)) !important; }
+.mh-page .mn-hero-fade { background: linear-gradient(180deg, rgb(11 11 12 / .5), rgb(11 11 12 / .1) 30%, rgb(11 11 12 / .62) 58%, rgb(11 11 12 / .8)) !important; }
+.mh-page .mn-hero .mn-label { color: rgb(240 242 245) !important; }
+/* a night's numeral is shown WHOLE, on its own flat ground: cropped to a band, a 5 reads as an h */
+.mn-hero-img img[src*="art-n"], .mh-takehero img[src*="art-n"] { object-fit: contain !important; object-position: 96% 50% !important; background: rgb(255 74 20); }
+:is(.mn-hero-img, .mh-takehero) img:is([src*="art-n02"], [src*="art-n04"], [src*="art-n07"], [src*="art-n09"]) { background: rgb(11 11 12); }
+:is(.mn-hero-img, .mh-takehero) img:is([src*="art-n03"], [src*="art-n08"]) { background: rgb(240 242 245); }
+.mh-setrow { display: flex !important; justify-content: space-between !important; }
 .mh-page .mh-prize [style*="silver"], .mh-page .mh-prize [style*="bronze"] { color: var(--mn-dim) !important; }
 .mh-whoarrow { color: var(--mn-sand) !important; }
 

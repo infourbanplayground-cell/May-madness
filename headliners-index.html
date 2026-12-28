@@ -34,7 +34,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "9414d96a1ff7";
+  var V = "d325c57cb414";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2809,7 +2809,7 @@ html:not(#mh) .mh-page .mn-avatar .mn-art, html:not(#mh) .mh-page .mn-avatar .mn
 .mh-loot-tier { text-shadow: none !important; }
 .mh-loot-lv, .mh-loot-code, .mh-loot-2x { background: rgb(11 11 12) !important; color: rgb(240 242 245) !important; }
 .mh-job { border: 0 !important; background: none !important; border-top: 2px solid rgb(var(--c-fg)) !important; border-radius: 0 !important; padding-left: 0; padding-right: 0; }
-.mh-job[data-state="live"] { background: rgb(255 74 20) !important; }
+.mh-job[data-state="live"] { background: rgb(255 74 20) !important; padding-right: 12px; }
 .mh-job[data-state="live"] * { color: rgb(11 11 12) !important; }
 .mh-job[data-state="live"] .mh-thumb { margin-left: 8px; }
 .mh-jobtitle { font-size: 22px !important; }
@@ -2820,7 +2820,13 @@ html:not(#mh) .mh-page .mn-avatar .mn-art, html:not(#mh) .mh-page .mn-avatar .mn
 .mh-eprow { grid-template-columns: 74px minmax(0, 1fr) auto !important; }
 .mh-eprow .mn-display { white-space: nowrap; }
 .mh-secret-line { color: var(--mn-dim) !important; opacity: 1 !important; }
-.mh-page .mn-hero-fade { background: linear-gradient(180deg, rgb(11 11 12 / .5), rgb(11 11 12 / 0) 35%, rgb(11 11 12 / .72)) !important; }
+.mh-page .mn-hero-fade { background: linear-gradient(180deg, rgb(11 11 12 / .5), rgb(11 11 12 / .1) 30%, rgb(11 11 12 / .62) 58%, rgb(11 11 12 / .8)) !important; }
+.mh-page .mn-hero .mn-label { color: rgb(240 242 245) !important; }
+/* a night's numeral is shown WHOLE, on its own flat ground: cropped to a band, a 5 reads as an h */
+.mn-hero-img img[src*="art-n"], .mh-takehero img[src*="art-n"] { object-fit: contain !important; object-position: 96% 50% !important; background: rgb(255 74 20); }
+:is(.mn-hero-img, .mh-takehero) img:is([src*="art-n02"], [src*="art-n04"], [src*="art-n07"], [src*="art-n09"]) { background: rgb(11 11 12); }
+:is(.mn-hero-img, .mh-takehero) img:is([src*="art-n03"], [src*="art-n08"]) { background: rgb(240 242 245); }
+.mh-setrow { display: flex !important; justify-content: space-between !important; }
 .mh-page .mh-prize [style*="silver"], .mh-page .mh-prize [style*="bronze"] { color: var(--mn-dim) !important; }
 .mh-whoarrow { color: var(--mn-sand) !important; }
 
@@ -3272,6 +3278,7 @@ async function apiGet(action, params = {}) {
 let _lastSyncedPlayerPhotosJSON = "";
 let _lastSyncedSessionPhotosJSON = "";
 let _serverVersion = 0;
+let _mhSynced = null;
 async function apiPost(body) {
   if (body.action !== "saveState") return {
     ok: true
@@ -20253,7 +20260,8 @@ function mhwFit() {
     const r = document.createRange();
     r.selectNodeContents(el);
     const w = r.getBoundingClientRect().width,
-      room = el.clientWidth - 2;
+      cs = getComputedStyle(el),
+      room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
     el.style.textOverflow = "";
     if (w > room) el.style.fontSize = parseFloat(getComputedStyle(el).fontSize) * room / w * .98 + "px";
   }
@@ -21509,7 +21517,7 @@ function MhKiosk({
   const [pending, setPending] = React.useState(0);
   const seen = React.useRef(state);
   React.useEffect(() => {
-    if (canScore && seen.current && state !== seen.current) setPending(n => n + 1);
+    if (canScore && seen.current && state !== seen.current) setPending(n => state === _mhSynced ? 0 : n + 1);
     seen.current = state;
   }, [state]);
   React.useEffect(() => {
@@ -23601,7 +23609,7 @@ function HeistShell(props) {
   const [pending, setPending] = React.useState(0);
   const seen = React.useRef(state);
   React.useEffect(() => {
-    if (canScore && seen.current && state !== seen.current) setPending(n => n + 1);
+    if (canScore && seen.current && state !== seen.current) setPending(n => state === _mhSynced ? 0 : n + 1);
     seen.current = state;
   }, [state]);
   React.useEffect(() => {
@@ -23914,7 +23922,7 @@ function App() {
   const [refreshing, setRefreshing] = useState(false);
   const [lastSync, setLastSync] = useState(null);
   const refreshNow = React.useCallback(async () => {
-    if (window.__mhDirty) return;
+    if (window.__mhDirty || canScoreRef.current && _mhSynced && stateRef.current !== _mhSynced) return;
     setRefreshing(true);
     setSync("syncing");
     try {
@@ -23922,13 +23930,14 @@ function App() {
         v0 = _serverVersion;
       const res = await apiGet("getState");
       if (stateRef.current !== s0 || window.__mhDirty) {
-        _serverVersion = v0;
+        _serverVersion = Math.min(v0, _serverVersion);
         setSync("idle");
         setTimeout(() => setRefreshing(false), 650);
         return;
       }
       if (res?.ok && res.state) {
-        setState(res.state);
+        _mhSynced = res.state;
+        setState(cur => cur === s0 ? res.state : cur);
         try {
           localStorage.setItem(LOCAL_KEY, JSON.stringify(stateForLocalCache(res.state)));
         } catch (e) {}
@@ -23946,6 +23955,8 @@ function App() {
   const pullY = usePullToRefresh(refreshNow, pullBlocked);
   const initialLoaded = useRef(false);
   const stateRef = useRef(null);
+  const canScoreRef = useRef(canScore);
+  canScoreRef.current = canScore;
   const tapRef = useRef({
     n: 0,
     t: 0
@@ -23971,6 +23982,7 @@ function App() {
       try {
         const res = await apiGet("getState");
         if (res?.ok && res.state) {
+          _mhSynced = res.state;
           setState(res.state);
           try {
             localStorage.setItem(LOCAL_KEY, JSON.stringify(stateForLocalCache(res.state)));
@@ -24002,21 +24014,31 @@ function App() {
     if (!canScore) return;
     clearTimeout(saveTimer.current);
     clearTimeout(retryTimer.current);
+    if (state === _mhSynced) return;
     setSync("syncing");
     const attempt = tryNo => {
       saveTimer.current = setTimeout(async () => {
         try {
+          const sent = stateRef.current,
+            base = _serverVersion;
           const res = await apiPost({
             action: "saveState",
-            state: stateRef.current
+            state: sent
           });
+          if (stateRef.current !== sent) {
+            if (res && res.merged) _serverVersion = base;
+            return;
+          }
+          if (!(res && res.merged)) _mhSynced = sent;
           setSync("saved");
           setSyncErr("");
           setLastSync(new Date());
           clearTimeout(savedFlash.current);
           savedFlash.current = setTimeout(() => setSync(s => s === "saved" ? "idle" : s), 1500);
           if (res && res.merged && res.mergedState) {
-            setState(prev => reattachPhotos(res.mergedState, prev));
+            const mg = reattachPhotos(res.mergedState, sent);
+            _mhSynced = mg;
+            setState(prev => prev === sent ? mg : prev);
           }
         } catch (e) {
           setSync("error");
@@ -24067,7 +24089,8 @@ function App() {
               action: "saveState",
               state
             });
-            setSync("idle");
+            _mhSynced = state;
+            setSync("saved");
             setSyncErr("");
           } catch (e) {
             setSync("error");
@@ -26288,7 +26311,7 @@ const NATIONAL_DAY_LABEL = 'Mon 1 Feb';
 const NATIONAL_DAY_DATE = '';
 const NATIONAL_DAY_TITLE = "DOUBLE POINTS";
 const NATIONAL_DAY_TITLE_AR = "";
-const NA_HISTORY_V = "4ba647bd92";
+const NA_HISTORY_V = "4bc2c1afc3";
 const NA_VOLUME_NAME = "HEADLINERS";
 const NA_HIGHLIGHTS_URL = "https://savemyplay.com/facility/192-UZgnrJWB-urban-playground-muscat/highlights";
 const NA_CLIPS_API = "https://api.savemyplay.com/v1/facilities/slug/192-UZgnrJWB-urban-playground-muscat/highlights?view=all&limit=60";

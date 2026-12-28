@@ -8,7 +8,7 @@
 // the engine's, and a score locked on the phone reaches /save.
 import { chromium } from 'playwright';
 import fs from 'fs'; import http from 'http'; import path from 'path';
-const SC = '/tmp/claude-0/-home-user-May-madness/0e44f0ad-a683-5f0d-9de6-9459ae328963/scratchpad', ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const SC = process.env.SC || '/tmp/claude-0/-home-user-May-madness/0e44f0ad-a683-5f0d-9de6-9459ae328963/scratchpad', ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const J = f => JSON.parse(fs.readFileSync(path.join(SC, 'hl', f), 'utf8')), S = JSON.parse(fs.readFileSync(path.join(ROOT, 'headliners-season.json')));
 const NI = +(process.env.NIGHT || 1), GN = S.genres[NI - 1], lookTour = () => JSON.stringify([{ n: NI, genre: GN.genre, album: GN.album, look: 'x', ...JSON.parse(fs.readFileSync(path.join(ROOT, `brand/headliners/looks/n${NI}/look.json`), 'utf8')) }]);
 const launch = J('headliners.json').state, mid = J('heist.json').state;

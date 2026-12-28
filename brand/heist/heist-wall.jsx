@@ -233,7 +233,7 @@ function mhwFit() {
     // off while it is measured ("hassan & tal…" fitted as if it already fitted)
     el.style.textOverflow = "clip";
     const r = document.createRange(); r.selectNodeContents(el);
-    const w = r.getBoundingClientRect().width, room = el.clientWidth - 2;
+    const w = r.getBoundingClientRect().width, cs = getComputedStyle(el), room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
     el.style.textOverflow = "";
     if (w > room) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * room / w * .98) + "px";
   }
