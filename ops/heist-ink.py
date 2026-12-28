@@ -68,7 +68,7 @@ def box(big, small, hot=0):
     while ft("w", zz).getlength(small) > w - 76: zz -= 1
     q.text((w / 2, 88), big, c + (255,), ft("c", z), anchor="mm"); q.text((w / 2, 175), small, c + (255,), ft("w", zz), anchor="mm"); return np.asarray(im).astype(np.float32)
 def put(im, p, x, y, a=1.):
-    h, w = p.shape[:2]; M = np.float32([[1, 0, x], [0, 1, y]]); al = cv2.warpAffine(p[..., 3], M, (W, H)) / 255 * a; rgb = cv2.warpAffine(p[..., 2::-1] * (p[..., 3:] / 255), M, (W, H)); im *= (1 - al)[..., None]; im += rgb * a
+    h, w = p.shape[:2]; M = np.float32([[1, 0, x], [0, 1, y]]); al = cv2.warpAffine(p[..., 3], M, (W, H)) / 255 * a; rgb = cv2.warpAffine(p[..., 2::-1] * (p[..., 3:] / 255), M, (W, H)); sh = np.clip(cv2.GaussianBlur(al, (0, 0), 16) * 1.9, 0, .86 * a) if PLAIN and w > 900 else al; im *= (1 - np.maximum(al, sh))[..., None]; im += rgb * a
 def cam(t):
     """Centre and width of the view in the picture's own pixels: one continuous move."""
     if CH:
