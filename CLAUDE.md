@@ -1114,6 +1114,9 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   - **EP.08's final films** (28 Dec): `PLAIN=1 ops/heist-ink.py` = the owner's finished picture with camera moves and film titles, 25 s to render (`ep08-the-final.mp4`); `PLAIN=1 CHAMPS=1` = the champions from theirs (`ep08-champions.mp4`). `ops/heist-photo-final.py` =
     the champions from a real photo taken on court, relit, people untouched (~3 min, not used). REJECTED: turning the picture into a pen drawing with caption boxes ("too comicy") and Mixkit track 521 with
     added clicks ("music is terrible"). Mixkit 76 "movie trailer" is the owner's pick.
+  - **EP.09's film is TORN IN TWO** (28 Dec, `ops/heist-torn.py`, `ep09-torn-in-two.mp4`, 27 s, 4 min to render; owner: "go all out"): first and second won night one together, their picture rips further on every night's points.
+    It uses REAL rallies: SaveMyPlay's feed (`&limit=60&offset=N`, nights by Muscat time), scouted for action near the camera and cut to vertical by `ops/heist-court-cuts.py`, which follows the player. Graded to violet dusk they sit
+    with the paintings. The clips do not say who is playing: never put a name over one, and look at shirt backs (one read another player's name under "three more are coming"). Table: `ops/heist-standings.mjs` (Heist's engine; National's misses the early bonus).
   - **Aamir Al Saadi (`p_mqf8rb1i_seau4`) is UNDER 18** (owner, 24 Dec): never send his picture to an image or video model, never tick "18 or over" for him on
     HEADLINERS `/photos/`, no finalist portrait. Use the artwork that already exists, unchanged.
   - **VIDEO SKILLS (owner, 24 Dec)**: `cinetic-studio` (direction, pace review: `scripts/tempo.py film.mp4 --out new.json`) and `video-shotcraft`
