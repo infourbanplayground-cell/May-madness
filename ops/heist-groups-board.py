@@ -24,6 +24,9 @@ nm = lambda i: SHORT.get(PL[i], "".join(c for c in PL[i] if c.isascii()).split()
 ft = lambda f, s: ImageFont.truetype(f"{WK}/{f}.ttf", s)
 
 
+FACE["1715o"] = (92, 37)
+
+
 def face(i, w, h, zoom=150):
     p = f"{WK}/../portraits/{i}.jpg"
     if not os.path.exists(p): im = Image.open(R + "heist-noface.jpg").convert("RGB"); fx, fy = 100, 34
