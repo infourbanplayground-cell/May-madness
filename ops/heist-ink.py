@@ -9,7 +9,8 @@ from multiprocessing import Pool
 from PIL import Image, ImageDraw, ImageFont
 cv2.setNumThreads(1)                                                                # before any fork, or the workers hang
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; WK, ART = sys.argv[1:3]; FPS = 30
-TB, L, DUR = 3.2, 6.5, 13.6; N = int(DUR * FPS); W, H = 1080, 1920; OUT = f"{WK}/ink"
+TB, L, DUR = 3.2, 6.5, 13.6; N = int(DUR * FPS); W, H = 1080, 1920; PLAIN = os.environ.get("PLAIN"); OUT = f"{WK}/" + ("plain" if PLAIN else "ink")      # PLAIN=1: the picture itself from the first frame, film titles, no drawing (what the owner wanted)
+if PLAIN: TB, L, DUR = 3.3, 6.6, 13.4; N = int(DUR * FPS)
 d = json.load(open(f"{WK}/now.json"))["state"]; PL = {p["id"]: p["name"] for p in d["players"]}; S = next(x for x in d["sessions"] if x["date"] == "2026-12-28"); TM = {t["id"]: t for t in S["teams"]}; B = S["bracket"]
 nm = lambda i: PL[i].split()[0].upper(); pair = lambda t: f"{nm(TM[t]['p1Id'])} & {nm(TM[t]['p2Id'])}"
 def road(t):
@@ -23,6 +24,14 @@ PAPER = np.float32([205, 226, 240]); INK = np.float32([44, 18, 26]); ss = lambda
 UP, DN, K = 300, 480, 2                                                              # the page carries on above and below the picture
 def noise(h, w, cell, seed):
     return cv2.resize(np.random.default_rng(seed).random((h // cell + 2, w // cell + 2), np.float32), (w, h), interpolation=cv2.INTER_CUBIC)
+def title(rows):
+    im = Image.new("RGBA", (936, 330)); q = ImageDraw.Draw(im); y = 0
+    for s, f, z, c, tr in rows:
+        while sum(ft(f, z).getlength(k) + tr * z for k in s) > 930: z -= 2
+        w = sum(ft(f, z).getlength(k) + tr * z for k in s) - tr * z; x = (936 - w) / 2
+        for k in s: q.text((x, y + z * .6), k, c + (255,), ft(f, z), anchor="lm"); x += ft(f, z).getlength(k) + tr * z
+        y += int(z * 1.18)
+    a = np.asarray(im).astype(np.float32); a[..., :3] = np.where(a[..., 3:] > 0, a[..., :3], 246); return a
 def start():
     global COL, DRW, ORD, FLO, BOX, LOGO, EMB, GLOW
     cv2.setNumThreads(1); a = cv2.imread(ART); h, w = a.shape[:2]
@@ -43,6 +52,8 @@ def start():
     for gx, gy in ((66, 158), (1050, 250)): GLOW += np.exp(-(((x - gx) ** 2 + (y - UP - gy) ** 2) / 150 ** 2))
     GLOW = cv2.resize(GLOW, None, fx=K, fy=K)
     BOX = [box(pair(LEFT), road(LEFT)), box(pair(RIGHT), road(RIGHT)), box("THE FINAL", "TONIGHT   ·   URBAN PLAYGROUND   ·   AL HAIL NORTH", 1), box("WINNERS TAKE THE SCORE", f"{V['voucher']} OMR VOUCHER EACH   ·   HEIST.URBANPADEL.OM", 1)]
+    if PLAIN:
+        C, O = (248, 240, 226), (255, 178, 96); BOX = [title([(pair(LEFT), "c", 128, C, 0), (road(LEFT), "w", 40, O, .08)]), title([(pair(RIGHT), "c", 128, C, 0), (road(RIGHT), "w", 40, O, .08)]), title([("THE FINAL", "c", 200, C, 0), ("EPISODE 8  ·  NO WAY BACK", "w", 40, O, .1)])]
     lo = Image.open(R + "brand/heist/heist-logo.png").convert("RGBA"); LOGO = np.asarray(lo.resize((270, int(270 * lo.height / lo.width)), Image.LANCZOS)).astype(np.float32)
     r = np.random.default_rng(8); EMB = np.c_[r.random(70) * W, r.random(70) * H, 26 + r.random(70) * 80, 1.2 + r.random(70) * 2.6, r.random(70) * 6.3]
 def box(big, small, hot=0):
@@ -61,23 +72,27 @@ def cam(t):
     v = A + (Bc - A) * ss((t - TB + .45) / 1.15); return v + (C - v) * ss((t - L + .12) / 1.5)
 def one(i):
     t = i / FPS; cx, cy, vw = cam(t); s = W / vw / K; M = np.float32([[s, 0, W / 2 - cx * K * s], [0, s, H / 2 - (cy + UP) * K * s]]); wp = lambda a, bv=0: cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_AREA if s < .7 else cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=bv)
-    f = t - L; im = np.empty((H, W, 3), np.float32); fl = np.clip((f * 1.25 - wp(FLO, 9)) / .05, 0, 1) if f > 0 else np.zeros((H, W), np.float32)
+    f = t - L; im = np.zeros((H, W, 3), np.float32); fl = np.clip((f * 1.25 - wp(FLO, 9)) / .05, 0, 1) if f > 0 else np.zeros((H, W), np.float32)
+    if PLAIN: fl = np.ones((H, W), np.float32)
     if fl.min() < 1:
         o = wp(ORD, 99); im[:] = PAPER; im *= PG[..., None]; k = np.zeros((H, W), np.float32)
         for l, dl in zip(DRW, (0, .28, .5)): k = np.maximum(k, wp(l).astype(np.float32) / 255 * np.clip((t - o - dl) / .16, 0, 1))
         im = im * (1 - k[..., None]) + INK * k[..., None]
     if fl.max() > 0:
-        c = wp(COL).astype(np.float32); g = wp(GLOW); c += g[..., None] * np.float32([90, 150, 235]) * (.16 + .05 * np.sin(t * 3.1) + .5 * np.exp(-max(0, f - .5) * 2.2)); im = im * (1 - fl[..., None]) + c * fl[..., None]
-        rim = np.exp(-((f * 1.25 - wp(FLO, 9) - .02) / .045) ** 2); im += rim[..., None] * np.float32([70, 150, 255]) * .9 * (f < 2)
-        a = ss((f - .8) / 1)
+        c = wp(COL).astype(np.float32); g = wp(GLOW); c += g[..., None] * np.float32([90, 150, 235]) * (.16 + .05 * np.sin(t * 3.1) + .5 * np.exp(-max(0, f - (0 if PLAIN else .5)) * 2.2) * (f > 0 or not PLAIN)); im = im * (1 - fl[..., None]) + c * fl[..., None]
+        if PLAIN: c = im; im = im * (1 + .35 * np.exp(-max(0, f) * 5) * (f > 0))
+        rim = 0 * g if PLAIN else np.exp(-((f * 1.25 - wp(FLO, 9) - .02) / .045) ** 2); im += rim[..., None] * np.float32([70, 150, 255]) * .9 * (f < 2)
+        a = 1 if PLAIN else ss((f - .8) / 1)
         if a > 0:
             e = np.zeros((H, W, 3), np.uint8)
             for x, y, v, r, p in EMB:
                 yy = (y - v * t) % H; b = (.5 + .5 * np.sin(t * 2.2 + p)) * a * np.clip((yy - 150) / 300, 0, 1); cv2.circle(e, (int((x + 26 * np.sin(t * .8 + p)) * 8), int(yy * 8)), int(r * 8), (60 * b, 150 * b, 255 * b), -1, cv2.LINE_AA, 3)
             im += cv2.GaussianBlur(e, (0, 0), 1.3).astype(np.float32) * 1.1
-    for b, a, z in ((0, .75, TB - .2), (1, TB + .85, L - .05), (2, L + 1.5, L + 4.2), (3, L + 4.25, 99)):
-        if a <= t < z: u = ss((t - a) / .28); q = 1 - ss((t - z + .16) / .16); put(im, BOX[b], 72, (1478 if b > 1 else 1330) + 46 * (1 - u), u * q)
+    if PLAIN: yy = np.arange(H, dtype=np.float32)[:, None, None]; im *= 1 - .82 * ss((yy - 1130) / 330) * (1 - ss((f + .1) / .7)) - .35 * ss((yy - 1430) / 200) * ss((f - .3) / .7)
+    for b, a, z in ((0, .5, TB - .2), (1, TB + .75, L - .15), (2, L + .7, 99)) if PLAIN else ((0, .75, TB - .2), (1, TB + .85, L - .05), (2, L + 1.5, L + 4.2), (3, L + 4.25, 99)):
+        if a <= t < z: u = ss((t - a) / .28); q = 1 - ss((t - z + .16) / .16); put(im, BOX[b], 72, (1478 if b > 1 else 1330) + (0 if PLAIN else 46 * (1 - u)), u * q)
     if f > 1.2: put(im, LOGO, 405, 178, ss((f - 1.2) / .5))
+    if PLAIN: im *= ss(t / .35)
     if t > DUR - .3: im *= ss((DUR - t) / .3)
     cv2.imwrite(f"{OUT}/{i:04d}.jpg", np.clip(im, 0, 255).astype(np.uint8), [1, 95])
 PG = 1 - .06 * noise(H, W, 6, 9) - .05 * noise(H, W, 200, 10)
@@ -87,7 +102,7 @@ def mix(out):
     m[:9600] *= np.linspace(0, 1, 9600)[:, None]
     def add(p, t, g, tail=1.6):
         s = rd(p); s = s / np.abs(s).max(); a = int(np.abs(s).max(1).argmax()); i = int(t * SR) - a; h = s[max(0, -i):int(a + tail * SR)][:n - max(0, i)]; m[max(0, i):max(0, i) + len(h)] += h * g
-    raw = f"{WK}/raw-ink.wav"; subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", raw], input=m.astype(np.float32).tobytes(), check=True)
+    raw = f"{WK}/raw-{os.path.basename(OUT)}.wav"; subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", raw], input=m.astype(np.float32).tobytes(), check=True)
     lu = float(subprocess.run(["ffmpeg", "-i", raw, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr.rsplit("I:", 1)[1].split("LUFS")[0])
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-i", f"{OUT}/%04d.jpg", "-i", raw, "-af", f"volume={-15 - lu:.2f}dB,alimiter=limit=.80:level=false", "-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
         "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-maxrate", "12M", "-bufsize", "18M", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-movflags", "+faststart", "-t", str(DUR), out], check=True)
