@@ -93,7 +93,7 @@ def one(i):
             for x, y, v, r, p in EMB:
                 yy = (y - v * t) % H; b = (.5 + .5 * np.sin(t * 2.2 + p)) * a * np.clip((yy - 150) / 300, 0, 1); cv2.circle(e, (int((x + 26 * np.sin(t * .8 + p)) * 8), int(yy * 8)), int(r * 8), (60 * b, 150 * b, 255 * b), -1, cv2.LINE_AA, 3)
             im += cv2.GaussianBlur(e, (0, 0), 1.3).astype(np.float32) * 1.1
-    if PLAIN: yy = np.arange(H, dtype=np.float32)[:, None, None]; im *= 1 - (0 if CH else .82) * ss((yy - 1130) / 330) * (1 - ss((f + .1) / .7)) - (.93 * ss((yy - 1130) / 330) if CH else .35) * ss((yy - 1430) / 200) * ss((f - .3) / .7)
+    if PLAIN: yy = np.arange(H, dtype=np.float32)[:, None, None]; im *= 1 - (0 if CH else .82) * ss((yy - 1130) / 330) * (1 - ss((f + .1) / .7)) - (.94 * ss((yy - 1110) / 250) * ss((f + .1) / .7) if CH else .35) * ss((yy - 1430) / 200) * ss((f - .3) / .7)
     for b, a, z in ((0, L + .5, 99),) if CH else ((0, .5, TB - .2), (1, TB + .75, L - .15), (2, L + .7, 99)) if PLAIN else ((0, .75, TB - .2), (1, TB + .85, L - .05), (2, L + 1.5, L + 4.2), (3, L + 4.25, 99)):
         if a <= t < z: u = ss((t - a) / .28); q = 1 - ss((t - z + .16) / .16); put(im, BOX[b], 72, (1336 if CH else 1478 if b > 1 else 1330) + (0 if PLAIN else 46 * (1 - u)), u * q)
     if f > 1.2: put(im, LOGO, 405, 178, ss((f - 1.2) / .5))
