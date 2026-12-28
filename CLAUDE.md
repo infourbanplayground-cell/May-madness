@@ -1111,8 +1111,8 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     lit floor is a quarter-final. Two Blender plates, the rest is camera moves over them: about 5 minutes from the draw to the file. A script polled `/state` and rendered it by itself. Do not repeat the tower.
     `SEMI=1|2` = a 10 s film for one semi-final (owner: "each semi individually, shorter", so each tags its own four players): no power, a searchlight finds the first pair, a line of
     current climbs to the opponents and on to the roof sign. One minute to render; needs only that semi's two quarter-finals.
-  - **EP.08's final films** (28 Dec): `PLAIN=1 ops/heist-ink.py` = the owner's finished picture with camera moves and film titles, 25 s to render (`ep08-the-final.mp4`); `CHAMPS=1 ops/heist-photo-final.py` =
-    the champions from a real photo taken on court, relit, people untouched (`ep08-champions.mp4`, ~3 min). REJECTED: turning the picture into a pen drawing with caption boxes ("too comicy") and Mixkit track 521 with
+  - **EP.08's final films** (28 Dec): `PLAIN=1 ops/heist-ink.py` = the owner's finished picture with camera moves and film titles, 25 s to render (`ep08-the-final.mp4`); `PLAIN=1 CHAMPS=1` = the champions from theirs (`ep08-champions.mp4`). `ops/heist-photo-final.py` =
+    the champions from a real photo taken on court, relit, people untouched (~3 min, not used). REJECTED: turning the picture into a pen drawing with caption boxes ("too comicy") and Mixkit track 521 with
     added clicks ("music is terrible"). Mixkit 76 "movie trailer" is the owner's pick.
   - **Aamir Al Saadi (`p_mqf8rb1i_seau4`) is UNDER 18** (owner, 24 Dec): never send his picture to an image or video model, never tick "18 or over" for him on
     HEADLINERS `/photos/`, no finalist portrait. Use the artwork that already exists, unchanged.

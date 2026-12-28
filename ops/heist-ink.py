@@ -10,7 +10,8 @@ from PIL import Image, ImageDraw, ImageFont
 cv2.setNumThreads(1)                                                                # before any fork, or the workers hang
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; WK, ART = sys.argv[1:3]; FPS = 30
 TB, L, DUR = 3.2, 6.5, 13.6; N = int(DUR * FPS); W, H = 1080, 1920; PLAIN = os.environ.get("PLAIN"); OUT = f"{WK}/" + ("plain" if PLAIN else "ink")      # PLAIN=1: the picture itself from the first frame, film titles, no drawing (what the owner wanted)
-if PLAIN: TB, L, DUR = 3.3, 6.6, 13.4; N = int(DUR * FPS)
+CH = PLAIN and os.environ.get("CHAMPS")                                                 # with PLAIN: the champions' picture; from the cup, up to the faces, out to everything
+if PLAIN: TB, L, DUR = (1.4, 3.9, 11.2) if CH else (3.3, 6.6, 13.4); OUT += "-ch" if CH else ""; N = int(DUR * FPS)
 d = json.load(open(f"{WK}/now.json"))["state"]; PL = {p["id"]: p["name"] for p in d["players"]}; S = next(x for x in d["sessions"] if x["date"] == "2026-12-28"); TM = {t["id"]: t for t in S["teams"]}; B = S["bracket"]
 nm = lambda i: PL[i].split()[0].upper(); pair = lambda t: f"{nm(TM[t]['p1Id'])} & {nm(TM[t]['p2Id'])}"
 def road(t):
@@ -25,7 +26,7 @@ UP, DN, K = 300, 480, 2                                                         
 def noise(h, w, cell, seed):
     return cv2.resize(np.random.default_rng(seed).random((h // cell + 2, w // cell + 2), np.float32), (w, h), interpolation=cv2.INTER_CUBIC)
 def title(rows):
-    im = Image.new("RGBA", (936, 330)); q = ImageDraw.Draw(im); y = 0
+    im = Image.new("RGBA", (936, 440)); q = ImageDraw.Draw(im); y = 0
     for s, f, z, c, tr in rows:
         while sum(ft(f, z).getlength(k) + tr * z for k in s) > 930: z -= 2
         w = sum(ft(f, z).getlength(k) + tr * z for k in s) - tr * z; x = (936 - w) / 2
@@ -49,11 +50,13 @@ def start():
     o = 1 - (y - UP) / h; ORD = cv2.resize((-.62 + (TB + .27) * ss((x - net + 90 * (n - .5)) / 70 + .5)) + (o * .9 + n * .75) * 1.25, None, fx=K, fy=K)
     FLO = cv2.resize(np.abs(x - net) / 560 * .75 + np.abs(y - UP - 1000) / 1000 * .35 + n * .55, None, fx=K, fy=K)
     GLOW = np.zeros((hh, w), np.float32)
-    for gx, gy in ((66, 158), (1050, 250)): GLOW += np.exp(-(((x - gx) ** 2 + (y - UP - gy) ** 2) / 150 ** 2))
+    for gx, gy in (((880, 300), (900, 700)) if CH else ((66, 158), (1050, 250))): GLOW += np.exp(-(((x - gx) ** 2 + (y - UP - gy) ** 2) / 150 ** 2))
     GLOW = cv2.resize(GLOW, None, fx=K, fy=K)
     BOX = [box(pair(LEFT), road(LEFT)), box(pair(RIGHT), road(RIGHT)), box("THE FINAL", "TONIGHT   ·   URBAN PLAYGROUND   ·   AL HAIL NORTH", 1), box("WINNERS TAKE THE SCORE", f"{V['voucher']} OMR VOUCHER EACH   ·   HEIST.URBANPADEL.OM", 1)]
     if PLAIN:
         C, O = (248, 240, 226), (255, 178, 96); BOX = [title([(pair(LEFT), "c", 128, C, 0), (road(LEFT), "w", 40, O, .08)]), title([(pair(RIGHT), "c", 128, C, 0), (road(RIGHT), "w", 40, O, .08)]), title([("THE FINAL", "c", 200, C, 0), ("EPISODE 8  ·  NO WAY BACK", "w", 40, O, .1)])]
+    if CH:
+        G = (255, 208, 100); hi, lw = max(F["score"].values()), min(F["score"].values()); wn = F["team1Id"] if F["winner"] == "team1" else F["team2Id"]; BOX = [title([("CHAMPIONS", "c", 180, G, 0), (pair(wn), "c", 96, C, 0), (f"{hi}–{lw} IN THE FINAL", "w", 38, O, .1)])]
     lo = Image.open(R + "brand/heist/heist-logo.png").convert("RGBA"); LOGO = np.asarray(lo.resize((270, int(270 * lo.height / lo.width)), Image.LANCZOS)).astype(np.float32)
     r = np.random.default_rng(8); EMB = np.c_[r.random(70) * W, r.random(70) * H, 26 + r.random(70) * 80, 1.2 + r.random(70) * 2.6, r.random(70) * 6.3]
 def box(big, small, hot=0):
@@ -68,6 +71,8 @@ def put(im, p, x, y, a=1.):
     h, w = p.shape[:2]; M = np.float32([[1, 0, x], [0, 1, y]]); al = cv2.warpAffine(p[..., 3], M, (W, H)) / 255 * a; rgb = cv2.warpAffine(p[..., 2::-1] * (p[..., 3:] / 255), M, (W, H)); im *= (1 - al)[..., None]; im += rgb * a
 def cam(t):
     """Centre and width of the view in the picture's own pixels: one continuous move."""
+    if CH:
+        A = np.float32([846, 760 - 10 * t, 470 - 14 * t]); Bc = np.float32([600, 560 - 5 * (t - TB), 730 - 9 * (t - TB)]); C = np.float32([543, 860, 1080 - 5 * (t - L)]); v = A + (Bc - A) * ss((t - TB + .5) / 1.5); return v + (C - v) * ss((t - L + .12) / 1.5)
     A = np.float32([300, 800 - 16 * t, 594 - 6 * t]); Bc = np.float32([786, 790 - 12 * (t - TB), 590 - 6 * (t - TB)]); u = t - L; C = np.float32([543, 830, 1080 - 5 * u])
     v = A + (Bc - A) * ss((t - TB + .45) / 1.15); return v + (C - v) * ss((t - L + .12) / 1.5)
 def one(i):
@@ -88,9 +93,9 @@ def one(i):
             for x, y, v, r, p in EMB:
                 yy = (y - v * t) % H; b = (.5 + .5 * np.sin(t * 2.2 + p)) * a * np.clip((yy - 150) / 300, 0, 1); cv2.circle(e, (int((x + 26 * np.sin(t * .8 + p)) * 8), int(yy * 8)), int(r * 8), (60 * b, 150 * b, 255 * b), -1, cv2.LINE_AA, 3)
             im += cv2.GaussianBlur(e, (0, 0), 1.3).astype(np.float32) * 1.1
-    if PLAIN: yy = np.arange(H, dtype=np.float32)[:, None, None]; im *= 1 - .82 * ss((yy - 1130) / 330) * (1 - ss((f + .1) / .7)) - .35 * ss((yy - 1430) / 200) * ss((f - .3) / .7)
-    for b, a, z in ((0, .5, TB - .2), (1, TB + .75, L - .15), (2, L + .7, 99)) if PLAIN else ((0, .75, TB - .2), (1, TB + .85, L - .05), (2, L + 1.5, L + 4.2), (3, L + 4.25, 99)):
-        if a <= t < z: u = ss((t - a) / .28); q = 1 - ss((t - z + .16) / .16); put(im, BOX[b], 72, (1478 if b > 1 else 1330) + (0 if PLAIN else 46 * (1 - u)), u * q)
+    if PLAIN: yy = np.arange(H, dtype=np.float32)[:, None, None]; im *= 1 - (0 if CH else .82) * ss((yy - 1130) / 330) * (1 - ss((f + .1) / .7)) - (.93 * ss((yy - 1130) / 330) if CH else .35) * ss((yy - 1430) / 200) * ss((f - .3) / .7)
+    for b, a, z in ((0, L + .5, 99),) if CH else ((0, .5, TB - .2), (1, TB + .75, L - .15), (2, L + .7, 99)) if PLAIN else ((0, .75, TB - .2), (1, TB + .85, L - .05), (2, L + 1.5, L + 4.2), (3, L + 4.25, 99)):
+        if a <= t < z: u = ss((t - a) / .28); q = 1 - ss((t - z + .16) / .16); put(im, BOX[b], 72, (1336 if CH else 1478 if b > 1 else 1330) + (0 if PLAIN else 46 * (1 - u)), u * q)
     if f > 1.2: put(im, LOGO, 405, 178, ss((f - 1.2) / .5))
     if PLAIN: im *= ss(t / .35)
     if t > DUR - .3: im *= ss((DUR - t) / .3)
