@@ -86,8 +86,8 @@ def one(i):
     cv2.imwrite(f"{OUT}/{i:04d}.jpg", np.clip(im, 0, 255).astype(np.uint8), [1, 95])
 def mix(out):
     raw = f"{WK}/raw-pf.wav"; run = lambda c: subprocess.run(c, check=True, capture_output=True, text=True).stderr
-    run(["ffmpeg", "-y", "-ss", str(T0 - L), "-t", str(DUR), "-i", f"{WK}/../mus/76.mp3", "-af", f"afade=in:d=.25,afade=out:st={DUR - 1.8}:d=1.8", "-ar", "48000", "-ac", "2", raw]); lu = float(run(["ffmpeg", "-i", raw, "-af", "ebur128", "-f", "null", "-"]).rsplit("I:", 1)[1].split("LUFS")[0])
-    run(["ffmpeg", "-y", "-framerate", str(FPS), "-i", f"{OUT}/%04d.jpg", "-i", raw, "-af", f"volume={-15 - lu:.2f}dB,alimiter=limit=.80:level=false", "-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+    run(["ffmpeg", "-y", "-ss", str(T0 - L), "-t", str(DUR), "-i", f"{WK}/../mus/76.mp3", "-af", f"afade=in:d=0.25,afade=out:st={DUR - 1.8:.2f}:d=1.8", "-ar", "48000", "-ac", "2", raw]); lu = float(run(["ffmpeg", "-i", raw, "-af", "ebur128", "-f", "null", "-"]).rsplit("I:", 1)[1].split("LUFS")[0])
+    run(["ffmpeg", "-y", "-framerate", str(FPS), "-i", f"{OUT}/%04d.jpg", "-i", raw, "-af", f"volume={-15 - lu:.2f}dB,alimiter=limit=0.80:level=false", "-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
         "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-maxrate", "12M", "-bufsize", "18M", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-movflags", "+faststart", "-t", str(DUR), out])
 if __name__ == "__main__":
     if sys.argv[4] == "mix": mix(sys.argv[5]); sys.exit()
