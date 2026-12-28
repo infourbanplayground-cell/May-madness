@@ -2,7 +2,7 @@
 """EP.08's final film: THE INKING. The owner's final artwork starts as a pen drawing on paper, one pair and then the other; when the track lifts the
 colour floods out from the net over the whole picture. The picture itself is never altered: the drawing is a filter of it, laid over and taken away.
   python3 ops/heist-ink.py <work> <art.png> frames [n,n,..] | mix out.mp4
-<work>: now.json (/state), c.ttf w.ttf, mus/521.mp3 (Mixkit), ck, ../w/sfx. LIFT = where the track lifts, in seconds (47.1 here)."""
+<work>: now.json (/state), c.ttf w.ttf, a Mixkit track in TRACK (music only: the owner disliked track 521 and the added clicks). LIFT = where the track lifts, in seconds: ../mus/76.mp3 20.62, ../mus/371.mp3 29.54."""
 import json, os, subprocess, sys
 import cv2, numpy as np
 from multiprocessing import Pool
@@ -83,12 +83,11 @@ def one(i):
 PG = 1 - .06 * noise(H, W, 6, 9) - .05 * noise(H, W, 200, 10)
 def mix(out):
     SR = 48000; n = int(DUR * SR); rd = lambda p, a=0: np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a), "-i", p, "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)
-    m = rd(f"{WK}/mus/521.mp3", float(os.environ["LIFT"]) - L)[:n].copy(); m *= .5 / np.abs(m).max(); m[-int(SR * 1.8):] *= np.linspace(1, 0, int(SR * 1.8))[:, None] ** 1.3
+    m = rd(f"{WK}/{os.environ["TRACK"]}", float(os.environ["LIFT"]) - L)[:n].copy(); m *= .5 / np.abs(m).max(); m[-int(SR * 1.8):] *= np.linspace(1, 0, int(SR * 1.8))[:, None] ** 1.3
     m[:9600] *= np.linspace(0, 1, 9600)[:, None]
     def add(p, t, g, tail=1.6):
         s = rd(p); s = s / np.abs(s).max(); a = int(np.abs(s).max(1).argmax()); i = int(t * SR) - a; h = s[max(0, -i):int(a + tail * SR)][:n - max(0, i)]; m[max(0, i):max(0, i) + len(h)] += h * g
-    for v in (.75, TB + .85, L + 1.5, L + 4.25): add(f"{WK}/ck/1119.mp3", v, .16, .4)
-    add(f"{WK}/../w/sfx/n1466.mp3", L, .22); raw = f"{WK}/raw-ink.wav"; subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", raw], input=m.astype(np.float32).tobytes(), check=True)
+    raw = f"{WK}/raw-ink.wav"; subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", raw], input=m.astype(np.float32).tobytes(), check=True)
     lu = float(subprocess.run(["ffmpeg", "-i", raw, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr.rsplit("I:", 1)[1].split("LUFS")[0])
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-i", f"{OUT}/%04d.jpg", "-i", raw, "-af", f"volume={-15 - lu:.2f}dB,alimiter=limit=.80:level=false", "-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
         "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-maxrate", "12M", "-bufsize", "18M", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-movflags", "+faststart", "-t", str(DUR), out], check=True)
