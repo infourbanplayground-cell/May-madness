@@ -1105,6 +1105,8 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     (the first half of a Google place id is NOT the location: ask the embed page). Cars and people are `ops/switch_kit.py`: our own smooth car shells, and Quaternius' CC0 animated human (`UAL=<AnimationLibrary_Godot_Standard.glb>`,
     opengameart.org/content/universal-animation-library), dressed by bone. Overlapping see-through discs at ONE height swallow each other: step their z. The vault, the fort and the court below it are film sets on empty plots; mosques are left out of the map.
     About 17 s a frame at W=900 (2.5 h for the film).
+  - **EP.08's group film is THE DEPARTURE BOARD** (28 Dec, `ops/heist-groups-board.py`, `ep08-the-board.mp4`, 21 s): one split-flap board flips from painting to each group, faces included. Made in 10 minutes
+    mid-night (90 s render, no Blender): the fast route for a live night. Portrait head positions are its `FACE` table. Do not repeat the board; change the object.
   - **Aamir Al Saadi (`p_mqf8rb1i_seau4`) is UNDER 18** (owner, 24 Dec): never send his picture to an image or video model, never tick "18 or over" for him on
     HEADLINERS `/photos/`, no finalist portrait. Use the artwork that already exists, unchanged.
   - **VIDEO SKILLS (owner, 24 Dec)**: `cinetic-studio` (direction, pace review: `scripts/tempo.py film.mp4 --out new.json`) and `video-shotcraft`
