@@ -17,7 +17,8 @@ S = [x for x in d["sessions"] if x["date"] == "2026-12-28"][0]
 TB = json.load(open(f"{WK}/stand.json")); TB = TB.get("table") or TB.get("standings") or next(v for v in TB.values() if isinstance(v, list) and v and isinstance(v[0], dict) and "pts" in v[0])
 RANK = {r["id"]: i + 1 for i, r in enumerate(TB[:5])}; assert len(RANK) == 5
 FACE = dict(e6ele=(98, 45), h8dcr=(80, 40), p7qv5=(89, 65), wx7=(69, 45), k664v=(98, 45), ump5=(95, 42), r3xw=(93, 50), hp51i=(86, 50), h6gy7=(62, 55), xek=(93, 50), seau4=(93, 50), c5m4y=(79, 60),
-    d553=(84, 55), klp6c=(80, 60), otdue=(100, 55), luyvq=(89, 75), powz=(83, 85), q9xn7=(98, 65), ixqzu=(92, 50), oyp2j=(97, 55), iznki=(92, 60), g7bid=(85, 95), c1ag6=(73, 50), n0pyz=(121, 50), hdcr=(80, 40))
+    d553=(84, 55), klp6c=(80, 60), otdue=(100, 55), luyvq=(89, 75), powz=(83, 85), q9xn7=(98, 65), ixqzu=(92, 50), oyp2j=(97, 55), iznki=(92, 60), g7bid=(85, 95), c1ag6=(73, 50), n0pyz=(121, 50), hdcr=(80, 40),
+    d4oq=(90, 40), ip3wd=(87, 37), i856m=(93, 68), whje2=(73, 66), qplbv=(89, 38), cz3=(94, 41), sb1x2=(84, 48))
 SHORT = {"Ali Safwan": "ALI S", "Khamis Q": "KHAMIS Q", "Ahmed H": "AHMED H", "Zak S": "ZAK S", "Hamood B": "HAMOOD"}
 nm = lambda i: SHORT.get(PL[i], "".join(c for c in PL[i] if c.isascii()).split()[0]).upper()
 ft = lambda f, s: ImageFont.truetype(f"{WK}/{f}.ttf", s)
@@ -26,7 +27,7 @@ ft = lambda f, s: ImageFont.truetype(f"{WK}/{f}.ttf", s)
 def face(i, w, h, zoom=150):
     p = f"{WK}/../portraits/{i}.jpg"
     if not os.path.exists(p): im = Image.open(R + "heist-noface.jpg").convert("RGB"); fx, fy = 100, 34
-    else: im = Image.open(p).convert("RGB"); fx, fy = next(v for k, v in FACE.items() if i.endswith(k))
+    else: im = Image.open(p).convert("RGB"); fx, fy = next(v for k, v in FACE.items() if i.endswith(k)); zoom = 184 if i.endswith(("i856m", "whje2")) else zoom
     k = im.width / 184; cw = zoom * k; ch = cw * h / w; x = min(max(fx * k - cw / 2, 0), im.width - cw); y = min(max((fy + 5) * k - ch / 2, 0), im.height - ch)
     return im.crop((int(x), int(y), int(x + cw), int(y + ch))).resize((w, h), Image.LANCZOS)
 def cell(ch, bg=NAVY, fg=INK):
