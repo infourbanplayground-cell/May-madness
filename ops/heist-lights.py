@@ -2,7 +2,8 @@
 """EP.08's quarter-final film: LIGHTS OUT. A tower at night, a pair in each of its sixteen windows. Eight windows go dark; every floor
 still lit is a quarter-final. One camera: out, down, then up floor by floor to the roof sign. Pairs come from /state's drawn bracket.
   python3 ops/heist-lights.py <work> tex | frames [n,n,..] | mix out.mp4        DEMO=1 = stand-in bracket, for building it before the draw
-PART=2 = the semi-finals, starting on part one's last picture: four of the eight lights go out, each semi is two floors. Needs all four quarter-final results.
+SEMI=1|2 = one semi-final on its own, 10 s: the tower has no power, a searchlight finds the first pair, and a line of current climbs from their window to
+the next and on to the roof sign. Needs only that semi's two quarter-final results.
 <work>: now.json (/state), cut/<id>.png (heist-cutouts.py), tw/full/{a,l}.png (heist-tower3d.py), c.ttf w.ttf, mus/243.mp3 (Mixkit), ck, ../w/sfx"""
 import json, os, subprocess, sys
 import cv2, numpy as np
@@ -15,18 +16,17 @@ d = json.load(open(f"{WK}/now.json"))["state"]; PL = {p["id"]: p["name"] for p i
 if os.environ.get("DEMO"): g = {k: [t["id"] for t in S["teams"] if t["group"] == k] for k in "ABCD"}; QF = [(g["A"][0], g["D"][1]), (g["B"][0], g["C"][1]), (g["C"][0], g["B"][1]), (g["D"][0], g["A"][1])]
 else: q = sorted((S.get("bracket") or {}).get("qf") or [], key=lambda m: m["slot"]); QF = [(m["team1Id"], m["team2Id"]) for m in q]; assert len(QF) == 4 and all(a and b for a, b in QF), "quarter-finals not drawn yet"
 IN = [t for q in QF for t in q]; OUT = [t for t in TM if t not in IN]; assert len(set(IN)) == 8 and len(OUT) == 8
-FLOOR = [6, 4, 2, 0]                                                                # quarter-final k sits on this floor (0 = top): the film climbs
+SM = int(os.environ.get("SEMI", 0)); LF, TXD = (f"lf-s{SM}", f"tx-s{SM}") if SM else ("lf", "tx")
+FLOOR = [2, 0, 6, 4] if SM == 1 else [6, 4, 2, 0]                                                                # quarter-final k sits on this floor (0 = top): the film climbs
 SLOT = {}
 for k, (a, b) in enumerate(QF): SLOT[a] = FLOOR[k] * 2; SLOT[b] = FLOOR[k] * 2 + 1
 for t, s in zip(OUT, [n for r in (1, 3, 5, 7) for n in (2 * r, 2 * r + 1)]): SLOT[t] = s
 WIN = [(50 + 500 * (n % 2), 170 + 440 * (n // 2)) for n in range(16)]; TEAM = {s: t for t, s in SLOT.items()}
-P2 = os.environ.get("PART") == "2"; LF = "lf2" if P2 else "lf"
 ORDER = [SLOT[t] for t in OUT]; ORDER = [ORDER[i] for i in (3, 6, 0, 5, 2, 7, 1, 4)]; OFFT = dict(zip(ORDER, OFF))
-if P2:
-    L = 5.4; Q = 4.8; END = L + 2 * Q; DUR = END + 4.2; N = int(DUR * FPS); OFF = [2.1, 2.9, 3.6, 4.2]
-    W = [0, 0, 0, 0] if os.environ.get("DEMO") else [{"team1": 0, "team2": 1}[m["winner"]] for m in q]; OFFT = {s: -9 for s in ORDER} | {SLOT[QF[k][1 - W[k]]]: OFF[j] for j, k in enumerate((2, 0, 3, 1))}
-    SF = [(SLOT[QF[a][W[a]]], SLOT[QF[b][W[b]]]) for a, b in ((0, 1), (2, 3))]
-    for m in ((S.get("bracket") or {}).get("sf") or []) if not os.environ.get("DEMO") else []: assert {SLOT[m["team1Id"]], SLOT[m["team2Id"]]} == set(SF[m["slot"] - 1]), "the drawn semi is not these two winners"
+if SM:
+    L = 1.8; TB = L + 1.8; TV = L + 3.5; END = L + 5.4; DUR = END + 3.0; N = int(DUR * FPS); OFF = []; k = 2 * (SM - 1)
+    SA, SB = [SLOT[QF[j][{"team1": 0, "team2": 1}[q[j]["winner"]]]] for j in (k, k + 1)]; OFFT = {s: -9 for s in range(16) if s not in (SA, SB)}
+    for m in (S.get("bracket") or {}).get("sf") or []: assert m["slot"] != SM or {SLOT[m["team1Id"]], SLOT[m["team2Id"]]} == {SA, SB}, "the drawn semi is not these two winners"
 SHORT = {"Ali Safwan": "ALI S", "Khamis Q": "KHAMIS Q", "Ahmed H": "AHMED H", "Zak S": "ZAK S", "Hamood B": "HAMOOD"}
 nm = lambda i: SHORT.get(PL[i], "".join(c for c in PL[i] if c.isascii()).split()[0]).upper()
 ft = lambda f, s: ImageFont.truetype(f"{WK}/{f}.ttf", s)
@@ -57,10 +57,10 @@ def room(s):
     while ft("c", z).getlength(txt) > 896: z -= 2
     ImageDraw.Draw(n).text((464, 70), txt, 255, ft("c", z), anchor="mm"); return np.clip(v, 0, 255).astype(np.uint8)[:, :, ::-1], np.asarray(n)
 def tex():
-    os.makedirs(f"{WK}/tx", exist_ok=True)
+    os.makedirs(f"{WK}/{TXD}", exist_ok=True)
     with Pool(4) as p: o = p.map(room, range(16))
-    for s, (a, n) in enumerate(o): cv2.imwrite(f"{WK}/tx/r{s}.png", a); cv2.imwrite(f"{WK}/tx/n{s}.png", n)
-    cv2.imwrite(f"{WK}/tx/sheet.jpg", np.vstack([np.hstack([cv2.resize(np.vstack([o[r * 4 + c][0], np.repeat(cv2.copyMakeBorder(o[r * 4 + c][1], 0, 0, 16, 16, 0)[..., None], 3, 2)]), (480, 370), interpolation=3) for c in range(4)]) for r in range(4)]))
+    for s, (a, n) in enumerate(o): cv2.imwrite(f"{WK}/{TXD}/r{s}.png", a); cv2.imwrite(f"{WK}/{TXD}/n{s}.png", n)
+    cv2.imwrite(f"{WK}/{TXD}/sheet.jpg", np.vstack([np.hstack([cv2.resize(np.vstack([o[r * 4 + c][0], np.repeat(cv2.copyMakeBorder(o[r * 4 + c][1], 0, 0, 16, 16, 0)[..., None], 3, 2)]), (480, 370), interpolation=3) for c in range(4)]) for r in range(4)]))
 
 
 def words(lines):
@@ -84,11 +84,9 @@ def city():
 ease = lambda u: (lambda v: v * v * v * (v * (6 * v - 15) + 10))(np.clip(u, 0, 1))
 def keys():
     """(time, x, y, log zoom): the camera's stops; between two stops it eases, and it never quite stops drifting."""
-    if P2:
-        K = [(0, 540, 222, .80), (.7, 540, 224, .79), (2.0, 540, 1240, .365), (4.6, 540, 1240, .372)]; at = lambda s: (300 + 480 * (s % 2), 360 + 440 * (s // 2))
-        for k, (a, b) in enumerate(SF):
-            t = L + k * Q; (ax, ay), (bx, by) = at(a), at(b); K += [(t + .10, ax, ay, 1.86), (t + 1.35, ax + 6, ay, 1.91), (t + 2.0, bx, by, 1.87), (t + 3.1, bx + 6, by, 1.91), (t + 3.6, 540, (ay + by) / 2, .98), (t + Q - .22, 540, (ay + by) / 2, 1.0)]
-        return K + [(END + .85, 540, 226, .78), (DUR, 540, 222, .80)]
+    if SM:
+        (ax, ay), (bx, by) = [(300 + 480 * (s % 2), 360 + 440 * (s // 2)) for s in (SA, SB)]; m = (ay + by) / 2
+        return [(0, 540, 1240, .355), (.95, 540, 1240, .375), (L - .05, ax, ay, 1.86), (TB - .55, ax + 5, ay, 1.90), (TB + .02, bx, by, 1.87), (TV - .5, bx + 5, by, 1.91), (TV + .1, 540, m, .98), (END - .15, 540, m, 1.0), (END + .75, 540, 226, .78), (DUR, 540, 222, .80)]
     K = [(0, 540, 3000, .92), (2.3, 540, 1240, .365), (6.3, 540, 1240, .372)]
     for k, r in enumerate(FLOOR):
         t = L + k * Q; y = 170 + 440 * r + 190; K += [(t + .10, 300, y, 1.86), (t + .95, 306, y, 1.91), (t + 1.55, 780, y, 1.87), (t + 2.2, 786, y, 1.91), (t + 2.68, 540, y, 1.0), (t + Q - .22, 540, y, 1.02)]
@@ -103,7 +101,7 @@ def init():
     global A, AL, LT, TX, NM, LM, SKY, CT, LOGO, LOGL, TT, GM; cv2.setNumThreads(1); cv2.ocl.setUseOpenCL(False)
     a = cv2.imread(f"{WK}/{PLATE}/a.png", -1).astype(np.float32) / 65535; l = cv2.imread(f"{WK}/{PLATE}/l.png", -1).astype(np.float32) / 65535; h, w = a.shape[:2]; k = w / 2160
     y, x = np.mgrid[0:h, 0:w].astype(np.float32); X = x / k - 540; Y = y / k - 900; al = a[:, :, 3] * ((X > -42) & (X < 1122) | (Y > 3700)); A = a[:, :, :3] * al[..., None] * np.float32([1.05, .95, .98]) * .62; AL = al
-    LT = l[:, :, :3] * al[..., None]; TX = [cv2.imread(f"{WK}/tx/r{s}.png").astype(np.float32) / 255 for s in range(16)]; NM = [cv2.imread(f"{WK}/tx/n{s}.png", 0).astype(np.float32) / 255 for s in range(16)]
+    LT = l[:, :, :3] * al[..., None]; TX = [cv2.imread(f"{WK}/{TXD}/r{s}.png").astype(np.float32) / 255 for s in range(16)]; NM = [cv2.imread(f"{WK}/{TXD}/n{s}.png", 0).astype(np.float32) / 255 for s in range(16)]
     global K; K = k; LM = []                                                       # each window's own light on the wall round it, at 1/8 plate size
     for wx, wy in WIN:
         m = np.zeros((h // 8, w // 8), np.float32); q = lambda v, o: int((v + o) * k / 8); m[q(wy, 900):q(wy + 300, 900), q(wx, 540):q(wx + 480, 540)] = 1; LM.append(cv2.GaussianBlur(m, (0, 0), 7) * .75 + cv2.GaussianBlur(m, (0, 0), 24) * .55)
@@ -113,14 +111,12 @@ def init():
     TT = {f"n{n}": words([(str(n), "w", 250, 232, INK if n > 8 else PINK), ("PAIRS IN" if n > 8 else "PAIRS LEFT", "c", 92, 384, INK)]) for n in range(8, 17)}
     for k_, r in enumerate(FLOOR): TT[f"q{k_}"] = words([("QUARTER-FINAL", "c", 104, 352, INK), (str(k_ + 1), "w", 170, 482, ORG)])
     TT["vs"] = words([("V", "w", 128, 1030, PINK)]); TT["end"] = words([("ONE PAIR KEEPS", "c", 118, 1330, INK), ("THE LIGHTS ON", "c", 118, 1436, ORG), ("LIVE NOW · AL HAIL NORTH", "c", 58, 1540, INK)])
-    if P2:
-        TT.update({f"n{n}": words([(str(n), "w", 250, 232, INK if n > 4 else PINK), ("PAIRS LEFT", "c", 92, 384, INK)]) for n in range(4, 9)})
-        for k_ in (0, 1): TT[f"q{k_}"] = words([("SEMI-FINAL", "c", 104, 352, INK), (str(k_ + 1), "w", 170, 482, ORG)]); TT[f"v{k_}"] = words([(f"SEMI-FINAL {k_ + 1}", "c", 96, 868, INK), ("V", "w", 170, 1000, PINK)])
-        TT["end"] = words([("ONLY TWO LIGHTS", "c", 118, 1330, INK), ("REACH THE FINAL", "c", 118, 1436, ORG), ("TONIGHT · AL HAIL NORTH", "c", 58, 1540, INK)])
+    if SM: TT.update({"open": words([("SEMI-FINAL", "c", 128, 232, INK), (str(SM), "w", 200, 400, ORG)]), "q0": words([("SEMI-FINAL", "c", 104, 352, INK), (str(SM), "w", 170, 482, ORG)]), "vs": words([(f"SEMI-FINAL {SM}", "c", 96, 868, INK), ("V", "w", 180, 1002, PINK)]), "end": words([("ONE OF THESE LIGHTS", "c", 104, 1330, INK), ("REACHES THE FINAL", "c", 118, 1436, ORG), ("TONIGHT · AL HAIL NORTH", "c", 58, 1540, INK)])})
     st = np.random.default_rng(2); global STAR; STAR = (st.uniform(0, 1080, 260), st.uniform(0, 1500, 260), st.uniform(.1, .8, 260), st.uniform(0, 6, 260))
 def power(s, t):
+    if SM and s in (SA, SB):
+        u = t - (L if s == SA else TB); return 0 if u < 0 else [1.25, .2, .9, .35][int(u * FPS / 2)] if u < .26 else .94 + .3 * np.exp(-(u - .26) * 4)
     if s not in OFFT:
-        if P2: k = next(k for k, v in enumerate(SF) if s in v); a = L + k * Q + 1.9 * SF[k].index(s); return .92 + .024 * np.sin(t * 1.3 + s) + .12 * np.exp(-max(0, t - a) * 3) * (t > a)
         r = SLOT and next((k for k, f in enumerate(FLOOR) if f == s // 2), 0); a = L + r * Q; return .92 + .08 * np.sin(t * 1.3 + s) * .3 + .12 * np.exp(-max(0, t - a) * 3) * (t > a)
     u = t - OFFT[s]
     if u < 0: return .95
@@ -130,6 +126,43 @@ def put(o, t, key, a, dy=0, dark=.55):
     c, m, s = TT[key]
     if abs(dy) > .01: M = np.float32([[1, 0, 0], [0, 1, dy]]); c, m, s = [cv2.warpAffine(v, M, (1080, 1920)) for v in (c, m, s)]
     o *= 1 - (s * dark * a)[..., None]; o *= 1 - (m * a)[..., None]; o += c * a * .97
+def path(p, u0, u1):
+    """The part of a polyline between two fractions of its length."""
+    p = np.float32(p); d_ = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; a, b = u0 * d_[-1], u1 * d_[-1]; at = lambda v: [np.interp(v, d_, p[:, i]) for i in (0, 1)]
+    return np.float32([at(a)] + [list(q) for q, v in zip(p, d_) if a < v < b] + [at(b)])
+def wires(t):
+    """The current: a neon frame round each lit window and the line that climbs the middle of the wall between them. Lines in wall units, heads for sparks."""
+    ln, hd = [], []; X = lambda s: 531 if s % 2 == 0 else 549; Y = lambda s: WIN[s][1] + 150
+    def frame(s, t0):
+        u = float(ease((t - t0) / .42))
+        if u <= 0: return
+        wx, wy = WIN[s]; a, b, c, e = wx + 2, wx + 478, wy + 2, wy + 298; m = wy + 150; i, o = (b, a) if s % 2 == 0 else (a, b)
+        for z in (c, e):
+            q = path([(i, m), (i, z), (o, z), (o, m)], 0, u); ln.append((q, 1)); u < 1 and hd.append(q[-1])
+    def run(p, a, b, w=1):
+        u = float(np.clip((t - a) / (b - a), 0, 1)); u = u * u * (3 - 2 * u)
+        if u > 0: q = path(p, 0, u); ln.append((q, w)); u < 1 and hd.append(q[-1])
+    frame(SA, L); frame(SB, TB); run([(X(SA), Y(SA)), (540, Y(SA)), (540, Y(SB)), (X(SB), Y(SB))], TB - .62, TB)
+    run([(540, Y(SB)), (540, -172)], END - .05, END + .6); return ln, hd
+def current(o, t, x, y, z):
+    ln, hd = wires(t)
+    if not ln: return o
+    P_ = lambda q: ((np.float32(q) - (x, y)) * z + (540, 960)); c = np.zeros((1920, 1080), np.uint8); fl = .9 + .1 * np.sin(t * 47) * np.sin(t * 31)
+    for q, w in ln: cv2.polylines(c, [np.int32(np.round(P_(q) * 16))], False, 255, max(2, int(round(5.5 * z))), cv2.LINE_AA, 4)
+    r = np.random.default_rng(int(t * 1000) + 7)
+    for h in hd:
+        h = P_(h); cv2.circle(c, tuple(int(v) for v in h), int(5 + 7 * z), 255, -1, cv2.LINE_AA)
+        for _ in range(16): a = r.uniform(0, 6.28); l = r.exponential(46) * (.5 + z * .6); g = h + np.float32([np.cos(a), np.sin(a)]) * l * .45; e_ = h + np.float32([np.cos(a), np.sin(a)]) * l; cv2.line(c, tuple(int(v) for v in g), tuple(int(v) for v in e_), 230, 2, cv2.LINE_AA)
+    c = c.astype(np.float32) / 255 * fl; s_ = cv2.resize(c, (270, 480), interpolation=cv2.INTER_AREA); G = cv2.resize(cv2.GaussianBlur(s_, (0, 0), 3.2 + 2 * z) * 1.5 + cv2.GaussianBlur(s_, (0, 0), 16) * 1.3, (1080, 1920))
+    return o * (1 - c[..., None]) + c[..., None] * np.float32([.86, .80, 1.0]) + G[..., None] * np.float32([.42, .13, 1.0])
+def beam(o, t, x, y, z, wall):
+    """The searchlight: it sweeps the dead tower and stops on the first pair's window as their light comes on."""
+    a = float(np.clip(t / .25, 0, 1) * np.clip((L + .3 - t) / .35, 0, 1))
+    if a <= 0: return o
+    u = float(ease((t - .75) / .95)); tx, ty = 300 + 480 * (SA % 2), WIN[SA][1] + 150; px, py = 540 + 620 * np.sin(t * 3.3 - 1.4), 2500 - 1300 * t; px, py = px + (tx - px) * u, py + (ty - py) * u
+    sx, sy = 540 + (px - x) * z, 960 + (py - y) * z; R_ = 165 + 230 * max(0, z - .36); Y, X = VG; e = np.hypot(X - sx, Y - sy); g = 1 / (1 + np.exp((e - R_) / (R_ * .10)))
+    ox, oy = 1240, 2150; L_ = np.hypot(sx - ox, sy - oy); dx, dy = (sx - ox) / L_, (sy - oy) / L_; al = (X - ox) * dx + (Y - oy) * dy; ac = np.abs((X - ox) * dy - (Y - oy) * dx); w = 14 + (R_ - 14) * np.clip(al / L_, 0, 1); c = np.clip(1.15 - ac / w, 0, 1) ** 1.2 * (al > 0) * (al < L_) * (.045 + .07 * np.clip(al / L_, 0, 1) ** 0.5)
+    return o * (1 + 2.6 * a * g * wall)[..., None] + (a * (c + g * .05 * wall))[..., None] * np.float32([1.0, .92, .80])
 def one(f):
     t = f / FPS; o = 0; n = 1; ca, cb = cam(max(0, t - 1 / 60)), cam(t + 1 / 60); vx, vy = [(q_ - p_) * cam(t)[2] * .6 for p_, q_ in zip(ca[:2], cb[:2])]
     P = [power(s, t) for s in range(16)]; lm = sum(p * m for p, m in zip(P, LM))
@@ -162,25 +195,23 @@ def one(f):
             D[:] = D * (1 - na[..., None]) + na[..., None] * col * (.16 + .92 * on); gw = cv2.GaussianBlur(na, (0, 0), max(2, 11 * z)); D += gw[..., None] * np.float32([.10, .30, .62]) * on * .55
         lz = z * 760 / 1400; Y1 = -178 - LOGO.shape[0] * 760 / 1400; M = np.float32([[lz, 0, 540 + (160 - x) * z], [0, lz, 960 + (Y1 - y) * z]])
         if M[1, 2] + LOGO.shape[0] * lz > 0 and M[1, 2] < 1920:
-            vis = t > END or P2 and t < 1.6; on = ([1.05, .3, .8, .15, 0][min(max(0, int((t - .9) * 15)), 4)]) if P2 and t < 1.6 else 0 if t < END else [.0, .9, .2, .7, 1.1][min(int((t - END - .55) * 15), 4)] if t > END + .55 else 0; a = cv2.warpAffine(LOGO, M, (1080, 1920), flags=cv2.INTER_AREA); q = max(on, .16 * vis * (1 if t > END else min(1, max(0, (1.6 - t) / .4)))); im = im * (1 - a[:, :, 3:] * vis * (1 if t > END else min(1, max(0, (1.6 - t) / .4)))) + a[:, :, :3] * q
+            on = 0 if t < END else [.0, .9, .2, .7, 1.1][min(int((t - END - .55) * 15), 4)] if t > END + .55 else 0; on = on * (1 + .5 * np.exp(-(t - END - .82) * 4) * (t > END + .82)) if SM else on; a = cv2.warpAffine(LOGO, M, (1080, 1920), flags=cv2.INTER_AREA); q = max(on, .16 * (t > END)); im = im * (1 - a[:, :, 3:] * (t > END)) + a[:, :, :3] * q
             if on: im += cv2.resize(cv2.GaussianBlur(cv2.resize(a[:, :, :3], (270, 480)), (0, 0), 16), (1080, 1920)) * .38 * on
-        o = im
+        o = current(beam(im, t, x, y, z, al), t, x, y, z) if SM else im
     ln = np.hypot(vx, vy)
     if ln > 2.5:                                                                  # a fast move smears along its own direction
         h = int(ln / 2 + 2); kn = np.zeros((2 * h + 1, 2 * h + 1), np.float32); cv2.line(kn, (int(round((h - vx / 2) * 256)), int(round((h - vy / 2) * 256))), (int(round((h + vx / 2) * 256)), int(round((h + vy / 2) * 256))), 1, 1, cv2.LINE_AA, 8); o = cv2.filter2D(o.astype(np.float32), -1, kn / kn.sum(), borderType=cv2.BORDER_REPLICATE)
     b = cv2.resize(o, (270, 480), interpolation=cv2.INTER_AREA).astype(np.float32); b = np.clip(b - .55, 0, 2); o = o + cv2.resize(cv2.GaussianBlur(b, (0, 0), 5) * .22 + cv2.GaussianBlur(b, (0, 0), 20) * .28, (1080, 1920))
     Y, X = VG; o = o * (1.05 - .34 * (((X - 540) / 720) ** 2 + ((Y - 930) / 1200) ** 2) ** 1.4)[..., None]; o = np.where(o > .8, .8 + .2 * np.tanh((o - .8) / .2), np.maximum(o, 0)).astype(np.float32)
     fade = lambda a, b, i=.22, u=.2: float(np.clip((t - a) / i, 0, 1) * np.clip((b - t) / u, 0, 1))
-    if P2:
-        if 1.7 < t < 5: put(o, t, f"n{8 - sum(t >= v for v in OFF)}", fade(1.7, 4.95), 14 * (1 - ease((t - 1.7) / .4)))
-        for k in (0, 1):
-            a = L + k * Q
-            if a - .05 < t < a + Q: put(o, t, f"q{k}", fade(a - .05, a + 3.3, .16, .14)); put(o, t, f"v{k}", fade(a + 3.5, a + Q - .2, .1, .14))
+    if SM:
+        put(o, t, "open", fade(.12, 1.1, .14, .14)); put(o, t, "q0", fade(L - .02, TV - .45, .1, .12)); g = t - TV - .12
+        if 0 < g and t < END: v = [1, .15, .85, .3, 1][min(4, int(g * 15))] * fade(TV, END - .15, .1, .12); put(o, t, "vs", v, dark=.95); h = cv2.GaussianBlur(cv2.resize(TT["vs"][0][900:1110], (270, 52)), (0, 0), 7); o[900:1110] += cv2.resize(h, (1080, 210)) * .75 * v
     elif 1.3 < t < 7.2: put(o, t, f"n{16 - sum(t >= v for v in OFF)}", fade(1.3, 6.75), 14 * (1 - ease((t - 1.3) / .4)))
-    for k in range(0 if P2 else 4):
+    for k in range(0 if SM else 4):
         a = L + k * Q
         if a - .05 < t < a + Q: put(o, t, f"q{k}", fade(a - .05, a + Q - .2, .16, .14)); put(o, t, "vs", fade(a + 2.5, a + Q - .2, .1, .14))
-    if t > END + .8: put(o, t, "end", fade(END + .8, 99), 16 * (1 - ease((t - END - .8) / .5)))
+    if t > END + .8: put(o, t, "end", fade(END + .8, 99), 16 * (1 - ease((t - END - .8) / .5)), .95 if SM else .55)
     r = np.random.default_rng(f); o += cv2.resize(r.normal(0, .012, (960, 540)).astype(np.float32), (1080, 1920))[..., None]
     o *= min(1, t / .3 + .05) * min(1, (DUR - t) / .45); cv2.imwrite(f"{WK}/{LF}/{f:04d}.jpg", (np.clip(o, 0, 1) * 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 94])
 def SMALL(): return A_S
@@ -192,7 +223,8 @@ def mix(out):
     def add(p, t, g, tail=1.6):
         s = rd(p); s = s / np.abs(s).max(); a = int(np.abs(s).max(1).argmax()); i = int(t * SR) - a; h = s[max(0, -i):int(a + tail * SR)][:n - max(0, i)]; m[max(0, i):max(0, i) + len(h)] += h * g
     for v in OFF: add(f"{WK}/ck/1119.mp3", v, .20, .3); add(f"{WK}/../w/sfx/n1466.mp3", v, .11, .5)
-    add(f"{WK}/../w/sfx/n1466.mp3", L, .24); add(f"{WK}/../w/sfx/n1466.mp3", END + .75, .2); raw = f"{WK}/raw2.wav"; subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", raw], input=m.astype(np.float32).tobytes(), check=True)
+    if SM: [add(f"{WK}/ck/1119.mp3", v, .32, .4) for v in (L, TB, TV + .12, END + .6)]; add(f"{WK}/../w/sfx/n1466.mp3", TB, .2)
+    add(f"{WK}/../w/sfx/n1466.mp3", L, .24); add(f"{WK}/../w/sfx/n1466.mp3", END + .75, .2); raw = f"{WK}/raw-{LF}.wav"; subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", raw], input=m.astype(np.float32).tobytes(), check=True)
     lu = float(subprocess.run(["ffmpeg", "-i", raw, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr.rsplit("I:", 1)[1].split("LUFS")[0])
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-i", f"{WK}/{LF}/%04d.jpg", "-i", raw, "-af", f"volume={-15 - lu:.2f}dB,alimiter=limit=.80:level=false", "-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
         "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-maxrate", "12M", "-bufsize", "18M", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-movflags", "+faststart", "-t", str(DUR), out], check=True)

@@ -1109,6 +1109,8 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     mid-night (90 s render, no Blender): the fast route for a live night. Portrait head positions are its `FACE` table. Do not repeat the board; change the object.
   - **EP.08's quarter-final film is LIGHTS OUT** (28 Dec, `ops/heist-tower3d.py` + `ops/heist-lights.py`, `ep08-lights-out.mp4`, 26 s): a tower with a pair in each of 16 windows, eight go dark, every
     lit floor is a quarter-final. Two Blender plates, the rest is camera moves over them: about 5 minutes from the draw to the file. A script polled `/state` and rendered it by itself. Do not repeat the tower.
+    `SEMI=1|2` = a 10 s film for one semi-final (owner: "each semi individually, shorter", so each tags its own four players): no power, a searchlight finds the first pair, a line of
+    current climbs to the opponents and on to the roof sign. One minute to render; needs only that semi's two quarter-finals.
   - **Aamir Al Saadi (`p_mqf8rb1i_seau4`) is UNDER 18** (owner, 24 Dec): never send his picture to an image or video model, never tick "18 or over" for him on
     HEADLINERS `/photos/`, no finalist portrait. Use the artwork that already exists, unchanged.
   - **VIDEO SKILLS (owner, 24 Dec)**: `cinetic-studio` (direction, pace review: `scripts/tempo.py film.mp4 --out new.json`) and `video-shotcraft`
