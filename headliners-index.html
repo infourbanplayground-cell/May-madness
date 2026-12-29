@@ -34,7 +34,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "8bb54c080ae1";
+  var V = "95a57bcba5d2";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -29814,46 +29814,44 @@ function calcRivals(pid, sessions) {
   })).filter(r => r.total >= 1).sort((a, b) => b.total - a.total).slice(0, 5);
 }
 function mhSignupText(S, o) {
-  const nights = S.nights || [];
-  const date = o.date || "";
-  const at = nights.indexOf(date);
-  const n = at >= 0 ? at + 1 : o.no || 1;
-  const ep = (S.episodes || [])[n - 1] || {
-    code: "Night " + n,
-    title: ""
-  };
-  const isDouble = !!o.double || (S.doubleNights || []).includes(date);
-  const isFinal = date === S.finalsDate || n === nights.length;
+  const nights = S.nights || [],
+    date = o.date || "",
+    at = nights.indexOf(date),
+    n = at >= 0 ? at + 1 : o.no || 1;
+  const ep = (S.episodes || [])[n - 1] || {},
+    sound = o.sound || (ep.title && !/^night\b|^\?/i.test(ep.title) ? ep.title : "");
+  const isDouble = !!o.double || (S.doubleNights || []).includes(date),
+    isFinal = date === S.finalsDate || n === nights.length;
   const when = date ? new Date(date + "T12:00:00").toLocaleDateString("en-GB", {
-    weekday: "short",
+    weekday: "long",
     day: "numeric",
-    month: "short"
-  }) : "";
-  const [hh, mm] = String(S.time || "17:30").split(":").map(Number);
-  const clock = `${(hh + 11) % 12 + 1}:${String(mm).padStart(2, "0")} ${hh < 12 ? "AM" : "PM"}`;
-  const slots = o.slots && o.slots.length ? o.slots : Array(16).fill("");
-  const wl = o.waitlist && o.waitlist.length ? o.waitlist : Array(3).fill("");
+    month: "long"
+  }).replace(",", "") : "";
+  const clk = t => {
+    const [h, m] = String(t).split(":").map(Number);
+    return `${(h + 11) % 12 + 1}${m ? ":" + String(m).padStart(2, "0") : ""} ${h < 12 ? "AM" : "PM"}`;
+  };
+  const slots = o.slots && o.slots.length ? o.slots : Array(16).fill(""),
+    wl = o.waitlist && o.waitlist.length ? o.waitlist : Array(3).fill("");
   const cap = slots.length,
-    taken = slots.filter(x => String(x || "").trim()).length;
-  const L = [];
-  L.push(`*NEW MISSION: ${String(ep.title)}*`);
-  L.push(`_${S.name} · ${ep.code} of ${String(nights.length).padStart(2, "0")}_`);
-  if (isFinal) L.push(`🏁 *FINAL NIGHT*${isDouble ? " · ⚡ *DOUBLE POINTS*" : ""}`);else if (isDouble) L.push(`⚡ *DOUBLE POINTS*`);
-  L.push(`🗓️ ${when}${when ? " · " : ""}${clock}`);
-  L.push(`💳 Entry: ${S.entry} OMR per player`);
-  L.push(`🏆 Win the night: ${S.voucher} OMR voucher for each winner`);
-  if (date >= "2026-12-16") L.push("✅ Soundcheck on the kiosk by 6 PM: +2 season points");
+    taken = slots.filter(x => String(x || "").trim()).length,
+    eb = S.earlyBonus,
+    L = [];
+  L.push(`🎤 *${S.name}: NIGHT ${n} OF ${nights.length}*`);
+  L.push(sound ? `🔊 The sound: *${sound}*` : "🤫 The sound is secret until the day before");
+  if (isFinal) L.push(`🏁 *LAST NIGHT*${isDouble ? " · ⚡ *DOUBLE POINTS*" : ""}`);else if (isDouble) L.push("⚡ *DOUBLE POINTS*");
+  L.push(`🗓️ ${when}, ${clk(S.time || "17:30")}`);
+  L.push(`💳 ${S.entry} OMR per player`);
+  L.push(`🏆 Win the night: ${S.voucher} OMR voucher each, and your own album cover`);
+  if (eb && eb.by) L.push(`✅ Soundcheck: check in by ${clk(eb.by)}, get +${eb.points} points`);
   if (isFinal) L.push(`💰 Season prizes decided tonight: ${S.seasonPrizes.join(" / ")} OMR`);
-  L.push(`🃏 Make the knockout, get a card`);
-  L.push(`🔗 https://${S.host || "headliners.urbanpadel.om"}`);
+  L.push(`🔗 https://${S.host}`);
   const top = (o.table || []).slice(0, 3);
-  if (top.length) L.push("🚨 " + top.map((e, i) => `${e.name.split(" ")[0]} ${e.pts}${i ? ` (−${top[0].pts - e.pts})` : ""}`).join(" · "));
-  if (taken >= cap) L.push(`🚫 *FULL* · waitlist below`);else if (taken && cap - taken <= 3) L.push(`🔴 *LAST ${cap - taken} SPOT${cap - taken !== 1 ? "S" : ""}*`);else if (taken) L.push(`🟩 ${taken} of ${cap} teams in`);
-  L.push("");
-  L.push(`Crew up 👇 name + partner`);
+  if (top.length) L.push("📈 The charts: " + top.map((e, i) => `${i + 1}. ${e.name.split(" ")[0]} ${e.pts}`).join("  "));
+  if (taken >= cap) L.push("🚫 *FULL* · waitlist below");else if (taken && cap - taken <= 3) L.push(`🔴 *LAST ${cap - taken} SPOT${cap - taken !== 1 ? "S" : ""}*`);else if (taken) L.push(`${taken} of ${cap} teams in`);
+  L.push("", "Who's on the line-up? 👇 name + partner");
   slots.forEach((s, i) => L.push(`${i + 1}- ${String(s || "").trim()}`.trimEnd()));
-  L.push("");
-  L.push("⏳ Waitlist");
+  L.push("", "Waitlist");
   wl.forEach((s, i) => L.push(`${i + 1}- ${String(s || "").trim()}`.trimEnd()));
   return L.join("\n");
 }

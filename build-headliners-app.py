@@ -124,7 +124,7 @@ def modules(dst):
     names = [f for f in sorted(os.listdir(HE)) if f.endswith(".jsx")] + ["heist-signup-text.js"]
     left = set(take)
     for f in names:
-        js = rd(HE, f)
+        js = rd(HL, "headliners-signup-text.js") if f == "heist-signup-text.js" else rd(HE, f)
         for n in list(left):
             if re.search(r"^function " + n + r"\(", js, re.M): a, b = fn_span(js, n); js = js[:a] + js[b:]; left.discard(n)
         for a, b in COPY:
