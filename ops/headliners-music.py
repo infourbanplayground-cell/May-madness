@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = sys.argv[1]; os.makedirs(W, exist_ok=True); SR = 44100
 INC = "https://incompetech.com/music/royalty-free/mp3-royaltyfree/"; MIX = "https://assets.mixkit.co/music/%s/%s.mp3"
-TRACKS = {1: ("i", "Neolith"), 2: ("i", "Disco con Tutti"), 3: ("m", "403", "G Eazy NBA type, Arulo"), 4: ("i", "Old Road"), 5: ("m", "745", "House Vibez, Lily J"), 6: ("i", "Deuces"), 7: ("i", "Newer Wave"), 8: ("i", "Funky Chunk"), 9: ("i", "Highlight Reel"), 10: ("i", "Full On")}
+TRACKS = {1: ("i", "Neolith"), 2: ("i", "Disco con Tutti"), 3: ("m", "403", "G Eazy NBA type, Arulo"), 4: ("i", "Ibn Al-Noor"), 5: ("m", "745", "House Vibez, Lily J"), 6: ("i", "Deuces"), 7: ("i", "Newer Wave"), 8: ("i", "Funky Chunk"), 9: ("i", "Highlight Reel"), 10: ("i", "Full On")}
 G = {g["night"]: g for g in json.load(open(R + "/headliners-season.json"))["genres"]}
 def get(n):
     t = TRACKS[n]; p = f"{W}/n{n}.mp3"; u = INC + urllib.parse.quote(t[1]) + ".mp3" if t[0] == "i" else MIX % (t[1], t[1])
