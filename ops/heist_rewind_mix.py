@@ -1,0 +1,16 @@
+def mix(out):
+    """Mixkit 76 "movie trailer": loud under the opening smash; played backwards for the rewind; its quiet bars on night one; its first drums are PLAY; it stops dead with the ball in the air. The racket hits are the clips' own sound, each on its beat."""
+    SR = 48000; ld = lambda p, af="": np.frombuffer(subprocess.run(["ffmpeg", "-v", "0", "-i", p, "-af", f"aresample={SR}" + af, "-ac", "2", "-f", "f32le", "-"], stdout=-1, check=True).stdout, f32).reshape(-1, 2).astype(np.float64)
+    N = int(END * SR); mu = ld(f"{WK}/../mus/76.mp3"); x = np.zeros((N, 2)); G0 = 20.62; F = int(.03 * SR); t = np.arange(N) / SR
+    def seg(b0, b1, m0, rev=False, g=1., fi=F, fo=F):
+        a, e = max(0, int(B(b0) * SR) - F), min(N, int(B(b1) * SR) + F); n = e - a; m = int(m0 * SR) - (int(B(b0) * SR) - a); q = mu[m:m + n].copy(); q = q[::-1] if rev else q; w = np.ones(n); w[:fi] *= np.linspace(0, 1, fi); w[-fo:] *= np.linspace(1, 0, fo); x[a:a + n] += q * w[:, None] * g
+    seg(0, 2.4, G0 + B(60), fo=int(.35 * SR)); seg(4, 11, G0 + B(40), True, .72); seg(11, 17, G0 - B(6), g=1.25, fi=int(.2 * SR)); seg(17, 29, G0); seg(29, 42, G0 + B(40), g=1.12, fo=int(.08 * SR)); seg(46, 54, 91.43)
+    lp = lambda q, k: np.stack([np.convolve(q[:, c], np.ones(k) / k, "same") for c in (0, 1)], 1)
+    a, e = int(B(42) * SR), int(B(42) * SR) + int(1.6 * SR); q = lp(mu[int((G0 + B(53)) * SR):][:e - a], 160); x[a:e] += q * np.exp(-np.arange(e - a) / (.42 * SR))[:, None] * .55      # the last chord hangs in the air with the ball
+    a, e = int(B(2.4) * SR), int(B(4) * SR); q = lp(mu[int((G0 + B(62.4)) * SR):][:e - a], 200); x[a:e] += q * np.exp(-np.arange(e - a) / (.35 * SR))[:, None] * .5
+    def hit(c, b, v, rev=False):
+        q = ld(f"{RC}{c}.wav", ",highpass=f=140,lowpass=f=7000"); k = int(INFO[c]["be"] * SR); m = np.abs(q).max(1); j = k - 4800 + int(np.argmax(m[k - 4800:k + 4800])); q = q[j - 480:j + int(.42 * SR)]; q = q * np.r_[np.linspace(0, 1, 240), np.exp(-np.arange(len(q) - 240) / (.13 * SR))][:, None]; q = q / np.abs(q).max() * v; q = q[::-1] if rev else q; i = int(B(b) * SR) - (len(q) if rev else 480); i = max(0, i); n = min(len(q), N - i); x[i:i + n] += q[:n]
+    hit(HERO, 2.4, .62); hit(HERO, 46, .95); [hit(p[0], p[3], .50) for p in PLAY]; [hit(p[0], p[2] - .1, .30, True) for p in BACK]
+    x *= (np.clip(t / .12, 0, 1) * (1 - ss((t - END + .7) / .65)))[:, None]
+    raw = f"{WK}/raw-rewind.wav"; subprocess.run(["ffmpeg", "-y", "-v", "0", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", raw], input=x.astype(f32).tobytes(), check=True); run = lambda c: subprocess.run(c, check=True, capture_output=True, text=True).stderr; lu = float(run(["ffmpeg", "-i", raw, "-af", "ebur128", "-f", "null", "-"]).rsplit("I:", 1)[1].split("LUFS")[0]); print("raw", lu)
+    run(["ffmpeg", "-y", "-framerate", str(FPS), "-i", f"{DST}/%04d.jpg", "-i", raw, "-af", f"volume={-14.5 - lu:.2f}dB,alimiter=limit=0.82:level=false", "-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-maxrate", "11M", "-bufsize", "20M", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-movflags", "+faststart", "-t", f"{NF / FPS:.3f}", out])
