@@ -1,0 +1,10 @@
+"""The Climb: the five portraits with clean edges, and the painted sky.  python3 ops/heist-climb-prep.py <cut-outs> <out> <portraits>"""
+import cv2, numpy as np, sys, os, re
+A, O = sys.argv[1:3]; f32 = np.float32; os.makedirs(O, exist_ok=True)
+# the cut-out model lost an arm and a thigh (1 = put back, as painted) and kept scraps of the old background (0 = take away)
+FIX = {"p_mptqpbkf_p7qv5": [(1, [(318, 34), (345, 40), (374, 62), (392, 95), (400, 112), (402, 318), (222, 318), (130, 200)])], "p_mvpa1bm9_klp6c": [(0, [(402, 214), (356, 236), (337, 280), (331, 318), (402, 318)]), (0, [(-2, 283), (40, 276), (84, 299), (92, 318), (-2, 318)])], "p_mptqpbkf_q9xn7": [(0, [(197, 254), (318, 264), (352, 264), (402, 226), (402, 318), (235, 318), (212, 283)])], "p_mqf8rb1i_seau4": [(0, [(402, 214), (386, 233), (337, 241), (327, 318), (402, 318)])], "p_mptqpbkf_ixqzu": [(1, [(-2, 238), (40, 228), (84, 262), (94, 318), (-2, 318)]), (0, [(364, 122), (395, 122), (395, 150), (378, 156)])]}
+for p in ("p_mptqpbkf_ixqzu", "p_mvpa1bm9_klp6c", "p_mptqpbkf_q9xn7", "p_mptqpbkf_p7qv5", "p_mqf8rb1i_seau4"):
+    a = cv2.imread(f"{A}/{p}.png", -1).astype(f32); m = np.clip((a[..., 3] / 255 - .45) / .4, 0, 1); n, l, s, _ = cv2.connectedComponentsWithStats((m > .3).astype(np.uint8)); m *= l == 1 + np.argmax(s[1:, 4]); m = np.minimum(cv2.GaussianBlur(m, (0, 0), .8), cv2.erode(m, np.ones((3, 3)))); o_ = cv2.imread(f"{sys.argv[3]}/{p}.jpg").astype(f32); a = np.dstack([cv2.resize(o_, (a.shape[1], a.shape[0])), a[..., 3]])
+    for v, q in FIX.get(p, []): z = np.zeros(m.shape, f32); cv2.fillPoly(z, [np.int32([(x * 2.7, y * 2.7 + 500) for x, y in q])], 1.); z = cv2.GaussianBlur(z, (0, 0), .9); m = np.maximum(m, z) if v else m * (1 - z)
+    cv2.imwrite(f"{O}/{p}.png", np.dstack([a[..., :3], m * 255]).astype(np.uint8)); print(p, a.shape)
+src = open(os.path.dirname(os.path.abspath(__file__)) + "/heist-lightson.py").read(); C = lambda r, g, b: f32((b, g, r)); exec("ss = lambda x: (lambda q: q * q * (3 - 2 * q))(np.clip(x, 0, 1))\n" + src[src.index("def ramp("):src.index("def skymask")]); cv2.imwrite(f"{O}/sky.png", np.clip(skyplate(11) * 255, 0, 255).astype(np.uint8))
