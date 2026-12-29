@@ -36,7 +36,7 @@ def lamp(o, x, y, k, z=1.):
     if k <= .01: return o
     d = np.hypot((xx - x) / 1.3, yy - y) / z; c = np.exp(-(d / 13) ** 2) * 2.6 + np.exp(-d / 30) * .75 + np.exp(-d / 130) * .20; c += np.exp(-np.abs(yy - y) / (2.4 * z)) * np.exp(-np.abs(xx - x) / (170 * z)) * .55; dy = np.clip(yy - y, 1, None); c += np.exp(-((xx - x) / (18 + dy * .42)) ** 2 * 2) * np.exp(-dy / (520 * z)) * (yy > y) * .10
     return o + (c * k)[..., None] * C(1., .90, .82)
-def flick(t, t0): u = t - t0; return 0. if u < 0 else 1. if u < .05 else .25 if u < .10 else .85 if u < .14 else .45 if u < .18 else float(1 + .25 * np.exp(-(u - .18) * 5))
+def flick(t, t0): u = t - t0; return 0. if u < 0 else float(np.interp(u, (0, .07, .13, .22, 9), (.30, .62, .55, 1.12, 1.12)) - .12 * ss((u - .22) / .6))      # a lamp warming up: one soft step, never a strobe
 def cutout(n):
     a = cv2.imread(f"{LN}cut/{n}.png", -1).astype(f32) / 255
     if n == "has": a[:512, 815:, 3] = 0
