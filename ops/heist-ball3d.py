@@ -2,8 +2,9 @@
 """EP.09 "IT'S NOT OVER": the last ball is smashed out of the court and all five go out into the street after it. One unbroken camera, over the real Al Hail North.
 In padel a ball that leaves the court is still alive until it bounces twice. The gaps between the runners are the real gaps in points (half a metre a point).
 The town, cars, people and light are ops/heist-switch3d.py's; this file is the ball, the runners and the camera. Words and sound: ops/heist-ball.py.
-  FONT=<ttf> UAL=<glb> OUT=<dir> W=720 SPP=10 python3 ops/heist-ball3d.py [output frames, comma separated]     (24 fps, resumable, STEP / A to share the work)"""
+  PPL=<people folder, see heist_people.py> UAL=<glb> OUT=<dir> W=720 SPP=10 python3 ops/heist-ball3d.py [output frames, comma separated]     (24 fps, resumable, STEP / A to share the work)"""
 import os, sys, math, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(sys.modules[__name__].__file__ if __name__ == "__main__" else "ops/x")))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); __src = open(ROOT + "/ops/heist-switch3d.py").read()
 def _sub(a, b): 
     global __src
@@ -14,6 +15,7 @@ _sub("if inside(x, y, 3) or", "if inside(x, y, 3) or offst(x, y) or"); _sub("Vec
 _sub('    c = X.CAM; c.data.sensor_fit', '    [md_.update() for md_ in ()]\n    c = X.CAM; c.data.sensor_fit')
 i0 = __src.index("    for f in F_:\n        t = f / FPS; E, e, psi"); i1 = __src.index("        for o, fn in MOV:"); __src = __src[:i0] + "    for f in F_:\n        t = f / FPS\n" + __src[i1:]
 _sub("if t > LIT[k] + .3 else -30, 0))", "if t > LIT[k] + .3 and k != 3 else -30, 0))")
+_sub("PL = [K.human(a, f, top, legs, MT, racket=rk, long=False, live=sp, name=\"pl%d\" % i)", "import heist_people as HP; PL = [HP.human(i, \"smash\" if i % 2 == 0 else \"run\", f, sp * (.6 if i % 2 == 0 else .3), name=\"pl%d\" % i)")
 _sub("* (1 - .45 * ss((cam(max(0, t))[2] - 70) / 200)) * (.6 if t > 38 * B else 1)", "")
 __n = __name__; __name__ = "lib"; exec(compile(__src, "switch3d", "exec")); __name__ = __n
 ST4 = Way([(132, 23), (144.5, 108.5), (157, 194)])      # a real street, a hundred metres east of the courts, houses on both sides
@@ -23,7 +25,8 @@ LIT = [99, 99, 99, 0]; NIGHT = (500, 501); STOP = 12.27
 RUN = [("HAMED", 149, 1.75, "tealT", "navyT"), ("QUSAI", 153, -1.55, "blackT", "greyT"), ("ALMUNTASER", 161, 1.0, "navyT", "blackT"), ("HASSAN", 187, -1.05, "redT", "blackT"), ("AAMIR", 189, .95, "whiteT", "navyT")]
 lead = lambda q: 49 + 9.55 * (q - 4.2)                      # the leader's place along the street at time q
 def runner(k, q): n, p, o, *_ = RUN[k]; e = 1 - ss((q - 11) / 1.2); return ST4(lead(q) - (189 - p) * .5, o * (.62 + .38 * e if k > 2 else 1) + .12 * math.sin(q * 1.3 + k * 2))
-_hit = (40.4, 19.2, 2.12); SW = 16; _roof = (*ST4(S1, -3.4)[:2], 1.62); _end = (*ST4(S2, .1)[:2], .1)
+_hit = (40.4, 19.2, 2.12); SW = 14; _roof = (*ST4(S1, -3.4)[:2], 1.62); _end = (*ST4(S2, .1)[:2], .1)
+BOARD = [(50, 5.9), (61, -5.9), (77, 5.7), (114, -5.3), (119, 5.4)]
 def ballp(q):
     if q < HIT: u = q / HIT; return lerp(48., _hit[0], u), lerp(20.6, _hit[1], u), 3.2 + 6.0 * u * (1 - u) + (_hit[2] - 3.2) * u
     if q < T1: u = (q - HIT) / (T1 - HIT); return lerp(_hit[0], _roof[0], u), lerp(_hit[1], _roof[1], u), lerp(_hit[2], _roof[2], u) + 4 * 33 * u * (1 - u)
@@ -49,19 +52,12 @@ def eye(q):
         b, w = ballp(q), ST4(lead(q)); c, s_ = math.cos(w[2]), math.sin(w[2]); a = ride(q); at = lambda f, o, z: (b[0] + f * c - o * s_, b[1] + f * s_ + o * c, b[2] + z); g = 1 - .10 * ss((q - 11.6) / .4); E1, A1 = at(1.35 * g, .34 * g, -.02), at(-2.6, -.12, .62); E = tuple(lerp(a[0][i], E1[i], k) for i in range(3)); mid = (*ST4(lead(q) - .45, .0)[:2], 1.12); u, v = ss((q - 10.45) / .55), ss((q - 11.45) / .5); return _look(E, tuple(lerp(lerp(a[1][i], mid[i], u), A1[i], v) for i in range(3)))      # its eyes stay on the two of them all the way round
     w = ss((q - 2.7) / 1.5); wz = ss((q - 3.55) / 1.7); a, b = fly(min(q, 5)), ride(max(q, 4.3)); E = [lerp(a[0][i], b[0][i], w if i < 2 else wz) for i in range(3)]; A = [lerp(a[1][i], b[1][i], w if i < 2 else wz) for i in range(3)]; return _look(tuple(E), tuple(A))
 def extras(C, K, X, UAL, MT, MOV, ball, car, fix, bx, bv, lay, W):
-    import bpy; D = bpy.data; from PIL import Image, ImageDraw, ImageFont
-    MT["blackT"] = X.mat("blackT", C.srgb("15141a"), .9)[0]; MT["tealT"] = X.mat("tealT", C.srgb("14806f"), .9)[0]; HEX = dict(tealT="14806f", orangeT="e8622f", blackT="15141a", navyT="1f2752", redT="c81f33", whiteT="efeae2")
-    def shirt(h, k, n, p, top):                              # the name and the number printed in the cloth, so they bend with the back
-        im = Image.new("RGB", (1024, 1024), "#" + HEX[top]); d = ImageDraw.Draw(im); ink = "#15141a" if top == "whiteT" else "#f4efe6"; f = lambda z: ImageFont.truetype(os.environ["FONT"], z); z = 150
-        while d.textlength(n, font=f(z)) > 640: z -= 4
-        d.text((512, 250), n, font=f(z), fill=ink, anchor="mm"); d.text((512, 530), str(p), font=f(330), fill=ink, anchor="mm"); q = f"{os.environ['OUT']}/shirt{k}.png"; im.save(q); m = X.mat("shirt%d" % k, (1, 1, 1, 1), .85)[0]; nt = m.node_tree; t = nt.nodes.new("ShaderNodeTexImage"); t.image = D.images.load(q, check_existing=False); t.extension = "EXTEND"; nt.links.new(t.outputs[0], nt.nodes["Principled BSDF"].inputs["Base Color"])
-        me = max((o for o in h.objects if o.type == "MESH" and "rk" not in o.name), key=lambda o: len(o.data.vertices)).data; me.materials.append(m); i = len(me.materials) - 1; uv = me.uv_layers.new(name="shirt"); me.uv_layers.active = uv; uv.active_render = True; zs = [v.co.z for f_ in me.polygons if f_.material_index == 0 for v in [me.vertices[f_.vertices[0]]]]; hi = max(zs)
-        for f_ in me.polygons:
-            if f_.material_index == 0 and f_.normal.y > .12 and abs(f_.center.x) < .26:
-                f_.material_index = i
-                for l in f_.loop_indices: c = me.vertices[me.loops[l].vertex_index].co; uv.data[l].uv = (.5 - c.x / .50, 1 - (hi - c.z - .02) / .50)
-    for k, (n, p, o_, top, legs) in enumerate(RUN):
-        h = K.human("Sprint_Loop", k * 5, top, legs, MT, racket=("redT", "cwhite", "orangeT", "gold", "redcar")[k], long=False, live=.80, name="run%d" % k); o = C.inst(h, 0, 0, -40); MOV.append((o, lambda t, k=k: (lambda w: (w[0], w[1], .0 if t > 3.2 else -40, w[2]))(runner(k, t)))); shirt(h, k, n, p, top)
+    import bpy; D = bpy.data; import heist_people as H
+    for k, (n, p, o_, *_) in enumerate(RUN):
+        o = C.inst(H.human(k, "run2", k * 4.3, .62, ("e8a33a", "d8263c", "e8e2d2", "f0c02c", "d8263c")[k], "run%d" % k, (1.02, .99, 1.03, 1., .98)[k]), 0, 0, -40); MOV.append((o, lambda t, k=k: (lambda w: (w[0], w[1], .0 if t > 3.2 else -40, w[2]))(runner(k, t))))
+        s_, l_ = BOARD[k]; w = W(s_, l_); c_, q_ = math.cos(w[2]), math.sin(w[2]); at = lambda f, l, z: (w[0] + f * c_ - l * q_, w[1] + f * q_ + l * c_, z); m = X.mat("board%d" % k, (1, 1, 1, 1), .5)[0]; nt = m.node_tree; P = nt.nodes["Principled BSDF"]; t = nt.nodes.new("ShaderNodeTexImage"); t.image = D.images.load(os.environ["PPL"] + "/board%d.png" % k); nt.links.new(t.outputs[0], P.inputs["Base Color"]); nt.links.new(t.outputs[0], P.inputs["Emission Color"]); P.inputs["Emission Strength"].default_value = .55; m.cycles.emission_sampling = "NONE"      # the player's own picture on a street billboard, both sides
+        for e, u in ((-.09, ((0, 0), (1, 0), (1, 1), (0, 1))), (.09, ((1, 0), (0, 0), (0, 1), (1, 1)))): C.quad("bd", [at(e, 2.0, 2.7), at(e, -2.0, 2.7), at(e, -2.0, 7.7), at(e, 2.0, 7.7)], m, u)
+        for a_, b_, c in (((0, 0, 5.2), (.16, 4.3, 5.3), "black"), ((0, 0, 1.3), (.3, .3, 2.7), "steel"), ((-.55, 0, 7.95), (.12, 3.2, .1), "lampO"), ((.55, 0, 7.95), (.12, 3.2, .1), "lampO")): bx(c, (at(*a_), b_, w[2]))
     st = lambda a, c, l, r: [W(a, l)[:2], W(c, l)[:2], W(c, r)[:2], W(a, r)[:2]]
     lay("tar", st(-6, 172, -4.6, 4.6), -.012)
     for e in (-4.75, 4.75):
@@ -72,7 +68,7 @@ def extras(C, K, X, UAL, MT, MOV, ball, car, fix, bx, bv, lay, W):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32, radius=.12); b = bpy.context.object; b.data.materials.append(MT["felt"]); bpy.ops.object.shade_smooth(); cu = D.curves.new("seam", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = .0034; sp = cu.splines.new("POLY"); sp.points.add(119); sp.use_cyclic_u = True
     for i in range(120): a = i * math.tau / 120; sp.points[i].co = (.12 * (.75 * math.cos(a) + .25 * math.cos(3 * a)), .12 * (.75 * math.sin(a) - .25 * math.sin(3 * a)), .12 * .866 * math.sin(2 * a), 1)
     cu.materials.append(MT["whiteT"]); o = D.objects.new("seam", cu); bpy.context.collection.objects.link(o); o.parent = b; MOV.append((b, lambda t: (*ballp(t), t * 9)))
-    s = C.inst(K.human("Sword_Attack", -(1.0 - CLK[SW]) * 24, "whiteT", "navyT", MT, racket="redT", long=False, live=.62, name="smash"), _hit[0] - .55, _hit[1] - .10, .04, .05); s["smash"] = 1
+    s = C.inst(H.human(5, "smash", -(1.0 - CLK[SW]) * 24, .62, "d8263c", "smash"), _hit[0] - .38, _hit[1] - .02, .04, .05); s["smash"] = 1
     fix(car("saloon", "cwhite", True), *W(S1, -3.4)[:2], W(S1)[2] + math.pi, -.02)
 if __name__ == "__main__":
     import time; t0 = time.time(); OUT = os.environ["OUT"]; os.makedirs(OUT, exist_ok=True); FL = [int(v) for v in sys.argv[1].split(",") if int(v) < NOUT] if len(sys.argv) > 1 else list(range(int(os.environ.get("A", 0)), NOUT, int(os.environ.get("STEP", 1))))
