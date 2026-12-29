@@ -48,7 +48,9 @@ def words(s, path, z, y, col, tr=0, rot=0., mx=940):
 def put(o, w, k, dy=0., sh=.6):
     a, y, col = w
     if k <= 0: return o
-    y0 = int(y + round(dy)); h = a.shape[0]; s, e = max(0, y0), min(H, y0 + h); q = a[s - y0:e - y0] * k
+    y0 = int(y + round(dy)); h = a.shape[0]; s, e = max(0, y0), min(H, y0 + h)
+    if e <= s: return o
+    q = a[s - y0:e - y0] * k
     if sh: b = Gs(a, 9)[..., None][s - y0:e - y0] * k; o[s:e] *= 1 - sh * b
     o[s:e] = o[s:e] * (1 - q) + col * q; return o
 def start():
