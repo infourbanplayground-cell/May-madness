@@ -1,0 +1,13 @@
+MUSCAT HEIST MEDAL AND KEYCHAIN - URBAN PLAYGROUND
+
+FILE TO PRINT: heist-medal-and-keychain.3mf (both pieces, both colours)
+The two STL files are the navy and gold layers. Only needed if the 3MF does not open.
+Open both STL files together as ONE object, in millimetres.
+
+Medal: 70 mm wide, 81 mm tall with the ribbon slot, 5 mm thick. Ribbon: 25 mm.
+Keychain: 81 mm long, 28 mm wide, 4.4 mm thick. Key ring hole: 5.5 mm.
+Material: PLA, navy and gold, about 19 g for the pair.
+Settings: 0.2 mm layers, 3 walls, 30% infill, no supports, flat side down.
+One-colour printer: start in navy, change to gold at 3 mm height.
+
+Please print ONE of each first and check the small letters on the back of the key.
