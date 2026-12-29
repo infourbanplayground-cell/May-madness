@@ -47,8 +47,10 @@ function Label({
       key: i,
       className: "lb-row"
     }, React.createElement("span", {
+      className: "mh-fitline",
       "data-lose": w === "b" ? "" : undefined
     }, m.ta ? mhPairName(m.ta) : m.a || "To come"), React.createElement("b", null, w ? `${m.ga}-${m.gb}` : "v"), React.createElement("span", {
+      className: "mh-fitline",
       "data-lose": w === "a" ? "" : undefined
     }, m.tb ? mhPairName(m.tb) : m.b || "To come"));
   };

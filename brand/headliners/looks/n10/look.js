@@ -257,9 +257,6 @@ function Draw({
   N,
   gs
 }) {
-  const arc = r => `M ${208 - r} 640 A ${r} ${r} 0 0 1 ${208 + r} 640`,
-    R = [140, 228, 316, 404, 492],
-    id = "hltier" + s.no;
   return React.createElement(HlPost, {
     kind: "tiers",
     label: `${hlNight(s)} night: the draw`
@@ -271,31 +268,18 @@ function Draw({
     c: "ti-head"
   }, React.createElement("div", {
     className: "hp-paint"
-  }, "Seating plan"), React.createElement("small", null, hlNight(s), " night", React.createElement("br", null), mhDay(s.date))), React.createElement("svg", {
-    className: "ti-svg",
-    viewBox: "0 0 416 740",
-    "aria-hidden": "true"
-  }, gs.map(([g, L], i) => {
-    const r = R[i],
-      row = [L.slice(0, Math.ceil(L.length / 2)), L.slice(Math.ceil(L.length / 2))];
-    return React.createElement("g", {
-      key: g
-    }, [r + 18, r - 5, r - 25].map((q, j) => React.createElement(React.Fragment, {
-      key: j
-    }, React.createElement("path", {
-      id: `${id}${i}${j}`,
-      d: arc(q),
-      fill: "none"
-    }), React.createElement("text", {
-      className: j ? "ti-p" : "ti-g",
-      textAnchor: "middle"
-    }, React.createElement("textPath", {
-      href: `#${id}${i}${j}`,
-      startOffset: "50%"
-    }, j ? row[j - 1].map(x => `${x.players[0].first} & ${x.players[1].first}`).join("   ·   ") : `Group ${g}`)))));
-  })), React.createElement(HlAt, {
+  }, "Seating plan"), React.createElement("small", null, hlNight(s), " night", React.createElement("br", null), mhDay(s.date))), gs.map(([g, L], i) => React.createElement(HlAt, {
+    key: g,
+    x: 18 + 5 * (gs.length - 1 - i),
+    y: (gs.length > 4 ? 492 : 478) - i * (gs.length > 4 ? 98 : 118),
+    w: 380 - 10 * (gs.length - 1 - i),
+    h: gs.length > 4 ? 90 : 104,
+    c: "ti-plate"
+  }, React.createElement("h4", null, "Group ", g), React.createElement("div", null, React.createElement(HlPairs, {
+    L: L
+  })))), React.createElement(HlAt, {
     x: 128,
-    y: 584,
+    y: 598,
     w: 160,
     h: 70,
     c: "ti-podium"

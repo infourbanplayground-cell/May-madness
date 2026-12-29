@@ -114,16 +114,22 @@ function Champs({
     bg: bg,
     className: "wi-night"
   }), React.createElement(HlAt, {
-    x: 20,
-    y: 476,
-    w: 376,
+    x: 14,
+    y: 462,
+    w: 388,
+    h: 222,
+    c: "wi-sheet"
+  }), React.createElement(HlAt, {
+    x: 24,
+    y: 470,
+    w: 368,
     h: 84,
     c: "wi-name"
   }, React.createElement(HlFit, null, mhPairName(C)), React.createElement("small", null, hlAlbum(s), " \xB7 ", hlVoucher())), React.createElement(HlAt, {
-    x: 24,
-    y: 572,
-    w: 368,
-    h: 112,
+    x: 34,
+    y: 566,
+    w: 348,
+    h: 106,
     c: "wi-tracks"
   }, React.createElement(HlTracks, {
     N: N,
@@ -242,7 +248,7 @@ function Draw({
   N,
   gs
 }) {
-  const at = [[55, 254], [221, 254], [55, 404], [221, 404], [138, 598]];
+  const at = gs.length > 4 ? [[14, 186], [214, 186], [14, 352], [214, 352], [114, 518]] : [[14, 214], [214, 214], [14, 448], [214, 448]];
   return React.createElement(HlPost, {
     kind: "tray",
     label: `${hlNight(s)} night: the draw`
@@ -258,9 +264,12 @@ function Draw({
     key: g,
     x: at[i][0],
     y: at[i][1],
-    w: 140,
-    h: 114,
-    c: "ty-q" + (i > 3 ? " out" : "")
+    w: 188,
+    h: gs.length > 4 ? 150 : 172,
+    c: "ty-q",
+    style: {
+      transform: `rotate(${[-1.6, 1.2, 1.4, -1.1, .6][i]}deg)`
+    }
   }, React.createElement("h4", null, "Group ", g), React.createElement(HlPairs, {
     L: L
   }))), React.createElement(HlFoot, {

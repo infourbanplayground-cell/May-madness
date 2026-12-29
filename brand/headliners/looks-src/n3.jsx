@@ -41,7 +41,8 @@ function Champs({ D, s, N, ns, bg }) {
 }
 function Single({ D, s, N, t, title, line }) {
   return <HlPost kind="cd" label={`The single by ${mhPairName(t)}`}><HlAt x={16} y={52} w={384} h={350} c="cd-case"><HlDuo s={s} pair={t.players} x={37} y={10} w={334} h={328} k={.46} at={.42} /><div className="cd-tape">{title}</div><div className="cd-glass" /></HlAt>
-    <HlAt x={24} y={420} w={368} h={210} c="cd-say"><small>The mixtape by</small><HlFit>{t.players[0].first}</HlFit><HlFit>& {t.players[1].first}</HlFit><p>{line}</p></HlAt><HlFoot s={s} /></HlPost>;
+    <HlAt x={24} y={408} w={368} h={186} c="cd-say"><small>The mixtape by</small><HlFit>{t.players[0].first}</HlFit><HlFit>& {t.players[1].first}</HlFit><p>{line}</p></HlAt>
+    <HlAt x={24} y={592} w={368} h={90} c="cd-list"><h4>Also on the tape</h4><div><HlTracks N={N} id={t.id} bare /></div></HlAt><HlFoot s={s} /></HlPost>;
 }
 function Lineup({ D, s, m, label, score, next }) {
   const bill = (t, x, y, r, c) => <HlAt x={x} y={y} w={190} h={430} c={"bk-bill " + c} style={{ transform: `rotate(${r}deg)` }}><div className="bk-in"><HlCut p={t.players[1]} s={s} x={112} y={92} h={112} /><HlCut p={t.players[0]} s={s} x={84} y={226} h={124} /></div><div className="bk-name"><HlFit>{t.players[0].first}</HlFit><HlFit>& {t.players[1].first}</HlFit></div></HlAt>;

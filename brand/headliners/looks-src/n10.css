@@ -85,3 +85,5 @@
 /* Bodoni's hairlines vanish at size (the A of AlMuntaser), and its italic v reads as an r */
 &.mhw :is(.mhw-title, .mhw-fname, .mhw-fwhat, .mhk-h1, .mhw-champname), & .hp * { font-variation-settings: 'opsz' 24 !important; }
 &.mhw .mhw-now .mhw-vsword { font-family: 'Familjen Grotesk', sans-serif !important; font-style: normal !important; }
+
+& .ti-plate { background: rgb(247 236 212) url('msheet.webp') center / 100% 100%; box-shadow: 0 0 0 2px rgb(196 142 62), 0 8px 18px rgb(20 6 0 / .55); display: grid; grid-template-rows: auto 1fr; padding: 6px 14px 8px; color: rgb(48 20 40); } & .ti-plate h4 { margin: 0; text-align: center; font: italic 700 22px/1.2 'Bodo', serif; color: rgb(94 30 112); } & .ti-plate > div { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; align-items: center; font: 700 16.5px/1.25 var(--body); }

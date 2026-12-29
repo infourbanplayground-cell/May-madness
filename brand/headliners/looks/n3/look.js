@@ -191,11 +191,20 @@ function Single({
     className: "cd-glass"
   })), React.createElement(HlAt, {
     x: 24,
-    y: 420,
+    y: 408,
     w: 368,
-    h: 210,
+    h: 186,
     c: "cd-say"
-  }, React.createElement("small", null, "The mixtape by"), React.createElement(HlFit, null, t.players[0].first), React.createElement(HlFit, null, "& ", t.players[1].first), React.createElement("p", null, line)), React.createElement(HlFoot, {
+  }, React.createElement("small", null, "The mixtape by"), React.createElement(HlFit, null, t.players[0].first), React.createElement(HlFit, null, "& ", t.players[1].first), React.createElement("p", null, line)), React.createElement(HlAt, {
+    x: 24,
+    y: 592,
+    w: 368,
+    h: 90,
+    c: "cd-list"
+  }, React.createElement("h4", null, "Also on the tape"), React.createElement("div", null, React.createElement(HlTracks, {
+    N: N,
+    id: t.id
+  }))), React.createElement(HlFoot, {
     s: s
   }));
 }

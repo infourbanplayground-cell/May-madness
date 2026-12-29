@@ -13,7 +13,7 @@ function Juke({ D, s, N }) {
 }
 function Label({ D, s, N }) {
   const K = N.knockout || {}, C = N.champion, q = K.qf || [], sf = K.sf || [];
-  const row = (m, i) => { const w = m.winner; return <div key={i} className="lb-row"><span data-lose={w === "b" ? "" : undefined}>{m.ta ? mhPairName(m.ta) : m.a || "To come"}</span><b>{w ? `${m.ga}-${m.gb}` : "v"}</b><span data-lose={w === "a" ? "" : undefined}>{m.tb ? mhPairName(m.tb) : m.b || "To come"}</span></div>; };
+  const row = (m, i) => { const w = m.winner; return <div key={i} className="lb-row"><span className="mh-fitline" data-lose={w === "b" ? "" : undefined}>{m.ta ? mhPairName(m.ta) : m.a || "To come"}</span><b>{w ? `${m.ga}-${m.gb}` : "v"}</b><span className="mh-fitline" data-lose={w === "a" ? "" : undefined}>{m.tb ? mhPairName(m.tb) : m.b || "To come"}</span></div>; };
   const side = (n, a, b) => <div className="lb-side"><h4>Side {n}</h4>{a.map(row)}{b && <><small>Semi-final</small>{row(b, "s")}</>}</div>;
   return (
     <HlPost kind="label" label={`${hlNight(s)} night: the knockout`}>

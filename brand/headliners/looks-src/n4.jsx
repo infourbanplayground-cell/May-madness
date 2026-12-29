@@ -31,7 +31,7 @@ function Strings({ D, s, N }) {
 function Champs({ D, s, N, ns, bg }) {
   const C = N.champion.team;
   return <HlPost kind="window" label={`Champions: ${mhPairName(C)}`}><HlDuo s={s} pair={C.players} x={90} y={66} w={236} h={376} k={.32} at={.52} gap={.4} bg={bg} className="wi-night" />
-    <HlAt x={20} y={476} w={376} h={84} c="wi-name"><HlFit>{mhPairName(C)}</HlFit><small>{hlAlbum(s)} · {hlVoucher()}</small></HlAt><HlAt x={24} y={572} w={368} h={112} c="wi-tracks"><HlTracks N={N} id={C.id} ns={ns} /></HlAt><HlFoot s={s} /></HlPost>;
+    <HlAt x={14} y={462} w={388} h={222} c="wi-sheet" /><HlAt x={24} y={470} w={368} h={84} c="wi-name"><HlFit>{mhPairName(C)}</HlFit><small>{hlAlbum(s)} · {hlVoucher()}</small></HlAt><HlAt x={34} y={566} w={348} h={106} c="wi-tracks"><HlTracks N={N} id={C.id} ns={ns} /></HlAt><HlFoot s={s} /></HlPost>;
 }
 function Single({ D, s, N, t, title, line }) {
   return <HlPost kind="tapecard" label={`The single by ${mhPairName(t)}`}><HlAt x={36} y={34} w={344} h={372} c="tc-card"><HlDuo s={s} pair={t.players} x={20} y={20} w={304} h={284} k={.46} at={.44} /><div className="tc-title">{title}</div></HlAt>
@@ -44,9 +44,10 @@ function Lineup({ D, s, m, label, score, next }) {
     {next && <HlAt x={m.winner === "a" ? 14 : 210} y={644} w={192} h={26} c="ar-next">{next}</HlAt>}<HlFoot s={s} /></HlPost>;
 }
 function Draw({ D, s, N, gs }) {
-  const at = [[55, 254], [221, 254], [55, 404], [221, 404], [138, 598]];
+  // the groups are written on paper cards laid on the tray: ink on the brass itself could not be read
+  const at = gs.length > 4 ? [[14, 186], [214, 186], [14, 352], [214, 352], [114, 518]] : [[14, 214], [214, 214], [14, 448], [214, 448]];
   return <HlPost kind="tray" label={`${hlNight(s)} night: the draw`}><HlAt x={20} y={36} w={376} h={130} c="ty-head"><div className="hp-paint">{hlAlbum(s)}</div><small>{hlNight(s)} night: the draw, {mhDay(s.date)}</small></HlAt>
-    {gs.map(([g, L], i) => <HlAt key={g} x={at[i][0]} y={at[i][1]} w={140} h={114} c={"ty-q" + (i > 3 ? " out" : "")}><h4>Group {g}</h4><HlPairs L={L} /></HlAt>)}<HlFoot s={s} left={`${(N.teams || []).length} pairs. ${MH.venue}`} /></HlPost>;
+    {gs.map(([g, L], i) => <HlAt key={g} x={at[i][0]} y={at[i][1]} w={188} h={gs.length > 4 ? 150 : 172} c="ty-q" style={{ transform: `rotate(${[-1.6, 1.2, 1.4, -1.1, .6][i]}deg)` }}><h4>Group {g}</h4><HlPairs L={L} /></HlAt>)}<HlFoot s={s} left={`${(N.teams || []).length} pairs. ${MH.venue}`} /></HlPost>;
 }
 function Points({ D, s, T, note }) {
   return <HlPost kind="drum" label={`${hlNight(s)} night: points earned`}><HlSolo s={s} p={T[0]} x={58} y={46} w={300} h={300} k={.56} at={.5} className="dr-face" /><HlAt x={20} y={370} w={376} h={56} c="dr-one"><HlFit>{T[0].name} +{T[0].points}</HlFit></HlAt>

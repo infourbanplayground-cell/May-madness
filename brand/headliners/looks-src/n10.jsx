@@ -42,10 +42,10 @@ function Lineup({ D, s, m, label, score, next }) {
     <HlAt x={270} y={66} w={130} h={90} c="sp-top"><b>{label}</b><span>{hlNight(s)} night</span></HlAt>{next && <HlAt x={m.winner === "a" ? 20 : 226} y={m.winner === "a" ? 346 : 624} w={170} h={24} c="sp-next">{next}</HlAt>}<HlFoot s={s} /></HlPost>;
 }
 function Draw({ D, s, N, gs }) {
-  const arc = r => `M ${208 - r} 640 A ${r} ${r} 0 0 1 ${208 + r} 640`, R = [140, 228, 316, 404, 492], id = "hltier" + s.no;
+  // a gilt plate on every tier: names set along the curve could not be read on a phone
   return <HlPost kind="tiers" label={`${hlNight(s)} night: the draw`}><HlAt x={20} y={20} w={376} h={66} c="ti-head"><div className="hp-paint">Seating plan</div><small>{hlNight(s)} night<br />{mhDay(s.date)}</small></HlAt>
-    <svg className="ti-svg" viewBox="0 0 416 740" aria-hidden="true">{gs.map(([g, L], i) => { const r = R[i], row = [L.slice(0, Math.ceil(L.length / 2)), L.slice(Math.ceil(L.length / 2))]; return <g key={g}>{[r + 18, r - 5, r - 25].map((q, j) => <React.Fragment key={j}><path id={`${id}${i}${j}`} d={arc(q)} fill="none" /><text className={j ? "ti-p" : "ti-g"} textAnchor="middle"><textPath href={`#${id}${i}${j}`} startOffset="50%">{j ? row[j - 1].map(x => `${x.players[0].first} & ${x.players[1].first}`).join("   ·   ") : `Group ${g}`}</textPath></text></React.Fragment>)}</g>; })}</svg>
-    <HlAt x={128} y={584} w={160} h={70} c="ti-podium">{(N.teams || []).length} pairs{s.doublePoints ? <br /> : null}{s.doublePoints ? "Double points" : ""}</HlAt><HlFoot s={s} /></HlPost>;
+    {gs.map(([g, L], i) => <HlAt key={g} x={18 + 5 * (gs.length - 1 - i)} y={(gs.length > 4 ? 492 : 478) - i * (gs.length > 4 ? 98 : 118)} w={380 - 10 * (gs.length - 1 - i)} h={gs.length > 4 ? 90 : 104} c="ti-plate"><h4>Group {g}</h4><div><HlPairs L={L} /></div></HlAt>)}
+    <HlAt x={128} y={598} w={160} h={70} c="ti-podium">{(N.teams || []).length} pairs{s.doublePoints ? <br /> : null}{s.doublePoints ? "Double points" : ""}</HlAt><HlFoot s={s} /></HlPost>;
 }
 function Points({ D, s, T, note }) {
   return <HlPost kind="honour" label={`${hlNight(s)} night: points earned`}><HlSolo s={s} p={T[0]} x={136} y={92} w={144} h={168} k={.58} at={.48} className="ho-face" /><HlAt x={44} y={266} w={328} h={84} c="ho-one"><small>First chair</small><HlFit>{T[0].name} <em>+{T[0].points}</em></HlFit></HlAt>
