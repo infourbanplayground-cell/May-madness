@@ -49,7 +49,7 @@ def frame(n, tl=None):
         if a - 1e-6 <= t < b - 1e-6 and not e:
             k = min(1, (t - a) * FPS / 3 + .34); d = (1 - k) * 16
             if big: X_, Y_ = spot(NAMES.index(big), n); N_, P_ = word(big, 70, GOLD), word(sm, 150, CREAM); hw = max(N_[1].shape[1], P_[1].shape[1]) / 2 + 24; X_ = min(max(X_, hw), W - hw); tag(im, P_, X_, Y_ - 70 + d, k); tag(im, N_, X_, Y_ - 178 + d, k)
-            else: put(im, word(sm, 104, CREAM, mw=900), 84, 1450 + d, k, True)
+            else: put(im, word(sm, 104, CREAM, mw=900), 84, 1565 + d, k, True)
     if e:
         q = t - CARD - HOLE; L = C.setdefault("logo", cv2.resize(cv2.imread(ROOT + "/brand/heist/heist-logo.png", -1).astype(f32), (700, int(700 * 491 / 715)), interpolation=cv2.INTER_AREA)); h, w = L.shape[:2]; a = L[..., 3:] / 255; r = im[420:420 + h, 190:190 + w]; r *= 1 - a; r += L[..., :3] * a
         for i, (s, z, c, y) in enumerate((("TONIGHT 5:30 PM", 150, CREAM, 1060), ("THE BIG SCORE. DOUBLE POINTS.", 78, GOLD, 1188), ("URBAN PLAYGROUND, AL HAIL NORTH", 54, CREAM, 1300), ("Map data: OpenStreetMap contributors, Microsoft", 26, CREAM, 1470))): q >= (2 * BT, 2 * BT, 4 * BT, 4 * BT)[i] - 1e-6 and put(im, word(s, z, c), W / 2, y, .5 if i == 3 else 1)

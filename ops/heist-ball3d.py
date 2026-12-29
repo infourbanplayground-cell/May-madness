@@ -27,6 +27,7 @@ LIT = [99, 99, 99, 0]; NIGHT = (-400, 560); STOP = 12.27
 RUN = [("HAMED", 149, 1.75, "tealT", "navyT"), ("QUSAI", 153, -1.55, "blackT", "greyT"), ("ALMUNTASER", 161, 1.0, "navyT", "blackT"), ("HASSAN", 187, -1.05, "redT", "blackT"), ("AAMIR", 189, .95, "whiteT", "navyT")]
 lead = lambda q: 49 + 9.55 * (q - 4.2)                      # the leader's place along the street at time q
 def runner(k, q): n, p, o, *_ = RUN[k]; e = 1 - ss((q - 11) / 1.2); return ST4(lead(q) - (189 - p) * .5, o * (.62 + .38 * e if k > 2 else 1) + .12 * math.sin(q * 1.3 + k * 2))
+SKY = (.60, .53, .56)
 _hit = (40.4, 19.2, 2.12); SW = 15; _roof = (*ST4(S1, -3.4)[:2], 1.62); _end = (*ST4(S2, .1)[:2], .1)
 BOARD = [(50, 5.9), (61, -5.9), (77, 5.7), (114, -5.3), (119, 5.4)]
 def ballp(q):
@@ -94,6 +95,24 @@ if __name__ == "__main__":
     T = S.world.node_tree; N_, L_ = T.nodes, T.links; bg = next(n for n in N_ if n.type == "BACKGROUND"); src = bg.inputs[0].links[0].from_socket      # evening cloud, lit from under
     tc, mp, nz, cr, mx, sx, mt = (N_.new("ShaderNode" + k) for k in ("TexCoord", "Mapping", "TexNoise", "ValToRGB", "Mix", "SeparateXYZ", "Math")); mp.inputs["Scale"].default_value = (2.2, 3.4, 15); nz.inputs["Detail"].default_value = 9; nz.inputs["Roughness"].default_value = .62; nz.inputs["Scale"].default_value = 1.15; nz.inputs["Distortion"].default_value = .35; cr.color_ramp.elements[0].position = .50; cr.color_ramp.elements[1].position = .74
     mx.data_type = "RGBA"; mt.operation = "MULTIPLY"; mt.inputs[1].default_value = .8; L_.new(tc.outputs["Generated"], mp.inputs[0]); L_.new(mp.outputs[0], nz.inputs["Vector"]); L_.new(nz.outputs[0], cr.inputs[0]); L_.new(cr.outputs[0], mt.inputs[0]); L_.new(mt.outputs[0], mx.inputs["Factor"]); q_ = [i for i in mx.inputs if i.type == "RGBA"]; L_.new(src, q_[0]); q_[1].default_value = (1.0, .50, .33, 1); L_.new(next(o for o in mx.outputs if o.type == "RGBA"), bg.inputs[0])
+    if os.environ.get("PH"):                                # photographs from the real world (Poly Haven, CC0): the sky, the plaster, the road, the roofs
+        PH = os.environ["PH"]; im = lambda f: bpy.data.images.load(f"{PH}/{f}"); ev = N_.new("ShaderNodeTexEnvironment"); ev.image = im("kloppenheim_06_puresky_c.hdr"); mq = N_.new("ShaderNodeMapping"); mq.inputs["Rotation"].default_value = (0, 0, math.radians(63.7)); ml = N_.new("ShaderNodeVectorMath"); ml.operation = "MULTIPLY"; ml.inputs[1].default_value = SKY
+        L_.new(tc.outputs["Generated"], mq.inputs[0]); L_.new(mq.outputs[0], ev.inputs[0]); L_.new(ev.outputs[0], ml.inputs[0]); L_.new(ml.outputs[0], bg.inputs[0]); print("sky strength", bg.inputs[1].default_value)
+        def photo(name, f, size, bump, dirt=0):
+            m = bpy.data.materials.get(name); assert m, name; t = m.node_tree; n, l = t.nodes, t.links; P = n["Principled BSDF"]; bc = P.inputs["Base Color"]; c = n.new("ShaderNodeTexCoord"); k = n.new("ShaderNodeMapping"); k.inputs["Scale"].default_value = (1 / size,) * 3; k.inputs["Rotation"].default_value = (0, 0, .12); i = n.new("ShaderNodeTexImage"); i.image = im(f); i.image.colorspace_settings.name = "Non-Color"; i.projection = "BOX"; i.projection_blend = .2
+            l.new(c.outputs["Object"], k.inputs[0]); l.new(k.outputs[0], i.inputs[0]); a = n.new("ShaderNodeVectorMath"); a.operation = "MULTIPLY"; a.inputs[1].default_value = (2, 2, 2); l.new(i.outputs[0], a.inputs[0]); o = a.outputs[0]
+            if dirt:                                         # years of rain and dust running down the wall
+                k2 = n.new("ShaderNodeMapping"); k2.inputs["Scale"].default_value = (1.7, 1.7, .13); z = n.new("ShaderNodeTexNoise"); z.inputs["Detail"].default_value = 7; z.inputs["Roughness"].default_value = .65; r = n.new("ShaderNodeMapRange"); r.inputs[1].default_value = .36; r.inputs[2].default_value = .62; r.inputs[3].default_value = 1 - dirt; r.inputs[4].default_value = 1.04
+                l.new(c.outputs["Object"], k2.inputs[0]); l.new(k2.outputs[0], z.inputs["Vector"]); l.new(z.outputs[0], r.inputs[0]); d = n.new("ShaderNodeVectorMath"); d.operation = "SCALE"; l.new(o, d.inputs[0]); l.new(r.outputs[0], d.inputs["Scale"]); o = d.outputs[0]
+            e = n.new("ShaderNodeVectorMath"); e.operation = "MULTIPLY"; l.new(o, e.inputs[0])
+            if bc.links: l.new(bc.links[0].from_socket, e.inputs[1])
+            else: e.inputs[1].default_value = bc.default_value[:3]
+            l.new(e.outputs[0], bc); b = n.new("ShaderNodeBump"); b.inputs["Strength"].default_value = .8; b.inputs["Distance"].default_value = bump; l.new(i.outputs[0], b.inputs["Height"]); l.new(b.outputs[0], P.inputs["Normal"])
+        for w_ in ("w1", "w2", "w3", "w4", "w5", "trim"): photo(w_, "grey_plaster_03_n.jpg", 3.4, .02, .34)
+        for w_ in ("tar", "tar2"): photo(w_, "clean_asphalt_n.jpg", 3.0, .012)
+        for w_ in ("blue", "blue2"): photo(w_, "dirty_carpet_n.jpg", 2.6, .006)
+        for w_ in ("sand", "yard", "lane"): photo(w_, "gravelly_sand_n.jpg", 4.0, .01)
+        for w_ in ("roof", "roof2", "slab", "kerb"): photo(w_, "concrete_floor_worn_001_n.jpg", 3.6, .008)
     cm.data.dof.use_dof = True; cm.data.clip_start = .1; S.render.resolution_x = int(os.environ.get("W", 720)); S.render.resolution_y = S.render.resolution_x * 16 // 9; S.cycles.samples = int(os.environ.get("SPP", 10)); S.render.threads_mode = "FIXED"; S.render.threads = int(os.environ.get("TH", 4))
     for f in FL:
         p = f"{OUT}/{f:04d}.png"
