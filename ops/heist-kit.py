@@ -16,6 +16,6 @@ for k,(n,p,c,s) in enumerate(KIT):
     if n:
         t=Image.new("L",(int(150*K),int(120*K)));q=ImageDraw.Draw(t);f=lambda z:ImageFont.truetype(S+"/g8/w.ttf",z);z=int(21*K)
         while q.textlength(n,font=f(z))>92*K:z-=2
-        q.text((75*K,20*K),n,font=f(z),fill=255,anchor="mm");q.text((75*K,72*K),str(p),font=f(int(56*K)),fill=255,anchor="mm");t=t.rotate(180);im.paste(Image.new("RGB",t.size,ink),(int(174*K),int(86*K)),t)
+        q.text((75*K,20*K),n,font=f(z),fill=255,anchor="mm");q.text((75*K,72*K),str(p),font=f(int(56*K)),fill=255,anchor="mm");t=t.rotate(180);im.paste(Image.new("RGB",t.size,ink),(int(167*K),int(86*K)),t)
     im.save(S+f"/ppl/kit{k}.png")
     if k==4: im.resize((900,900)).save(S+"/l2/a.jpg")

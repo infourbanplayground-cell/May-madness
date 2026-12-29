@@ -7,12 +7,27 @@ def _rb(): return os.environ["PPL"] + "/rb/repo/Assets/"
 def _clip(name, folder="xy"):
     import bpy; D = bpy.data
     if name not in CACHE:
-        old = set(D.objects); bpy.ops.import_scene.fbx(filepath=f"{_rb()}Animations/all_animations_max_motextr_{folder}/{name}.max.fbx"); new = [o for o in D.objects if o not in old]; act = next(o for o in new if o.type == "ARMATURE").animation_data.action; act.use_fake_user = True; [D.objects.remove(o) for o in new]
+        old = set(D.objects); bpy.ops.import_scene.fbx(filepath=f"{_rb()}Animations/all_animations_max_motextr_{folder}/{name}.max.fbx"); new = [o for o in D.objects if o not in old]; an = next(o for o in new if o.type == "ARMATURE"); act = an.animation_data.action; act.use_fake_user = True
         for f in act.layers[0].strips[0].channelbags[0].fcurves:          # run on the spot: the film moves them
             if f.data_path == "location" and f.array_index < 2:
                 a, b = f.keyframe_points[0].co.copy(), f.keyframe_points[-1].co.copy()
                 for k in f.keyframe_points: d = a.y + (b.y - a.y) * (k.co.x - a.x) / (b.x - a.x); k.co.y -= d; k.handle_left.y -= d; k.handle_right.y -= d
-        CACHE[name] = act
+        # the clip's skeleton rests in another pose than the avatar's: carry every bone over through both rests, or the arms stay stuck out
+        sc = bpy.context.scene; TB, SB = CACHE["man"][0].data.bones, an.data.bones; rel = lambda b: b.parent.matrix_local.inverted() @ b.matrix_local if b.parent else b.matrix_local; n0, n1 = (int(round(v)) for v in act.frame_range); rows = {}
+        for f in range(n0, n1 + 1):
+            sc.frame_set(f); bpy.context.view_layer.update()
+            for b in TB:
+                if b.name in SB: m = rel(b).inverted() @ rel(SB[b.name]) @ an.pose.bones[b.name].matrix_basis; rows.setdefault(b.name, []).append((m.to_quaternion(), m.translation.copy()))
+        cb = act.layers[0].strips[0].channelbags[0]; [cb.fcurves.remove(f) for f in list(cb.fcurves) if f.data_path.startswith("pose")]
+        for n, r in rows.items():
+            for i in range(1, len(r)): r[i][0].dot(r[i - 1][0]) < 0 and r[i][0].negate()
+            for path, c, j in [("rotation_quaternion", 4, 0)] + ([("location", 3, 1)] if n.endswith("Pelvis") else []):
+                for x in range(c):
+                    fc = cb.fcurves.new(f'pose.bones["{n}"].{path}', index=x); fc.keyframe_points.add(len(r))
+                    for i, q in enumerate(r): fc.keyframe_points[i].co = (n0 + i, q[j][x]); fc.keyframe_points[i].interpolation = "LINEAR"
+                    fc.update()
+        for b in CACHE["man"][0].pose.bones: b.rotation_mode = "QUATERNION"
+        [D.objects.remove(o) for o in new]; CACHE[name] = act
     return CACHE[name]
 def _racket(col):
     """A padel racket: a drop-shaped carbon head with its holes, a coloured rim, an open throat and a taped grip. Along +y from the hand, face to +z."""
