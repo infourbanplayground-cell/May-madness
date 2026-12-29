@@ -41,7 +41,8 @@ def text(s, size, c, mat=INK, a=0., f=None, par=None, M=None, ex=.0006, tr=1.):
     cu = D.curves.new("t", "FONT"); cu.body = s; cu.font = f or FC; cu.size = size; cu.align_x = cu.align_y = "CENTER"; cu.extrude = ex; cu.space_character = tr; o = D.objects.new("t", cu); col.objects.link(o); cu.materials.append(mat); o.matrix_world = M if M else Matrix.Translation(c) @ Matrix.Rotation(-a, 4, "Y") @ Matrix.Rotation(math.pi / 2, 4, "X"); o.parent = par; return o
 def light(p, t, size, w, c=(1, 1, 1), sy=None, spread=math.pi):
     l = D.lights.new("l", "AREA"); l.energy = w; l.color = c; l.size = size; l.shape = "RECTANGLE"; l.size_y = sy or size; l.spread = spread; o = D.objects.new("l", l); col.objects.link(o); o.location = p; o.rotation_euler = (Vector(t) - Vector(p)).to_track_quat("-Z", "Y").to_euler(); return o
-def key(mat, num, at, roll, par, deep=0.):
+KEYS = [((.90, .58, .20), .2), ((.72, .74, .80), .2), ((.80, .36, .20), .22), ((.42, .47, .58), .22), ((.56, .50, .34), .24), ((1., .62, .16), .12)]
+def key(mat, num, at, roll, par, deep=0., name=None):
     """a key whose head is a padel racket; it lies along -Y, its flat side up, turned by roll"""
     cu = D.curves.new("k", "CURVE"); cu.dimensions = "2D"; cu.fill_mode = "BOTH"; cu.extrude = .0075; cu.bevel_depth = .0028; cu.bevel_resolution = 3
     def sp(P): s = cu.splines.new("POLY"); s.points.add(len(P) - 1); s.use_cyclic_u = True; [setattr(s.points[i], "co", (x, y, 0, 1)) for i, (x, y) in enumerate(P)]
@@ -53,8 +54,11 @@ def key(mat, num, at, roll, par, deep=0.):
     o = D.objects.new("key", cu); col.objects.link(o); cu.materials.append(mat); R = Matrix.Translation((at[0], -.075 + deep, at[1])) @ Matrix.Rotation(roll, 4, "Y"); o.matrix_world = R; o.parent = par
     e = cyl(.013, .05, -.175, mat, v=48, b=.002); e.matrix_world = R @ e.matrix_world; e.parent = par
     for y in (-.150, -.138, -.050): c = cyl(.0185, y, y - .007, mat, v=48, b=.0015); c.matrix_world = R @ c.matrix_world; c.parent = par
-    text(num, .072, None, INK, par=par, M=R @ Matrix.Translation((0, -.333, .0108)), f=FC); return o
-def build(state, open9=0., swing=0., turn=(0., 0.), slide={}):
+    if name: text(name, min(.034, .285 / len(name)), None, INK, par=par, M=R @ Matrix.Translation((0, -.290, .0108)), f=FC)
+    if num: text(num, .072, None, INK, par=par, M=R @ Matrix.Translation((0, -.345 if name else -.333, .0108)), f=FC)
+    return o
+REG = dict(rod={}, lamp={}, key={})      # what a film moves
+def build(state, open9=0., swing=0., turn=(0., 0.), slide={}, film=None):
     """state = how many bolts are open"""
     hub = D.objects.new("door", None); col.objects.link(hub); g = lambda a, r: (r * math.cos(a), r * math.sin(a))
     # the wall and its frame
@@ -73,20 +77,25 @@ def build(state, open9=0., swing=0., turn=(0., 0.), slide={}):
     def sp(P): s = cu.splines.new("POLY"); s.points.add(len(P) - 1); s.use_cyclic_u = True; [setattr(s.points[i], "co", (x, y, 0, 1)) for i, (x, y) in enumerate(P)]
     sp(P)
     for i in range(9): a = 2 * math.pi * (i + .5) / 9 + math.pi / 2; sp([(.385 * math.cos(a) + .036 * math.cos(q), .385 * math.sin(a) + .036 * math.sin(q)) for q in np.linspace(0, 2 * math.pi, 32, endpoint=False)])
-    o = D.objects.new("gear", cu); col.objects.link(o); cu.materials.append(BRASS); o.matrix_world = Matrix.Translation((0, -.055, 0)) @ Matrix.Rotation(-state * .07, 4, "Y") @ Matrix.Rotation(math.pi / 2, 4, "X"); o.parent = hub
+    o = REG['gear'] = D.objects.new("gear", cu); col.objects.link(o); cu.materials.append(BRASS); o.matrix_world = Matrix.Translation((0, -.055, 0)) @ Matrix.Rotation(-state * .07, 4, "Y") @ Matrix.Rotation(math.pi / 2, 4, "X"); o.parent = hub
     ring(.335, .27, -.06, -.115, STEEL, b=.008, par=hub); cyl(.275, 0, -.10, DARK, v=160, b=.006, par=hub); ring(.262, .250, -.10, -.106, BRASS, b=.002, par=hub)
     for i in range(12): a = 2 * math.pi * (i + .5) / 12; cyl(.0095, -.115, -.121, CHROME, g(a, .302), v=6, b=.002, par=hub)
     # nine bolts: the ninth at the top
     for i in range(9):
         a = math.pi / 2 - 2 * math.pi * (i + 1) / 9; k = i + 1; op = 1. if k <= state else 0.; op = slide.get(k, op); u = Vector((math.cos(a), 0, math.sin(a))); w = Vector((-math.sin(a), 0, math.cos(a))); y = -.088; nine = k == 9; bm = BRASS if nine else CHROME
-        rod = cyl(.040 if not nine else .050, .30, -.30, bm, v=64, b=.006); rod.matrix_world = Matrix.Translation(u * (.895 - .165 * op) + Vector((0, y, 0))) @ Matrix.Rotation(-a, 4, "Y") @ Matrix.Rotation(math.pi / 2, 4, "Z"); rod.parent = hub
+        rod = cyl(.040 if not nine else .050, .30, -.30, bm, v=64, b=.006); rod.matrix_world = Matrix.Translation(u * (.895 - .165 * op) + Vector((0, y, 0))) @ Matrix.Rotation(-a, 4, "Y") @ Matrix.Rotation(math.pi / 2, 4, "Z"); rod.parent = hub; REG['rod'][k] = (rod, u, a)
         for r, s in ((.665, .055), (.955, .075)): box(u * r + Vector((0, -.062, 0)), (s, .125, .17), STEEL if not nine else DARK, a, .008, hub); [cyl(.011, -.124, -.133, CHROME, tuple((u * r + w * q)[j] for j in (0, 2)), v=6, b=.002, par=hub) for q in (-.068, .068)]
         box(u * 1.19 + Vector((0, -.095, 0)), (.115, .13, .16), DARK, a, .010); cyl(.0, 0, .01, INK, v=8)
         # its plate, and its lamp
-        pl = u * .81 + w * -.118; box(pl + Vector((0, -.020, 0)), (.215, .022, .085), BRASS, a, .003, hub); b = a if math.cos(a) > -.01 else a + math.pi
-        text(f"NIGHT {'ONE TWO THREE FOUR FIVE SIX SEVEN EIGHT NINE'.split()[i]}", .034, pl + Vector((0, -.0316, 0)) + (w * .017 if b == a else w * -.017), a=b, f=FC, par=hub, tr=1.12); text(PAIRS[i] if i < 8 else "?", .0205 if i < 8 else .036, pl + Vector((0, -.0316, 0)) - (w * .017 if b == a else w * -.017), a=b, f=FC, par=hub, tr=1.08)
-        q = u * .81 + w * .105; cyl(.022, -.012, -.030, STEEL, (q[0], q[2]), v=48, b=.003, par=hub); bpy.ops.mesh.primitive_uv_sphere_add(radius=.015, location=(q[0], -.030, q[2]), segments=32, ring_count=16); l = bpy.context.object; l.data.materials.append(GOLDL if op > .5 else REDL if nine else INK); l.parent = hub; bpy.ops.object.shade_smooth()
+        pl = u * .81 + w * -.118; box(pl + Vector((0, -.020, 0)), (.215, .022, .085), BRASS, a, .003, hub); b = a if film or math.cos(a) > -.01 else a + math.pi
+        text(f"NIGHT {'ONE TWO THREE FOUR FIVE SIX SEVEN EIGHT NINE'.split()[i]}", .034, pl + Vector((0, -.0316, 0)) + (w * .017 if b == a else w * -.017), a=b, f=FC, par=hub, tr=1.12); text(PAIRS[i] if i < 8 else "?", (min(.0275, .36 / len(PAIRS[i])) if film else .0205) if i < 8 else .040, pl + Vector((0, -.0316, 0)) - (w * .017 if b == a else w * -.017), a=b, f=FC, par=hub, tr=1.08)
+        q = u * .81 + w * .105; cyl(.022, -.012, -.030, STEEL, (q[0], q[2]), v=48, b=.003, par=hub); bpy.ops.mesh.primitive_uv_sphere_add(radius=.015, location=(q[0], -.030, q[2]), segments=32, ring_count=16); l = bpy.context.object; m_ = plain(f'lamp{k}', (1, .52, .10), .3, .001) if film else None; REG['lamp'][k] = m_; l.data.materials.append(m_ or (GOLDL if op > .5 else REDL if nine else INK)); l.parent = hub; bpy.ops.object.shade_smooth()
     # two keyholes, two names, two keys
+    if film:      # one keyhole, a key for every number that matters, and a blank one
+        ring(.060, .030, -.10, -.120, BRASS, 96, .003, hub); cyl(.030, -.099, -.104, INK, (0, 0), v=48, b=.001, par=hub)
+        text("URBAN PLAYGROUND", .036, (0, -.1012, .168), GILT, par=hub, ex=.0016, tr=1.1); text("NIGHT NINE", .030, (0, -.1012, .118), GILT, par=hub, ex=.0016, tr=1.15)
+        for i, (nm, pt) in enumerate(film): h = REG['key'][i] = D.objects.new(f"key{i}", None); col.objects.link(h); h.parent = hub; key(metal(f"k{i}", *KEYS[i], "none", 9, grime=.32), pt, (0, 0), 0., h, name=nm)
+        return hub
     for x, nm, pt, mt, tn in ((-.115, "AAMIR", "189", BRKEY, turn[0]), (.115, "HASSAN", "187", STKEY, turn[1])):
         ring(.052, .030, -.10, -.118, BRASS, 96, .003, hub).location = (x, 0, -.035); cyl(.030, -.099, -.104, INK, (x, -.035), v=48, b=.001, par=hub); text(nm, .050, (x, -.1012, .085), GILT, par=hub, ex=.0016, tr=1.05); text(pt, .058, (x, -.1012, .145), GILT, par=hub, ex=.0016)
         key(mt, pt, (x, -.035), tn, hub)
