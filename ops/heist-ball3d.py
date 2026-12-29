@@ -16,7 +16,8 @@ _sub('    c = X.CAM; c.data.sensor_fit', '    [md_.update() for md_ in ()]\n    
 i0 = __src.index("    for f in F_:\n        t = f / FPS; E, e, psi"); i1 = __src.index("        for o, fn in MOV:"); __src = __src[:i0] + "    for f in F_:\n        t = f / FPS\n" + __src[i1:]
 _sub("if t > LIT[k] + .3 else -30, 0))", "if t > LIT[k] + .3 and k != 3 else -30, 0))")
 _sub("PL = [K.human(a, f, top, legs, MT, racket=rk, long=False, live=sp, name=\"pl%d\" % i)", "import heist_people as HP; PL = [HP.human(5, \"smash\" if i % 2 == 0 else \"run\", f, sp * (.6 if i % 2 == 0 else .3), name=\"pl%d\" % i)")
-_sub("if k == 1 and j == 0: continue", "if (k, j) in ((1, 0), (3, 0)): continue")
+_sub("if k == 1 and j == 0: continue", "if (k, j) == (1, 0) or k == 3: continue")
+_sub("        o = ball((0, 0, 0), .14, \"ballY\"); MOV.append((o, lambda t, sp=spot, k=k:", "        if k == 3: continue\n        o = ball((0, 0, 0), .14, \"ballY\"); MOV.append((o, lambda t, sp=spot, k=k:")      # only our man and our ball on this court
 _sub("* (1 - .45 * ss((cam(max(0, t))[2] - 70) / 200)) * (.6 if t > 38 * B else 1)", "")
 __n = __name__; __name__ = "lib"; exec(compile(__src, "switch3d", "exec")); __name__ = __n
 ST4 = Way([(132, 23), (144.5, 108.5), (157, 194)])      # a real street, a hundred metres east of the courts, houses on both sides
@@ -35,21 +36,22 @@ def ballp(q):
 # seven shots, each from its own place and lens, cut on the music's beat (103.5 a minute). The smash is slowed; the last shot nearly stands still.
 BT = 60 / 103.5; RATE = .150; _T = [0.]; _d = 1 / 24.
 while len(_T) < 400: q = _T[-1]; _T.append(q + _d * (.32 if .5 < q < 1.0 else lerp(1, .32, ss(q / .5)) if q <= .5 else lerp(.32, 1, ss((q - 1.0) / .12))))
+_T = _T[24:]                                  # it opens on the ball already falling: one swing, not two
 HITF = next(i for i, v in enumerate(_T) if v >= 1.0); at_ = lambda b: round(HITF + b * BT * 24)
-CUTS = [("court", at_(2), 0, 0), ("roofs", at_(6), 1.75, 1.0), ("front", at_(10), 5.5, .55), ("rear", at_(16), 6.0, .9), ("pass", at_(20), 8.75, .68), ("top", at_(24), 9.3, .8), ("ball", at_(32), 11.55, RATE)]
+CUTS = [("court", at_(1), 0, 0), ("roofs", at_(4), 1.9, 1.25), ("front", at_(7), 5.75, .60), ("rear", at_(13), 6.0, .9), ("pass", at_(17), 8.75, .68), ("top", at_(20), 9.3, .85), ("ball", at_(28), 11.55, RATE)]
 CLK, SHOT, _p = [], [], 0
 for n_, e_, q0, r_ in CUTS: CLK += _T[:e_] if n_ == "court" else [q0 + i / 24 * r_ for i in range(e_ - _p)]; SHOT += [(n_, i / (e_ - _p)) for i in range(e_ - _p)]; _p = e_
-NOUT = len(CLK); LENS = dict(court=(33, 1.6), roofs=(40, .9), front=(19, 1.0), rear=(17, .8), pass_=(31, 1.2), top=(40, 4), ball=(25, .75)); PSI = math.atan2(157 - 132, 194 - 23); LN = lambda n: n + '_' * (n == 'pass')
+NOUT = len(CLK); LENS = dict(court=(33, 1.6), roofs=(40, .9), front=(17, 1.0), rear=(17, .8), pass_=(31, 1.2), top=(40, 4), ball=(25, .75)); PSI = math.atan2(157 - 132, 194 - 23); LN = lambda n: n + '_' * (n == 'pass')
 def view(n, q, u):
     """Where the camera is, and how far it is focused."""
     L = lead(q); g = lambda s, o, z: (*ST4(s, o)[:2], z)
-    if n == "court": k = ss((q - .97) / .5); E = (36.9 + .35 * u, 15.0 + .25 * u, .62); A = (40.3 + 1.5 * k, 19.5 + .3 * k, 1.28 + 2.3 * k); return (*_look(E, A), lerp(math.dist(E, (40.0, 19.1, 1.3)), 14, k))       # inside, low in the corner; it tilts up with the ball
+    if n == "court": k = ss((q - .98) / .75); E = (36.9 + .35 * u, 15.0 + .25 * u, .62); A = (40.3 + 1.5 * k, 19.5 + .3 * k, 1.28 + 2.3 * k); return (*_look(E, A), lerp(math.dist(E, (40.0, 19.1, 1.3)), 14, k))       # inside, low in the corner; it tilts up with the ball
     if n == "roofs":                                         # on the ball's shoulder: the ball sharp, the town soft
         b = ballp(q); d = (_roof[0] - _hit[0], _roof[1] - _hit[1]); h = math.hypot(*d); d = (d[0] / h, d[1] / h); f = 4.4 - .7 * u; r = .55 - .9 * u; E = (b[0] - d[0] * f + d[1] * r, b[1] - d[1] * f - d[0] * r, b[2] + .95 - .2 * u); A = (b[0] + d[0] * 9, b[1] + d[1] * 9, b[2] - 2.6 - 1.2 * u); return (*_look(E, A), math.dist(E, b))
-    if n == "front": E = g(88 - 1.5 * u, 1.5, .50); A = g(L - 2, .1, 1.25); return (*_look(E, A), math.dist(E, g(L - .5, 0, 1)))
-    if n == "rear": E = g(L - 39 + 3 * u, -1.9 + 1.1 * u, 2.6 - .5 * u); A = g(L - 12, .1, 2.5); j = u * 3; w = [runner(k, q) for k in (0, 1, 2)]; dd = [math.dist(E, (*v[:2], 1.2)) for v in w]; return (*_look(E, A), lerp(lerp(dd[0], dd[1], ss((j - .85) / .3)), dd[2], ss((j - 1.85) / .3)))     # the long lens; the focus walks from one to the next
+    if n == "front": E = g(88 - 1.5 * u, 1.5, .50); A = g(L - 2, .1, 3.0); return (*_look(E, A), math.dist(E, g(L - .5, 0, 1)))
+    if n == "rear": E = g(L - 39 + 3 * u, -1.9 + 1.1 * u, 2.6 - .5 * u); A = g(L - 12, .1, 2.9); j = u * 3; w = [runner(k, q) for k in (0, 1, 2)]; dd = [math.dist(E, (*v[:2], 1.2)) for v in w]; return (*_look(E, A), lerp(lerp(dd[0], dd[1], ss((j - .85) / .3)), dd[2], ss((j - 1.85) / .3)))     # the long lens; the focus walks from one to the next
     if n == "pass": E = g(105, 5.5, .42); A = g(max(L - .9, 0) + .6 * u, -.1, 1.75); return (*_look(E, A), math.dist(E, g(L - .5, 0, 1)))                                                 # standing at the kerb as the two of them go by
-    if n == "top": E = g(L - 9.2 + 1.2 * u, .15, 19.5 - 2.5 * u); return E, 0, PSI + .16 - .30 * u, 18
+    if n == "top": w = ss(u * 1.15); E = g(L - 9.4 + 6.6 * w, .15, 20 - 7.5 * w); return E, 0, PSI + .16 - .34 * u, 18.5 - 7.5 * w
     b = ballp(q); c, s_ = math.cos(ST4(L)[2]), math.sin(ST4(L)[2]); at = lambda f, o, z: (b[0] + f * c - o * s_, b[1] + f * s_ + o * c, z); E = at(3.9 - .5 * u, .55, .85); A = at(-4, -.10, lerp(1.45, 1.2, u)); return (*_look(E, A), math.dist(E, b))
 from scipy.interpolate import PchipInterpolator, make_interp_spline
 def _look(E, A): d = [A[i] - E[i] for i in range(3)]; L = math.sqrt(sum(v * v for v in d)); return E, math.acos(-d[2] / L), math.atan2(d[0], d[1])
@@ -84,7 +86,7 @@ def extras(C, K, X, UAL, MT, MOV, ball, car, fix, bx, bv, lay, W):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32, radius=.12); b = bpy.context.object; b.data.materials.append(MT["felt"]); bpy.ops.object.shade_smooth(); cu = D.curves.new("seam", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = .0034; sp = cu.splines.new("POLY"); sp.points.add(119); sp.use_cyclic_u = True
     for i in range(120): a = i * math.tau / 120; sp.points[i].co = (.12 * (.75 * math.cos(a) + .25 * math.cos(3 * a)), .12 * (.75 * math.sin(a) - .25 * math.sin(3 * a)), .12 * .866 * math.sin(2 * a), 1)
     cu.materials.append(MT["whiteT"]); o = D.objects.new("seam", cu); bpy.context.collection.objects.link(o); o.parent = b; MOV.append((b, lambda t: (*ballp(t), t * 9)))
-    s = C.inst(H.human(5, "smash", -(1.0 - CLK[SW]) * 24, .62, "d8263c", "smash"), _hit[0] + .22, _hit[1] - .02, .04, .05); s["smash"] = 1
+    s = C.inst(H.human(5, "smash", -(1.0 - 0.4217) * 24, .62, "d8263c", "smash"), _hit[0] + .22, _hit[1] - .02, .04, .05); s["smash"] = 1
     fix(car("saloon", "cwhite", True), *W(S1, -3.4)[:2], W(S1)[2] + math.pi, -.02)
 if __name__ == "__main__":
     import time; t0 = time.time(); OUT = os.environ["OUT"]; os.makedirs(OUT, exist_ok=True); FL = [int(v) for v in sys.argv[1].split(",") if int(v) < NOUT] if len(sys.argv) > 1 else list(range(int(os.environ.get("A", 0)), NOUT, int(os.environ.get("STEP", 1))))
