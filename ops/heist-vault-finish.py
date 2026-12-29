@@ -26,7 +26,7 @@ def one(i):
     yy = np.arange(H, dtype=f32)[:, None, None]; low = np.clip((yy - 1180) / 420, 0, 1); top = np.clip((620 - yy) / 420, 0, 1); f = lambda K: max(ss((t - x) / .25) * (1 - ss((t - y) / .25)) for k, _, x, y in SAY if (k == 'a') == K); a *= 1 - .62 * low * max(f(True), ss((t - TITLE) / .4)); a *= 1 - .60 * top * f(False)      # the floor goes dark under words
     for k, L, x, y in SAY: a = put(a, T[k], ss((t - x) / .16) * (1 - ss((t - y + .02) / .12)), 9 * (1 - ss((t - x) / .5)))
     a = put(a, T["day"], ss((t - TITLE) / .10), 8 * (1 - ss((t - TITLE) / .5))); a = put(a, T["end"], ss((t - TITLE - BT) / .25), 8 * (1 - ss((t - TITLE - BT) / .5))); a = put(a, LOGO, ss((t - TITLE - 2 * BT) / .35)); a *= 1 - ss((t - END + .35) / .33)
-    a = a / (1 + np.maximum(0, a - 238) / 420) + GR[i % 6]; a *= ss((t + .02) / .5); cv2.imwrite(f"{DST}/{i:04d}.jpg", np.clip(a, 0, 255).astype(np.uint8), [1, 95])
+    a = a / (1 + np.maximum(0, a - 238) / 420) + GR[i % 6]; a *= ss((t + .16) / .4); cv2.imwrite(f"{DST}/{i:04d}.jpg", np.clip(a, 0, 255).astype(np.uint8), [1, 95])
 def mix(out):
     SR = 48000; SN = f"{WK}/../v9/snd/"
     def ld(p, r=1., af=""): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "0", "-i", p, "-af", f"aresample={SR},asetrate={int(SR * r)},aresample={SR}" + af, "-ac", "2", "-f", "f32le", "-"], stdout=-1, check=True).stdout, f32).reshape(-1, 2).copy()
