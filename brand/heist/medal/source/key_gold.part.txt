@@ -1,0 +1,29 @@
+partdown 3
+part "Key gold" {
+  material "PLA"
+  color "#d8a13a"
+  made by print(walls: 3, infill: 30, multicolor: true, piece: "key")
+  or made by print(process: "SLA", multicolor: true, piece: "key"), material "Tough resin" (density: 1180 kg/m3)
+
+  use base = part("key_base.part")
+  param relief = 1.4 mm in 0.8..2 mm "Relief height"
+
+  // The racket's frame
+  sketch frame_plan on xy(base.thick) {
+    head = slot(from: [0, 0], to: [0, -18 mm], width: base.head_w - 1 mm, end_width: base.shaft_w - 1 mm)
+    outline = head - offset(head, -2 mm)
+  }
+  racket_frame = extrude(frame_plan, relief)
+
+  // The name down the shaft
+  sketch name_plan on xy(base.thick) { outline = turn(text("HEIST", height: 5.6 mm, font: bold, at: [34 mm, -2.8 mm], align: center), -90 deg) }
+  name = extrude(name_plan, relief)
+
+  // Gold caps on the key's teeth
+  sketch teeth_plan on xy(base.thick) {
+    outline = rect(14 mm, 3.8 mm, center: [base.shaft_w / 2 + 1.4 mm, 3 mm - base.shaft_end], corner: 0.8 mm) + rect(6 mm, 2.8 mm, center: [base.shaft_w / 2 + 2.9 mm, 10.5 mm - base.shaft_end], corner: 0.8 mm)
+  }
+  teeth = extrude(teeth_plan, relief)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

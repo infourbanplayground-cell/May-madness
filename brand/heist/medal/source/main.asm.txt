@@ -1,0 +1,13 @@
+partdown 3
+assembly "Muscat Heist medal and keychain" {
+  use medal_base = part("medal_base.part")
+  use medal_gold = part("medal_gold.part")
+  use key_base = part("key_base.part")
+  use key_gold = part("key_gold.part")
+  frame medal_place = place(origin: [-30 mm, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame key_place = place(origin: [30 mm, 18 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint medal_spot = fixed(medal_place, medal_base.seat, same_way: true)
+  joint medal_color = fixed(medal_base.seat, medal_gold.seat, same_way: true)
+  joint key_spot = fixed(key_place, key_base.seat, same_way: true)
+  joint key_color = fixed(key_base.seat, key_gold.seat, same_way: true)
+}

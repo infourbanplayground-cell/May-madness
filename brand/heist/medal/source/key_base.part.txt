@@ -1,0 +1,51 @@
+partdown 3
+part "Key base" {
+  material "PLA"
+  color "#1b2850"
+  made by print(walls: 3, infill: 30, multicolor: true, piece: "key")
+  or made by print(process: "SLA", multicolor: true, piece: "key"), material "Tough resin" (density: 1180 kg/m3)
+
+  param thick = 3 mm in 2.5..5 mm "Navy thickness"
+  param head_w = 28 mm in 24..34 mm "Racket width"
+  param shaft_w = 10 mm in 9..12 mm "Shaft width"
+  param shaft_end = 58 mm in 50..68 mm "Shaft reach"
+  param ring_hole = 5.5 mm in 4..7 mm "Key ring hole"
+
+  // A key whose bow is a padel racket
+  sketch plan on xy {
+    head = slot(from: [0, 0], to: [0, -18 mm], width: head_w, end_width: shaft_w)
+    shaft = rect(shaft_w, shaft_end - 16 mm, center: [0, -(shaft_end + 16 mm) / 2], corner: 1.5 mm)
+    tooth_1 = rect(12 mm, 5 mm, center: [shaft_w / 2 + 3 mm, 3 mm - shaft_end], corner: 1.2 mm)
+    tooth_2 = rect(9 mm, 4 mm, center: [shaft_w / 2 + 2 mm, 10.5 mm - shaft_end], corner: 1.2 mm)
+    loop = circle(d: ring_hole + 6 mm, center: [0, head_w / 2 + 3.4 mm])
+    body = round(head + shaft + tooth_1 + tooth_2 + loop, 0.8 mm)
+    loop_hole = circle(d: ring_hole, center: [0, head_w / 2 + 3.4 mm])
+    throat = polygon([[-4 mm, -12.4 mm], [4 mm, -12.4 mm], [0, -17.4 mm]], corner: 0.7 mm)
+    dots = circle(d: 2.4 mm) + repeat(circle(d: 2.4 mm), at: ring(center: [0, 0], d: 9.6 mm, count: 6)) + repeat(circle(d: 2.4 mm), at: ring(center: [0, 0], d: 18.4 mm, count: 12, start: 15 deg))
+    outline = body - loop_hole - throat - dots
+  }
+  key = extrude(plan, thick)
+
+  // The club's name on the back of the shaft
+  sketch back_words on key.bottom {
+    top_1 = turn(text("U", height: 3 mm, font: bold, at: [-45.42 mm, 0.8 mm], align: center), -90 deg)
+    top_2 = turn(text("R", height: 3 mm, font: bold, at: [-41.98 mm, 0.8 mm], align: center), -90 deg)
+    top_3 = turn(text("B", height: 3 mm, font: bold, at: [-38.58 mm, 0.8 mm], align: center), -90 deg)
+    top_4 = turn(text("A", height: 3 mm, font: bold, at: [-35.10 mm, 0.8 mm], align: center), -90 deg)
+    top_5 = turn(text("N", height: 3 mm, font: bold, at: [-31.58 mm, 0.8 mm], align: center), -90 deg)
+    low_1 = turn(text("P", height: 3 mm, font: bold, at: [-54.13 mm, -3.8 mm], align: center), -90 deg)
+    low_2 = turn(text("L", height: 3 mm, font: bold, at: [-51.00 mm, -3.8 mm], align: center), -90 deg)
+    low_3 = turn(text("A", height: 3 mm, font: bold, at: [-47.75 mm, -3.8 mm], align: center), -90 deg)
+    low_4 = turn(text("Y", height: 3 mm, font: bold, at: [-44.28 mm, -3.8 mm], align: center), -90 deg)
+    low_5 = turn(text("G", height: 3 mm, font: bold, at: [-40.73 mm, -3.8 mm], align: center), -90 deg)
+    low_6 = turn(text("R", height: 3 mm, font: bold, at: [-37.18 mm, -3.8 mm], align: center), -90 deg)
+    low_7 = turn(text("O", height: 3 mm, font: bold, at: [-33.58 mm, -3.8 mm], align: center), -90 deg)
+    low_8 = turn(text("U", height: 3 mm, font: bold, at: [-29.94 mm, -3.8 mm], align: center), -90 deg)
+    low_9 = turn(text("N", height: 3 mm, font: bold, at: [-26.45 mm, -3.8 mm], align: center), -90 deg)
+    low_10 = turn(text("D", height: 3 mm, font: bold, at: [-22.96 mm, -3.8 mm], align: center), -90 deg)
+  }
+  back_lettering = cut(back_words, depth: 0.6 mm)
+
+  frame print_bed = place(key.bottom, at: [0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

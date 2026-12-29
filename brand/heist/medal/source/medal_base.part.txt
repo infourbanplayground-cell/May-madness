@@ -1,0 +1,59 @@
+partdown 3
+part "Medal base" {
+  material "PLA"
+  color "#1b2850"
+  made by print(walls: 3, infill: 30, multicolor: true, piece: "medal")
+  or made by print(process: "SLA", multicolor: true, piece: "medal"), material "Tough resin" (density: 1180 kg/m3)
+
+  param size = 70 mm in 60..90 mm "Medal diameter"
+  param thick = 3 mm in 2..5 mm "Navy thickness"
+  param ribbon = 26 mm in 16..30 mm "Ribbon slot width"
+
+  // The round vault door, with an ear on top for the ribbon
+  sketch plan on xy {
+    disc = circle(d: size)
+    ear = rect(ribbon + 9 mm, 20 mm, center: [0, size / 2 + 1 mm], corner: 4 mm)
+    slot_hole = rect(ribbon, 4 mm, center: [0, size / 2 + 5 mm], corner: 1.5 mm)
+    outline = round(disc + ear, 2 mm) - slot_hole
+  }
+  base = extrude(plan, thick)
+
+  // Softens the edge that touches skin
+  back_edge = chamfer(edges(base.bottom, base.sides), 0.6 mm)
+
+  // The back, cut in so that it stays flat on the bed
+  sketch back_words on base.bottom {
+    top_1 = turn(text("T", height: 4.4 mm, font: bold, at: [-24.00 mm, 9 mm], align: center), 180 deg)
+    top_2 = turn(text("H", height: 4.4 mm, font: bold, at: [-19.59 mm, 9 mm], align: center), 180 deg)
+    top_3 = turn(text("E", height: 4.4 mm, font: bold, at: [-15.18 mm, 9 mm], align: center), 180 deg)
+    top_5 = turn(text("B", height: 4.4 mm, font: bold, at: [-8.42 mm, 9 mm], align: center), 180 deg)
+    top_6 = turn(text("I", height: 4.4 mm, font: bold, at: [-5.11 mm, 9 mm], align: center), 180 deg)
+    top_7 = turn(text("G", height: 4.4 mm, font: bold, at: [-1.56 mm, 9 mm], align: center), 180 deg)
+    top_9 = turn(text("S", height: 4.4 mm, font: bold, at: [5.48 mm, 9 mm], align: center), 180 deg)
+    top_10 = turn(text("C", height: 4.4 mm, font: bold, at: [9.95 mm, 9 mm], align: center), 180 deg)
+    top_11 = turn(text("O", height: 4.4 mm, font: bold, at: [14.87 mm, 9 mm], align: center), 180 deg)
+    top_12 = turn(text("R", height: 4.4 mm, font: bold, at: [19.67 mm, 9 mm], align: center), 180 deg)
+    top_13 = turn(text("E", height: 4.4 mm, font: bold, at: [24.00 mm, 9 mm], align: center), 180 deg)
+    mid_1 = turn(text("V", height: 9 mm, font: bold, at: [-19.53 mm, -5 mm], align: center), 180 deg)
+    mid_2 = turn(text("O", height: 9 mm, font: bold, at: [-9.36 mm, -5 mm], align: center), 180 deg)
+    mid_3 = turn(text("L", height: 9 mm, font: bold, at: [-0.18 mm, -5 mm], align: center), 180 deg)
+    mid_5 = turn(text("1", height: 9 mm, font: bold, at: [11.88 mm, -5 mm], align: center), 180 deg)
+    mid_6 = turn(text("0", height: 9 mm, font: bold, at: [19.75 mm, -5 mm], align: center), 180 deg)
+    low_1 = turn(text("D", height: 3.8 mm, font: bold, at: [-22.35 mm, -14 mm], align: center), 180 deg)
+    low_2 = turn(text("E", height: 3.8 mm, font: bold, at: [-18.53 mm, -14 mm], align: center), 180 deg)
+    low_3 = turn(text("C", height: 3.8 mm, font: bold, at: [-14.69 mm, -14 mm], align: center), 180 deg)
+    low_4 = turn(text("E", height: 3.8 mm, font: bold, at: [-10.85 mm, -14 mm], align: center), 180 deg)
+    low_5 = turn(text("M", height: 3.8 mm, font: bold, at: [-6.67 mm, -14 mm], align: center), 180 deg)
+    low_6 = turn(text("B", height: 3.8 mm, font: bold, at: [-2.34 mm, -14 mm], align: center), 180 deg)
+    low_7 = turn(text("E", height: 3.8 mm, font: bold, at: [1.41 mm, -14 mm], align: center), 180 deg)
+    low_8 = turn(text("R", height: 3.8 mm, font: bold, at: [5.15 mm, -14 mm], align: center), 180 deg)
+    low_10 = turn(text("2", height: 3.8 mm, font: bold, at: [11.04 mm, -14 mm], align: center), 180 deg)
+    low_11 = turn(text("0", height: 3.8 mm, font: bold, at: [14.88 mm, -14 mm], align: center), 180 deg)
+    low_12 = turn(text("2", height: 3.8 mm, font: bold, at: [18.72 mm, -14 mm], align: center), 180 deg)
+    low_13 = turn(text("6", height: 3.8 mm, font: bold, at: [22.46 mm, -14 mm], align: center), 180 deg)
+  }
+  back_lettering = cut(back_words, depth: 0.6 mm)
+
+  frame print_bed = place(base.bottom, at: [0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

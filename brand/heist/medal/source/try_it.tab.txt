@@ -1,0 +1,90 @@
+{
+ "title": "Try it",
+ "show": "world",
+ "format": "4.161",
+ "physics": 8,
+ "result": "simulated",
+ "place": {
+  "like": "dining_table"
+ },
+ "design": {
+  "loose": [
+   "medal_base",
+   "key_base"
+  ],
+  "fixed": true
+ },
+ "props": {
+  "ball": {
+   "model": "tennis_ball",
+   "at": [
+    "-62 mm",
+    "78 mm",
+    0
+   ]
+  }
+ },
+ "camera": {
+  "from": [
+   "18 deg",
+   "42 deg"
+  ],
+  "at": [
+   "5 mm",
+   "6 mm",
+   "14 mm"
+  ],
+  "span": "250 mm"
+ },
+ "scenes": [
+  {
+   "title": "Pick up",
+   "duration": "4 s",
+   "expect": [],
+   "steps": [
+    {
+     "t": "0.5 s",
+     "for": "2.4 s",
+     "carry": "key_base",
+     "to": [
+      "key_base",
+      0,
+      0,
+      "38 mm"
+     ],
+     "turn": [
+      "40 deg",
+      0,
+      0
+     ],
+     "hold": "999 s",
+     "button": "Lift the key",
+     "hand": false
+    }
+   ],
+   "inputs": [
+    "60 mm <= medal_base.xsize <= 90 mm"
+   ]
+  }
+ ],
+ "grips": {
+  "key_base": {
+   "kind": "pinch",
+   "at": [
+    0,
+    "-1 mm",
+    "2 mm"
+   ],
+   "from": [
+    1,
+    0,
+    0
+   ],
+   "thumb": [
+    0,
+    0,
+    1
+   ]
+  }
+ }
+}
