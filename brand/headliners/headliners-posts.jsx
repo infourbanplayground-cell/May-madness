@@ -76,7 +76,7 @@ function HlAlbumPost({ D, s, N, ns, bg }) {
       <HlVinyl size={318} label={hlAlbum(s)} hole={3.5} style={{ right: -58, top: 72 }} />
       <div className="hp-sleeveat"><HlSleeve s={s} pair={C.team.players} title={hlAlbum(s)} names={mhPairName(C.team)} size={326} photo={bg} sticker={<>Champions<b>{MH.voucher} OMR</b>voucher each</>} /></div>
       <div className="hp-credit"><small>The new album by</small><div className="mh-fitline">{mhPairName(C.team)}</div></div>
-      <ol className="hp-tracks" data-n={T.length}>{T.map((t, i) => <li key={i} data-final={t.r === "Final" ? "" : undefined}><i>{i + 1}</i><span>{t.r === "Group" || bare ? "" : t.r + ": "}{t.opp}</span>{!ns && <b>{t.me}:{t.them}</b>}</li>)}</ol>
+      <ol className="hp-tracks" data-n={T.length}>{T.map((t, i) => <li key={i} data-final={t.r === "Final" ? "" : undefined}><i>{i + 1}</i><span>{t.r === "Group" || t.opp.length > 19 ? "" : t.r + ": "}{t.opp}</span>{!ns && <b>{t.me}:{t.them}</b>}</li>)}</ol>
       <HlFoot s={s} />
     </HlPost>
   );
@@ -159,7 +159,7 @@ function HlDuo({ s, pair, x, y, w, h, k = .46, at = .42, gap = .36, bg, classNam
 }
 const HlSolo = ({ s, p, x, y, w, h, k = .56, at = .46, className = "" }) => <div className={"hp-duo " + className} style={{ left: x, top: y, width: w, height: h }}><HlCut p={p} s={s} x={w / 2} y={h * at} h={h * k} /></div>;
 const HlAt = ({ x, y, w, h, c = "", children, style }) => <div className={"hp-at " + c} style={{ left: x, top: y, width: w, height: h, ...style }}>{children}</div>;
-const HlTracks = ({ N, id, ns, bare }) => <>{hlTracks(N, id).map((t, i) => <div key={i}><i>{i + 1}</i><span className="mh-fitline">{t.r === "Group" || bare ? "" : t.r + ": "}{t.opp}</span><b>{ns ? "" : `${t.me}-${t.them}`}</b></div>)}</>;
+const HlTracks = ({ N, id, ns, bare }) => <>{hlTracks(N, id).map((t, i) => <div key={i}><i>{i + 1}</i><span className="mh-fitline">{t.r === "Group" || bare || t.opp.length > 19 ? "" : t.r + ": "}{t.opp}</span><b>{ns ? "" : `${t.me}-${t.them}`}</b></div>)}</>;
 const HlTop = ({ T }) => <>{T.map(p => <div key={p.id}><i>{p.rank}</i><span className="mh-fitline">{p.name}</span><b>+{p.points}</b></div>)}</>;
 const HlPairs = ({ L }) => <>{L.map(r => <div key={r.id} className="mh-fitline">{r.players[0].first} & {r.players[1].first}</div>)}</>;
 const hlVoucher = () => `Champions. ${MH.voucher} OMR voucher each.`;

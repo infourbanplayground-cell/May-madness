@@ -34,7 +34,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "d325c57cb414";
+  var V = "8bb54c080ae1";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -18840,7 +18840,7 @@ function HlAlbumPost({
   }, T.map((t, i) => React.createElement("li", {
     key: i,
     "data-final": t.r === "Final" ? "" : undefined
-  }, React.createElement("i", null, i + 1), React.createElement("span", null, t.r === "Group" ? "" : t.r + ": ", t.opp), !ns && React.createElement("b", null, t.me, ":", t.them)))), React.createElement(HlFoot, {
+  }, React.createElement("i", null, i + 1), React.createElement("span", null, t.r === "Group" || t.opp.length > 19 ? "" : t.r + ": ", t.opp), !ns && React.createElement("b", null, t.me, ":", t.them)))), React.createElement(HlFoot, {
     s: s
   }));
 }
@@ -19161,12 +19161,13 @@ const HlAt = ({
 const HlTracks = ({
   N,
   id,
-  ns
+  ns,
+  bare
 }) => React.createElement(React.Fragment, null, hlTracks(N, id).map((t, i) => React.createElement("div", {
   key: i
 }, React.createElement("i", null, i + 1), React.createElement("span", {
   className: "mh-fitline"
-}, t.r === "Group" ? "" : t.r + ": ", t.opp), React.createElement("b", null, ns ? "" : `${t.me}-${t.them}`))));
+}, t.r === "Group" || bare || t.opp.length > 19 ? "" : t.r + ": ", t.opp), React.createElement("b", null, ns ? "" : `${t.me}-${t.them}`))));
 const HlTop = ({
   T
 }) => React.createElement(React.Fragment, null, T.map(p => React.createElement("div", {
@@ -23730,7 +23731,7 @@ const HL_PRINTS = {
   "p_mptqpbkf_8hdcr": "d1ffc3ea",
   "p_mptqpbkf_9j9wx": "8b906328",
   "p_mptqpbkf_ah00t": "223d8d74",
-  "p_mptqpbkf_ayrmy": "22ecdb59",
+  "p_mptqpbkf_ayrmy": "790d2b10",
   "p_mptqpbkf_e6ele": "c5fc5ce0",
   "p_mptqpbkf_ebmbk": "a5fa32d7",
   "p_mptqpbkf_elgnc": "3dcc4d80",
@@ -23772,7 +23773,7 @@ const HL_PRINTS = {
   "p_mqs4d461_l1g8j": "283e87ef",
   "p_mqs5582o_g736c": "6044dcfd",
   "p_mr98bzjt_yhiyj": "b6a05459",
-  "p_mr98bzjt_yw4du": "31f698aa",
+  "p_mr98bzjt_yw4du": "39dd1bcc",
   "p_mrcb05y9_fg22m": "c4bb3e22",
   "p_mrcb4jvk_knv4b": "0c99cbf8",
   "p_mrw1wb8w_c5m4y": "7470f3ae",
@@ -23799,7 +23800,20 @@ const HL_PRINTS = {
   "p_mxg58ogt_xuxm6": "de61113d",
   "p_mxg99tru_logx5": "a4e7e9b3",
   "p_mxmbmxdczxdw_bassm": "233e27e4",
-  "p_mxxau71z_hqq91": "33379e91"
+  "p_mxxau71z_hqq91": "33379e91",
+  "p_mpu7wekz_i856m": "0eb30b13",
+  "p_mr98bzjt_whje2": "845c6483",
+  "p_ms0efap4_rvkl7": "b4459b4d",
+  "p_mt79n1f8_1715o": "b1ce0c3c",
+  "p_my05iy0q_0wpkh": "bb34ed2c",
+  "p_my05iy0q_ir6ia": "7983deb3",
+  "p_my05iy0q_mmzc9": "895c42b9",
+  "p_my05iy0q_qplbv": "d464cbed",
+  "p_my07bstj_svfri": "455a4410",
+  "p_my657xvc_sb1x2": "9eb1219b",
+  "p_my7afnzb_05cz3": "73fc7103",
+  "p_my7afnzb_ip3wd": "7a42634e",
+  "p_my7alg2x_2d4oq": "fa9de3d5"
 };
 const HL_HEADS = {
   "p_mptqpbkf_08mv4": [452, 336, 424],
@@ -23815,7 +23829,7 @@ const HL_HEADS = {
   "p_mptqpbkf_8hdcr": [454, 215, 325],
   "p_mptqpbkf_9j9wx": [496, 233, 307],
   "p_mptqpbkf_ah00t": [488, 231, 350],
-  "p_mptqpbkf_ayrmy": [412, 259, 207],
+  "p_mptqpbkf_ayrmy": [520, 331, 580],
   "p_mptqpbkf_e6ele": [472, 297, 386],
   "p_mptqpbkf_ebmbk": [532, 232, 424],
   "p_mptqpbkf_elgnc": [562, 210, 293],
@@ -23857,7 +23871,7 @@ const HL_HEADS = {
   "p_mqs4d461_l1g8j": [468, 293, 409],
   "p_mqs5582o_g736c": [492, 276, 424],
   "p_mr98bzjt_yhiyj": [504, 444, 424],
-  "p_mr98bzjt_yw4du": [498, 274, 341],
+  "p_mr98bzjt_yw4du": [488, 195, 275],
   "p_mrcb05y9_fg22m": [359, 445, 551],
   "p_mrcb4jvk_knv4b": [427, 192, 360],
   "p_mrw1wb8w_c5m4y": [471, 347, 386],
@@ -23884,7 +23898,20 @@ const HL_HEADS = {
   "p_mxg58ogt_xuxm6": [494, 217, 301],
   "p_mxg99tru_logx5": [483, 204, 269],
   "p_mxmbmxdczxdw_bassm": [496, 236, 320],
-  "p_mxxau71z_hqq91": [502, 261, 379]
+  "p_mxxau71z_hqq91": [502, 261, 379],
+  "p_mpu7wekz_i856m": [508, 350, 545],
+  "p_mr98bzjt_whje2": [385, 320, 490],
+  "p_ms0efap4_rvkl7": [508, 256, 430],
+  "p_mt79n1f8_1715o": [498, 193, 346],
+  "p_my05iy0q_0wpkh": [504, 258, 375],
+  "p_my05iy0q_ir6ia": [508, 248, 405],
+  "p_my05iy0q_mmzc9": [400, 272, 480],
+  "p_my05iy0q_qplbv": [480, 198, 332],
+  "p_my07bstj_svfri": [450, 336, 345],
+  "p_my657xvc_sb1x2": [475, 254, 425],
+  "p_my7afnzb_05cz3": [512, 206, 362],
+  "p_my7afnzb_ip3wd": [470, 183, 300],
+  "p_my7alg2x_2d4oq": [483, 183, 330]
 };
 function App() {
   const [state, setState] = useState(null);

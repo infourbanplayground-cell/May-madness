@@ -203,7 +203,8 @@ function Single({
     c: "cd-list"
   }, React.createElement("h4", null, "Also on the tape"), React.createElement("div", null, React.createElement(HlTracks, {
     N: N,
-    id: t.id
+    id: t.id,
+    bare: true
   }))), React.createElement(HlFoot, {
     s: s
   }));
