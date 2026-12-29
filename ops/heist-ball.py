@@ -24,7 +24,7 @@ def put(im, w, cx, cy, k):
     if k <= .003: return
     c, a, sh = w; h, l = a.shape; x, y = int(cx - l / 2), int(cy - h / 2); r = im[y:y + h, x:x + l]; r *= (1 - .55 * k * sh)[..., None]; r *= (1 - k * a)[..., None]; r += c * k
 fade = lambda t, a, b, d=.28: ss((t - a) / d) * (1 - ss((t - b) / d))
-T_ = {n: v for n, v in (("fly", HIT + 1.05), ("hamed", at(5.1)), ("qusai", at(6.1)), ("mun", at(7.1)), ("gap", at(8.3)), ("has", at(9.0)), ("aam", at(10.1)), ("out", at(11.2)))}
+T_ = {n: v for n, v in (("fly", HIT + 1.05), ("hamed", at(4.65)), ("qusai", at(5.6)), ("mun", at(6.55)), ("gap", at(7.7)), ("has", at(9.0)), ("aam", at(10.1)), ("out", at(11.2)))}
 LINES = [(.15, HIT - .1, "TONIGHT", "THE LAST NIGHT OF MUSCAT HEIST"), (T_["fly"], T_["hamed"] - .35, "IT LEFT THE COURT.", "IN PADEL, YOU CAN STILL RUN FOR IT."), (T_["hamed"], T_["qusai"] - .1, "HAMED", "149 POINTS"), (T_["qusai"], T_["mun"] - .1, "QUSAI", "153 POINTS"), (T_["mun"], T_["gap"], "ALMUNTASER", "161 POINTS"), (T_["has"], T_["aam"] - .1, "HASSAN", "187 POINTS"), (T_["aam"], T_["out"], "AAMIR", "189 POINTS"), (SLOW + .5, SLOW + 2.6, "TWO POINTS APART", "ONE NIGHT LEFT"), (SLOW + 3.0, CARD + 9, "WHO GETS THERE FIRST?", "")]
 yy, xx = np.mgrid[0:H, 0:W].astype(f32); VIG = (1 - .30 * np.clip(((xx - W / 2) / W * 1.25) ** 2 + ((yy - H / 2) / H * 1.1) ** 2, 0, 1) ** 1.1)[..., None]; TOP = (.40 * np.exp(-((yy - 330) / 190) ** 2))[..., None]
 def base(n):
@@ -37,7 +37,7 @@ def frame(n, tl=None):
     im = np.clip(x, 0, 1) * 255
     for a, b, big, sm in LINES:
         q = fade(t, a, b) * (1 - ss((t - CARD + .02) / .2))
-        if q > .003: put(im, word(big, 128, CREAM), W / 2, 330, q); sm and put(im, word(sm, 54, PINK), W / 2, 436, q)
+        if q > .003: put(im, word(big, 128, CREAM), W / 2, 330, q); sm and put(im, word(sm, 58, GOLD), W / 2, 436, q)
     if e:
         L = C.setdefault("logo", cv2.resize(cv2.imread(ROOT + "/brand/heist/heist-logo.png", -1).astype(f32), (640, int(640 * 491 / 715)), interpolation=cv2.INTER_AREA)); h, w = L.shape[:2]; k = ss((t - CARD - .1) / .4); a = L[..., 3:] / 255 * k; r = im[380:380 + h, 220:220 + w]; r *= 1 - a; r += L[..., :3] * a
         for i, (s, z, c, y) in enumerate((("TONIGHT 5:30 PM", 150, CREAM, 980), ("THE BIG SCORE. DOUBLE POINTS.", 78, PINK, 1110), ("URBAN PLAYGROUND, AL HAIL NORTH", 54, CREAM, 1240), ("heist.urbanpadel.om", 48, CREAM, 1316), ("Map data: OpenStreetMap contributors, Microsoft", 26, CREAM, 1470))): put(im, word(s, z, c), W / 2, y, ss((t - CARD - .35 - .16 * i) / .35) * (.55 if i == 4 else 1))
