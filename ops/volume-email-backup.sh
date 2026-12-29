@@ -5,13 +5,14 @@
 #
 #   volume-email-backup.sh na "56 National Series"
 #   volume-email-backup.sh he "Muscat Heist"
+#   volume-email-backup.sh hl "HEADLINERS"
 #
 # Installed by ops/install-volume-backups.sh as /usr/local/bin/volume-email-backup.sh
 # with one hourly cron line per volume. Runs hourly, sends only when the count of
 # completed sessions rises, and advances its marker only after sendmail accepted
 # the message, so a failed send retries next hour instead of skipping a night.
 set -u
-P="${1:?prefix (na, he)}"; NAME="${2:?volume name}"
+P="${1:?prefix (na, he, hl)}"; NAME="${2:?volume name}"
 case "$P" in *[!a-z]*) exit 2 ;; esac
 
 TO="almuatharalwahaibi@gmail.com"

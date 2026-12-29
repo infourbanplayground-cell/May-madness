@@ -28,7 +28,7 @@ from shapely.ops import unary_union, voronoi_diagram
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 V11 = os.path.join(HERE, "brand", "themes-vol11")
-SP = "/tmp/claude-0/-home-user-May-madness/0e44f0ad-a683-5f0d-9de6-9459ae328963/scratchpad"
+SP = os.environ.get("SC", "/tmp/claude-0/-home-user-May-madness/0e44f0ad-a683-5f0d-9de6-9459ae328963/scratchpad")   # SC=<scratchpad> in a new container
 R = {n: p for p, n in json.load(open(os.path.join(SP, "showdown", "roster.json")))}
 
 HOUSES = {  # colour, dark, light, arabic, line

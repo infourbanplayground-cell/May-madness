@@ -1,5 +1,5 @@
 #!/bin/bash
-# Install the per-night emailed backup for National (na) and Muscat Heist (he).
+# Install the per-night emailed backup for National (na), Muscat Heist (he) and HEADLINERS (hl).
 # Idempotent. Minute 17 so it does not land on the hour with everything else.
 #   bash ops/install-volume-backups.sh
 set -euo pipefail
@@ -12,6 +12,7 @@ cat > /etc/cron.d/volume-email-backup <<CRON
 # one email per completed night (ops/volume-email-backup.sh in the repo)
 17 * * * * root /usr/local/bin/volume-email-backup.sh na "56 National Series"
 17 * * * * root /usr/local/bin/volume-email-backup.sh he "Muscat Heist"
+17 * * * * root /usr/local/bin/volume-email-backup.sh hl "HEADLINERS"
 CRON
 chmod 644 /etc/cron.d/volume-email-backup
 echo installed; cat /etc/cron.d/volume-email-backup'
