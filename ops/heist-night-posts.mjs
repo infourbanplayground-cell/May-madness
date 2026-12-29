@@ -19,7 +19,7 @@ import http from 'http';
 import path from 'path';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const SC = process.env.SCRATCH || '/tmp/claude-0/-home-user-May-madness/0e44f0ad-a683-5f0d-9de6-9459ae328963/scratchpad';
+const SC = process.env.SCRATCH || '/tmp/claude-0/s/642284607970/scratchpad';
 const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'heist-season.json'), 'utf8'));
 const remote = p => execFileSync('ssh', ['urbanpadel', `curl -s localhost:${p}`], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
 const stateJ = process.env.STATE ? JSON.parse(fs.readFileSync(process.env.STATE, 'utf8')) : JSON.parse(remote('3013/state'));
@@ -27,6 +27,7 @@ const st = stateJ.state || stateJ;
 const photos = process.env.PHOTOS ? fs.readFileSync(process.env.PHOTOS, 'utf8') : (process.env.STATE ? '{"ok":true,"photos":{}}' : remote('3013/photos'));
 const roster = process.env.STATE ? '{"ok":true,"players":[]}' : remote('3012/api/roster');
 const lootArt = process.env.STATE ? '{"ok":true,"art":{}}' : remote('3012/api/loot');
+const lineup = process.env.STATE ? '{"ok":true,"art":{}}' : remote('3012/api/lineup');   // the owner's own pictures for the champions post and the finalists' cards
 
 const done = st.sessions.filter(s => s.completed).map(s => S.nights.indexOf(s.date) + 1).filter(n => n > 0);
 const no = +process.argv[2] || Math.max(0, ...done);
@@ -50,7 +51,8 @@ const srv = http.createServer((q, r) => {
   if (u === '/session-photos') return json(r, '{"ok":true,"photos":{}}');
   if (u === '/api/roster') return json(r, roster);
   if (u === '/api/loot') return json(r, lootArt);
-  if (u.startsWith('/players/') || u.startsWith('/loot/')) {          // portraits and champion art live on the server
+  if (u === '/api/lineup') return json(r, lineup);
+  if (u.startsWith('/players/') || u.startsWith('/loot/') || u.startsWith('/lineup/')) {          // portraits and champion art live on the server
     try { imgCache[u] = imgCache[u] || execFileSync('ssh', ['urbanpadel', `cat /var/www/heist.urbanpadel.om/public${u}`], { maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] });
       r.writeHead(200, { 'Content-Type': 'image/jpeg' }); return r.end(imgCache[u]); } catch (e) { r.writeHead(404); return r.end(); }
   }
