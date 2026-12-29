@@ -40,6 +40,7 @@ def pose(t):
     if t < LOCK: return blend(ride(t), lock(t), s5((t - LEAVE) / (LOCK - LEAVE)))
     if t < PULL: return lock(t)
     return blend(lock(t), wide(t), s5((t - PULL) / PULLT))
+NOW = 0.
 def state(t):
     """everything that moves, at a time"""
     turn = 0
@@ -53,7 +54,8 @@ def state(t):
         a, tn, out = KEYT[i]; d = -1.25 * (1 - s5((t - a) / IN[i])) if t < a + IN[i] else 0; r_ = 0
         if out: v = t - tn; r_ = -math.radians(TURN[i]) * (ss(v / .22) if v < .22 else math.exp(-4.5 * (v - .22)) * math.cos((v - .22) * 13)) if v > 0 else 0; d = d if t < out else -1.35 * ss((t - out) / GO[i]) ** 1.3
         else: r_ = -math.radians(90) * s5((t - tn) / .9)
-        h.matrix_basis = Matrix.Translation((0, d, -abs(d) * .20)) @ Matrix.Rotation(r_, 4, "Y") @ Matrix.Scale(1.32, 4); vis = a - .1 < t < (out + GO[i] + .1 if out else 99); [setattr(c, "hide_render", not vis) for c in h.children]
+        h.matrix_basis = Matrix.Translation((0, d, -abs(d) * .20)) @ Matrix.Rotation(r_, 4, "Y") @ Matrix.Scale(1.32, 4); vis = a - .1 < NOW < (out + GO[i] + .1 if out else 99)
+        if not vis: h.matrix_basis = Matrix.Translation((0, 0, 40 + 3 * i))      # out of sight, never hidden: hiding made the renderer hand one key's letters to another
     g = -math.radians(68) * s5((t - DOOR) / 3.6); hub.matrix_basis = Matrix.Translation((1.2, .1, 0)) @ Matrix.Rotation(g, 4, "Z") @ Matrix.Translation((-1.2, -.1, 0))
     p, q, lens, foc, fs = pose(t); C.location = p; C.rotation_quaternion = q; C.data.lens = lens; C.data.dof.focus_distance = foc; C.data.dof.aperture_fstop = fs
     u, w, P = ringframe(float(ang(t)))
@@ -61,10 +63,14 @@ def state(t):
     e = dict(r=ss((t + .1) / 1.0) * (1 - ss((t - LEAVE) / 1.4)), k=ss((t - LEAVE - .2) / 1.3) * (1 - .78 * ss((t - HUSH) / .5) * (1 - ss((t - BLANK + .1) / 1.1))) * (1 - .75 * ss((t - PULL) / 1.6)), w=ss((t - PULL) / 1.8) + .012, i=ss((t - DOOR) / .6))
     for n, L in zip("rkwi", (Lr, Lk, Lw, Li)):
         for l in L: l.data.energy = E0[l] * e[n]
+for o in [o for o in S.objects if o.type == "FONT"]:      # letters as plain solids
+    me = D.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); n_ = D.objects.new("tm", me); [c.objects.link(n_) for c in o.users_collection]; n_.parent = o.parent; n_.matrix_parent_inverse = o.matrix_parent_inverse.copy(); n_.matrix_basis = o.matrix_basis.copy(); D.objects.remove(o)
 MOVE = lambda: [C, hub, REG['gear']] + [o for o, _, _ in rod0.values()] + list(REG['key'].values())
 S.render.use_motion_blur = True; S.render.motion_blur_shutter = .5; S.render.motion_blur_position = "START"; S.render.use_persistent_data = True
 def bake(f):
     """two keys, this frame and the next, so the renderer can smear what moves"""
+    global NOW
+    NOW = f / FPS
     for o in MOVE(): o.animation_data_clear()
     for g in (f + 1, f):
         state(g / FPS)
