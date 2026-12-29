@@ -1,7 +1,7 @@
 def mix(out):
-    """Mixkit 695 from 7.6 s before its lift; it is cut with the lamps on the way into the last shot and comes back when they do. The switches are heard only where the music is quiet, and on the lift."""
+    """Mixkit 695 from 7.6 s before its lift; it is cut with the lamps on the way into the last shot and comes back on the lift when they do. The switches are heard only where the music is quiet, and on the lift."""
     SR = 48000; SN = f"{WK}/../v9/snd/"; ld = lambda p, af="": np.frombuffer(subprocess.run(["ffmpeg", "-v", "0", "-i", p, "-af", f"aresample={SR}" + af, "-ac", "2", "-f", "f32le", "-"], stdout=-1, check=True).stdout, f32).reshape(-1, 2).copy()
-    N = int(END * SR); t = np.arange(N) / SR; a = int((LIFT - B(12)) * SR); m = ld(f"{WK}/../mus/695.mp3")[a:a + N]; off, back = B(42) - .05, B(44); g = np.clip(t / .5, 0, 1) * (1 - ss((t - END + 1.1) / 1.05)); g = g * (1 - ss((t - off) / .05) * (1 - ss((t - back + .02) / .02)) * .965); x = m * g[:, None]
+    N = int(END * SR); t = np.arange(N) / SR; a = int((LIFT - B(12)) * SR); mu = ld(f"{WK}/../mus/695.mp3"); m = mu[a:a + N].copy(); j = int(B(44) * SR); m[j:] = mu[int(LIFT * SR):][:N - j]; off, back = B(42) - .05, B(44); g = np.clip(t / .5, 0, 1) * (1 - ss((t - END + 1.1) / 1.05)); g = g * (1 - ss((t - off) / .05) * (1 - ss((t - back + .02) / .02)) * .965); x = m * g[:, None]
     def hit(p, r, v, at):
         q = ld(SN + p, f",asetrate={int(SR * r)},aresample={SR},lowpass=f=3800,aecho=.8:.6:80|150:.25|.15"); e = np.abs(q).max(1); q = q[max(0, int(np.argmax(e > .12 * e.max())) - 60):]; q = q / (np.sqrt((q[:SR // 5] ** 2).mean()) + 1e-6) * v; i = int(at * SR); n = min(len(q), N - i); x[i:i + n] += q[:n]
     hit("imp/metal_close_01.ogg", .7, .06, B(10)); hit("imp/metal_slam_01.ogg", .6, .10, B(12)); hit("imp/metal_slam_01.ogg", .55, .10, B(42) - .10); hit("imp/metal_close_01.ogg", .62, .10, B(44)); hit("imp/metal_close_01.ogg", .66, .08, B(45))
