@@ -1117,6 +1117,9 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   - **EP.09's film is TORN IN TWO** (28 Dec, `ops/heist-torn.py`, `ep09-torn-in-two.mp4`, 27 s, 4 min to render; owner: "go all out"): first and second won night one together, their picture rips further on every night's points.
     It uses REAL rallies: SaveMyPlay's feed (`&limit=60&offset=N`, nights by Muscat time), scouted for action near the camera and cut to vertical by `ops/heist-court-cuts.py`, which follows the player. Graded to violet dusk they sit
     with the paintings. The clips do not say who is playing: never put a name over one, and look at shirt backs (one read another player's name under "three more are coming"). Table: `ops/heist-standings.mjs` (Heist's engine; National's misses the early bonus).
+  - **EP.09's second film is THE LAST GLASS** (29 Dec, `ops/heist-glass-film.py` + `ops/heist-glass-finish.py`, beats in `ops/heist_glass_cut.py`; owner on the first idea: "why another car chase"): one unbroken shot, a ball smashes
+    through eight glass walls carrying the eight nights' champion paintings (unchanged) and stops at an empty ninth, "WHOSE PICTURE GOES HERE?". 557 Blender frames at .68, 3 h on 4 cores, resumable. Two endings (TONIGHT / WEDNESDAY): only the end card
+    differs. The racket hit is cut from one of the club's own SaveMyPlay rallies; glass sounds are Mixkit 759, 172, 2936. After the final, `/lineup/ep09-champions.jpg` belongs behind the ninth glass.
   - **Aamir Al Saadi (`p_mqf8rb1i_seau4`) is UNDER 18** (owner, 24 Dec): never send his picture to an image or video model, never tick "18 or over" for him on
     HEADLINERS `/photos/`, no finalist portrait. Use the artwork that already exists, unchanged.
   - **VIDEO SKILLS (owner, 24 Dec)**: `cinetic-studio` (direction, pace review: `scripts/tempo.py film.mp4 --out new.json`) and `video-shotcraft`
