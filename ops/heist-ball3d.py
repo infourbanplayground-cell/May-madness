@@ -27,27 +27,27 @@ _hit = (40.4, 19.2, 2.12); SW = 16; _roof = (*ST4(S1, -3.4)[:2], 1.62); _end = (
 def ballp(q):
     if q < HIT: u = q / HIT; return lerp(48., _hit[0], u), lerp(20.6, _hit[1], u), 3.2 + 6.0 * u * (1 - u) + (_hit[2] - 3.2) * u
     if q < T1: u = (q - HIT) / (T1 - HIT); return lerp(_hit[0], _roof[0], u), lerp(_hit[1], _roof[1], u), lerp(_hit[2], _roof[2], u) + 4 * 33 * u * (1 - u)
-    u = min(1, (q - T1) / (T2 - T1)); return lerp(_roof[0], _end[0], u), lerp(_roof[1], _end[1], u), lerp(_roof[2], _end[2], u) + 4 * 9.5 * u * (1 - u)
+    u = min(1, (q - T1) / (T2 - T1)); return lerp(_roof[0], _end[0], u), lerp(_roof[1], _end[1], u), lerp(_roof[2], _end[2], u) + 4 * 3.6 * u * (1 - u)
 # the clock: real time, then the last second stretched
-_T = [0.]; _d = 1 / 24.
-while _T[-1] < STOP and len(_T) < 700: q = _T[-1]; _T.append(q + _d * (lerp(1, .085, ss((q - 11.35) / .6)) if q > .55 else 1) * (lerp(1, .32, ss(q / .5) * (1 - ss((q - 1.0) / .12))) if q < 1.15 else 1))
+RATE = .113; _T = [0.]; _d = 1 / 24.
+while _T[-1] < STOP and len(_T) < 700: q = _T[-1]; _T.append(q + _d * (lerp(1, RATE, ss((q - 11.2) / .45)) if q > .55 else 1) * (lerp(1, .32, ss(q / .5) * (1 - ss((q - 1.0) / .12))) if q < 1.15 else 1))
 CLK = _T; NOUT = len(CLK)
 from scipy.interpolate import PchipInterpolator, make_interp_spline
 def _look(E, A): d = [A[i] - E[i] for i in range(3)]; L = math.sqrt(sum(v * v for v in d)); return E, math.acos(-d[2] / L), math.atan2(d[0], d[1])
 #     time, along the street behind (-) or ahead (+) of the leader, sideways, height, looks: ahead of itself, sideways, height
-RIDE = [(4.3, -34, .4, 9.0, 16, 0, 1.6), (5.2, -26.2, .3, 2.7, 9, .6, 1.5), (6.2, -22.6, .1, 2.0, 8, -.6, 1.45), (7.2, -18.8, -.7, 1.9, 8, .4, 1.5), (8.4, -10., -.2, 2.0, 11, -.2, 2.0), (9.4, -5.0, .0, 1.75, 8, 0, 1.6), (10.5, -4.0, .1, 1.55, 8, 0, 1.6), (11.1, -1.6, 2.7, 1.2, 6, -1.6, 1.2), (11.6, 2.4, 2.3, .8, 1.5, -2.2, 1.0)]
+RIDE = [(4.3, -34, .4, 9.0, 16, 0, 1.6), (5.2, -26.2, .3, 2.7, 9, .6, 1.5), (6.2, -22.6, .1, 2.0, 8, -.6, 1.45), (7.2, -18.8, -.7, 1.9, 8, .4, 1.5), (8.4, -10., -.2, 2.0, 11, -.2, 2.0), (9.4, -5.0, .0, 1.75, 8, 0, 1.6), (10.5, -4.0, .1, 1.55, 8, 0, 1.6), (10.9, -2.2, 3.1, 1.45, 8, 0, 1.4), (11.3, .9, 3.7, 1.25, 7, .4, 1.2), (11.7, 4.2, 3.0, 1.0, 7, .4, 1.2)]
 _r = [PchipInterpolator([k[0] for k in RIDE], [k[j] for k in RIDE]) for j in range(1, 7)]
 def ride(q):
     v = [float(f(q)) for f in _r]; s = lead(q) + v[0]; a = ST4(s, v[1]); b = ST4(s + v[3], v[4]); return (a[0], a[1], v[2]), (b[0], b[1], v[5])
 def fly(q):                                                 # on the ball's tail: behind the player, up over the glass, over the roofs
     b = ballp(q); n = ballp(q + .25); u = ss((q - .9) / 1.2); d = (_roof[0] - _hit[0], _roof[1] - _hit[1]); L = math.hypot(*d); d = (d[0] / L, d[1] / L); k = lerp(4.9, 6.4, u); lag = ballp(max(0, q - .10)); far = ss((q - 1.05) / .55); g = ss(q / 1.05); base = (_hit[0] - 4.3 + .9 * g, _hit[1] - 1.5 + .3 * g, 1.0 - .15 * g)
     E = (lerp(base[0], lag[0] - d[0] * k, far), lerp(base[1], lag[1] - d[1] * k, far), lerp(base[2], lag[2] + 2.0, far)); A0 = (_hit[0] + 1.2, _hit[1] + .2, 2.3); A1 = (n[0] + d[0] * 10, n[1] + d[1] * 10, n[2] - 5.5); return E, tuple(lerp(A0[i], A1[i], ss((q - .85) / .6)) for i in range(3))
-FOCUS = lambda q: ss((q - 11.25) / .6)
+FOCUS = lambda q: ss((q - 11.2) / .65)
 def eye(q):
     k = FOCUS(q)
-    if k > 0:
-        b, w = ballp(q), ST4(lead(q)); c, s_ = math.cos(w[2]), math.sin(w[2]); a = ride(q); at = lambda f, o, z: (b[0] + f * c - o * s_, b[1] + f * s_ + o * c, b[2] + z); g = 1 - .10 * ss((q - 11.6) / .4); E1, A1 = at(1.35 * g, .34 * g, -.02), at(-2.6, -.12, .62); return _look(tuple(lerp(a[0][i], E1[i], k) for i in range(3)), tuple(lerp(a[1][i], A1[i], k) for i in range(3)))
-    w = ss((q - 3.1) / 1.7); up = 17 * math.sin(math.pi * w) ** 2; a, b = fly(min(q, 5)), ride(max(q, 4.3)); E = [lerp(a[0][i], b[0][i], w) for i in range(3)]; A = [lerp(a[1][i], b[1][i], w) for i in range(3)]; E[2] += up; A[2] += up * .35; return _look(tuple(E), tuple(A))
+    if q > 10.45:
+        b, w = ballp(q), ST4(lead(q)); c, s_ = math.cos(w[2]), math.sin(w[2]); a = ride(q); at = lambda f, o, z: (b[0] + f * c - o * s_, b[1] + f * s_ + o * c, b[2] + z); g = 1 - .10 * ss((q - 11.6) / .4); E1, A1 = at(1.35 * g, .34 * g, -.02), at(-2.6, -.12, .62); E = tuple(lerp(a[0][i], E1[i], k) for i in range(3)); mid = (*ST4(lead(q) - .45, .0)[:2], 1.12); u, v = ss((q - 10.45) / .55), ss((q - 11.45) / .5); return _look(E, tuple(lerp(lerp(a[1][i], mid[i], u), A1[i], v) for i in range(3)))      # its eyes stay on the two of them all the way round
+    w = ss((q - 2.7) / 1.5); wz = ss((q - 3.55) / 1.7); a, b = fly(min(q, 5)), ride(max(q, 4.3)); E = [lerp(a[0][i], b[0][i], w if i < 2 else wz) for i in range(3)]; A = [lerp(a[1][i], b[1][i], w if i < 2 else wz) for i in range(3)]; return _look(tuple(E), tuple(A))
 def extras(C, K, X, UAL, MT, MOV, ball, car, fix, bx, bv, lay, W):
     import bpy; D = bpy.data; from PIL import Image, ImageDraw, ImageFont
     MT["blackT"] = X.mat("blackT", C.srgb("15141a"), .9)[0]; MT["tealT"] = X.mat("tealT", C.srgb("14806f"), .9)[0]; HEX = dict(tealT="14806f", orangeT="e8622f", blackT="15141a", navyT="1f2752", redT="c81f33", whiteT="efeae2")
@@ -86,4 +86,4 @@ if __name__ == "__main__":
     for f in FL:
         p = f"{OUT}/{f:04d}.png"
         if os.path.exists(p) and len(sys.argv) < 2: continue
-        t1 = time.time(); g = CLK[f] * FPS; rate = (CLK[min(f + 1, NOUT - 1)] - CLK[max(0, f - 1)]) / (min(f + 1, NOUT - 1) - max(0, f - 1)) * FPS; S.render.motion_blur_shutter = .42 * max(.02, rate); S.frame_set(int(g), subframe=g - int(g)); k_ = FOCUS(CLK[f]); d_ = math.dist(eye(CLK[f])[0], ballp(CLK[f])); cm.data.dof.focus_distance = lerp(9, d_, k_) if k_ else 12; cm.data.dof.aperture_fstop = lerp(11, .55, k_); S.render.filepath = p; bpy.ops.render.render(write_still=True); print(f, round(time.time() - t1, 1), flush=True)
+        t1 = time.time(); g = CLK[f] * FPS; rate = (CLK[min(f + 1, NOUT - 1)] - CLK[max(0, f - 1)]) / (min(f + 1, NOUT - 1) - max(0, f - 1)) * FPS; S.render.motion_blur_shutter = .42 * max(.02, rate); S.frame_set(int(g), subframe=g - int(g)); k_ = FOCUS(CLK[f]); d_ = math.dist(eye(CLK[f])[0], ballp(CLK[f])); cm.data.dof.focus_distance = lerp(9, d_, k_) if k_ else 12; cm.data.dof.aperture_fstop = lerp(11, 1.3, k_); S.render.filepath = p; bpy.ops.render.render(write_still=True); print(f, round(time.time() - t1, 1), flush=True)
