@@ -8,7 +8,7 @@ def sub(a, b): global src; assert src.count(a) >= 1, a; src = src.replace(a, b)
 sub('os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"', "R0"); sub('B3_, "qf", OUT]', 'B3_, "qf" if SMPL else KN, OUT]')
 NAME_ = {"semi1": "SEMI-FINAL 1", "semi2": "SEMI-FINAL 2", "final": "THE FINAL"}[KN]; FOR_ = "LAST TWO BOXES. ONE TAKES THE NIGHT." if KN == "final" else "WINNER PLAYS THE FINAL."
 sub('f"QUARTER-FINAL {k + 1}"', "NAME_"); sub("8 PAIRS. 4 GO THROUGH.", '" + FOR_ + "'); sub("f-qfrows", "f-ko-{KN}")
-sub("WL = w[:2400, :1720] * 1.25", "WL = w[:3000, :2430] * 1.25"); sub("SH(-320, -240)", "SH(-675, -420)"); sub("hom(yaw, pit, z, dx, 0, zm)", "hom(yaw, pit, z, dx, DY, zm * ZM)"); ZM, DY = 1., 0.
+sub("WL = w[:2400, :1720] * 1.25", "WL = np.tile(w, (2, 1, 1))[:3500, :2430] * 1.25"); sub("SH(-320, -240)", "SH(-675, -700)"); sub("hom(yaw, pit, z, dx, 0, zm)", "hom(yaw, pit, z, dx, DY, zm * ZM)"); ZM, DY = 1., 0.
 sys.argv = ["x", WK9, ST9, B39, OUT9] + ST_ILL; exec(compile(src, "qfrows", "exec")); SETS = SETS[:1]; COLS = COLS[:2]
 KIND = KN; B3 = B39; _b = {"semi1": .5, "semi2": .5, "final": .5}[KN]
 exec(open(R0 + "ops/heist_ko_beats.py").read())      # BT, M0, HIT, BACK, END: read off the two tracks
