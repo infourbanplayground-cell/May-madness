@@ -47,8 +47,8 @@ def front(pic, w, top, name, sub, box=None):
     dr.text((w / 2, h * y), name, font=fnt("c", int(w * .165), name, w * .87), fill=CREAM, anchor="mm"); dr.text((w / 2, h * (y + .087)), sub, font=fnt("c", int(w * .088), sub or " ", w * .85), fill=GOLD, anchor="mm")
     return fin(c)
 def back(w):
-    """the back of every card: the club's medal pressed into navy leather"""
-    h = int(w * 1.42); c, b, m = frame_(w, h); iw, ih = m.size; yy, xx = np.mgrid[0:ih, 0:iw]; q = iw / 9; g = (np.abs(((xx + yy) % q) / q - .5) > .47) | (np.abs(((xx - yy) % q) / q - .5) > .47); v = 1 - .55 * (((xx - iw / 2) / iw) ** 2 + ((yy - ih / 2) / ih) ** 2) * 2; a = np.dstack([(22 + 58 * g) * v, (24 + 38 * g) * v, (58 + 0 * g) * v]).astype(np.uint8); c.paste(Image.fromarray(a), (b, b), m); dr = ImageDraw.Draw(c); dr.rounded_rectangle((w * .07, w * .07, w * .93, h - w * .07), int(w * .035), outline=GOLD, width=max(2, w // 170)); im = medal("g", 1.); disc = im[402:750, 150:498]; al = disc[..., 3]; yy, xx = np.mgrid[0:348, 0:348]; al = al * (((xx - 174) ** 2 + (yy - 174) ** 2) < 174 ** 2); k = int(w * .62); rgb = np.clip(disc[..., 2::-1] / np.maximum(disc[..., 3:], .01), 0, 1); M = Image.fromarray((np.dstack([rgb, al]) * 255).astype(np.uint8), "RGBA").resize((k, k), Image.LANCZOS); c.alpha_composite(M, ((w - k) // 2, (h - k) // 2)); return fin(c)
+    """the back of every card: the season's logo on navy leather (a medal was cut off at its rim, and the medals hang elsewhere)"""
+    h = int(w * 1.42); c, b, m = frame_(w, h); iw, ih = m.size; yy, xx = np.mgrid[0:ih, 0:iw]; q = iw / 9; g = (np.abs(((xx + yy) % q) / q - .5) > .47) | (np.abs(((xx - yy) % q) / q - .5) > .47); v = 1 - .55 * (((xx - iw / 2) / iw) ** 2 + ((yy - ih / 2) / ih) ** 2) * 2; a = np.dstack([(22 + 58 * g) * v, (24 + 38 * g) * v, (58 + 0 * g) * v]).astype(np.uint8); c.paste(Image.fromarray(a), (b, b), m); dr = ImageDraw.Draw(c); dr.rounded_rectangle((w * .07, w * .07, w * .93, h - w * .07), int(w * .035), outline=GOLD, width=max(2, w // 170)); L = Image.open(R + "brand/heist/heist-logo.png").convert("RGBA"); L = L.crop(L.getbbox()); k = int(w * .74); L = L.resize((k, round(k * L.height / L.width)), Image.LANCZOS); c.alpha_composite(L, ((w - k) // 2, (h - L.height) // 2)); return fin(c)
 def turn(o, F, K, x, y, ang, th, z=1., shine=None):
     """a card at angle th about its upright axis (pi = face down): flat on the picture plane but with real perspective"""
     im = F if math.cos(th) > 0 else K; h, w = im.shape[:2]; c, s = abs(math.cos(th)), math.sin(th) * (1 if math.cos(th) > 0 else -1); q = w * .5 * z; e = h * .5 * z; p = .11; a = math.radians(ang); P = []
@@ -59,7 +59,7 @@ def turn(o, F, K, x, y, ang, th, z=1., shine=None):
 SL = {2: [("n1", 720, 540, 690, -2, "NIGHT 1", CH[0], "THEY WON IT TOGETHER", None)],
  3: [("n2", 404, 232, 405, 2, "NIGHT 2", CH[1], "", None), ("n3", 404, 540, 962, -2, "NIGHT 3", CH[2], "", None), ("n4", 404, 848, 405, -2, "NIGHT 4", CH[3], "", None)],
  4: [("n5", 404, 232, 962, 2, "NIGHT 5", CH[4], "", None), ("n6", 404, 540, 405, -2, "NIGHT 6", CH[5], "", None), ("n7", 404, 848, 962, 2, "NIGHT 7", CH[6], "", None)],
- 5: [("n8", 500, 280, 500, 2, "NIGHT 8", CH[7], f"AAMIR LEADS BY {GAP[7]}", None), ("n9", 500, 800, 860, -2, "NIGHT 9", CH[8], "WIN THE LAST NIGHT", (0, 30, 740, 1080))],
+ 5: [("n8", 500, 280, 500, 2, "NIGHT 8", CH[7], f"AAMIR LEADS BY {GAP[7]}", None), ("n9", 500, 800, 860, -2, "NIGHT 9", CH[8], "WIN THE LAST NIGHT", (20, 60, 1040, 1440))],
  7: [("@06-qusai-bronze", 790, 540, 700, 1.5, "3RD", "QUSAI", f"{P3['pts']} POINTS", (0, 135, 1080, 1350))], 8: [("@05-hassan-silver", 800, 540, 700, -1.5, "2ND", "HASSAN SALHI", f"{P2['pts']} POINTS", (0, 150, 1080, 1350))]}
 FLIP = lambda k, i: {2: 1, 7: 1, 8: 1}.get(k, 1 + 2 * i) * B * (1 if k in (2, 7, 8) else 1)       # on a beat
 def room():
