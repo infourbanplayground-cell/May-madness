@@ -14,6 +14,7 @@ A = NOUT / FPS; SHOW = A + mc.RIB + .16; END = 9.2; NF = int(END * FPS); C = lam
 def start():
     global WL, TX, SUB, HOLE
     ch.start(); w = cv2.imread(f"{MD}/wall/0000.png", -1).astype(f32) / 255; w[..., :3] *= w[..., 3:]; WL = w
+    ch.LAMP = .80
     TX = words([("THE CHAMPION", "c", 74, 1452, GOLD), (NAME, "c", 190, 1570, CREAM)] if NAME else [("SEASON CLOSED.", "c", 190, 1520, CREAM)], 940)
     SUB = words([(f"{PTS} POINTS. SEASON CLOSED.", "c", 74, 1695, GOLD)] if NAME else [("MUSCAT HEIST, URBAN PLAYGROUND", "w", 40, 1650, GOLD)], 900)
 def shake(o, t):
@@ -28,12 +29,13 @@ def one(i):
         u = t - A; k = min(mc.NM - 1, i - NOUT); v = k / FPS; q = cv2.imread(f"{MD}/f/{k:04d}.png", -1).astype(f32) / 255; q[..., :3] *= q[..., 3:]; q = np.clip(cv2.resize(q, (W, H), interpolation=cv2.INTER_CUBIC), 0, 1); q[..., :3] = np.clip(q[..., :3] + (q[..., :3] - cv2.GaussianBlur(q[..., :3], (0, 0), 1.6)) * .45, 0, 1)
         y, z0 = mc.camera(v, -5.0535, -.12); far = 7.1; z = far / -y; lift = float(1 - ss((u - .15) / 1.2)); h, w = WL.shape[:2]; s = z * W / w; px = 1080 * 34 / 24      # the wall: one picture, scaled as the camera backs off
         cx, cy = 540, 960 + 0 * px; oy = (z0 - .18) / -y * px; b = cv2.warpAffine(WL, f32([[s, 0, cx - w / 2 * s], [0, s, cy + oy - h / 2 * s]]), (W, H), flags=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-        g = float(ss((u - .10) / 1.1)); hy = 960 + z0 / -y * px; r = np.hypot(ch.xx - 540, ch.yy - hy) / (1.13 / -y * px)      # what comes through the hole
-        glow = np.exp(-(r / 1.05) ** 2 * 1.1)[..., None] * C(1., .62, .22) * 1.05 * g; halo = np.exp(-np.maximum(r - .8, 0) * 1.35)[..., None] * C(.95, .42, .12) * .34 * g * (b[..., 3:])
+        g = float(ss((u - .06) / .55)); hy = 960 + z0 / -y * px; r = np.hypot(ch.xx - 540, ch.yy - hy) / (1.13 / -y * px)      # what comes through the hole
+        glow = np.exp(-(r / 1.05) ** 2 * .9)[..., None] * C(1., .56, .17) * 1.9 * g; halo = np.exp(-np.maximum(r - .8, 0) * 1.35)[..., None] * C(1., .42, .11) * .62 * g * (b[..., 3:])
         o = b[..., :3] * (.26 + .74 * lift) + glow * (1 - b[..., 3:]) + halo
-        rays = (.5 + .5 * np.sin(np.arctan2(ch.yy - hy, ch.xx - 540) * 9 + u * .35)) ** 2; o = o + (rays * np.exp(-np.maximum(r - .9, 0) * 1.1) * np.clip((r - .9) * 3, 0, 1))[..., None] * C(1., .55, .18) * .13 * g
+        rays = (.5 + .5 * np.sin(np.arctan2(ch.yy - hy, ch.xx - 540) * 9 + u * .35)) ** 2; o = o + (rays * np.exp(-np.maximum(r - .9, 0) * 1.1) * np.clip((r - .9) * 3, 0, 1))[..., None] * C(1., .52, .16) * .26 * g
         dk = float(ss((u - mc.RIB + .2) / .7)); o = o * (1 - .42 * dk); o = cv2.GaussianBlur(o, (0, 0), 1 + 5 * float(ss((u - .3) / 1.4)))
-        sh = cv2.GaussianBlur(np.roll(q[..., 3], 26, 0), (0, 0), 34)[..., None] * .55 * g; o = o * (1 - sh); o = q[..., :3] + o * (1 - q[..., 3:])
+        sh = cv2.GaussianBlur(np.roll(q[..., 3], 26, 0), (0, 0), 34)[..., None] * .35 * g; o = o * (1 - sh); o = q[..., :3] + o * (1 - q[..., 3:])
+        if u < .5: old = ch.room('out', NOUT - 1, NOUT, ch.P2, TOUT, ch.LAMP); m = (np.clip((ch.yy - 1462) / 14, 0, 1) * float(1 - ss(u / .45)))[..., None]; o = o * (1 - m) + old * m      # the door's shine on the floor leaves with it
         br = np.clip(q[..., :3] - .78, 0, 1); o = o + cv2.GaussianBlur(br, (0, 0), 18) * 1.1
         z = 1 + .022 * max(0, u - mc.RIB); o = ch.cam(o, z, 540, 1000) if z > 1 else o
     o = shake(o, t)
