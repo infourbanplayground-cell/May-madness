@@ -64,7 +64,7 @@ def start():
     for s in SETS:
         for t in s: k += 1; NUM[t] = tile(f"{k:02d}", 460, 260, 210)
     NUM[None] = tile("?", 460, 260, 210); HD = [tile(h, 1720, 460, 300, pad=170) for h in HEADS]; EMPTY = np.zeros((PH, PW, 3), f32) + f32((.02, .07, .16)); yy, xx = np.mgrid[0:H, 0:W].astype(f32); VIG = (1 - .30 * np.clip(((xx - W / 2) / W * 1.2) ** 2 + ((yy - H / 2) / H * 1.1) ** 2, 0, 1))[..., None]
-    TI = words([(s, "c", 230 if len(TITLE) > 1 else 190, (330 if len(TITLE) > 1 else 255) + 205 * i, CREAM if i == 0 else GOLD) for i, s in enumerate(TITLE)]); LN = words([(LINE, "c", 62, 372, GOLD)] if LINE else [("", "c", 20, 300, GOLD)])
+    TI = words([(s, "c", 230 if len(TITLE) > 1 else 190, (330 if len(TITLE) > 1 else 235) + 205 * i, CREAM if i == 0 else GOLD) for i, s in enumerate(TITLE)]); LN = words([(LINE, "c", 62, 368, GOLD)] if LINE else [("", "c", 20, 300, GOLD)])
     L = cv2.imread(R + "brand/heist/heist-logo.png", -1).astype(f32) / 255; L = cv2.resize(L, (700, int(700 * L.shape[0] / L.shape[1])), interpolation=cv2.INTER_AREA); c, a = np.zeros((H, W, 3), f32), np.zeros((H, W), f32); h = L.shape[0]; c[470:470 + h, 190:890], a[470:470 + h, 190:890] = L[..., :3] * L[..., 3:], L[..., 3]; LOGO = (c, a, np.clip(cv2.GaussianBlur(a, (0, 0), 16), 0, 1))
     E1 = words([("THE BIG SCORE", "c", 170, 1090, CREAM), ("LAST NIGHT. DOUBLE POINTS.", "c", 78, 1222, CREAM), ("LIVE NOW", "c", 130, 1370, GOLD), ("URBAN PLAYGROUND, AL HAIL NORTH", "w", 36, 1478, CREAM)]); g = np.random.default_rng(9); GR = [cv2.GaussianBlur(cv2.resize(g.normal(0, 1, (H * 2 // 3, W * 2 // 3)).astype(f32), (W, H)), (0, 0), .7)[..., None] * .014 for _ in range(7)]
 def warp(im, q, inter=cv2.INTER_AREA): h, w = im.shape[:2]; return cv2.warpPerspective(im, cv2.getPerspectiveTransform(f32([[0, 0], [w, 0], [w, h], [0, h]]), f32(q)), (W, H), flags=inter)
@@ -96,6 +96,8 @@ def one(i):
     else:
         o = wall(min(max(0, x), BODY) * SPD); 
         if x < 0: o = o * ss(t / .5)
+        if not LOOP:      # two boxes: the wall stands lower and a little further off, so the title has its own room above the players
+            k = .86; w = int(W * k) // 2 * 2; q = cv2.resize(o, (w, int(H * k)), interpolation=cv2.INTER_AREA); q = cv2.copyMakeBorder(q, 0, 0, (W - w) // 2, (W - w) // 2, cv2.BORDER_REPLICATE); q = cv2.copyMakeBorder(q, 280, max(0, H - 280 - q.shape[0]), 0, 0, cv2.BORDER_REPLICATE)[:H]; o = q * np.clip((np.arange(H) + 60) / 420, .30, 1)[:, None, None].astype(f32)
         if not LOOP and x > PERIOD: z = 1 + .012 * (x - PERIOD); o = cv2.warpAffine(o, f32([[z, 0, 540 * (1 - z)], [0, z, 960 * (1 - z)]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
     if LOOP: o = put(o, TI, ss(t / .15) * (1 - ss((t - (.72 if KIND == "groups" else T0 - .1)) / .2)))
     else: o = put(o, TI, ss((x - .1) / .15) * (1 - ss((t - CARD) / .2))); o = put(o, LN, ss((x - 3.4) / .2) * (1 - ss((t - CARD) / .2)))
