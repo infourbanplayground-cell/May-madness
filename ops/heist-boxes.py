@@ -98,7 +98,7 @@ def one(i):
         if not LOOP and x > PERIOD: z = 1 + .012 * (x - PERIOD); o = cv2.warpAffine(o, f32([[z, 0, 540 * (1 - z)], [0, z, 960 * (1 - z)]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
     if LOOP: o = put(o, TI, ss(t / .15) * (1 - ss((t - (1.05 if KIND == "groups" else T0 - .1)) / .2)))
     else: o = put(o, TI, ss((x - .1) / .15) * (1 - ss((t - CARD) / .2))); o = put(o, LN, ss((x - 3.4) / .2) * (1 - ss((t - CARD) / .2)))
-    e = ss((t - CARD) / .4); o = o * (1 - .80 * e); o = put(o, LOGO, ss((t - CARD) / .2)); o = put(o, E1, ss((t - CARD - .25) / .2)); o = o * (1 - ss((t - END + .35) / .3))
+    e = ss((t - CARD) / .4); o = o * (1 - .88 * e); o = put(o, LOGO, ss((t - CARD) / .2)); o = put(o, E1, ss((t - CARD - .25) / .2)); o = o * (1 - ss((t - END + .35) / .3))
     o = np.clip(o * VIG + GR[i % 7] * float(o.mean() > .004), 0, 1); cv2.imwrite(f"{FD}/{i:04d}.jpg", (o * 255).astype(np.uint8), [1, 95])
 def mix():
     nm, m0, g = MUS[KIND]; SR = 48000; raw = f"{B3}/{KIND}.wav"; m = m0 + float(os.environ.get("M0", 0)); lead = T0 if KIND != "qf" else T0; run = lambda c: subprocess.run(c, check=True, capture_output=True, text=True).stderr
