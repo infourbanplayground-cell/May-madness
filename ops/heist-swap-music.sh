@@ -1,0 +1,2 @@
+# mux.sh <in> <track> <start> <out>
+lu=$(ffmpeg -hide_banner -nostats -ss $3 -t 11.5 -i $2 -af ebur128=framelog=quiet -f null - 2>&1 | grep " I:" | awk '{print $2}'); g=$(python3 -c "print(round(-14.5-($lu),2))"); ffmpeg -v error -y -i $1 -ss $3 -t 11.54 -i $2 -map 0:v -map 1:a -c:v libx264 -crf 21 -maxrate 9M -bufsize 18M -preset fast -pix_fmt yuv420p -af "volume=${g}dB,alimiter=limit=0.80:level=false,afade=t=in:d=0.05,afade=t=out:st=10.5:d=1" -c:a aac -b:a 256k -ar 48000 -movflags +faststart $4

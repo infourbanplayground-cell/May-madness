@@ -6,14 +6,18 @@ import os, sys
 R1 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"
 exec(compile(open(R1 + "ops/heist-ko-rows.py").read().split("\ndef one(i):")[0], "ko", "exec"))
 import json as _j
-PTS = _j.load(open(os.environ["TABLE"]))["table"]; BYID = {p["id"]: (i + 1, p["pts"]) for i, p in enumerate(PTS)}; HA, AA = "p_mptqpbkf_p7qv5", "p_mqf8rb1i_seau4"; assert {BYID[HA][0], BYID[AA][0]} == {1, 2}; GAP = abs(BYID[HA][1] - BYID[AA][1]); assert HA in pids(SETS[0][0]) and AA in pids(SETS[0][1])
-DROP, BAR = 4.0, 1.383; HIT = (1., 1. + BAR / BT); END = DROP + 6 * BAR - .75; N = int(END * FPS); MUS[KN] = ("../mus3/m737", 5.54 - DROP, 1); BK = DROP + 3 * BAR; FD = f"{B39}/f-decider"
+PTS = _j.load(open(os.environ["TABLE"]))["table"]; BYID = {p["id"]: (i + 1, p["pts"]) for i, p in enumerate(PTS)}; HA, AA = "p_mptqpbkf_p7qv5", "p_mqf8rb1i_seau4"; S1 = KN == "semi1"; assert S1 or {BYID[HA][0], BYID[AA][0]} == {1, 2}; GAP = abs(BYID[HA][1] - BYID[AA][1]); assert S1 or HA in pids(SETS[0][0]) and AA in pids(SETS[0][1])
+DROP, BAR = 4.0, 1.383; HIT = (1., 1. + BAR / BT); END = DROP + 6 * BAR - .75; N = int(END * FPS); MUS[KN] = ("../mus3/m737", 5.54 - DROP, 1); BK = DROP + 3 * BAR; FD = f"{B39}/f-decider" + ("1" if S1 else "")
 _st = start; ORD = {1: "1ST", 2: "2ND"}
 def start():
     global DU, DP, STRIPS, T1, T2, T3, EM
     _st(); DU = cv2.imread(f"{WK9}/../sw/duo.jpg").astype(f32) / 255; DP = cv2.GaussianBlur(np.load(f"{WK9}/../sw/duo.npy").astype(f32), (0, 0), 3)
     tl = lambda s, p=60: tile(s, 1080, 122, 118, pad=p)[..., None]; STRIPS = [tl(f"{ORD[BYID[HA][0]]}: HASSAN, {BYID[HA][1]}", 135), tl(f"{ORD[BYID[HA][0]]} V {ORD[BYID[AA][0]]}"), tl("SEMI-FINAL 2")]
     T1 = words([("NIGHT ONE.", "c", 190, 1390, CREAM), ("THEY WON IT TOGETHER.", "c", 100, 1535, GOLD)]); T2 = words([("TONIGHT", "c", 210, 960, CREAM)]); T3 = words([(f"{GAP} POINTS APART.", "c", 84, 1572, CREAM), ("WINNER TAKES THE SEASON.", "c", 104, 1678, GOLD)], 980)
+    if S1:      # semi-final 1: their fifth semi-final against each other this season; it was over before this was made, so it says how it ended
+        global SC1
+        SC1 = {k: (cv2.imread(f"{WK9}/../sw/{k}.jpg").astype(f32) / 255, cv2.GaussianBlur(np.load(f"{WK9}/../sw/{k}.npy").astype(f32), (0, 0), 3)) for k in ("qusai", "almuntaser")}
+        T1 = [words([("4 SEMI-FINALS.", "c", 170, 420, CREAM), ("QUSAI BEAT ALMUNTASER ONCE.", "c", 112, 560, GOLD)]), words([("4 SEMI-FINALS.", "c", 170, 420, CREAM), ("ALMUNTASER BEAT QUSAI 3 TIMES.", "c", 112, 560, GOLD)])]; T2 = words([("TONIGHT", "c", 210, 870, CREAM), ("NUMBER FIVE", "c", 130, 1050, GOLD)]); STRIPS = [tl("NUMBER FIVE"), tl("NUMBER FIVE"), tl("SEMI-FINAL 1")]; m_ = rnd("sf")[0]; w = SETS[0][0 if m_["winner"] == "team1" else 1]; q = m_["score"]; T3 = words([(f"{label(w)} WIN {max(q.values())}\u2013{min(q.values())}.", "c", 84, 1572, CREAM), ("THEY PLAY THE FINAL.", "c", 104, 1678, GOLD)], 980)
     r = np.random.default_rng(5); EM = [(r.uniform(0, W), r.uniform(0, H), r.uniform(60, 330), r.uniform(-60, 60), r.uniform(0, 6.3), r.uniform(.8, 3.4)) for _ in range(95)]
 def embers(o, t, k):
     """sparks still in the air: they rise, sway and are out of focus when they are near"""
@@ -31,6 +35,12 @@ def paint(t):
     for _ in range(4): d = cv2.remap(DP, X, Y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) - .45; X = X0 - (X0 - fx) * d * amp - d * sw; Y = Y0 - (Y0 - fy) * d * amp
     o = cv2.remap(DU, X, Y, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT); d = cv2.remap(DP, X, Y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)[..., None]
     lx = -200 + 1500 * ss(e * 1.15); lt = np.exp(-(((xx - lx - yy * .18) / 330) ** 2))[..., None]; o = o * (.80 + .20 * d) * (.92 + .55 * lt * d); f = ss(t / .22) * (1 - .97 * ss((t - 3.02) / .22)); return o * f
+def paint1(t):
+    """Qusai alone, then AlMuntaser: into each picture, and past the foreground"""
+    k = 0 if t < 1.62 else 1; u = t - 1.62 * k; e = u / 1.6; I, D = SC1[("qusai", "almuntaser")[k]]; fx, fy = ((453, 1275), (445, 1070))[k]; z = 1.06 + .34 * e; yy, xx = np.mgrid[0:H, 0:W].astype(f32); cx, cy = 540 + (fx + 40 - 540) * e * .8, 960 + (fy - 1000) * e * .55; X0, Y0 = cx + (xx - 540) / z, cy + (yy - 960) / z; X, Y = X0, Y0; a = e * .22; sw = (30, -30)[k] * (e - .5)
+    for _ in range(4): d = cv2.remap(D, X, Y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) - .45; X = X0 - (X0 - fx) * d * a - d * sw; Y = Y0 - (Y0 - fy) * d * a
+    o = cv2.remap(I, X, Y, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT); d = cv2.remap(D, X, Y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)[..., None]; lx = -300 + 1700 * ss(e); lt = np.exp(-(((xx - lx - yy * .18) / 330) ** 2))[..., None]
+    return o * (.90 + .20 * d) * (.98 + .45 * lt * d) * ss(t / .2) * (1 - .97 * ss((t - 3.02) / .22)) * (1 - .75 * math.exp(-(((t - 1.62) / .07) ** 2)))
 def cover(t):
     """seconds after the drop: closed doors, box one, box two, both"""
     global ZM, DY
@@ -40,7 +50,7 @@ def one(i):
     global ZM, DY
     t = i / FPS; x = t - DROP
     if t < DROP - .10:
-        o = paint(t); o = put(o, T1, ss((t - .30) / .16) * (1 - ss((t - 2.98) / .16))); o = put(o, T2, ss((t - 3.26) / .10) * (1 - ss((t - DROP + .22) / .1)))
+        o = paint1(t) if S1 else paint(t); o = put(o, T1[t >= 1.62] if S1 else T1, (1 if t > 1 and S1 else ss((t - .30) / .16)) * (1 - ss((t - 2.98) / .16))); o = put(o, T2, ss((t - 3.26) / .10) * (1 - ss((t - DROP + .22) / .1)))
     else:
         mv = -.12 < x < .5 or abs(x - BAR) < .45 or 0 < t - BK < .8; n = 5 if mv else 1; o = sum(cover(t + (q - n // 2) / n * .6 / FPS) for q in range(n)) / n
         for at in (0, BAR, 3 * BAR):
