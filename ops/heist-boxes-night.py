@@ -33,7 +33,7 @@ while True:
                 if os.path.exists(c): continue
                 try: a = urllib.request.urlopen(urllib.request.Request(f"https://heist.urbanpadel.om/players/{i}.jpg", headers={"User-Agent": "Mozilla/5.0"}), timeout=25).read(); assert a[:2] == b"\xff\xd8"; open(p, "wb").write(a); subprocess.run([sys.executable, R + "ops/heist-cutouts.py", f"{SC}/isnet.onnx", f"{SC}/portraits", f"{SC}/g8/cut", i], check=True)
                 except Exception as e: print("no portrait:", P.get(i), e, flush=True)
-            tmp = f"{OUT}/ep09-{k}.mp4.part.mp4"; cmd = ["ops/heist-bang.py", f"{SC}/g8", f, f"{SC}/bx", f"{SC}/bg", tmp] if k == "groups" else ["ops/heist-qf-rows.py", f"{SC}/g8", f, f"{SC}/bx", tmp] if k == "qf" else ["ops/heist-boxes.py", f"{SC}/g8", f, f"{SC}/bx", k, tmp]      # the groups are THE BANG (owner: "go out with a bang")
+            tmp = f"{OUT}/ep09-{k}.mp4.part.mp4"; cmd = ["ops/heist-bang.py", f"{SC}/g8", f, f"{SC}/bx", f"{SC}/bg", tmp] if k == "groups" else ["ops/heist-qf-rows.py", f"{SC}/g8", f, f"{SC}/bx", tmp] if k == "qf" else ["ops/heist-ko-rows.py", f"{SC}/g8", f, f"{SC}/bx", k, tmp]      # the groups are THE BANG (owner: "go out with a bang")
             subprocess.run([sys.executable, R + cmd[0]] + cmd[1:], check=True, env=dict(os.environ, SFX=f"{SC}/v9/snd/imp/metal_slam_01.ogg")); os.replace(f"{OUT}/ep09-{k}.mp4.part.mp4", f"{OUT}/ep09-{k}.mp4")
             nm = lambda t: f"{P[T[t]['p1Id']]} & {P[T[t]['p2Id']]}"; L = [HEAD[k], ""]
             if k == "groups": [L.extend([f"Group {g}"] + [nm(x[0]) for x in r[k][g]] + [""]) for g in "ABCD"]
