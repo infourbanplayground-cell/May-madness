@@ -14,8 +14,8 @@ def card(pic, w, top, name, sub, x, y, ang=0, crop=.5):
     z = int(w * .062); d.rounded_rectangle((w * .06, w * .06, w * .06 + F("w", z).getlength(top) + z * 1.1, w * .06 + z * 1.75), z // 2, fill=(12, 9, 16, 225), outline=G, width=2); d.text((w * .06 + z * .55, w * .06 + z * .30), top, font=F("w", z), fill=G); z = int(w * .15)
     while F("c", z).getlength(name) > w * .88: z -= 1
     d.text((w / 2, h * .855), name, font=F("c", z), fill=C, anchor="mm"); d.text((w / 2, h * .935), sub, font=F("c", int(w * .078)), fill=G, anchor="mm"); c = c.rotate(ang, Image.BICUBIC, expand=True); X, Y = int(x - c.width / 2), int(y - c.height / 2); shadow(c, X, Y); bg.alpha_composite(c, (max(0, X), max(0, Y)))
-def medal(x, k=1.0, y=0):
-    m = Image.open(f"{SC}/md/f/0109.png").convert("RGBA"); m = m.resize((int(m.width * k), int(m.height * k)), Image.LANCZOS); X = int(x - m.width / 2); shadow(m, X, y); bg.alpha_composite(m, (X, y))
+def medal(x, k=1.0, y=0, f=None):
+    m = Image.open(f or f"{SC}/md/f/0109.png").convert("RGBA"); m = m.resize((int(m.width * k), int(m.height * k)), Image.LANCZOS); X = int(x - m.width / 2); shadow(m, X, y); bg.alpha_composite(m, (X, y))
 def t(s, i, y, z, col=C, x=540, a="mm"): d = ImageDraw.Draw(bg); d.text((i * W + x + 4, y + 6), s, font=F("c", z), fill=(0, 0, 0, 200), anchor=a); d.text((i * W + x, y), s, font=F("c", z), fill=col, anchor=a)
 P = lambda n: f"{SC}/rc/{n}.jpg"
 t("THE", 0, 250, 190, x=70, a="lm"); t("SEASON", 0, 430, 230, x=70, a="lm"); t("9 NIGHTS. 98 PLAYERS.", 0, 590, 78, G, 70, "lm"); t("1 CHAMPION.", 0, 675, 78, G, 70, "lm")
@@ -28,7 +28,7 @@ t("THE LEAD CHANGED", 5, 170, 120); t("HANDS 4 TIMES", 5, 300, 130, G); d = Imag
 for a, b, u, v in zip(q, q[1:], g, g[1:]): d.line((*a, *b), fill=G if u + v > 0 else (255, 72, 136), width=11)
 for (x, y), v in zip(q, g): d.ellipse((x - 13, y - 13, x + 13, y + 13), fill=G if v >= 0 else (255, 72, 136))
 t("AAMIR IN FRONT", 5, 520, 52, G); t("HASSAN IN FRONT", 5, 1100, 52, (255, 72, 136))
-card(P("t3q"), 640, "3RD", "THIRD PLACE", "AFTER THE FINAL", int(W * 6.5), 690, 3); medal(W * 7, .62); card(P("l4"), 660, "2ND", "HASSAN SALHI", "223 POINTS", int(W * 7.5) + 20, 700, -2, .4); card(P("aamirv"), 720, "CHAMPION", "AAMIR AL SAADI", "231 POINTS", int(W * 8.5), 760, 0); medal(W * 8.5 + 330, .80); medal(W * 8, .62)
+card(P("t3q"), 640, "3RD", "THIRD PLACE", "AFTER THE FINAL", int(W * 6.5), 690, 3); medal(W * 6.5 + 330, .80, 0, f"{SC}/rc/m-b.png"); card(P("l4"), 660, "2ND", "HASSAN SALHI", "223 POINTS", int(W * 7.5) + 20, 700, -2, .4); medal(W * 7.5 + 350, .80, 0, f"{SC}/rc/m-s.png"); card(P("aamirv"), 720, "CHAMPION", "AAMIR AL SAADI", "231 POINTS", int(W * 8.5), 760, 0); medal(W * 8.5 + 330, .80)
 bg = bg.convert("RGB"); d = ImageDraw.Draw(bg); bg.save(OUT.replace(".jpg", "-full.jpg"), quality=90); s = bg.resize((W * N // 3, H // 3), Image.LANCZOS); o = Image.new("RGB", (W * 5 // 3 + 80, 2 * H // 3 + 60), (238, 238, 240))
 for i in range(N): o.paste(s.crop((i * 360, 0, i * 360 + 360, 450)), (20 + (i % 5) * 364, 20 + (i // 5) * 470))
 o.save(OUT, quality=92)

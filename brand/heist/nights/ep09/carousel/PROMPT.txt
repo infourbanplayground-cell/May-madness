@@ -1,5 +1,7 @@
-Open these 3 pictures first:
-THE MEDAL: https://heist.urbanpadel.om/assets/ref/medal.jpg
+Open these 5 pictures first:
+THE GOLD MEDAL: https://heist.urbanpadel.om/assets/ref/medal.jpg
+THE SILVER MEDAL: https://heist.urbanpadel.om/assets/ref/medal-silver.jpg
+THE BRONZE MEDAL: https://heist.urbanpadel.om/assets/ref/medal-bronze.jpg
 THE VAULT ROOM (also the painting style): https://heist.urbanpadel.om/assets/ref/vault-room.jpg
 THE CHAIR FROM BEHIND: https://heist.urbanpadel.om/assets/ref/chair-back.jpg
 
@@ -14,28 +16,28 @@ Make 7 separate pictures, each 4:5 portrait (1080 x 1350). They are one set, so 
 
 THE ROOM: the vault from THE VAULT ROOM picture. Round dark steel tunnel with rivets, stacks of gold bars left and right, shiny wet floor with gold and purple reflections, one warm lamp from above.
 
-THE MEDAL: always the round medal from THE MEDAL picture. Dark blue with raised gold, a gear wheel with a padel racket in the middle, words round the edge. Copy it exactly, do not redesign it. It hangs on a dark blue ribbon with thin gold and pink edges and no words on the ribbon.
+THE MEDALS: there are three, gold, silver and bronze. Same design, only the metal changes. Dark blue with raised metal, a gear wheel with a padel racket in the middle, words round the edge. Copy them exactly from the 3 medal pictures, do not redesign them. Each hangs on a dark blue ribbon with thin gold and pink edges and no words on the ribbon. The metals must be easy to tell apart: yellow gold, cool white silver, brown-orange bronze, even in the warm light.
 
 PICTURE 1, THE WALL OF MEDALS (no people)
-Many of these medals hang on their ribbons from the dark ceiling, at different heights, near and far. The lamp catches the gold. The nearest medal is large, in the upper right. The left half stays calm and dark, because words go there.
+Many medals hang on their ribbons from the dark ceiling, at different heights, near and far: gold, silver and bronze. The lamp catches the metal. The three nearest are large, in the upper right: gold in front, silver and bronze just behind it. The left half stays calm and dark, because words go there.
 
 PICTURE 2, THE CHAIR FROM BEHIND (no people)
-The big red leather chair in the middle, seen from BEHIND, exactly as in THE CHAIR FROM BEHIND picture. The loot is piled round it on the floor, left and right: gold bars, gold coins, open black bags full of gold, a large gold trophy with two handles on the right side, and medals with their ribbons lying on the gold.
+The big red leather chair in the middle, seen from BEHIND, exactly as in THE CHAIR FROM BEHIND picture. The loot is piled round it on the floor, left and right: gold bars, gold coins, open black bags full of gold, a large gold trophy with two handles on the right side, and gold medals with their ribbons lying on the bars.
 
 PICTURE 3, THE CHAIR FROM THE FRONT (no people)
 The same picture as PICTURE 2 with ONE change: the chair has turned round and now faces us. Same camera, same chair size, same place, same loot, same light. The SEAT IS EMPTY and nothing lies on it. The floor straight in front of the chair is clear too. The champion's own artwork is placed on the chair later, so do not draw a person.
 
 PICTURE 4, THE LOOT IN FRONT (no people)
-Only a low, wide heap of loot along the bottom of the picture: gold coins, gold bars, a few medals with ribbons. It is no higher than the bottom quarter. Everything above it is plain solid black. Same warm light as PICTURE 3.
+Only a low, wide heap of loot along the bottom of the picture: gold coins, gold bars, a few gold medals with ribbons. It is no higher than the bottom quarter. Everything above it is plain solid black. Same warm light as PICTURE 3.
 
 PICTURE 5, HASSAN, SECOND PLACE
-One adult man, from the waist up, in the middle. Black t-shirt. The medal hangs round his neck and shows clearly. He holds it up a little with one hand, calm and proud, looking straight at us. A padel racket rests on his shoulder.
+One adult man, from the waist up, in the middle. Black t-shirt. THE SILVER MEDAL hangs round his neck and shows clearly. He holds it up a little with one hand, calm and proud, looking straight at us. A padel racket rests on his shoulder.
 
 PICTURE 6, QUSAI, THIRD PLACE
-One adult man, from the waist up, in the middle. Dark grey t-shirt. The medal hangs round his neck. Arms crossed, chin up, serious, looking straight at us.
+One adult man, from the waist up, in the middle. Dark grey t-shirt. THE BRONZE MEDAL hangs round his neck and shows clearly. Arms crossed, chin up, serious, looking straight at us.
 
 PICTURE 7, ALMUNTASER, THIRD PLACE
-One adult man, from the waist up, in the middle. Dark blue t-shirt. The medal hangs round his neck. He leans on a stack of gold bars with one arm, small smile, looking straight at us.
+One adult man, from the waist up, in the middle. Dark blue t-shirt. THE BRONZE MEDAL hangs round his neck and shows clearly. He leans on a stack of gold bars with one arm, small smile, looking straight at us.
 
 IN EVERY PICTURE OF A PERSON: keep the face, hair, beard and skin tone exactly as in his own picture. Leave some room above the head, and keep the bottom quarter dark and simple, because his name goes there.
 
@@ -44,5 +46,5 @@ STYLE: painted illustration like THE VAULT ROOM picture, bold dark outlines, str
 NO other text, no numbers, no names, no brand marks, no weapons, no masks, no money notes. Every hand has five fingers. Padel rackets have a solid face with round holes, a short handle and no strings.
 
 IF YOU CAN ALSO MAKE SHORT VIDEOS (5 seconds each, same shape, no sound):
-VIDEO 1 from PICTURE 1: the medals swing very gently on their ribbons, light runs over the gold. The camera does not move.
+VIDEO 1 from PICTURE 1: the medals swing very gently on their ribbons, light runs over the metal. The camera does not move.
 VIDEO 2, THE CHAIR TURNS: the FIRST frame is PICTURE 2 and the LAST frame is PICTURE 3. The chair turns slowly and smoothly on the spot, half a turn, until it faces us, then it stops. It keeps its size, shape and place. Gold confetti starts to fall when it faces us. The seat is empty the whole time. No person appears. The camera, the room and the loot do not move.

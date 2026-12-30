@@ -11,3 +11,5 @@ Settings: 0.2 mm layers, 3 walls, 30% infill, no supports, flat side down.
 One-colour printer: start in navy, change to gold at 3 mm height.
 
 Please print ONE of each first and check the small letters on the back of the key.
+
+SILVER AND BRONZE (2nd and 3rd): the same file. Use silver or bronze PLA in place of the gold; keep the navy.
