@@ -28,7 +28,7 @@ t("THE LEAD CHANGED", 5, 170, 120); t("HANDS 4 TIMES", 5, 300, 130, G); d = Imag
 for a, b, u, v in zip(q, q[1:], g, g[1:]): d.line((*a, *b), fill=G if u + v > 0 else (255, 72, 136), width=11)
 for (x, y), v in zip(q, g): d.ellipse((x - 13, y - 13, x + 13, y + 13), fill=G if v >= 0 else (255, 72, 136))
 t("AAMIR IN FRONT", 5, 520, 52, G); t("HASSAN IN FRONT", 5, 1100, 52, (255, 72, 136))
-card(P("t3q"), 640, "3RD", "THIRD PLACE", "AFTER THE FINAL", int(W * 6.5), 690, 3); medal(W * 7, .62); card(P("l4"), 660, "2ND", "HASSAN SALHI", "223 POINTS", int(W * 7.5) + 20, 700, -2, .4); card(P("aamir8"), 720, "CHAMPION", "AAMIR AL SAADI", "231 POINTS", int(W * 8.5), 760, 0); medal(W * 8.5 + 330, .80); medal(W * 8, .62)
+card(P("t3q"), 640, "3RD", "THIRD PLACE", "AFTER THE FINAL", int(W * 6.5), 690, 3); medal(W * 7, .62); card(P("l4"), 660, "2ND", "HASSAN SALHI", "223 POINTS", int(W * 7.5) + 20, 700, -2, .4); card(P("aamirv"), 720, "CHAMPION", "AAMIR AL SAADI", "231 POINTS", int(W * 8.5), 760, 0); medal(W * 8.5 + 330, .80); medal(W * 8, .62)
 bg = bg.convert("RGB"); d = ImageDraw.Draw(bg); bg.save(OUT.replace(".jpg", "-full.jpg"), quality=90); s = bg.resize((W * N // 3, H // 3), Image.LANCZOS); o = Image.new("RGB", (W * 5 // 3 + 80, 2 * H // 3 + 60), (238, 238, 240))
 for i in range(N): o.paste(s.crop((i * 360, 0, i * 360 + 360, 450)), (20 + (i % 5) * 364, 20 + (i // 5) * 470))
 o.save(OUT, quality=92)
