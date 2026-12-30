@@ -14,10 +14,10 @@ def start():
     _st(); DU = cv2.imread(f"{WK9}/../sw/duo.jpg").astype(f32) / 255; DP = cv2.GaussianBlur(np.load(f"{WK9}/../sw/duo.npy").astype(f32), (0, 0), 3)
     tl = lambda s, p=60: tile(s, 1080, 122, 118, pad=p)[..., None]; STRIPS = [tl(f"{ORD[BYID[HA][0]]}: HASSAN, {BYID[HA][1]}", 135), tl(f"{ORD[BYID[HA][0]]} V {ORD[BYID[AA][0]]}"), tl("SEMI-FINAL 2")]
     T1 = words([("NIGHT ONE.", "c", 190, 1390, CREAM), ("THEY WON IT TOGETHER.", "c", 100, 1535, GOLD)]); T2 = words([("TONIGHT", "c", 210, 960, CREAM)]); T3 = words([(f"{GAP} POINTS APART.", "c", 84, 1572, CREAM), ("WINNER TAKES THE SEASON.", "c", 104, 1678, GOLD)], 980)
-    if S1:      # semi-final 1: their fifth semi-final against each other this season; it was over before this was made, so it says how it ended
+    if S1:      # semi-final 1: their fifth semi-final against each other this season; no score on it (owner)
         global SC1
         SC1 = {k: (cv2.imread(f"{WK9}/../sw/{k}.jpg").astype(f32) / 255, cv2.GaussianBlur(np.load(f"{WK9}/../sw/{k}.npy").astype(f32), (0, 0), 3)) for k in ("qusai", "almuntaser")}
-        T1 = [words([("4 SEMI-FINALS.", "c", 170, 420, CREAM), ("QUSAI BEAT ALMUNTASER ONCE.", "c", 112, 560, GOLD)]), words([("4 SEMI-FINALS.", "c", 170, 420, CREAM), ("ALMUNTASER BEAT QUSAI 3 TIMES.", "c", 112, 560, GOLD)])]; T2 = words([("TONIGHT", "c", 210, 870, CREAM), ("NUMBER FIVE", "c", 130, 1050, GOLD)]); STRIPS = [tl("NUMBER FIVE"), tl("NUMBER FIVE"), tl("SEMI-FINAL 1")]; m_ = rnd("sf")[0]; w = SETS[0][0 if m_["winner"] == "team1" else 1]; q = m_["score"]; T3 = words([(f"{label(w)} WIN {max(q.values())}\u2013{min(q.values())}.", "c", 84, 1572, CREAM), ("THEY PLAY THE FINAL.", "c", 104, 1678, GOLD)], 980)
+        T1 = [words([("4 SEMI-FINALS.", "c", 170, 420, CREAM), ("QUSAI BEAT ALMUNTASER ONCE.", "c", 112, 560, GOLD)]), words([("4 SEMI-FINALS.", "c", 170, 420, CREAM), ("ALMUNTASER BEAT QUSAI 3 TIMES.", "c", 112, 560, GOLD)])]; T2 = words([("TONIGHT", "c", 210, 870, CREAM), ("NUMBER FIVE", "c", 130, 1050, GOLD)]); STRIPS = [tl("NUMBER FIVE"), tl("NUMBER FIVE"), tl("SEMI-FINAL 1")]; T3 = words([("THEIR FIFTH SEMI-FINAL.", "c", 84, 1572, CREAM), ("WINNER PLAYS THE FINAL.", "c", 104, 1678, GOLD)], 980)
     r = np.random.default_rng(5); EM = [(r.uniform(0, W), r.uniform(0, H), r.uniform(60, 330), r.uniform(-60, 60), r.uniform(0, 6.3), r.uniform(.8, 3.4)) for _ in range(95)]
 def embers(o, t, k):
     """sparks still in the air: they rise, sway and are out of focus when they are near"""
