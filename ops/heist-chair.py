@@ -36,7 +36,7 @@ def cam(a, z, cx, cy): return cv2.warpAffine(a, f32([[z, 0, cx * (1 - z)], [0, z
 def start():
     global T, LOGO, P1, P2, P8, GR, EY
     cv2.setNumThreads(1); P1, P2, P8 = (rd(ART + n) for n in ("01-chair-from-behind.jpg", "02-chair-from-front-empty.jpg", "08-vault-man.jpg")); g = np.random.default_rng(9); GR = [cv2.GaussianBlur(cv2.resize(g.normal(0, 1, (H * 2 // 3, W * 2 // 3)).astype(f32), (W, H)), (0, 0), .7)[..., None] * .015 for _ in range(7)]
-    EY = [cv2.imread(ART + n + ".jpg").astype(f32) / 255 for n, _, _ in EYES]; T = {n: words([(n, "c", 220, 262, CREAM), (f"{p} POINTS", "c", 92, 420, GOLD)]) for n, p, *_ in MEN}
+    EY = [cv2.imread(ART + n + ".jpg").astype(f32) / 255 for n, _, _ in EYES]; T = {n: words([(n, "c", 210, 245, CREAM), (f"{p} POINTS", "c", 96, 392, GOLD)], 880) for n, p, *_ in MEN}
     T.update(who=words([("WHO'S IN THE CHAIR?", "c", 150, 360, CREAM)]), no=words([("NOBODY. YET.", "c", 190, 360, CREAM)]), two=words([("2 POINTS APART.", "c", 190, 300, CREAM)]), one=words([("ONE SITS DOWN.", "c", 200, 400, CREAM)]), rest=words([("THE REST GET", "c", 170, 260, CREAM), ("LOCKED OUT.", "c", 230, 425, GOLD)]))
     T["e1"] = words([("THE BIG SCORE", "c", 190, 1330, CREAM), ("LAST NIGHT. DOUBLE POINTS.", "c", 78, 1465, CREAM)]); T["e2"] = words([("TONIGHT, 5:30 PM", "c", 130, 1590, GOLD), ("URBAN PLAYGROUND, AL HAIL NORTH", "w", 36, 1690, CREAM)])
     L = cv2.imread(R + "brand/heist/heist-logo.png", -1).astype(f32) / 255; L = cv2.resize(L, (620, int(620 * L.shape[0] / L.shape[1])), interpolation=cv2.INTER_AREA); c, a = np.zeros((H, W, 3), f32), np.zeros((H, W), f32); h = L.shape[0]; c[200:200 + h, 230:850], a[200:200 + h, 230:850] = L[..., :3] * L[..., 3:], L[..., 3]; LOGO = (c, a, np.clip(cv2.GaussianBlur(a, (0, 0), 16), 0, 1))
@@ -44,19 +44,58 @@ def room(d, k, n, a, t, dim=1.):
     """the 3D door frame over the painted room, both seen by the same camera"""
     y = (inn if d == "in" else out)(t)[0]; z = depth(y); b = cv2.warpAffine(a, f32([[z, 0, 540 * (1 - z)], [0, z, 960 * (1 - z)]]), (W, H), flags=cv2.INTER_AREA if z < 1 else cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
     q = cv2.imread(f"{DOOR}/{d}/{min(n - 1, k):04d}.png", -1).astype(f32) / 255; q[..., :3] *= q[..., 3:]; q = np.clip(cv2.resize(q, (W, H), interpolation=cv2.INTER_CUBIC), 0, 1); s = np.clip(q[..., :3] + (q[..., :3] - cv2.GaussianBlur(q[..., :3], (0, 0), 1.6)) * .45, 0, 1); return s + b * dim * (1 - q[..., 3:])
+# ---- THE FLIGHT (third cut, owner: "the zoom image changing is too shallow"): chair, five men, five faces are eleven stations down ONE line. Each is a person a step ahead of his room; the camera never stops,
+# drifts closer while the name is up, then steps round him and flies on, and the next one is already there, small and dark, deeper in the vault.
+ARR = [BAR(1 + j) for j in range(5)] + [E0 + b * BT for b in EB[:5]]; DUR = [.86] + [.80] * 4 + [.62] + [.42] * 4; ENDS = [a + (.14 if j < 5 else .09) for j, a in enumerate(ARR)]; RATE, LEN, NEAR = .17, 2.9, 3.0; VPY = 620; FLY = ENDS[0] - DUR[0]
+pos = lambda t: RATE * t + sum(LEN * s5((t - e + d) / d) for e, d in zip(ENDS, DUR)); ST = [pos(FLY)] + [pos(e) - .02 for e in ENDS]; OWN = [(540, 1100), (690, 330), (470, 830), (430, 960), (540, 900), (430, 830)] + [(540, 1000)] * 5; SIDE = [1, 1, -1, 1, -1, 1, 1, -1, 1, -1, 1]; MT = os.environ.get("MATTES", f"{CL}/../m")
+def matte(k): m = cv2.imread(f"{MT}/{k}.png", 0).astype(f32) / 255; return m
+_c = {}
+def station(j, t):
+    """picture, person's cut-out and the room without him, as station j looks at time t"""
+    if j == 0: c, k = "1", min(120, int(round((t - T0) * FPS)) + 1); key = (0, min(k, 120))
+    elif j < 6: c, f0 = MEN[j - 1][2:]; k = min(120 if c != "2" else 112, max(f0 - 13 if c else 0, f0 + int(round((t - ARR[j - 1]) * FPS)) + 1)) if c else 0; key = (j, k)
+    else: key = (j, 0)
+    if key in _c: return _c[key]
+    if j == 0: a = rd(f"{CL}/1/{k:04d}.png"); m = matte(f"1-{max(119, k):04d}"); q = cv2.morphologyEx((m > .5).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((61, 61), np.uint8)); cs, _ = cv2.findContours(q, 0, 2); q = cv2.drawContours(np.zeros_like(q), [max(cs, key=cv2.contourArea)], -1, 1, -1); m = cv2.GaussianBlur(q.astype(f32), (0, 0), 1.2)
+    elif j < 6 and c: a = rd(f"{CL}/{c}/{k:04d}.png"); m = matte(f"{c}-{k:04d}")
+    elif j == 5: a, m = P8, matte("08-vault-man")
+    else:
+        n, x, y = EYES[j - 6]; q = 1152 / 1080; s_ = W / (1152 / (2.35 if j == 6 else 3.45)); A = f32([[s_, 0, 540 - x * q * s_], [0, s_, (965 if j == 10 else 900) - y * q * s_]]); a = cv2.warpAffine(EY[j - 6], A, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT); a = np.clip(a + (a - cv2.GaussianBlur(a, (0, 0), 2.4)) * .45, 0, 1); e = EY[j - 6].shape; m = cv2.warpAffine(cv2.resize(matte(n), (e[1], e[0]), interpolation=cv2.INTER_CUBIC), A, (W, H), borderMode=cv2.BORDER_REPLICATE)
+    if j == 0 or j == 5 : z, cx, cy = (1 + .045 + .13 * float(ss((FLY - T1) / 2.4)), 540, 1180) if j == 0 else (1.08, 470, 760)
+    else: z = 1
+    m = cv2.resize(m, (W, H), interpolation=cv2.INTER_CUBIC) if m.shape != (H, W) else m
+    if z != 1: a, m = cam(a, z, cx, cy), cam(m, z, cx, cy)
+    m = np.clip((m - .12) / .8, 0, 1); q = cv2.resize(m, (216, 384), interpolation=cv2.INTER_AREA); q = cv2.copyMakeBorder(q, 60, 60, 60, 60, cv2.BORDER_REPLICATE); q = cv2.morphologyEx(q, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41)))[60:-60, 60:-60]; m = np.maximum(m, cv2.resize(cv2.GaussianBlur(cv2.erode(q, np.ones((3, 3))), (0, 0), 1), (W, H), interpolation=cv2.INTER_CUBIC).clip(0, 1)); w, h = 180, 320; hole = cv2.dilate((cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA) > .04).astype(np.uint8), np.ones((9, 9), np.uint8)); sm = (np.clip(cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA), 0, 1) * 255).astype(np.uint8); f = cv2.GaussianBlur(cv2.inpaint(sm, hole, 4, cv2.INPAINT_TELEA).astype(f32) / 255, (0, 0), 2.2); f = cv2.resize(f, (W, H), interpolation=cv2.INTER_CUBIC); hm = np.clip(cv2.GaussianBlur(cv2.resize(hole.astype(f32), (W, H)), (0, 0), 9) * 1.25, 0, 1)[..., None]
+    if len(_c) > 5: _c.pop(next(iter(_c)))
+    _c[key] = (np.clip(a, 0, 1) * m[..., None], m, a * (1 - hm) + f * hm * (.42 if j < 6 else .75), a); return _c[key]
+FEA = None
+def flight(t):
+    global FEA
+    if FEA is None: FEA = (1 - ss((np.sqrt(((xx - 540) / 540) ** 2 + ((yy - 960) / 960) ** 2) - .50) / .50)).astype(f32)
+    P = pos(t); X = 0.; o = np.zeros((H, W, 3), f32); live = [j for j in range(11) if -2.95 < P - ST[j] < 2.85]
+    for j in live: c = P - ST[j]; X += SIDE[j] * 330 * float(ss((c - .22) / .5) * (1 - ss((c - .95) / 1.2))) * (j < 10)
+    def lay(img, s, dx, br, dy=0.): return cv2.warpAffine(img, f32([[s, 0, 540 * (1 - s) + dx], [0, s, VPY * (1 - s) + dy]]), (W, H), flags=cv2.INTER_LINEAR if s < 1.02 else cv2.INTER_CUBIC, borderMode=br)
+    for j in live:                                   # nearest station first in the list: its room, then the deeper picture inside it; people last, far to near
+        c = P - ST[j]; pic, m, bg, a0 = station(j, t); g = float(ss((c - .30) / .16)); bg = a0 if g <= 0 else bg if g >= 1 else a0 * (1 - g) + bg * g; sb = 1.04 * NEAR / (NEAR - c) if j else NEAR / (NEAR - c); f = float((lo := .34 if j < 6 else .62) + (1.10 - lo) * ss((c + 2.0) / 1.9)) if j else 1.10; b = lay(bg, sb, X / (NEAR - c), cv2.BORDER_REFLECT) * f; k = float(1 - ss((c + .75) / .5)) if j else 0
+        a = 1 if k <= 0 else 1 - k * (1 - cv2.warpAffine(FEA, f32([[sb, 0, 540 * (1 - sb) + X / (NEAR - c)], [0, sb, VPY * (1 - sb)]]), (W, H)))[..., None]; a = a * float(ss((c + 2.95) / .5)) if j else a; o = o * (1 - a) + b * a
+    for j in reversed(live):
+        c = P - ST[j]
+        if 1 <= j < 6 and -.6 < c < .8: w = T[MEN[j - 1][0]]; s = 1 / (1 - c / 3.2); q = float(ss((c + .55) / .35) * (1 - ss((c - .42) / .3))); C_, A_, S_ = (cv2.warpAffine(v, f32([[s, 0, 540 * (1 - s)], [0, s, 340 * (1 - s)]]), (W, H)) for v in w); o = (o * (1 - .78 * q * np.clip(S_ * 1.5, 0, 1))[..., None]) * (1 - q * A_)[..., None] + C_ * q
+        if c > .9: continue
+        if c <= 0: continue                         # still far: he and his room are one picture
+        pic, m, bg, a0 = station(j, t); b_ = (1.04 if j else 1) * NEAR / (NEAR - c); g = (1 / (1 - c)) / (NEAR / (NEAR - c)); u_, v_ = OWN[j]; s = b_ * g; ex, ey = b_ * u_ * (1 - g), b_ * v_ * (1 - g) + VPY * (1 - b_) - VPY * (1 - s); ex += 540 * (1 - b_) - 540 * (1 - s); f = float((lo := .34 if j < 6 else .62) + (1.10 - lo) * ss((c + 2.0) / 1.9)) if j else 1.10; k = float(ss((c + 2.95) / .5) * (1 - ss((c - .66) / .22))); dx = X / (1 - c) + ex; o = o * (1 - k * lay(m, s, dx, cv2.BORDER_CONSTANT, ey))[..., None] + lay(pic, s, dx, cv2.BORDER_CONSTANT, ey) * f * k
+    return o
+def fly(t):
+    d = abs(pos(t + .5 / FPS) - pos(t - .5 / FPS)); n = 1 if d < .02 else int(np.clip(d * 170, 7, 33)); o = sum(flight(t + (q - (n - 1) / 2) / n * .62 / FPS) for q in range(n)) / n
+    a = E0 + 3 * BT; return put(o * (1 - .25 * float(ss((t - Q0 + .32) / .3))), T["two"], float(ss((t - a - .06) / .16)), 9 * (1 - float(ss((t - a - .06) / .45)))) if t > a else o
 def one(i):
     t = i / FPS; on = lambda a, b: float(ss((t - a) / .16) * (1 - ss((t - b + .10) / .10))); rise = lambda a: 9 * (1 - float(ss((t - a) / .45))); LAMP = .80
     if t < TIN: o = room("in", i, NIN, P1, t, LAMP) * float(ss((t + .15) / .3))
-    elif t < BAR(1):                              # in the room: the same picture goes on, then the chair turns
+    elif t < FLY:                              # in the room: the same picture goes on, then the chair turns
         k = int(round((t - T0) * FPS)); a = P1 if k < 0 else rd(f"{CL}/1/{min(119, k) + 1:04d}.png"); f = float(ss(k / 5)) if 0 <= k < 5 else 1
         if f < 1: a = P1 * (1 - f) + a * f
         q = float(ss((t - T1 + .12) / .5)); z = 1 + .045 * ss((t - TIN) / (T1 - TIN)) + .13 * float(ss((t - T1) / 2.4)); o = cam(a, z, 540, 1180) * (LAMP + .30 * q)
-    elif t < E0:
-        j = min(4, int((t + 1e-6 - BAR(1)) / (4 * BT))); n, p, c, f0 = MEN[j]; s = BAR(1 + j); u = t - s; L = float(ss((u + .05) / .20)); m = int(round(u * FPS)); a = rd(f"{CL}/{c}/{min(120, f0 + m + 1):04d}.png") if c else P8; z = (1 if c else 1.08) + (.05 if c else .12) * (u / (4 * BT)) ** 1.5; o = cam(a, z, *((540, 900) if c else (470, 760)))
-        o = o * (.25 + .85 * L); o = put(o, T[n], on(s + .06, s + 4 * BT), rise(s + .06))
-    elif t < Q0:                                  # their eyes, a beat each, the last two longer
-        b = (t - E0) / BT; j = next(j for j in range(5) if b < EB[j + 1]); _, x, y = EYES[j]; r = 1152 / 1080; x, y = x * r, y * r; u = (b - EB[j]) / (EB[j + 1] - EB[j]); w = 1152 / ((2.35 if j == 0 else 3.55) * (1 + .09 * u + .02 * j)); s = W / w; A = f32([[s, 0, 540 - x * s], [0, s, 900 - y * s]]); o = cv2.warpAffine(EY[j], A, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
-        o = np.clip(o + (o - cv2.GaussianBlur(o, (0, 0), 2.4)) * .45, 0, 1); o = o * (.62 + .46 * float(ss((b - EB[j] + .12) / .3))) * (1 - .25 * float(ss((b - 7.4) / .6))); a = E0 + 3 * BT; o = put(o, T["two"], on(a + .06, Q0), rise(a + .06)) if b >= 3 else o
+    elif t < Q0: o = fly(t)                       # past the chair, past the five, then their faces
     elif t < YANK:                                # quiet: the chair and its lamp
         u = t - Q0; m = np.exp(-(((xx - 545) / 380) ** 2 + ((yy - 1060) / 620) ** 2) * .8)[..., None]; q = float(ss((u - .25) / .6)); v = float(ss((t - YANK + .5) / .5)); o = cam(P2, 1.10 - .10 * float(ss(u / (YANK - Q0))), 540, 1180) * (m * (1 - v) + LAMP * v) * q; o = put(o, T["one"], on(Q0 + .75, YANK - .08), rise(Q0 + .75))
     else:                                         # thrown out, the door slams, nine bolts go home
@@ -66,7 +105,7 @@ def one(i):
             if 0 <= d < .7: g = p * math.exp(-d * 7); o = cv2.warpAffine(o, f32([[1.02, 0, -10.8 + g * math.sin(d * 58)], [0, 1.02, -19 + g * math.cos(d * 47)]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
         o = o * (1 - .62 * e); o = put(o, T["rest"], on(BOLTS + .02, CARD), rise(BOLTS)); o = put(o, LOGO, float(ss((t - CARD) / .2))); o = put(o, T["e1"], float(ss((t - CARD - .15) / .2)), 9 * (1 - float(ss((t - CARD - .15) / .5)))); o = put(o, T["e2"], float(ss((t - CARD - .6) / .2))); o = o * (1 - float(ss((t - END + .45) / .4)))
     if TIN - .3 < t < T1: a0 = TIN + .02; o = put(o, T["who"], on(a0, T1 - .25), rise(a0))
-    if T1 <= t < BAR(1): o = put(o, T["no"], on(T1 + .04, BAR(1)), rise(T1 + .04))
+    if T1 <= t < BAR(1): o = put(o, T["no"], on(T1 + .04, FLY + .22), rise(T1 + .04))
     o = np.clip(o * VIG + GR[i % 7] * float(o.mean() > .004), 0, 1); cv2.imwrite(f"{DST}/{i:04d}.jpg", (o * 255).astype(np.uint8), [1, 95])
 def mix(out_):
     """the build under the door and the turning chair, the drop when it is empty; it stops dead for the quiet chair, and its own last hits are the door and the bolts"""
