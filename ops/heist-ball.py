@@ -32,7 +32,7 @@ def tag(im, w, x, y, k):
     c, a, sh = w; h, l = a.shape; T = np.float32([[1, 0, x - l / 2], [0, 1, y - h / 2]]); g = lambda v: cv2.warpAffine(v, T, (W, H), flags=cv2.INTER_LINEAR); im *= (1 - .75 * k * g(np.clip(sh * 1.7, 0, 1)))[..., None]; im *= (1 - k * g(a))[..., None]; im += g(c) * k
 # words: one place, low on the left, on with the cut and off with the cut. A player is a name over a number; the rest is one short line.
 _b = lambda i, n: EDGE[i] + n * BT
-LINES = [(.12, EDGE[1], "", "THE LAST NIGHT."), (_b(1, .35), EDGE[2], "", "IT LEFT THE COURT."), (_b(2, .35), EDGE[3], "", "YOU CAN STILL RUN FOR IT."), (_b(3, 0), _b(3, 2), "HAMED", "149"), (_b(3, 2), _b(3, 4), "QUSAI", "153"), (_b(3, 4), _b(3, 6), "ALMUNTASER", "161"), (_b(4, 0), _b(4, 2), "HASSAN", "187"), (_b(4, 2), _b(4, 4), "AAMIR", "189"), (_b(5, .5), EDGE[6], "", "TWO POINTS APART."), (_b(6, 2.6), CARD, "", "WHO GETS THERE FIRST?")]
+LINES = [(.12, 43 / FPS, "", "THE LAST NIGHT."), (_b(1, .35), EDGE[2], "", "IT LEFT THE COURT."), (_b(2, .35), EDGE[3], "", "YOU CAN STILL RUN FOR IT."), (_b(3, 0), _b(3, 2), "HAMED", "149"), (_b(3, 2), _b(3, 4), "QUSAI", "153"), (_b(3, 4), _b(3, 6), "ALMUNTASER", "161"), (_b(4, 0), _b(4, 2), "HASSAN", "187"), (_b(4, 2), 264 / FPS, "AAMIR", "189"), (_b(5, .5), EDGE[6], "", "TWO POINTS APART."), (_b(6, 2.6), CARD, "", "WHO GETS THERE FIRST?")]
 yy, xx = np.mgrid[0:H, 0:W].astype(f32); VIG = (1 - .30 * np.clip(((xx - W / 2) / W * 1.25) ** 2 + ((yy - H / 2) / H * 1.1) ** 2, 0, 1) ** 1.1)[..., None]; TOP = (.40 * np.exp(-((yy - 330) / 190) ** 2))[..., None]
 RG = ((xx - W / 2) ** 2 + (yy - H * .46) ** 2) ** .5 / (W * .95)
 def base(n):
