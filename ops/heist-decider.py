@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """EP.09's second semi-final, THE DECIDER (owner on the first cut: "make it cooler, better music"): first plays second, two points apart, and they won night one TOGETHER. Their night-one painting, alive through its depth map; the lamp dies in the track's own silence; the drop blows both doors.
-python3 ops/heist-decider.py <work> <state.json> <boxes 3D dir> semi2 <out.mp4> [n,n = stills]      Music: Mixkit 737 (free licence, no credit needed): silence at 5.0 s, drop at 5.54, a bar every 1.383 s.
+python3 ops/heist-decider.py <work> <state.json> <boxes 3D dir> semi2 <out.mp4> [n,n = stills]      Also semi1 and final. Music: Mixkit 400 (free licence, no credit needed), the owner's pick out of four: quiet, then the drop at 13.86 s.
 Only true while the winner of this match is champion whatever happens after: worked out with ops/heist-standings.mjs before it was made."""
 import os, sys
 R1 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"
 exec(compile(open(R1 + "ops/heist-ko-rows.py").read().split("\ndef one(i):")[0], "ko", "exec"))
 import json as _j
-PTS = _j.load(open(os.environ["TABLE"]))["table"]; BYID = {p["id"]: (i + 1, p["pts"]) for i, p in enumerate(PTS)}; HA, AA = "p_mptqpbkf_p7qv5", "p_mqf8rb1i_seau4"; S1 = KN == "semi1"; assert S1 or {BYID[HA][0], BYID[AA][0]} == {1, 2}; GAP = abs(BYID[HA][1] - BYID[AA][1]); assert S1 or HA in pids(SETS[0][0]) and AA in pids(SETS[0][1])
-DROP, BAR = 4.0, 1.383; HIT = (1., 1. + BAR / BT); END = DROP + 6 * BAR - .75; N = int(END * FPS); MUS[KN] = ("../mus3/m737", 5.54 - DROP, 1); BK = DROP + 3 * BAR; FD = f"{B39}/f-decider" + ("1" if S1 else "")
+PTS = _j.load(open(os.environ["TABLE"]))["table"]; BYID = {p["id"]: (i + 1, p["pts"]) for i, p in enumerate(PTS)}; HA, AA = "p_mptqpbkf_p7qv5", "p_mqf8rb1i_seau4"; S1 = KN in ("semi1", "final"); FIN = KN == "final"; assert S1 or {BYID[HA][0], BYID[AA][0]} == {1, 2}; GAP = abs(BYID[HA][1] - BYID[AA][1]); assert S1 or HA in pids(SETS[0][0]) and AA in pids(SETS[0][1])
+DROP, BAR = 4.0, 1.447 if FIN else 1.383; HIT = (1., 1. + BAR / BT); END = DROP + 6 * BAR - .75; N = int(END * FPS); MUS[KN] = ("../mus3/m400", 13.86 - DROP, 1); BK = DROP + 3 * BAR; FD = f"{B39}/f-decider" + ("F" if FIN else "1" if S1 else "")
+FACE_ = dict(qusai=(453, 1275), almuntaser=(445, 1070), hassan=(440, 960), aamir=(540, 384)); WHO = ("qusai", "almuntaser")
+if FIN: WHO = ("qusai", "hassan" if HA in pids(SETS[0][0]) + pids(SETS[0][1]) else "aamir")
 _st = start; ORD = {1: "1ST", 2: "2ND"}
 def start():
     global DU, DP, STRIPS, T1, T2, T3, EM
@@ -16,8 +18,10 @@ def start():
     T1 = words([("NIGHT ONE.", "c", 190, 1390, CREAM), ("THEY WON IT TOGETHER.", "c", 100, 1535, GOLD)]); T2 = words([("TONIGHT", "c", 210, 960, CREAM)]); T3 = words([(f"{GAP} POINTS APART.", "c", 84, 1572, CREAM), ("WINNER TAKES THE SEASON.", "c", 104, 1678, GOLD)], 980)
     if S1:      # semi-final 1: their fifth semi-final against each other this season; no score on it (owner)
         global SC1
-        SC1 = {k: (cv2.imread(f"{WK9}/../sw/{k}.jpg").astype(f32) / 255, cv2.GaussianBlur(np.load(f"{WK9}/../sw/{k}.npy").astype(f32), (0, 0), 3)) for k in ("qusai", "almuntaser")}
+        SC1 = {k: (cv2.imread(f"{WK9}/../sw/{k}.jpg").astype(f32) / 255, cv2.GaussianBlur(np.load(f"{WK9}/../sw/{k}.npy").astype(f32), (0, 0), 3)) for k in WHO}
+        if "aamir" in WHO: SC1["aamir"] = tuple(cv2.resize(v, (1536, 1920), interpolation=cv2.INTER_CUBIC)[:, 282:1362] for v in SC1["aamir"])      # his picture is 4:5: fill the frame, his face in the middle
         T1 = [words([("4 SEMI-FINALS.", "c", 170, 420, CREAM), ("QUSAI BEAT ALMUNTASER ONCE.", "c", 112, 560, GOLD)]), words([("4 SEMI-FINALS.", "c", 170, 420, CREAM), ("ALMUNTASER BEAT QUSAI 3 TIMES.", "c", 112, 560, GOLD)])]; T2 = words([("TONIGHT", "c", 210, 870, CREAM), ("NUMBER FIVE", "c", 130, 1050, GOLD)]); STRIPS = [tl("NUMBER FIVE"), tl("NUMBER FIVE"), tl("SEMI-FINAL 1")]; T3 = words([("THEIR FIFTH SEMI-FINAL.", "c", 84, 1572, CREAM), ("WINNER PLAYS THE FINAL.", "c", 104, 1678, GOLD)], 980)
+    if FIN: T1 = [words([("16 PAIRS", "c", 210, 400, CREAM), ("STARTED TONIGHT.", "c", 112, 560, GOLD)]), words([("2 PAIRS", "c", 210, 1400 if "aamir" in WHO else 400, CREAM), ("ARE LEFT.", "c", 112, 1560 if "aamir" in WHO else 560, GOLD)])]; T2 = words([("LAST MATCH", "c", 190, 870, CREAM), ("OF THE SEASON", "c", 130, 1050, GOLD)]); STRIPS = [tl("THE FINAL")] * 3; T3 = words([("LAST TWO BOXES.", "c", 84, 1572, CREAM), ("WINNERS TAKE THE NIGHT.", "c", 104, 1678, GOLD)], 980)
     r = np.random.default_rng(5); EM = [(r.uniform(0, W), r.uniform(0, H), r.uniform(60, 330), r.uniform(-60, 60), r.uniform(0, 6.3), r.uniform(.8, 3.4)) for _ in range(95)]
 def embers(o, t, k):
     """sparks still in the air: they rise, sway and are out of focus when they are near"""
@@ -37,7 +41,7 @@ def paint(t):
     lx = -200 + 1500 * ss(e * 1.15); lt = np.exp(-(((xx - lx - yy * .18) / 330) ** 2))[..., None]; o = o * (.80 + .20 * d) * (.92 + .55 * lt * d); f = ss(t / .22) * (1 - .97 * ss((t - 3.02) / .22)); return o * f
 def paint1(t):
     """Qusai alone, then AlMuntaser: into each picture, and past the foreground"""
-    k = 0 if t < 1.62 else 1; u = t - 1.62 * k; e = u / 1.6; I, D = SC1[("qusai", "almuntaser")[k]]; fx, fy = ((453, 1275), (445, 1070))[k]; z = 1.06 + .34 * e; yy, xx = np.mgrid[0:H, 0:W].astype(f32); cx, cy = 540 + (fx + 40 - 540) * e * .8, 960 + (fy - 1000) * e * .55; X0, Y0 = cx + (xx - 540) / z, cy + (yy - 960) / z; X, Y = X0, Y0; a = e * .22; sw = (30, -30)[k] * (e - .5)
+    k = 0 if t < 1.62 else 1; u = t - 1.62 * k; e = u / 1.6; I, D = SC1[WHO[k]]; fx, fy = FACE_[WHO[k]]; z = 1.06 + .34 * e; yy, xx = np.mgrid[0:H, 0:W].astype(f32); cx, cy = 540 + (fx + 40 - 540) * e * .8, 960 + (fy - 1000) * e * .55; cx, cy = float(np.clip(cx, 540 / z, 1080 - 540 / z)), float(np.clip(cy, 960 / z, 1920 - 960 / z)); X0, Y0 = cx + (xx - 540) / z, cy + (yy - 960) / z; X, Y = X0, Y0; a = e * .22; sw = (30, -30)[k] * (e - .5)
     for _ in range(4): d = cv2.remap(D, X, Y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) - .45; X = X0 - (X0 - fx) * d * a - d * sw; Y = Y0 - (Y0 - fy) * d * a
     o = cv2.remap(I, X, Y, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT); d = cv2.remap(D, X, Y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)[..., None]; lx = -300 + 1700 * ss(e); lt = np.exp(-(((xx - lx - yy * .18) / 330) ** 2))[..., None]
     return o * (.90 + .20 * d) * (.98 + .45 * lt * d) * ss(t / .2) * (1 - .97 * ss((t - 3.02) / .22)) * (1 - .75 * math.exp(-(((t - 1.62) / .07) ** 2)))

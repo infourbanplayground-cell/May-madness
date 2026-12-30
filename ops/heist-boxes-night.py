@@ -33,12 +33,12 @@ while True:
                 if os.path.exists(c): continue
                 try: a = urllib.request.urlopen(urllib.request.Request(f"https://heist.urbanpadel.om/players/{i}.jpg", headers={"User-Agent": "Mozilla/5.0"}), timeout=25).read(); assert a[:2] == b"\xff\xd8"; open(p, "wb").write(a); subprocess.run([sys.executable, R + "ops/heist-cutouts.py", f"{SC}/isnet.onnx", f"{SC}/portraits", f"{SC}/g8/cut", i], check=True)
                 except Exception as e: print("no portrait:", P.get(i), e, flush=True)
-            tmp = f"{OUT}/ep09-{k}.mp4.part.mp4"; cmd = ["ops/heist-bang.py", f"{SC}/g8", f, f"{SC}/bx", f"{SC}/bg", tmp] if k == "groups" else ["ops/heist-qf-rows.py", f"{SC}/g8", f, f"{SC}/bx", tmp] if k == "qf" else ["ops/heist-ko-rows.py", f"{SC}/g8", f, f"{SC}/bx", k, tmp]      # the groups are THE BANG (owner: "go out with a bang")
-            subprocess.run([sys.executable, R + cmd[0]] + cmd[1:], check=True, env=dict(os.environ, SFX=f"{SC}/v9/snd/imp/metal_slam_01.ogg")); os.replace(f"{OUT}/ep09-{k}.mp4.part.mp4", f"{OUT}/ep09-{k}.mp4")
+            tmp = f"{OUT}/ep09-{k}.mp4.part.mp4"; cmd = ["ops/heist-bang.py", f"{SC}/g8", f, f"{SC}/bx", f"{SC}/bg", tmp] if k == "groups" else ["ops/heist-qf-rows.py", f"{SC}/g8", f, f"{SC}/bx", tmp] if k == "qf" else ["ops/heist-decider.py" if k == "final" else "ops/heist-ko-rows.py", f"{SC}/g8", f, f"{SC}/bx", k, tmp]      # the groups are THE BANG (owner: "go out with a bang")
+            subprocess.run([sys.executable, R + cmd[0]] + cmd[1:], check=True, env=dict(os.environ, TABLE=f"{SC}/st.json", SFX=f"{SC}/v9/snd/imp/metal_slam_01.ogg")); os.replace(f"{OUT}/ep09-{k}.mp4.part.mp4", f"{OUT}/ep09-{k}.mp4")
             nm = lambda t: f"{P[T[t]['p1Id']]} & {P[T[t]['p2Id']]}"; L = [HEAD[k], ""]
             if k == "groups": [L.extend([f"Group {g}"] + [nm(x[0]) for x in r[k][g]] + [""]) for g in "ABCD"]
             elif k == "qf": L += [f"QF{n + 1}  {nm(a)} v {nm(b)}" for n, (a, b) in enumerate(r[k])] + [""]
             else: L += [f"{nm(r[k][0])} v {nm(r[k][1])}", ""]
-            L += ["The Big Score. Last night, double points.", "Live now at Urban Playground, Al Hail North", "heist.urbanpadel.om", "", f'Music: "{CR[k]}" Kevin MacLeod (incompetech.com), CC BY 4.0', "", "#MuscatHeist #UrbanPlayground #Padel #Muscat"]; open(f"{OUT}/{k.upper()}-CAPTION.txt", "w").write("\n".join(L) + "\n"); print("MADE", k, f"{OUT}/ep09-{k}.mp4"); sys.exit(0)
+            L += ["The Big Score. Last night, double points.", "Live now at Urban Playground, Al Hail North", "heist.urbanpadel.om", "", *([] if k == "final" else [f'Music: "{CR[k]}" Kevin MacLeod (incompetech.com), CC BY 4.0', ""]), "#MuscatHeist #UrbanPlayground #Padel #Muscat"]; open(f"{OUT}/{k.upper()}-CAPTION.txt", "w").write("\n".join(L) + "\n"); print("MADE", k, f"{OUT}/ep09-{k}.mp4"); sys.exit(0)
     if os.environ.get("STATE"): (print("nothing ready"), sys.exit(1)) if not any(k in r for k in WANT) else None
     time.sleep(5 if os.environ.get("STATE") else 45)
