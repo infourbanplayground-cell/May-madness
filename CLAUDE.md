@@ -1182,7 +1182,9 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     `brand/headliners/history.json` = every match June Fury to Heist (`build-history.py --headliners`, then `apply-aliases-history.py --headliners`); National's copy must stay without National and Heist.
     `node ops/check-headliners-night.mjs` (`NIGHT= SEED= SHOTS=1`, 1 min) plays ONE WHOLE NIGHT on the vertical kiosk, 31 matches to the auto-close. LOOK at its pictures: it found the champions panel cut top and bottom.
     A group is `done` only when every FIXTURE is played (records exist only once put on court: "win Group A" showed after one match). Messages for night 1: `brand/headliners/nights/n01/MESSAGES.txt`.
-    Still open: looks for nights 7-9, the front page (`ROOT=1`, needs the owner's yes, Fri 1 Jan).
+    The owner said YES (31 Dec) to opening the front page on Fri 1 Jan (`ROOT=1`, done by that day's scheduled task). **Nights 7-9 mocked, waiting for the owner's pick**: n7 = a pink SODA MACHINE (a can per pair,
+    code + wins on the price strip), n8 = a 70s PINBALL table (a lamp per win), n9 = a lamp SCOREBOARD under floodlights. `brand/themes-vol11/headliners/nights789/` (private), `ops/mock-headliners-nights789{-paint.py,.py,-print.mjs}`
+    (`python3.13` has bpy here; 18 samples at 72% = 20 s each, one at a time). Things raised off the board move outward in the picture: `far()` in the print script places their type.
 - Mockups: `ops/mock-headliners-{covers,boards,film,kiosk,looks,ig}.py`, rendered
   by `ops/render-headliners.mjs <mode>`. Launch posts and captions are in
   `brand/themes-vol11/headliners/instagram/`; nothing has been posted.
