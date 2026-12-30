@@ -40,12 +40,17 @@ VOLS = [
     ("September Surge", "file", "/var/www/surge.urbanpadel.om/public/state.json"),
     ("Blackout", "ssh", 3009),
 ]
+# HEADLINERS ships its own copy (brand/headliners/history.json) with the two volumes played since. National's
+# file must stay without them: that page and Heist's add their own live matches and would count them twice.
+if "--headliners" in sys.argv:
+    OUT = os.path.join(HERE, "..", "brand", "headliners", "history.json")
+    VOLS += [("56 National Series", "file", "/var/www/national.urbanpadel.om/public/state.json"), ("Muscat Heist", "ssh", 3013)]
 ROUNDS = (("r16", "R16"), ("qf", "QF"), ("sf", "SF"))
 
 
 def fetch(how, where, src_dir):
     if src_dir:
-        name = ("surge" if how == "file" else str(where)) + ".json"
+        name = (where.split("/")[3].split(".")[0] if how == "file" else str(where)) + ".json"
         return json.load(open(os.path.join(src_dir, name)))
     if how == "ssh":
         raw = subprocess.check_output(["ssh", "urbanpadel", f"curl -s localhost:{where}/state"], timeout=60)

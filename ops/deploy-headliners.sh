@@ -18,7 +18,7 @@ cp $P $T/page/index.html
 if [ "${PAGE_ONLY:-}" != 1 ]; then
   cp -r $B/art $T/page/assets/art; cp -r brand/fonts $T/page/assets/fonts/brand; cp -r $B/fonts $T/page/assets/fonts/headliners
   cp $B/logo.webp $B/noface.jpg brand/heist/up-logo-tight.png $T/page/assets/
-  cp -r $B/prints $T/web/prints; mkdir -p $T/web/assets; cp brand/national/history.json $T/web/assets/
+  cp -r $B/prints $T/web/prints; mkdir -p $T/web/assets; cp $B/history.json $T/web/assets/
   cp $B/og-card.jpg $B/favicon-64.png $B/apple-touch-icon.png $B/icon-*.png $B/manifest.webmanifest $T/web/
   # the season is announced on Fri 1 Jan: before that the front page says nothing (HOLD=1 puts the "opens" page up)
   [ -z "${HOLD:-}" ] || cp headliners-holding.html $T/web/index.html

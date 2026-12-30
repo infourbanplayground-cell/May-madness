@@ -15,7 +15,8 @@
 
 const MH_HOST_PHOTOS = "/api/roster";              // Heist portraits, by id
 const MH_HOST_LOOT = "/api/loot";                  // the owner's champion art, by "<night>/<id>"
-const mhFirstOf = n => (n || "").split(/\s+/)[0];
+// "big K" is one name: on its own, "big" is nobody
+const mhFirstOf = n => /^big \w/i.test(n || "") ? n : (n || "").split(/\s+/)[0];
 // THE "?" CARD (owner, 1 Dec 2026: "for players playing in the session without
 // a picture, placeholder until we upload"): the masked crew member, shown only
 // where there is NO picture at all — a Heist portrait, then a volume photo,
@@ -168,7 +169,8 @@ function heistData(state, o) {
       const ms = (s.groupMatches || []).filter(m => ids.has(m.team1Id));
       rows.forEach((r, i) => { posOf[r.team.id] = { pos: i + 1, w: r.wins, pts: r.pts, gd: r.gd, p: r.played - (r.byes || 0) }; });
       groups[g] = {
-        done: ms.length > 0 && ms.every(m => m.winner),
+        // a fixture has no record until it is put on court, so "every record has a winner" said a group was won after its first match
+        done: !!s.completed || (ids.size > 1 && ms.filter(m => m.winner).length >= ids.size * (ids.size - 1) / 2),
         standings: rows.map((r, i) => ({ ...teamOf(r.team.id), team: mhTeamNames(s, r.team.id, byId), id: r.team.id,
           pos: i + 1, w: r.wins, pts: r.pts, gd: r.gd, gf: r.gf, p: r.played - (r.byes || 0), q: Q.has(r.team.id) })),
         matches: ms.map((m, i) => ({

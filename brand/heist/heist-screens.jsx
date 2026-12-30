@@ -20,7 +20,7 @@ function mhCountdown(to, now) {
   const m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60);
   return d > 0 ? `${d}D ${h}H` : `${h}H ${m % 60}M`;
 }
-const mhFirst = n => (n || "").split(" ")[0];
+const mhFirst = n => /^big \w/i.test(n || "") ? n : (n || "").split(" ")[0];
 const mhPts = n => `${n} pt${n === 1 ? "" : "s"}`;
 
 // ── what every screen derives from D ─────────────────────────────────────

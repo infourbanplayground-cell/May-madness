@@ -108,7 +108,7 @@ function mhLoot(D) {
   try { Object.defineProperty(D, "__loot", { value: out, enumerable: false }); } catch (e) {}
   return out;
 }
-const mhFirstName = n => (n || "").split(/\s+/)[0];
+const mhFirstName = n => /^big \w/i.test(n || "") ? n : (n || "").split(/\s+/)[0];
 
 // ── RANK CARDS — unlocked by season points (owner, 29 Nov 2026: "once you reach
 // a level you unlock"). A second row beside the knockout cards, so everybody who

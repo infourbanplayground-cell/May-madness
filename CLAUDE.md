@@ -1178,8 +1178,11 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     **Owner, 23 Dec, on the 3D: "I want it to look more realistic."** Direction: REAL footage with effects on it, the 3D only for what cannot be
     filmed. `ops/club-real-night.py` = day to night on their roof photo (lamps, courts, sign, a name on the real banner). Finale idea "Lights on"
     (`ops/heist-finale-mock.py` = its key frames in 3D): film the courts being switched OFF one by one from a still phone, play it backwards.
-  - STILL TO DO before 4 Jan: looks for nights 7-9, walk-out songs, auto-complete cron and
-    email backup for `hl_`, the sign-up post, kiosk checks through a full practice night.
+  - **READY FOR 4 JAN (30 Dec)**: auto-complete, email backup and the tap-race merge are on the server; the roster was carried after Heist's final (all 98 totals match the table).
+    `brand/headliners/history.json` = every match June Fury to Heist (`build-history.py --headliners`, then `apply-aliases-history.py --headliners`); National's copy must stay without National and Heist.
+    `node ops/check-headliners-night.mjs` (`NIGHT= SEED= SHOTS=1`, 1 min) plays ONE WHOLE NIGHT on the vertical kiosk, 31 matches to the auto-close. LOOK at its pictures: it found the champions panel cut top and bottom.
+    A group is `done` only when every FIXTURE is played (records exist only once put on court: "win Group A" showed after one match). Messages for night 1: `brand/headliners/nights/n01/MESSAGES.txt`.
+    Still open: looks for nights 7-9, the front page (`ROOT=1`, needs the owner's yes, Fri 1 Jan).
 - Mockups: `ops/mock-headliners-{covers,boards,film,kiosk,looks,ig}.py`, rendered
   by `ops/render-headliners.mjs <mode>`. Launch posts and captions are in
   `brand/themes-vol11/headliners/instagram/`; nothing has been posted.

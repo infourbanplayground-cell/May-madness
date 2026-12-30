@@ -34,7 +34,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "95a57bcba5d2";
+  var V = "7fee38ba40fb";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2851,6 +2851,13 @@ html:not(#mh) .mh-page .mn-avatar .mn-art, html:not(#mh) .mh-page .mn-avatar .mn
 html:not(#mh) #root::after, html:not(#mh) #root::before { display: none !important; }
 .mhw .mhw-bar { background: rgb(var(--c-hotink) / .2); }
 .mhw .mhw-bar i { background: rgb(var(--c-hotink)) !important; box-shadow: none; }
+/* four groups and All fit beside "32 of 32 here" on the vertical kiosk (Group D dropped to a line of its own) */
+@media (orientation: portrait) { .mhw .mhk-chips:has(> .mhk-count) { gap: calc(var(--u)*.55); } .mhw .mhk-chips:has(> .mhk-count) .mhk-chip { padding: 0 calc(var(--u)*1.25); } .mhk-chips > .mhk-count { white-space: nowrap; } }
+/* the champions panel: once the final is won the soundcheck strip has nothing left to say, and its room is what the panel's first and last line were cut for */
+.mhw:has(.mhw-champs) .mhw-early { display: none; }
+@media (orientation: portrait) { .mhw:has(.mhw-champs) { --chf: 9.4; } .mhw .mhw-champs { gap: calc(var(--u)*.8); } }
+/* the scorer's Organiser button sat on the end of "The charts": beside the season / all-time buttons there */
+.mh-page:has(.mh-wrow) .mh-orgchip { top: calc(166px + env(safe-area-inset-top)); }
 
 /* ── THE NIGHT'S POSTS (headliners-posts.jsx), 416 x 740, exported at 1080 x 1920 ── */
 .hp { --ink: rgb(11 11 12); --paper: rgb(240 242 245); --hot: rgb(255 74 20); --paint: 'Anton', sans-serif; --hand: 'Familjen Grotesk', sans-serif; --body: 'Familjen Grotesk', sans-serif;
@@ -13985,7 +13992,7 @@ function mhCountdown(to, now) {
     h = Math.floor(m % 1440 / 60);
   return d > 0 ? `${d}D ${h}H` : `${h}H ${m % 60}M`;
 }
-const mhFirst = n => (n || "").split(" ")[0];
+const mhFirst = n => /^big \w/i.test(n || "") ? n : (n || "").split(" ")[0];
 const mhPts = n => `${n} pt${n === 1 ? "" : "s"}`;
 function mhDerive(D) {
   const nightsPlayed = D.sessions.filter(s => s.state === "done").length;
@@ -16922,7 +16929,7 @@ function MhStoryWanted({
     className: "mh-wanted-body"
   }, React.createElement("div", {
     className: "mh-wanted-kick"
-  }, "Wanted for ", MH.name), React.createElement("div", {
+  }, "On the line-up for ", MH.name), React.createElement("div", {
     className: "mn-display mh-wanted-word"
   }, "I'm in"), React.createElement("div", {
     className: "mn-display mh-wanted-name"
@@ -17421,7 +17428,7 @@ function mhLoot(D) {
   } catch (e) {}
   return out;
 }
-const mhFirstName = n => (n || "").split(/\s+/)[0];
+const mhFirstName = n => /^big \w/i.test(n || "") ? n : (n || "").split(/\s+/)[0];
 const MH_RANKS = () => (typeof MH !== "undefined" && MH.milestones || []).map((r, i) => Object.assign({
   level: i + 1
 }, r));
@@ -21052,7 +21059,7 @@ function MhwCharts({
   })) : players;
   return React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mhw-label"
-  }, allTime ? "All-time charts" : "The charts · the season", allTime && React.createElement("span", {
+  }, allTime ? "The charts · all-time" : "The charts · the season", allTime && React.createElement("span", {
     className: "mhw-key"
   }, "every volume since June \xB7 the season starts at zero")), React.createElement("div", {
     className: "mhw-points",
@@ -21255,9 +21262,9 @@ function MhwCrew({
     className: "mhw-spotcap"
   }, p.rank && p.points ? React.createElement("span", {
     className: "mhw-spotrank"
-  }, "#", p.rank, " \xB7 most wanted") : React.createElement("span", {
+  }, "#", p.rank, " in the charts") : React.createElement("span", {
     className: "mhw-spotrank"
-  }, "wanted"), React.createElement("div", {
+  }, "on the bill"), React.createElement("div", {
     className: "mn-display mhw-spotname mhw-fit"
   }, p.name), p.points ? React.createElement("div", {
     className: "mhw-spotstats"
@@ -22734,7 +22741,7 @@ function mhkOrder(ctx, open) {
 }
 const MH_HOST_PHOTOS = "/api/roster";
 const MH_HOST_LOOT = "/api/loot";
-const mhFirstOf = n => (n || "").split(/\s+/)[0];
+const mhFirstOf = n => /^big \w/i.test(n || "") ? n : (n || "").split(/\s+/)[0];
 const mhNoFace = () => typeof window !== "undefined" && window.MH_NOFACE || null;
 function mhCardStats(pid, sessions) {
   const g = {
@@ -22967,7 +22974,7 @@ function heistData(state, o) {
         };
       });
       groups[g] = {
-        done: ms.length > 0 && ms.every(m => m.winner),
+        done: !!s.completed || ids.size > 1 && ms.filter(m => m.winner).length >= ids.size * (ids.size - 1) / 2,
         standings: rows.map((r, i) => ({
           ...teamOf(r.team.id),
           team: mhTeamNames(s, r.team.id, byId),
@@ -23813,7 +23820,12 @@ const HL_PRINTS = {
   "p_my657xvc_sb1x2": "9eb1219b",
   "p_my7afnzb_05cz3": "73fc7103",
   "p_my7afnzb_ip3wd": "7a42634e",
-  "p_my7alg2x_2d4oq": "fa9de3d5"
+  "p_my7alg2x_2d4oq": "fa9de3d5",
+  "p_mptqpbkf_6w3mx": "a26a8479",
+  "p_mya61151_a7jzo": "2f120d6e",
+  "p_mya61152_bluw2": "1036dd7e",
+  "p_mya61152_cnw79": "54f55c5b",
+  "p_mya61152_sgs0h": "fed98e81"
 };
 const HL_HEADS = {
   "p_mptqpbkf_08mv4": [452, 336, 424],
@@ -23911,7 +23923,12 @@ const HL_HEADS = {
   "p_my657xvc_sb1x2": [475, 254, 425],
   "p_my7afnzb_05cz3": [512, 206, 362],
   "p_my7afnzb_ip3wd": [470, 183, 300],
-  "p_my7alg2x_2d4oq": [483, 183, 330]
+  "p_my7alg2x_2d4oq": [483, 183, 330],
+  "p_mptqpbkf_6w3mx": [432, 220, 321],
+  "p_mya61151_a7jzo": [602, 226, 381],
+  "p_mya61152_bluw2": [540, 186, 251],
+  "p_mya61152_cnw79": [494, 209, 307],
+  "p_mya61152_sgs0h": [494, 222, 312]
 };
 function App() {
   const [state, setState] = useState(null);
@@ -26338,7 +26355,7 @@ const NATIONAL_DAY_LABEL = 'Mon 1 Feb';
 const NATIONAL_DAY_DATE = '';
 const NATIONAL_DAY_TITLE = "DOUBLE POINTS";
 const NATIONAL_DAY_TITLE_AR = "";
-const NA_HISTORY_V = "4bc2c1afc3";
+const NA_HISTORY_V = "a12980fb00";
 const NA_VOLUME_NAME = "HEADLINERS";
 const NA_HIGHLIGHTS_URL = "https://savemyplay.com/facility/192-UZgnrJWB-urban-playground-muscat/highlights";
 const NA_CLIPS_API = "https://api.savemyplay.com/v1/facilities/slug/192-UZgnrJWB-urban-playground-muscat/highlights?view=all&limit=60";

@@ -167,3 +167,10 @@ html:not(#mh) .mh-page .mn-avatar .mn-art, html:not(#mh) .mh-page .mn-avatar .mn
 html:not(#mh) #root::after, html:not(#mh) #root::before { display: none !important; }
 .mhw .mhw-bar { background: rgb(var(--c-hotink) / .2); }
 .mhw .mhw-bar i { background: rgb(var(--c-hotink)) !important; box-shadow: none; }
+/* four groups and All fit beside "32 of 32 here" on the vertical kiosk (Group D dropped to a line of its own) */
+@media (orientation: portrait) { .mhw .mhk-chips:has(> .mhk-count) { gap: calc(var(--u)*.55); } .mhw .mhk-chips:has(> .mhk-count) .mhk-chip { padding: 0 calc(var(--u)*1.25); } .mhk-chips > .mhk-count { white-space: nowrap; } }
+/* the champions panel: once the final is won the soundcheck strip has nothing left to say, and its room is what the panel's first and last line were cut for */
+.mhw:has(.mhw-champs) .mhw-early { display: none; }
+@media (orientation: portrait) { .mhw:has(.mhw-champs) { --chf: 9.4; } .mhw .mhw-champs { gap: calc(var(--u)*.8); } }
+/* the scorer's Organiser button sat on the end of "The charts": beside the season / all-time buttons there */
+.mh-page:has(.mh-wrow) .mh-orgchip { top: calc(166px + env(safe-area-inset-top)); }

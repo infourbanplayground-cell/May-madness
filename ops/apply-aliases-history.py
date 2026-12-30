@@ -7,9 +7,9 @@ this straight after it. Idempotent.
 
     python3 ops/apply-aliases-history.py
 """
-import json, os
+import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-P = os.path.join(os.path.dirname(HERE), "brand", "national", "history.json")
+P = os.path.join(os.path.dirname(HERE), "brand", "headliners" if "--headliners" in sys.argv else "national", "history.json")
 A = {k: v for k, v in json.load(open(os.path.join(HERE, "player-aliases.json"))).items() if not k.startswith("_")}
 H = json.load(open(P))
 clash = lambda: {i for i, m in enumerate(H["m"]) if len({m[4], m[5], m[6], m[7]}) < 4}

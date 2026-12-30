@@ -48,7 +48,7 @@ S.update(name=T["name"], nameLine1="HEADLINERS", nameLine2="", volume=11, volume
 # ── words ──
 COPY = [
     ("MOST WANTED", "The charts"), ("Search Most Wanted", "Search the charts"), ("on Most Wanted", "in the charts"), ("Most Wanted", "The charts"),
-    ("Most wanted · Rep", "Number one ·"), ('["wanted", "Wanted"]', '["wanted", "Charts"]'), ('["jobs", "Jobs"]', '["jobs", "Shows"]'),
+    ("Most wanted · Rep", "Number one ·"), ("Most wanted", "The charts"), ("· most wanted<", "in the charts<"), (">wanted</span>", ">on the bill</span>"), ("Wanted for {MH.name}", "On the line-up for {MH.name}"), ('["wanted", "Wanted"]', '["wanted", "Charts"]'), ('["jobs", "Jobs"]', '["jobs", "Shows"]'),
     ('["crew", "Crew"]', '["crew", "Artists"]'), ('title="JOBS"', 'title="Shows"'), ('label: "Jobs"', 'label: "Shows"'), ("Tonight's job", "Tonight"), ("The next job", "The next show"), ("next job", "next show"),
     ("faces on the wanted list", "faces on the bill"), ("Nobody's wanted yet", "The charts open on night 1"), ("} episodes`", "} nights`"),
     ("The big score", "Champions of the last night"), ("Episode by episode", "Night by night"), ("Episode complete", "That was the night"), ("Your episode", "Your night"), ("each episode's champions", "each night's champions"),
@@ -214,8 +214,11 @@ def main():
     # National's archived home and wall advertise Heist as the next season; here there is nothing to advertise
     s = s.replace("https://heist.urbanpadel.om/assets/art/art-ep08-crew-1200.webp", "assets/art/art-t1-1200.webp").replace("https://heist.urbanpadel.om/assets/heist-logo.webp", "assets/logo.webp").replace("heist.urbanpadel.om", T["host"])
     s = s.replace('"previousVolume": "Muscat Heist"', '"previousVolume": "Heist"').replace("Muscat Heist is done and dusted", "Heist is done and dusted").replace('alt: "Muscat Heist"', 'alt: "HEADLINERS"')
+    # HEADLINERS' own history: June Fury to Muscat Heist (National's and Heist's pages add those two live, this one cannot)
+    hv = hashlib.sha256(open(os.path.join(HERE, "brand", "headliners", "history.json"), "rb").read()).hexdigest()[:10]
+    s, n = re.subn(r'const NA_HISTORY_V = "[0-9a-f]+";', f'const NA_HISTORY_V = "{hv}";', s); assert n == 1, n
     vis = re.sub(r"/\*.*?\*/", "", s, flags=re.S); vis = re.sub(r"^\s*//.*$", "", vis, flags=re.M)
-    for w in ("Muscat Heist", "MUSCAT HEIST", "heist.urbanpadel", "Most Wanted", "MOST WANTED", "Crew card", "EP.0", "Mastermind", "Now Loading", "Inside Man", "Getaway", "MISSION"):
+    for w in ("Muscat Heist", "MUSCAT HEIST", "heist.urbanpadel", "Most Wanted", "MOST WANTED", "most wanted", "Most wanted", "Wanted for", "Crew card", "EP.0", "Mastermind", "Now Loading", "Inside Man", "Getaway", "MISSION"):
         assert w not in vis, f"a Heist word is still in the page: {w!r} … {vis[max(0, vis.index(w) - 90):vis.index(w) + 60]!r}"
     for q in T["genres"]:
         for w in {q["genre"], q["album"]} - {"Rock", "Pop", "Stadium", "Encore", "Electronic"}:
