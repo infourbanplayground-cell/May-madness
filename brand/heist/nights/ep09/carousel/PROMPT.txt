@@ -1,6 +1,7 @@
-Open these 2 pictures first:
+Open these 3 pictures first:
 THE MEDAL: https://heist.urbanpadel.om/assets/ref/medal.jpg
 THE VAULT ROOM (also the painting style): https://heist.urbanpadel.om/assets/ref/vault-room.jpg
+THE CHAIR FROM BEHIND: https://heist.urbanpadel.om/assets/ref/chair-back.jpg
 
 Open these pictures of the players too, and look at each face carefully:
 HASSAN: https://heist.urbanpadel.om/loot/ep04-p_mptqpbkf_p7qv5.jpg
@@ -9,7 +10,7 @@ ALMUNTASER: https://heist.urbanpadel.om/loot/ep05-p_mptqpbkf_q9xn7.jpg
 
 If you cannot open one, stop and tell me. Do not guess what anyone looks like.
 
-Make 5 separate pictures, each 4:5 portrait (1080 x 1350). They are one set, so keep the same room, same light, same colours, same painting style and same camera height in all 5.
+Make 7 separate pictures, each 4:5 portrait (1080 x 1350). They are one set, so keep the same room, same light, same colours, same painting style and same camera height in all 7.
 
 THE ROOM: the vault from THE VAULT ROOM picture. Round dark steel tunnel with rivets, stacks of gold bars left and right, shiny wet floor with gold and purple reflections, one warm lamp from above.
 
@@ -18,16 +19,22 @@ THE MEDAL: always the round medal from THE MEDAL picture. Dark blue with raised 
 PICTURE 1, THE WALL OF MEDALS (no people)
 Many of these medals hang on their ribbons from the dark ceiling, at different heights, near and far. The lamp catches the gold. The nearest medal is large, in the upper right. The left half stays calm and dark, because words go there.
 
-PICTURE 2, THE CHAMPION'S PLACE (no people)
-The big red leather chair from THE VAULT ROOM picture in the middle, seen from the front. A large gold trophy stands on the seat, and one medal hangs over the back of the chair. Gold confetti falls through the lamp light. Nobody is in the picture: the champion's own artwork is added later.
+PICTURE 2, THE CHAIR FROM BEHIND (no people)
+The big red leather chair in the middle, seen from BEHIND, exactly as in THE CHAIR FROM BEHIND picture. The loot is piled round it on the floor, left and right: gold bars, gold coins, open black bags full of gold, a large gold trophy with two handles on the right side, and medals with their ribbons lying on the gold.
 
-PICTURE 3, HASSAN, SECOND PLACE
+PICTURE 3, THE CHAIR FROM THE FRONT (no people)
+The same picture as PICTURE 2 with ONE change: the chair has turned round and now faces us. Same camera, same chair size, same place, same loot, same light. The SEAT IS EMPTY and nothing lies on it. The floor straight in front of the chair is clear too. The champion's own artwork is placed on the chair later, so do not draw a person.
+
+PICTURE 4, THE LOOT IN FRONT (no people)
+Only a low, wide heap of loot along the bottom of the picture: gold coins, gold bars, a few medals with ribbons. It is no higher than the bottom quarter. Everything above it is plain solid black. Same warm light as PICTURE 3.
+
+PICTURE 5, HASSAN, SECOND PLACE
 One adult man, from the waist up, in the middle. Black t-shirt. The medal hangs round his neck and shows clearly. He holds it up a little with one hand, calm and proud, looking straight at us. A padel racket rests on his shoulder.
 
-PICTURE 4, QUSAI, THIRD PLACE
+PICTURE 6, QUSAI, THIRD PLACE
 One adult man, from the waist up, in the middle. Dark grey t-shirt. The medal hangs round his neck. Arms crossed, chin up, serious, looking straight at us.
 
-PICTURE 5, ALMUNTASER, THIRD PLACE
+PICTURE 7, ALMUNTASER, THIRD PLACE
 One adult man, from the waist up, in the middle. Dark blue t-shirt. The medal hangs round his neck. He leans on a stack of gold bars with one arm, small smile, looking straight at us.
 
 IN EVERY PICTURE OF A PERSON: keep the face, hair, beard and skin tone exactly as in his own picture. Leave some room above the head, and keep the bottom quarter dark and simple, because his name goes there.
@@ -38,4 +45,4 @@ NO other text, no numbers, no names, no brand marks, no weapons, no masks, no mo
 
 IF YOU CAN ALSO MAKE SHORT VIDEOS (5 seconds each, same shape, no sound):
 VIDEO 1 from PICTURE 1: the medals swing very gently on their ribbons, light runs over the gold. The camera does not move.
-VIDEO 2 from PICTURE 2: confetti falls slowly, the lamp light glows a little. The chair, trophy and camera do not move.
+VIDEO 2, THE CHAIR TURNS: the FIRST frame is PICTURE 2 and the LAST frame is PICTURE 3. The chair turns slowly and smoothly on the spot, half a turn, until it faces us, then it stops. It keeps its size, shape and place. Gold confetti starts to fall when it faces us. The seat is empty the whole time. No person appears. The camera, the room and the loot do not move.
