@@ -1,109 +1,141 @@
 #!/usr/bin/env python3
-"""The season as a swipe post made of ten short VIDEOS (4:5, 7.4 s each): the owner's own paintings, one padel ball rolling through all ten along the same gold wire, the music carrying on from slide to slide.
-python3 ops/heist-recap-carousel.py <scratch> <state.json> <standings.json> <outdir> [slide numbers 1,2,.. | all] [frames: stills only]
-Refuses until the last final has a winner. <scratch>: rc/ (pictures + depth .npy), g8/c.ttf w.ttf, mus3/m400.mp3 (Mixkit 400, the owner's pick)."""
+"""The season as a swipe post of nine short VIDEOS (1080x1350): cards in the vault. One room runs behind slides 2 to 8 and medals hang across the slide edges, so a swipe is a camera move; what crosses an edge
+NEVER MOVES or the seam breaks. Every card is face down on frame 0 (what people see while swiping) and flips on the beat. The last slide: the empty chair turns, the light dies, the champion is in it.
+python3 ops/heist-recap-carousel.py <scratch> <state.json> <standings.json> <outdir> [all | 1,2,..] [frames: stills only]
+<scratch>: rc/ (night pictures n1..n9.jpg, m-s.png m-b.png), md/f/0109.png (gold medal), g8/c.ttf w.ttf, mus3/m400.mp3 (Mixkit 400, the owner's pick). Figures come from the table."""
 import json, math, os, subprocess, sys
 import cv2, numpy as np
 from multiprocessing import Pool
 from PIL import Image, ImageDraw, ImageFont
-R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; SC, ST, TB, OUT = sys.argv[1:5]; WHICH = list(range(1, 11)) if len(sys.argv) < 6 or sys.argv[5] == "all" else [int(v) for v in sys.argv[5].split(",")]; STILL = [int(v) for v in sys.argv[6].split(",")] if len(sys.argv) > 6 else None
-W, H, FPS, f32 = 1080, 1350, 24, np.float32; BAR = 2.474; LEN = 3 * BAR; N = int(LEN * FPS); CREAM, GOLD, PINK, INK = (250, 242, 228), (255, 204, 98), (255, 72, 136), (26, 14, 4); WIRE = 1272
-ss = lambda x: float(np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))); out5 = lambda x: 1 - (1 - min(1, max(0, x))) ** 5
-d = json.load(open(ST)); d = d.get("state", d); NS = {p["id"]: p["name"].strip() for p in d["players"]}; SS = [s for s in d["sessions"] if s["teams"]]; TAB = json.load(open(TB))["table"]; assert len(SS) == 9
-def champs(s): f = s["bracket"]["final"]; assert f and f.get("winner"), "the last final has no winner yet"; t = next(t for t in s["teams"] if t["id"] == f[f["winner"] + "Id"]); return t["p1Id"], t["p2Id"]
-sh = lambda i: {"Asaad al Waili": "ASAAD", "Said Eisry": "SAID"}.get(NS[i], NS[i].split()[0].upper()); CH = [" & ".join(sh(i) for i in champs(s)) for s in SS]
-RC = {}      # points after every night, by the app's own engine (ops/heist-standings.mjs)
-for r in json.load(open(TB))["race"]: RC[r["id"]] = r["pts"]
-HA, AA = "p_mptqpbkf_p7qv5", "p_mqf8rb1i_seau4"; P1, P2, P3 = TAB[:3]; assert P1["pts"] > P2["pts"] > P3["pts"], "level on points: ask the owner"; assert [P1["id"], P2["id"]] == [AA, HA]
-A9 = (RC[AA] + [P1["pts"]])[:9]; H9 = (RC[HA] + [P2["pts"]])[:9]; A9[8], H9[8] = P1["pts"], P2["pts"]; GAP = [a - b for a, b in zip(A9, H9)]; sg = [g > 0 for g in GAP if g]; TURNS = sum(a != b for a, b in zip(sg, sg[1:])); P8 = (A9[7], H9[7])
-sf = next(m for m in SS[8]["bracket"]["sf"] if m["slot"] == 2); q = sf["score"]; SFS = f"{max(q.values())}\u2013{min(q.values())}"; NP = json.load(open(TB))["playersIn"]
-third = {"p_mvpa1bm9_klp6c": "t3q", "p_mptqpbkf_q9xn7": "t3a"}[P3["id"]]
-stat = lambda p: f"{p['titles']} NIGHT{'S' if p['titles'] != 1 else ''} WON.  {p['finals']} FINALS."
-def tl(p): T = [champs(s) for s in SS]; return sum(p["id"] in t for t in T), sum(p["id"] in {i for t in s["teams"] if t["id"] in (s["bracket"]["final"]["team1Id"], s["bracket"]["final"]["team2Id"]) for i in (t["p1Id"], t["p2Id"])} for s in SS)
-def stat(p): a, b = tl(p); return f"{a} NIGHT{'S' if a != 1 else ''} WON. {b} FINALS PLAYED."
-# (picture, looked-at point, small line, big line, gold line)
-SL = {1: [("n4", 540, 470), ("n2", 540, 470), ("n7", 540, 620), ("n3", 540, 430), ("n6", 540, 560), ("n8", 540, 520)],
- 2: [("n1", 560, 520, "NIGHT 1", "THEY WON IT TOGETHER.", "HASSAN & AAMIR")],
- 3: [("n2", 540, 500, "NIGHT 2", CH[1], ""), ("n3", 540, 420, "NIGHT 3", CH[2], ""), ("n4", 540, 460, "NIGHT 4", CH[3], "")],
- 4: [("n5", 540, 520, "NIGHT 5", CH[4], ""), ("n6", 540, 560, "NIGHT 6", CH[5], ""), ("n7", 560, 640, "NIGHT 7", CH[6], "")],
- 5: [("n8", 520, 560, "NIGHT 8", CH[7], f"AAMIR GOES AHEAD, {P8[0]} TO {P8[1]}.")],
- 6: [("hassan", 480, 1080, "NIGHT 9", "FIRST PLAYED SECOND.", "HASSAN V AAMIR, SEMI-FINAL"), ("aamir", 540, 460, "NIGHT 9", f"AAMIR WON IT, {SFS}.", "ONE GAME DECIDED THE SEASON"), ("n9", 540, 620, "NIGHT 9", CH[8], "WIN THE LAST NIGHT")],
- 7: [], 8: [(third, 540, 480, "3RD", sh(P3["id"]) if P3["id"] != "p_mptqpbkf_q9xn7" else "ALMUNTASER", f"{P3['pts']} POINTS")], 9: [("l4", 540, 470, "2ND", "HASSAN SALHI", f"{P2['pts']} POINTS")], 10: [("aamir8", 540, 470, "CHAMPION OF MUSCAT HEIST", "AAMIR AL SAADI", f"{P1['pts']} POINTS")]}
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; ART = R + "brand/heist/nights/ep09/carousel/art/"; SC, ST, TB, OUT = sys.argv[1:5]
+WHICH = list(range(1, 10)) if len(sys.argv) < 6 or sys.argv[5] == "all" else [int(v) for v in sys.argv[5].split(",")]; STILL = [int(v) for v in sys.argv[6].split(",")] if len(sys.argv) > 6 else None
+W, H, FPS, f32 = 1080, 1350, 30, np.float32; BAR, DROP = 2.474, 13.86; CREAM, GOLD, PINK = (250, 242, 228), (255, 204, 98), (255, 72, 136); B = BAR / 4
+LEN = {1: 2 * BAR, 6: 3 * BAR, 9: 11.4}; LEN = {k: LEN.get(k, 3 * BAR if k in (3, 4) else 2.5 * BAR) for k in range(1, 10)}; MUS = {1: DROP, 2: DROP + 2 * BAR, 3: DROP + 4 * BAR, 4: DROP + 7 * BAR, 5: DROP + 10 * BAR, 6: DROP + 12 * BAR, 7: DROP + 4 * BAR, 8: DROP + 8 * BAR, 9: DROP - 4.0}
+ss = lambda x: float(np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))); out3 = lambda x: 1 - (1 - min(1, max(0, x))) ** 3
+d = json.load(open(ST)); d = d.get("state", d); NS = {p["id"]: p["name"].strip() for p in d["players"]}; SS = [s for s in d["sessions"] if s["teams"]]; J = json.load(open(TB)); TAB = J["table"]; NP = J["playersIn"]; assert len(SS) == 9
+def champs(s): f = s["bracket"]["final"]; assert f and f.get("winner"), "the last final has no winner yet"; t = next(t for t in s["teams"] if t["id"] == f[f["winner"] + "Id"]); return " & ".join(NS[t[k]].split()[0].upper() for k in ("p1Id", "p2Id"))
+CH = [champs(s) for s in SS]; P1, P2, P3 = TAB[:3]; HA, AA = "p_mptqpbkf_p7qv5", "p_mqf8rb1i_seau4"; assert [p["id"] for p in (P1, P2, P3)] == [AA, HA, "p_mvpa1bm9_klp6c"] and P1["pts"] > P2["pts"] > P3["pts"]
+RC = {r["id"]: r["pts"][:8] for r in J["race"]}; GAP = [a - b for a, b in zip(RC[AA], RC[HA])] + [P1["pts"] - P2["pts"]]; sg = [g > 0 for g in GAP if g]; TURNS = sum(a != b for a, b in zip(sg, sg[1:])); NUM = {4: "4 TIMES"}[TURNS]
 font = lambda f, z: ImageFont.truetype(f"{SC}/g8/{f}.ttf", z)
+def fnt(f, z, s, mw):
+    while font(f, z).getlength(s) > mw: z -= 1
+    return font(f, z)
 def text(rows, mw=960):
-    a = np.zeros((H, W), f32); c = np.zeros((H, W, 3), f32)
-    for s, f, z, y, col in rows:
-        if not s: continue
-        while font(f, z).getlength(s) > mw: z -= 2
-        im = Image.new("L", (W, H)); ft = font(f, z); b = ft.getbbox(s); ImageDraw.Draw(im).text(((W - b[0] - b[2]) / 2, y - (b[1] + b[3]) / 2), s, font=ft, fill=255); m = np.asarray(im, f32) / 255; a = np.maximum(a, m); c = c * (1 - m[..., None]) + f32(col[::-1]) / 255 * m[..., None]
-    return c, a, np.clip(cv2.GaussianBlur(a, (0, 0), 20) * 1.35, 0, 1)
-def put(o, w, k, dy=0):
+    im = Image.new("RGBA", (W, H)); dr = ImageDraw.Draw(im)
+    for s, f, z, x, y, col, an in rows: dr.text((x, y), s, font=fnt(f, z, s, mw), fill=col, anchor=an)
+    a = np.asarray(im, f32) / 255; return a[..., 2::-1].copy(), a[..., 3].copy(), np.clip(cv2.GaussianBlur(a[..., 3], (0, 0), 18) * 1.3, 0, 1)
+def put(o, w, k, dy=0.):
     if k <= .003: return o
     c, a, s = w
-    if dy: M = f32([[1, 0, 0], [0, 1, dy]]); c, a, s = (cv2.warpAffine(v, M, (W, H)) for v in (c, a, s))
-    return (o * (1 - .72 * k * s)[..., None]) * (1 - k * a)[..., None] + c * k
-def pic(k):
-    global CA
-    if k not in CA:
-        a = cv2.imread(f"{SC}/rc/{k}.jpg").astype(f32) / 255; dp = np.load(f"{SC}/rc/{k}.npy").astype(f32); h = int(1080 * a.shape[0] / a.shape[1])
-        if a.shape[1] != 1080: a, dp = cv2.resize(a, (1080, h)), cv2.resize(dp, (1080, h))
-        CA[k] = (np.clip(a + (a - cv2.GaussianBlur(a, (0, 0), 1.5)) * .3, 0, 1), cv2.GaussianBlur(dp, (0, 0), 3))
-    return CA[k]
-def view(k, fx, fy, e, sg=1, z0=1.10, z1=1.30, dim=1.):
-    """into a painting, near things faster than far ones; e 0..1"""
-    I, D = pic(k); h = I.shape[0]; z = z0 + (z1 - z0) * e; cx = float(np.clip(540 + (fx - 540) * e, 540 / z + 6, 1074 - 540 / z)); cy = float(np.clip(fy + 60, 560 / z + 6, max(560 / z + 6, h - 790 / z))); X0, Y0 = cx + (XX - 540) / z, cy + (YY - 560) / z; X, Y = X0, Y0; a = .04 + .14 * e; sw = 22 * sg * (e - .5)
-    for _ in range(4): dd = cv2.remap(D, X, Y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) - .45; X = X0 - (X0 - cx) * dd * a - dd * sw; Y = Y0 - (Y0 - cy) * dd * a
-    o = cv2.remap(I, X, Y, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT); dd = cv2.remap(D, X, Y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)[..., None]; lx = 540 + sg * (1500 * e - 850); lt = np.exp(-(((XX - lx - YY * .18) / 300) ** 2))[..., None]
-    return o * (.92 + .40 * lt * dd) * dim * (1 - .80 * np.clip((YY - 760) / 480, 0, 1) ** 1.2)[..., None]
-def ball(o, x, y, rot, trail=None):
-    """the season's ball: lit from above left, its seam turning as it rolls"""
-    r = 33; s = 4; n = (2 * r + 6) * s; yy, xx = np.mgrid[0:n, 0:n].astype(f32); u, v = (xx - n / 2) / (r * s), (yy - n / 2) / (r * s); rr = u * u + v * v; m = np.clip((1 - np.sqrt(rr)) * r * s / 3, 0, 1); zz = np.sqrt(np.clip(1 - rr, 0, 1)); li = np.clip(-.45 * u - .62 * v + .64 * zz, 0, 1); c, sn = math.cos(rot), math.sin(rot); a, b = u * c + v * sn, -u * sn + v * c; seam = np.exp(-((a * a * 1.6 + zz * .25 - .52 - b * .55) / .055) ** 2) * (zz > .05); col = f32((.10, .86, .80)) * (.28 + .86 * li)[..., None]; col = col * (1 - .75 * seam[..., None]) + f32((.95, 1, 1)) * (.4 + .6 * li)[..., None] * .75 * seam[..., None] + (li ** 14)[..., None] * .35
-    col, m = cv2.resize(col * m[..., None], None, fx=1 / s, fy=1 / s, interpolation=cv2.INTER_AREA), cv2.resize(m, None, fx=1 / s, fy=1 / s, interpolation=cv2.INTER_AREA); k = col.shape[0]; M = f32([[1, 0, x - k / 2], [0, 1, y - k / 2]]); C, A = cv2.warpAffine(col, M, (W, H)), cv2.warpAffine(m, M, (W, H)); g = np.exp(-(((XX - x) ** 2 + (YY - y) ** 2) / (2 * 75 ** 2)))[..., None]; o = o + g * f32((.10, .42, .55)) * .55; return o * (1 - A[..., None]) + C
-def wire(o, x):
-    im = np.zeros((H, W), f32); cv2.line(im, (0, WIRE + 34), (W, WIRE + 34), .30, 3, cv2.LINE_AA); g = np.clip(1 - (x - XX) / 520, 0, 1) * (XX < x) * .9; im = im * (1 + 2.2 * g); return o + im[..., None] * f32((.38, .80, 1.)) + cv2.GaussianBlur(im, (0, 0), 7)[..., None] * f32((.20, .55, 1.)) * 1.2
+    if abs(dy) > .05: M = f32([[1, 0, 0], [0, 1, dy]]); c, a, s = (cv2.warpAffine(v, M, (W, H)) for v in (c, a, s))
+    return (o * (1 - .75 * k * s)[..., None]) * (1 - k * a)[..., None] + c * (k * a)[..., None]
+def over(o, im, x, y):
+    """a still RGBA picture, premultiplied, at a whole-pixel place, with its shadow"""
+    h, w = im.shape[:2]; a = np.zeros((H, W), f32); c = np.zeros((H, W, 3), f32); x0, x1, y0, y1 = max(0, x), min(W, x + w), max(0, y), min(H, y + h)
+    if x1 > x0: a[y0:y1, x0:x1] = im[y0 - y:y1 - y, x0 - x:x1 - x, 3]; c[y0:y1, x0:x1] = im[y0 - y:y1 - y, x0 - x:x1 - x, :3]
+    pad = np.zeros((H + 200, W + 600), f32); X0, X1, Y0, Y1 = max(0, x + 300), min(W + 600, x + 300 + w), max(0, y + 100), min(H + 200, y + 100 + h)
+    if X1 > X0: pad[Y0:Y1, X0:X1] = im[Y0 - y - 100:Y1 - y - 100, X0 - x - 300:X1 - x - 300, 3]
+    s = cv2.GaussianBlur(pad, (0, 0), 24)[100 - 18:100 - 18 + H, 300 - 8:300 - 8 + W]; return (o * (1 - .7 * s)[..., None]) * (1 - a)[..., None] + c
+def medal(kind, k):
+    im = cv2.imread({"g": f"{SC}/md/f/0109.png", "s": f"{SC}/rc/m-s.png", "b": f"{SC}/rc/m-b.png"}[kind], -1).astype(f32) / 255; im[..., :3] *= im[..., 3:]; return cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+def frame_(w, h):
+    b = max(6, w // 58); gy, gx = np.linspace(0, 1, h)[:, None], np.linspace(0, 1, w)[None]; s = .5 + .5 * np.sin((gx + gy) * 7.5); c = Image.fromarray(np.dstack([170 + 85 * s, 118 + 92 * s, 40 + 80 * s]).astype(np.uint8)); r = int(w * .055); m = Image.new("L", (w * 2, h * 2)); ImageDraw.Draw(m).rounded_rectangle((0, 0, 2 * w - 1, 2 * h - 1), 2 * r, fill=255); m2 = Image.new("L", (2 * (w - 2 * b), 2 * (h - 2 * b))); ImageDraw.Draw(m2).rounded_rectangle((0, 0, m2.width - 1, m2.height - 1), 2 * (r - b), fill=255); o = Image.new("RGBA", (w, h)); o.paste(c, (0, 0), m.resize((w, h))); return o, b, m2.resize((w - 2 * b, h - 2 * b))
+fin = lambda c: (lambda a: np.dstack([a[..., 2::-1] * a[..., 3:], a[..., 3]]))(np.asarray(c, f32) / 255)
+def front(pic, w, top, name, sub, box=None):
+    h = int(w * 1.42); c, b, m = frame_(w, h); p = Image.open(pic).convert("RGB"); p = p.crop(box) if box else p; iw, ih = m.size; k = max(iw / p.width, ih / p.height); p = p.resize((round(p.width * k + .5), round(p.height * k + .5)), Image.LANCZOS); ox = (p.width - iw) // 2; a = np.asarray(p.crop((ox, 0, ox + iw, ih)), float); st, sp = (.69, .13) if w > 760 else (.62, .22) if sub else (.66, .22); a = a * (1 - .95 * np.clip((np.linspace(0, 1, ih) - st) / sp, 0, 1))[:, None, None]; c.paste(Image.fromarray(a.astype(np.uint8)), (b, b), m); dr = ImageDraw.Draw(c)
+    z = int(w * .062); L = font("w", z).getlength(top); dr.rounded_rectangle((w * .06, w * .06, w * .06 + L + z * 1.2, w * .06 + z * 1.8), z // 2, fill=(12, 9, 16), outline=GOLD, width=2); dr.text((w * .06 + z * .6, w * .06 + z * .9), top, font=font("w", z), fill=GOLD, anchor="lm"); y = .845 if sub else .885
+    dr.text((w / 2, h * y), name, font=fnt("c", int(w * .165), name, w * .87), fill=CREAM, anchor="mm"); dr.text((w / 2, h * (y + .087)), sub, font=fnt("c", int(w * .088), sub or " ", w * .85), fill=GOLD, anchor="mm")
+    return fin(c)
+def back(w):
+    """the back of every card: the club's medal pressed into navy leather"""
+    h = int(w * 1.42); c, b, m = frame_(w, h); iw, ih = m.size; yy, xx = np.mgrid[0:ih, 0:iw]; q = iw / 9; g = (np.abs(((xx + yy) % q) / q - .5) > .47) | (np.abs(((xx - yy) % q) / q - .5) > .47); v = 1 - .55 * (((xx - iw / 2) / iw) ** 2 + ((yy - ih / 2) / ih) ** 2) * 2; a = np.dstack([(22 + 58 * g) * v, (24 + 38 * g) * v, (58 + 0 * g) * v]).astype(np.uint8); c.paste(Image.fromarray(a), (b, b), m); dr = ImageDraw.Draw(c); dr.rounded_rectangle((w * .07, w * .07, w * .93, h - w * .07), int(w * .035), outline=GOLD, width=max(2, w // 170)); im = medal("g", 1.); disc = im[402:750, 150:498]; al = disc[..., 3]; yy, xx = np.mgrid[0:348, 0:348]; al = al * (((xx - 174) ** 2 + (yy - 174) ** 2) < 174 ** 2); k = int(w * .62); rgb = np.clip(disc[..., 2::-1] / np.maximum(disc[..., 3:], .01), 0, 1); M = Image.fromarray((np.dstack([rgb, al]) * 255).astype(np.uint8), "RGBA").resize((k, k), Image.LANCZOS); c.alpha_composite(M, ((w - k) // 2, (h - k) // 2)); return fin(c)
+def turn(o, F, K, x, y, ang, th, z=1., shine=None):
+    """a card at angle th about its upright axis (pi = face down): flat on the picture plane but with real perspective"""
+    im = F if math.cos(th) > 0 else K; h, w = im.shape[:2]; c, s = abs(math.cos(th)), math.sin(th) * (1 if math.cos(th) > 0 else -1); q = w * .5 * z; e = h * .5 * z; p = .11; a = math.radians(ang); P = []
+    for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1)): k = 1 / (1 + p * u * s); X, Y = u * q * max(c, .012) * k, v * e * k; P.append((x + X * math.cos(a) + Y * math.sin(a), y - X * math.sin(a) + Y * math.cos(a)))
+    P = f32(P); mm = 3; x0, y0 = np.floor(P.min(0)).astype(int) - mm; x1, y1 = np.ceil(P.max(0)).astype(int) + mm; bw, bh = int(x1 - x0), int(y1 - y0); T = cv2.getPerspectiveTransform(f32([(0, 0), (w, 0), (w, h), (0, h)]), P - f32((x0, y0))); I = cv2.warpPerspective(im, T, (bw, bh), flags=cv2.INTER_AREA if z < .9 else cv2.INTER_LINEAR)
+    if shine is not None: xx = np.arange(bw)[None] / bw + np.arange(bh)[:, None] / bh * .35; I[..., :3] += (np.exp(-((xx - (shine * 2.2 - .5)) / .11) ** 2) * .34 * I[..., 3])[..., None] * f32((.72, .92, 1))
+    return over(o, I, int(x0), int(y0))
+SL = {2: [("n1", 720, 540, 690, -2, "NIGHT 1", CH[0], "THEY WON IT TOGETHER", None)],
+ 3: [("n2", 404, 232, 405, 2, "NIGHT 2", CH[1], "", None), ("n3", 404, 540, 962, -2, "NIGHT 3", CH[2], "", None), ("n4", 404, 848, 405, -2, "NIGHT 4", CH[3], "", None)],
+ 4: [("n5", 404, 232, 962, 2, "NIGHT 5", CH[4], "", None), ("n6", 404, 540, 405, -2, "NIGHT 6", CH[5], "", None), ("n7", 404, 848, 962, 2, "NIGHT 7", CH[6], "", None)],
+ 5: [("n8", 500, 280, 500, 2, "NIGHT 8", CH[7], f"AAMIR LEADS BY {GAP[7]}", None), ("n9", 500, 800, 860, -2, "NIGHT 9", CH[8], "WIN THE LAST NIGHT", (0, 30, 740, 1080))],
+ 7: [("@06-qusai-bronze", 790, 540, 700, 1.5, "3RD", "QUSAI", f"{P3['pts']} POINTS", (0, 135, 1080, 1350))], 8: [("@05-hassan-silver", 800, 540, 700, -1.5, "2ND", "HASSAN SALHI", f"{P2['pts']} POINTS", (0, 150, 1080, 1350))]}
+FLIP = lambda k, i: {2: 1, 7: 1, 8: 1}.get(k, 1 + 2 * i) * B * (1 if k in (2, 7, 8) else 1)       # on a beat
+def room():
+    r = cv2.imread(R + "brand/heist/nights/ep09/vault-part-2/art/07-empty-corner.jpg").astype(f32) / 255; r = r[470:]; r = cv2.resize(r, (1080, round(r.shape[0] * 1080 / 1152)), interpolation=cv2.INTER_AREA)[-H:]; return r * .82
 def start():
-    global CA, YY, XX, TX, GR, LOGO, VIG
-    cv2.setNumThreads(1); CA = {}; YY, XX = np.mgrid[0:H, 0:W].astype(f32); VIG = (1 - .28 * np.clip(((XX - 540) / W * 1.2) ** 2 + ((YY - 640) / H * 1.2) ** 2, 0, 1))[..., None]; TX = {}
-    for k, L in SL.items():
-        if k == 1: TX[1] = text([("THE SEASON", "c", 250, 860, CREAM), (f"9 NIGHTS. {NP} PLAYERS. 1 CHAMPION.", "c", 92, 1030, GOLD), ("SWIPE  \u203a\u203a\u203a", "w", 40, 1130, CREAM)]); continue
-        TX[k] = [text([(a, "w", 46, 868, GOLD), (b, "c", 150, 985, CREAM), (c, "c", 80, 1112, GOLD)] + ([(stat({8: P3, 9: P2, 10: P1}[k]), "w", 34, 1186, CREAM)] if k in (8, 9, 10) else [])) for _, _, _, a, b, c in L]
-    TX[7] = [text([("THE LEAD CHANGED HANDS", "c", 100, 150, CREAM), (f"{TURNS} TIMES.", "c", 130, 262, GOLD), ("AAMIR IN FRONT", "w", 34, 385, GOLD), ("HASSAN IN FRONT", "w", 34, 1165, PINK)]), text([(f"AAMIR WINS BY {GAP[8]}.", "c", 104, 1075, CREAM)])]
-    L = cv2.imread(R + "brand/heist/heist-logo.png", -1).astype(f32) / 255; L = cv2.resize(L, (230, int(230 * L.shape[0] / L.shape[1])), interpolation=cv2.INTER_AREA); c, a = np.zeros((H, W, 3), f32), np.zeros((H, W), f32); h = L.shape[0]; c[46:46 + h, 806:1036], a[46:46 + h, 806:1036] = L[..., :3] * L[..., 3:], L[..., 3]; LOGO = (c, a, np.clip(cv2.GaussianBlur(a, (0, 0), 14), 0, 1)); g = np.random.default_rng(4); GR = [g.normal(0, .012, (H, W, 1)).astype(f32) for _ in range(6)]
-def chart(t):
-    """night by night, who was in front and by how much: the ball plays it"""
-    o = view("n9", 540, 620, t / LEN, dim=.16); X = [110 + i * 107.5 for i in range(9)]; mid = 775; Yv = [mid - g * 13. for g in GAP]; Yv = [max(430, min(1120, y)) for y in Yv]; p = 8 * ss((t - .25) / (LEN - 2.6)); im = np.zeros((H, W, 3), f32); cv2.line(im, (70, mid), (1010, mid), (.45, .45, .5), 2, cv2.LINE_AA); pts = []
-    for s in np.arange(0, p + .001, .04): i = min(7, int(s)); u = s - i; pts.append((X[i] + (X[i + 1] - X[i]) * u, Yv[i] + (Yv[i + 1] - Yv[i]) * ss(u)))
-    for a, b in zip(pts, pts[1:]): c = GOLD if a[1] + b[1] < 2 * mid else PINK; cv2.line(im, tuple(int(v * 8) for v in a), tuple(int(v * 8) for v in b), tuple(float(v) / 255 for v in c[::-1]), 9, cv2.LINE_AA, 3)
-    o = o + im + cv2.GaussianBlur(im, (0, 0), 12) * .9; pil = Image.new("L", (W, H)); dr = ImageDraw.Draw(pil)
-    for i in range(9):
+    global YY, XX, TX, BG, CARDS, GR, A, SEQ
+    cv2.setNumThreads(1); YY, XX = np.mgrid[0:H, 0:W].astype(f32); r = room(); BG, CARDS, TX, SEQ = {}, {}, {}, {}; g = np.random.default_rng(4); GR = [g.normal(0, .010, (H, W, 1)).astype(f32) for _ in range(5)]; A = lambda n: cv2.imread(ART + n + ".jpg").astype(f32) / 255; mg, ms, mb = medal("g", .56), medal("s", .56), medal("b", .56)
+    wall, beh = A("01-wall-of-medals"), A("02-chair-from-behind"); seam = {2: mg, 3: ms, 4: mb, 5: mg, 6: mb, 7: ms}                               # the medal hanging between slide k and k+1
+    for k in range(2, 9):
+        o = r.copy() if k % 2 == 0 else r[:, ::-1].copy()
+        if k == 2: w = np.clip(1 - XX / 230, 0, 1)[..., None] ** 1.4; c = np.repeat(cv2.GaussianBlur(wall[:, -14:].mean(1, keepdims=True), (0, 0), 30, borderType=cv2.BORDER_REPLICATE), W, 1); o = o * (1 - w) + c * w
+        if k == 8: w = np.clip((XX - 760) / 300, 0, 1)[..., None] ** 1.3; o = o * (1 - w) + beh[:, ::-1] * w
+        o = o * (1 - .30 * np.exp(-(((XX - 540) / 520) ** 2 + ((YY - 640) / 560) ** 2)))[..., None]
+        for e, X in ((k, W), (k - 1, 0)):
+            if e in seam: o = over(o, seam[e], int(X - seam[e].shape[1] / 2), -34)
+        BG[k] = o
+    for k, L in SL.items(): CARDS[k] = [(front(ART + c[0][1:] + ".jpg" if c[0][0] == "@" else f"{SC}/rc/{c[0]}.jpg", c[1], c[5], c[6], c[7], c[8]), back(c[1])) for c in L]
+    TX[1] = [text([("THE", "c", 200, 64, 520, CREAM, "lm"), ("SEASON", "c", 250, 64, 712, CREAM, "lm")]), text([(f"9 NIGHTS. {NP} PLAYERS.", "c", 78, 66, 880, GOLD, "lm"), ("1 CHAMPION.", "c", 78, 66, 966, GOLD, "lm")]), text([("SWIPE  \u203a\u203a\u203a", "w", 40, 1014, 1262, CREAM, "rm")])]
+    TX[6] = [text([("THE LEAD CHANGED", "c", 122, 540, 170, CREAM, "mm"), ("HANDS", "c", 122, 540, 280, CREAM, "mm")], 770), text([(NUM, "c", 160, 540, 432, GOLD, "mm")]), text([("AAMIR IN FRONT", "w", 34, 540, 560, GOLD, "mm"), ("HASSAN IN FRONT", "w", 34, 540, 1238, PINK, "mm")])]
+    TX[9] = [text([("WHO TOOK", "c", 170, 540, 130, CREAM, "mm"), ("IT ALL?", "c", 170, 540, 290, CREAM, "mm")]), text([("CHAMPION OF MUSCAT HEIST", "c", 74, 540, 1010, GOLD, "mm"), ("AAMIR AL SAADI", "c", 170, 540, 1125, CREAM, "mm"), (f"{P1['pts']} POINTS", "c", 92, 540, 1238, GOLD, "mm")], 930)]
+    for f, n in (("video-1-wall-of-medals", 1), ("video-2-chair-turns-empty", 9)):
+        if n in WHICH: v = cv2.VideoCapture(ART + f + ".mp4"); SEQ[n] = []; ok, q = v.read()
+        while n in WHICH and ok: SEQ[n].append(q); ok, q = v.read()
+def clip(n, t, sp=1.):
+    """a moving clip at our rate: two neighbouring frames mixed"""
+    p = min(max(0, t * 24 * sp), len(SEQ[n]) - 1.001); i = int(p); u = p - i; g = lambda j: cv2.resize(SEQ[n][j], (W, H), interpolation=cv2.INTER_CUBIC).astype(f32) / 255; o = g(i) if u < .02 else g(i) * (1 - u) + g(i + 1) * u; return np.clip(o + (o - cv2.GaussianBlur(o, (0, 0), 2)) * .35, 0, 1) if SEQ[n][0].shape[0] < 1000 else o
+def dust(o, t, k, n=46):
+    r = np.random.default_rng(k); im = np.zeros((H, W, 3), f32); e = lambda x: min(1, max(0, min(x, W - x) - 60) / 120)
+    for _ in range(n): x, y, v, s, ph = r.uniform(0, W), r.uniform(0, H), r.uniform(8, 34), r.uniform(1., 2.8), r.uniform(0, 6.3); y = (y - v * t) % H; x += 16 * math.sin(ph + t * .7); a = e(x) * (.35 + .35 * math.sin(ph + t * 1.9)); cv2.circle(im, (int(x * 8), int(y * 8)), int(s * 8), tuple(a * q for q in (.30, .70, 1.)), -1, cv2.LINE_AA, 3)
+    return o + im
+def confetti(o, t, n=170):
+    r = np.random.default_rng(8); im = np.zeros((H, W, 4), f32)
+    for _ in range(n):
+        x, y, v, s, ph = r.uniform(0, W), r.uniform(-H, 0), r.uniform(260, 520), r.uniform(5, 13), r.uniform(0, 6.3); yy = y + v * t; yy = yy if yy < H else (yy % (H + 60)) - 30
+        if yy > -20: w = abs(math.cos(ph + t * 5)); c = .4 + .6 * w; cv2.ellipse(im, (int(x + 26 * math.sin(ph + t * 2)), int(yy)), (max(1, int(s * w)), int(s * .55) + 1), ph * 57 + t * 90, 0, 360, (.25 * c, .72 * c, c, 1), -1, cv2.LINE_AA)
+    a = im[..., 3:] * .92 * (.35 + .65 * np.clip(1 - np.exp(-(((XX - 540) / 230) ** 2 + ((YY - 480) / 300) ** 2)), 0, 1))[..., None]; return o * (1 - a) + im[..., :3] * a
+def flash(o, x, y, u, r=420):  return o + np.exp(-(((XX - x) ** 2 + (YY - y) ** 2) / (2 * r * r)))[..., None] * f32((.10, .42, .70)) * .55 * math.exp(-u * 5) if u >= 0 else o
+def race(t):
+    o = BG[6] * .42; e = np.clip(np.minimum(XX, W - XX) / 90, 0, 1)[..., None]; o = BG[6] * (1 - e) + o * e; X = [96 + i * 111 for i in range(9)]; mid = 850; Y = [mid - g * 15.5 for g in GAP]; p = 8 * ss((t - B) / (LEN[6] - 2.9)); im = np.zeros((H, W, 3), f32); cv2.line(im, (60, mid), (1020, mid), (.42, .42, .48), 2, cv2.LINE_AA); pts = []
+    for s in np.arange(0, p + .001, .04): i = min(7, int(s)); u = s - i; pts.append((X[i] + (X[i + 1] - X[i]) * u, Y[i] + (Y[i + 1] - Y[i]) * ss(u)))
+    for a, b in zip(pts, pts[1:]): c = GOLD if a[1] + b[1] < 2 * mid else PINK; cv2.line(im, tuple(int(v * 8) for v in a), tuple(int(v * 8) for v in b), tuple(v / 255 for v in c[::-1]), 10, cv2.LINE_AA, 3)
+    o = np.maximum(o, im) + cv2.GaussianBlur(im, (0, 0), 14) * .9; L = Image.new("L", (W, H)); dr = ImageDraw.Draw(L)
+    for i, g in enumerate(GAP):
         if p + .02 < i: break
-        g = GAP[i]; s = "LEVEL" if g == 0 else f"+{abs(g)}"; f = font("c", 46 if g else 34); w = f.getlength(s); y = Yv[i] - 78 if g >= 0 else Yv[i] + 26; dr.text((min(1050 - w, max(30, X[i] - w / 2)), y), s, font=f, fill=255); f = font("w", 24); w = f.getlength(str(i + 1))
-        cv2.circle(o, (int(X[i]), int(Yv[i])), 11, tuple(float(v) / 255 for v in (GOLD if g > 0 else PINK if g < 0 else CREAM)[::-1]), -1, cv2.LINE_AA)
-    a = (np.asarray(pil, f32) / 255)[..., None]; s = cv2.GaussianBlur(a, (0, 0), 8)[..., None]; o = o * (1 - .8 * np.clip(s * 1.5, 0, 1)); o = o * (1 - a) + f32(CREAM[::-1]) / 255 * a; x, y = pts[-1] if pts else (X[0], Yv[0]); o = ball(o, x, y, x / 33); o = put(o, TX[7][0], ss(t / .15)); 
-    return put(o, TX[7][1], ss((t - LEN + 2.1) / .2)) if t > LEN - 2.2 else o
+        s = "LEVEL" if not g else f"+{abs(g)}"; f = font("c", 54 if g else 38); x = min(1046 - f.getlength(s) / 2, max(34 + f.getlength(s) / 2, X[i])); dr.text((x, Y[i] + (-50 if g >= 0 else 52)), s, font=f, fill=255, anchor="mm"); cv2.circle(o, (X[i], int(Y[i])), 13, tuple(v / 255 for v in (GOLD if g > 0 else PINK if g else CREAM)[::-1]), -1, cv2.LINE_AA)
+    a = np.asarray(L, f32) / 255; o = put(o, (np.ones((H, W, 3), f32) * f32(CREAM[::-1]) / 255, a, np.clip(cv2.GaussianBlur(a, (0, 0), 9) * 1.4, 0, 1)), 1); o = flash(o, *pts[-1], 0., 60) if pts and p < 8 else o; e = t - (LEN[6] - 1.75); o = put(put(o, TX[6][0], 1), TX[6][2], 1); return put(o, TX[6][1], ss(e / .12), 26 * (1 - out3(e / .3))) if e > 0 else o
+def last(t):
+    a, b, c = 3.62, 4.0, 4 + 1.5 * BAR
+    if t < b:
+        o = clip(9, t, 1.27); z = 1 + .035 * ss(t / a); o = cv2.warpAffine(o, f32([[z, 0, 540 * (1 - z)], [0, z, 600 * (1 - z)]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); o = o * (1 - .985 * ss((t - a) / .2)); return put(o, TX[9][0], 1 - ss((t - 2.6) / .4))
+    u = t - b; n, cx, cy, z0, z1 = ("08-champion-in-chair", 540, 560, 1.07, 1.30) if t < c else ("09-champion-close-up", 540, 420, 1.05, 1.11); q = u if t < c else t - c; D_ = c - b if t < c else LEN[9] - c; z = z0 + (z1 - z0) * (ss(q / D_) if t < c else out3(q / D_)); I = PIC(n); o = cv2.warpAffine(I, f32([[z, 0, 540 - cx * z], [0, z, (cy - cy * z) if t < c else (1350 - 1350 * z)]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); o = o * (1 + .55 * math.exp(-q * 5)); o = confetti(o, u + .9)
+    if t >= c:
+        o = o * (1 - .92 * np.clip((YY - 880) / 130, 0, 1))[..., None]; k = out3(q / .5); o = put(o, TX[9][1], ss(q / .14), 40 * (1 - k)); im, m = FRAME; g = ss((q - .2) / .35); o = o * (1 - m * g)[..., None] + im * (m * g)[..., None]
+    return o
+_P = {}
+def PIC(n):
+    if n not in _P: _P[n] = A(n)
+    return _P[n]
 def frame(k, t):
-    x = -50 + 1180 * (t / LEN)
-    if k == 7: o = chart(t); o = wire(o, -60 if t < LEN else x)
-    elif k == 1:
-        st = 2 * BAR / 4; i = min(5, int(t / st)); u = t / st - i; n, fx, fy = SL[1][i]; o = view(n, fx, fy, .15 + .75 * u, 1 if i % 2 else -1, 1.08, 1.34); o = o * (1 + .35 * math.exp(-u * 9) * (i > 0)); o = put(o, TX[1], 1)
-    else:
-        L = SL[k]; n = len(L); st = LEN / n; i = min(n - 1, int(t / st)); u = t / st - i; p, fx, fy = L[i][:3]; o = view(p, fx, fy, u if n > 1 else .1 + .9 * u, 1 if (k + i) % 2 else -1, z1=1.26 if n > 1 else 1.38); o = o * (1 + .5 * math.exp(-u * st * 6) * (i > 0 or k > 1)); a = out5((u * st - .02) / .4) if i or k > 1 else 1; o = put(o, TX[k][i], max(.0, min(1, a * 1.1)) if t > .02 else 1, 34 * (1 - a) if t > .02 else 0)
-    if k == 10:      # gold falls on the champion
-        r = np.random.default_rng(8); im = np.zeros((H, W, 3), f32)
-        for _ in range(150): a, b, v, s, ph = r.uniform(0, W), r.uniform(0, H), r.uniform(90, 240), r.uniform(5, 13), r.uniform(0, 6.3); yy = (b + v * t) % (H + 40) - 20; xx = a + 24 * math.sin(ph + t * 2); w = abs(math.cos(ph + t * 5)); cv2.ellipse(im, (int(xx), int(yy)), (max(1, int(s * w)), int(s * .55) + 1), ph * 57 + t * 90, 0, 360, tuple(float(q) * (.45 + .55 * w) for q in (.25, .72, 1.)), -1, cv2.LINE_AA)
-        m = im.max(2, keepdims=True) > .05; keep = np.clip(1 - TX[10][0][1] * 3, 0, 1)[..., None]; o = np.where(m & (keep > .5), o * .15 + im * .9, o)
-    if k != 7: o = wire(o, x); o = ball(o, x, WIRE, x / 33)
-    o = put(o, LOGO, 1) if k != 7 else o; return o
+    global FRAME
+    if k == 9 and "FRAME" not in globals(): c, b, m = frame_(1020, 1290); q = np.asarray(c, f32) / 255; a = q[..., 3].copy(); a[b:-b, b:-b] *= 1 - np.asarray(m, f32) / 255; im, M = np.zeros((H, W, 3), f32), np.zeros((H, W), f32); im[30:1320, 30:1050], M[30:1320, 30:1050] = q[..., 2::-1], a; FRAME = (im, M)
+    if k == 9: return last(t)
+    if k == 1: o = clip(1, t); o = dust(o, t, 1); [o := put(o, w, 1) for w in TX[1][:2]]; return put(o, TX[1][2], .55 + .45 * math.sin(t * 2 * math.pi / (2 * B) + 1.6) ** 2)
+    if k == 6: return dust(race(t), t, 6, 26)
+    o = dust(BG[k], t, k); L = SL[k]; big = len(L) == 1
+    for i, c in enumerate(L):
+        u = (t - FLIP(k, i)) / (.62 if big else .52); e = 1 - (1 - min(1, max(0, u))) ** 2.4; th = math.pi * (1 - e); z = 1 + .10 * math.sin(math.pi * min(1, max(0, u)))
+        if u >= 1: v = t - FLIP(k, i) - .55; th = -.10 * math.sin(v * 1.25) * min(1, v / .8 + .02)
+        q = (t - FLIP(k, i) - .5) / 1.1; o = turn(o, *CARDS[k][i], c[2], c[3], c[4], th, z, q if 0 < q < 1 else None); o = flash(o, c[2], c[3], t - FLIP(k, i) - .30, c[1] * .55) if t - FLIP(k, i) > .30 else o
+    return o
 def one(a):
-    k, i = a; t = i / FPS; cuts = {1: [j * BAR / 2 for j in range(1, 6)]}.get(k, [j * LEN / max(1, len(SL[k])) for j in range(1, len(SL[k]))]); o = frame(k, t)
-    for c in [0] + cuts:      # the camera is knocked by the beat
-        z = t - c
-        if (c or k > 1) and 0 <= z < .4: q = 9 * math.exp(-z * 10); o = cv2.warpAffine(o, f32([[1.014, 0, -7.5 + q * math.sin(z * 55)], [0, 1.014, -9 + q * math.cos(z * 47)]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
-    b = np.clip(o - .85, 0, 1); o = o + cv2.GaussianBlur(b, (0, 0), 14) * .5; o = np.clip(o * VIG + GR[i % 6], 0, 1); cv2.imwrite(f"{SC}/rc/f/{k:02d}-{i:04d}.jpg", (o * 255).astype(np.uint8), [1, 95])
+    k, i = a; o = frame(k, i / FPS); b = np.clip(o - .88, 0, 1); o = o + cv2.GaussianBlur(b, (0, 0), 12) * .4; o = np.clip(o + GR[i % 5], 0, 1); cv2.imwrite(f"{SC}/rc/f/{k}-{i:04d}.jpg", (o * 255).astype(np.uint8), [1, 95])
 def mux(k):
-    m0 = 13.86 - 2 * BAR + (k - 1) * LEN; m0 = m0 if m0 + LEN < 95 else 13.86 + (m0 - 95); src = f"{SC}/mus3/m400.mp3"; r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-ss", str(m0), "-t", str(LEN), "-i", src, "-af", "ebur128=framelog=quiet", "-f", "null", "-"], capture_output=True, text=True).stderr; g = -14.8 - float(r.rsplit(" I:", 1)[1].split("LUFS")[0]); f = f"{OUT}/recap-{k:02d}.mp4"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", f"{SC}/rc/f/{k:02d}-%04d.jpg", "-ss", str(m0), "-t", str(N / FPS), "-i", src, "-af", f"volume={g:.2f}dB,alimiter=limit=0.80:level=false,afade=t=in:d=0.02,afade=t=out:st={N / FPS - .12:.3f}:d=0.12", "-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-maxrate", "8M", "-bufsize", "16M", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", f], check=True); print(f, flush=True)
+    n = int(LEN[k] * FPS); src = f"{SC}/mus3/m400.mp3"; r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-ss", str(MUS[k]), "-t", str(LEN[k]), "-i", src, "-af", "ebur128=framelog=quiet", "-f", "null", "-"], capture_output=True, text=True).stderr; g = -14.8 - float(r.rsplit(" I:", 1)[1].split("LUFS")[0]); f = f"{OUT}/recap-{k}.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", f"{SC}/rc/f/{k}-%04d.jpg", "-ss", str(MUS[k]), "-t", str(n / FPS), "-i", src, "-af", f"volume={g:.2f}dB,alimiter=limit=0.80:level=false,afade=t=in:d=0.03,afade=t=out:st={n / FPS - .25:.3f}:d=0.25", "-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-maxrate", "9M", "-bufsize", "18M", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", f], check=True); print(f, n / FPS, round(g, 1), flush=True)
 if __name__ == "__main__":
-    os.makedirs(f"{SC}/rc/f", exist_ok=True); os.makedirs(OUT, exist_ok=True); print("champions", CH, "| gap", GAP, "turns", TURNS, "| 3rd", NS[P3["id"]], P3["pts"], stat(P1), stat(P2), stat(P3), flush=True)
-    with Pool(4, start) as p: list(p.imap_unordered(one, [(k, i) for k in WHICH for i in (STILL or range(N))], chunksize=1 if STILL else 8))
+    os.makedirs(f"{SC}/rc/f", exist_ok=True); os.makedirs(OUT, exist_ok=True); print(CH, GAP, TURNS, [(p["name"], p["pts"], p.get("titles")) for p in (P1, P2, P3)], flush=True)
+    with Pool(4, start) as p: list(p.imap_unordered(one, [(k, i) for k in WHICH for i in (STILL or range(int(LEN[k] * FPS)))if i < LEN[k] * FPS], chunksize=1 if STILL else 10))
     if not STILL: [mux(k) for k in WHICH]
