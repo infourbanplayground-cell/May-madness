@@ -29,7 +29,7 @@ def spot(k, n):
     n = min(n, NOUT - 1); (sh, u), q = M["SHOT"][n], M["CLK"][n]; E, e, psi = M["view"](sh, q, u)[:3]; x, y = M["runner"](k, q)[:2]; d = (x - E[0], y - E[1], 2.02 - E[2]); f = W / 2 / math.tan(math.radians(M["LENS"][M["LN"](sh)][0]) / 2)
     a = d[0] * math.cos(psi) - d[1] * math.sin(psi); b = d[0] * math.sin(psi) + d[1] * math.cos(psi); z = b * math.sin(e) - d[2] * math.cos(e); v = b * math.cos(e) + d[2] * math.sin(e); return W / 2 + f * a / z, H / 2 - f * v / z
 def tag(im, w, x, y, k):
-    c, a, sh = w; h, l = a.shape; T = np.float32([[1, 0, x - l / 2], [0, 1, y - h / 2]]); g = lambda v: cv2.warpAffine(v, T, (W, H), flags=cv2.INTER_LINEAR); im *= (1 - .75 * k * g(sh))[..., None]; im *= (1 - k * g(a))[..., None]; im += g(c) * k
+    c, a, sh = w; h, l = a.shape; T = np.float32([[1, 0, x - l / 2], [0, 1, y - h / 2]]); g = lambda v: cv2.warpAffine(v, T, (W, H), flags=cv2.INTER_LINEAR); im *= (1 - .75 * k * g(np.clip(sh * 1.7, 0, 1)))[..., None]; im *= (1 - k * g(a))[..., None]; im += g(c) * k
 # words: one place, low on the left, on with the cut and off with the cut. A player is a name over a number; the rest is one short line.
 _b = lambda i, n: EDGE[i] + n * BT
 LINES = [(.12, EDGE[1], "", "THE LAST NIGHT."), (_b(1, .35), EDGE[2], "", "IT LEFT THE COURT."), (_b(2, .35), EDGE[3], "", "YOU CAN STILL RUN FOR IT."), (_b(3, 0), _b(3, 2), "HAMED", "149"), (_b(3, 2), _b(3, 4), "QUSAI", "153"), (_b(3, 4), _b(3, 6), "ALMUNTASER", "161"), (_b(4, 0), _b(4, 2), "HASSAN", "187"), (_b(4, 2), _b(4, 4), "AAMIR", "189"), (_b(5, .5), EDGE[6], "", "TWO POINTS APART."), (_b(6, 2.6), CARD, "", "WHO GETS THERE FIRST?")]
@@ -39,7 +39,7 @@ def base(n):
     n = min(n, NOUT - 1); shot = M["SHOT"][n][0]; im = cv2.imread(f"{SRC}/{n:04d}.png"); im = cv2.resize(im, (W, H), interpolation=cv2.INTER_CUBIC).astype(f32) / 255
     m = np.clip((RG - .45) / .5, 0, 1)[..., None]; im = im * (1 - m) + cv2.GaussianBlur(im, (0, 0), 5) * m                                        # the edges of an old lens
     s = np.clip(im - .60, 0, 1); s = cv2.resize(s, (W // 4, H // 4), interpolation=cv2.INTER_AREA); im += cv2.resize(cv2.GaussianBlur(s, (0, 0), 4) * .30 + cv2.GaussianBlur(s, (0, 0), 30, sigmaY=7) * .55, (W, H)) * np.array((.70, .72, 1.0), f32)
-    x = np.clip(im * dict(court=.95, roofs=.92, top=1.42).get(shot, .96), 0, None); l = (x * np.array((.11, .59, .30), f32)).sum(2, keepdims=True); x = l + (x - l) * dict(court=.80, roofs=.86).get(shot, .92); x = x / (1 + .10 * x) * 1.09
+    x = np.clip(im * dict(court=.95, roofs=.92, rear=1.12, top=1.42).get(shot, .96), 0, None); l = (x * np.array((.11, .59, .30), f32)).sum(2, keepdims=True); x = l + (x - l) * dict(court=.80, roofs=.86).get(shot, .92); x = x / (1 + .10 * x) * 1.09
     x = np.clip(x, 0, 1) ** 1.22; lo = np.clip(1 - l * 2.2, 0, 1); hi = np.clip(l * 1.8 - .7, 0, 1); x = x + lo * np.array((.030, .014, -.004), f32) + hi * np.array((-.050, .004, .030), f32); return np.clip(x * VIG, 0, None)          # cool blacks, warm lights
 def frame(n, tl=None):
     t = n / FPS if tl is None else tl; e = t >= CARD + HOLE - 1e-6
