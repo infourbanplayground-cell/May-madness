@@ -25,8 +25,8 @@ while True:
     d = d.get("state", d); s = next(x for x in d["sessions"] if x["date"] == DAY); r = ready(s); P = {p["id"]: p["name"].strip() for p in d["players"]}; T = {t["id"]: t for t in s["teams"]}
     for k in WANT:
         if k not in r or os.path.exists(f"{OUT}/ep09-{k}.mp4"): continue
-        if seen.get(k) != str(r[k]): seen[k] = str(r[k]); 
-        elif True:
+        if seen.get(k, ("",))[0] != str(r[k]): seen[k] = (str(r[k]), time.time())
+        elif time.time() - seen[k][1] >= (float(os.environ.get("STILL", 420)) if k == "groups" else 0):      # the draw is shuffled for a while: wait until it has stood still for seven minutes
             f = f"{SC}/bx/state-{k}.json"; json.dump(d, open(f, "w")); ids = [i for t in s["teams"] for i in (t["p1Id"], t["p2Id"])]
             for i in ids:      # a portrait uploaded today: fetch it, cut it out
                 c, p = f"{SC}/g8/cut/{i}.png", f"{SC}/portraits/{i}.jpg"

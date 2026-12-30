@@ -13,7 +13,10 @@ MUS = dict(groups=("Spy_Groove", .02 + 4 * .5217 * 0, 1), qf=("RetroFuture_Clean
 MODE = dict(groups="GROUP", qf="QF", final="FINAL").get(KIND, "SEMI"); DIR = f"{B3}/{MODE}"; MAP = json.load(open(f"{DIR}/map.json")); NF, PERIOD = MAP["nf"], MAP["nf"] / FPS
 d = json.load(open(STATE)); d = d.get("state", d); PL = {p["id"]: p for p in d["players"]}; DAY = os.environ.get("DEMO", "2026-12-30"); S = next(x for x in d["sessions"] if x["date"] == DAY); TM = {t["id"]: t for t in S["teams"]}
 pids = lambda t: [TM[t]["p1Id"], TM[t]["p2Id"]]
-def short(i): n = PL[i]["name"].strip(); w = n.split(); same = [p for p in LIVE if p != i and PL[p]["name"].split()[0].lower() == w[0].lower()]; return (w[0] if not same or len(w) == 1 else w[0] + " " + w[-1][0]).upper()
+def short(i):
+    n = PL[i]["name"].strip(); w = n.split()
+    if len(n) <= 6: return n.upper()      # "big K" is a name, not a surname
+    same = [p for p in LIVE if p != i and PL[p]["name"].split()[0].lower() == w[0].lower()]; return (w[0] if not same or len(w) == 1 else w[0] + " " + w[-1][0]).upper()
 LIVE = [p for t in TM for p in pids(t)]; label = lambda t: " & ".join(short(p) for p in pids(t)); BR = S.get("bracket") or {}
 rnd = lambda k: sorted(BR.get(k) or [], key=lambda m: m.get("slot", 0))
 if KIND == "groups":
@@ -44,7 +47,7 @@ def person(i):
     f = f"{WK}/cut/{i}.png"
     if os.path.exists(f): a = cv2.imread(f, -1)
     else:
-        a = cv2.imread(R + "brand/heist/heist-noface.jpg"); a = cv2.resize(a, (1080, int(1080 * a.shape[0] / a.shape[1]))); a = np.dstack([a, np.full(a.shape[:2], 255, np.uint8)])
+        a = cv2.imread(R + "brand/heist/heist-noface-cut.png", -1)      # no portrait yet: the masked one, cut out like everybody else
     a = a.astype(f32) / 255; al = a[..., 3]; n = np.arange(al.shape[1]); al = a[..., 3] = al * np.clip(np.minimum(n, n[::-1]) / 60, 0, 1);      # an arm the portrait cuts off fades out
     r = np.where((al > .6).sum(1) > 30)[0]; top = int(r[0]) if len(r) else 0; c = np.where((al[top:top + 330] > .6).any(0))[0]; cx = float((al[top + 40:top + 300] > .6).sum(0) @ np.arange(al.shape[1]) / max(1, (al[top + 40:top + 300] > .6).sum())); return a, top, cx
 def pair(t):
