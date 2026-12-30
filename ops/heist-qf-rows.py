@@ -50,7 +50,7 @@ def sc_start():
         for t in st:
             c, a = np.zeros((640, 1080, 3), f32), np.zeros((640, 1080), f32); Z = .70      # the opening is 130..950 wide; they are wider than it
             for i, x in list(zip(pids(t), (335, 745)))[::-1]:
-                p, top, cx = person(i); M = f32([[Z, 0, x - cx * Z], [0, Z, 26 - top * Z]]); q = cv2.warpAffine(p[..., :3] * p[..., 3:], M, (1080, 640), flags=cv2.INTER_AREA); m = cv2.warpAffine(p[..., 3], M, (1080, 640), flags=cv2.INTER_AREA); n = np.arange(1080); m2 = np.clip(np.minimum(n - 6, 1074 - n) / 70, 0, 1)[None].astype(f32); q, m = q * m2[..., None], m * m2
+                p, top, cx = person(i); M = f32([[Z, 0, x - cx * Z], [0, Z, 46 - top * Z]]); q = cv2.warpAffine(p[..., :3] * p[..., 3:], M, (1080, 640), flags=cv2.INTER_AREA); m = cv2.warpAffine(p[..., 3], M, (1080, 640), flags=cv2.INTER_AREA); n = np.arange(1080); m2 = np.clip(np.minimum(n - 6, 1074 - n) / 70, 0, 1)[None].astype(f32); q, m = q * m2[..., None], m * m2
                 rim = np.clip(m - cv2.GaussianBlur(np.roll(m, 8, 0), (0, 0), 5), 0, 1)[..., None] * m[..., None]; sh = cv2.GaussianBlur(np.roll(m, 12, 1), (0, 0), 18)[..., None]; c = c * (1 - .45 * sh); c = q * 1.08 + rim * HX[TM[t]["group"]] * .8 + c * (1 - m[..., None]); a = np.maximum(a, m)
             POP[t] = np.dstack([c, a])
     yy, xx = np.mgrid[0:H, 0:W].astype(f32); TORCH = lambda x, y, r_: np.exp(-(((xx - x) ** 2 + (yy - y) ** 2) / (2 * r_ * r_)))[..., None]
