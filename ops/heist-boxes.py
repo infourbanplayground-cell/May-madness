@@ -23,7 +23,8 @@ elif KIND == "final": m = rnd("final") if isinstance(BR.get("final"), list) else
 else: m = rnd("sf")[int(KIND[-1]) - 1]; SETS = [[m["team1Id"], m["team2Id"]]]; HEADS = []
 TITLE = dict(groups=["16 PAIRS.", "16 BOXES."], qf=["8 BOXES", "LEFT."], semi1=["SEMI-FINAL 1"], semi2=["SEMI-FINAL 2"], final=["THE FINAL"])[KIND]
 LINE = dict(groups="", qf="", semi1="WINNER PLAYS THE FINAL", semi2="WINNER PLAYS THE FINAL", final="LAST TWO BOXES. ONE TAKES THE NIGHT.")[KIND]
-LOOP = MODE in ("GROUP", "QF"); T0 = 2.6 if KIND == "groups" else .75 if KIND == "qf" else .2; BODY = PERIOD * len(SETS) if LOOP else 7.6; CARD = T0 + BODY + .55; END = CARD + 2.6; N = int(END * FPS)
+LOOP = MODE in ("GROUP", "QF"); T0 = 1.565 if KIND == "groups" else .66 if KIND == "qf" else .2; SPD = dict(groups=1.331, qf=2.0).get(KIND, 1.)      # a pair every beat and a half; "too long" (owner) at 1
+BODY = PERIOD * len(SETS) / SPD if LOOP else 6.2; CARD = T0 + BODY + .3; END = CARD + 2.0; N = int(END * FPS)
 font = lambda f, z: ImageFont.truetype(f"{WK}/{f}.ttf", z)
 def fit(s, f, z, mw):
     while True:
@@ -93,10 +94,10 @@ def one(i):
     if KIND == "groups" and x < 0:      # in through the vault door of part 2, twice as fast: the wall of boxes was inside all along
         u = t * 3.9 / T0; k = min(NIN - 1, int(round(u * FPS))); y = inn(u)[0]; z = 1 - (1 - depth(y)) * .55; b = wall(0) * (.35 + .65 * ss(u / 3)); b = cv2.warpAffine(b, f32([[z, 0, 540 * (1 - z)], [0, z, 960 * (1 - z)]]), (W, H), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REFLECT); q = cv2.imread(f"{WK}/../v2/door/in/{k:04d}.png", -1).astype(f32) / 255; q[..., :3] *= q[..., 3:]; q = np.clip(cv2.resize(q, (W, H), interpolation=cv2.INTER_CUBIC), 0, 1); o = q[..., :3] + b * (1 - q[..., 3:])
     else:
-        o = wall(min(max(0, x), BODY)); 
+        o = wall(min(max(0, x), BODY) * SPD); 
         if x < 0: o = o * ss(t / .5)
         if not LOOP and x > PERIOD: z = 1 + .012 * (x - PERIOD); o = cv2.warpAffine(o, f32([[z, 0, 540 * (1 - z)], [0, z, 960 * (1 - z)]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-    if LOOP: o = put(o, TI, ss(t / .15) * (1 - ss((t - (1.05 if KIND == "groups" else T0 - .1)) / .2)))
+    if LOOP: o = put(o, TI, ss(t / .15) * (1 - ss((t - (.72 if KIND == "groups" else T0 - .1)) / .2)))
     else: o = put(o, TI, ss((x - .1) / .15) * (1 - ss((t - CARD) / .2))); o = put(o, LN, ss((x - 3.4) / .2) * (1 - ss((t - CARD) / .2)))
     e = ss((t - CARD) / .4); o = o * (1 - .88 * e); o = put(o, LOGO, ss((t - CARD) / .2)); o = put(o, E1, ss((t - CARD - .25) / .2)); o = o * (1 - ss((t - END + .35) / .3))
     o = np.clip(o * VIG + GR[i % 7] * float(o.mean() > .004), 0, 1); cv2.imwrite(f"{FD}/{i:04d}.jpg", (o * 255).astype(np.uint8), [1, 95])
