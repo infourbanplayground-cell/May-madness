@@ -1,10 +1,10 @@
 #!/bin/bash
-# One portrait onto the live app: bash ops/heist-add-portrait.sh <picture> <player id> <name> <scratch>  (4:5, 1080x1350; also cuts the player out for the night's films)
+# One portrait onto the live app: bash ops/heist-add-portrait.sh <picture> <player id> <name> <scratch>  (4:5, 1080x1350; also cuts the player out for the night's films)  TOP=<px cut off the top>, 60 unless the hair is close to it
 set -e; S=$4; F=$S/portraits/$2.jpg
-python3 -I - "$1" "$F" <<P
+python3 -I - "$1" "$F" "${TOP:-60}" <<P
 import sys
 from PIL import Image
-i=Image.open(sys.argv[1]).convert('RGB'); w,h=i.size; nh=min(h,round(w*1.25)); t=min(60,h-nh)
+i=Image.open(sys.argv[1]).convert('RGB'); w,h=i.size; nh=min(h,round(w*1.25)); t=min(int(sys.argv[3]),h-nh)
 i.crop((0,t,w,t+nh)).resize((1080,1350),Image.LANCZOS).save(sys.argv[2],quality=92)
 P
 scp -q "$F" urbanpadel:/tmp/$2.jpg
