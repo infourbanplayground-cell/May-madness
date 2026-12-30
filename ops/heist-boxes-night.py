@@ -3,7 +3,7 @@
 python3 ops/heist-boxes-night.py <scratch> [stage ...]       STATE=<file> = read a saved night instead of the live app; DEMO=<date> as in heist-boxes.py.   Reads /state only."""
 import json, os, subprocess, sys, time, urllib.request
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; SC = sys.argv[1]; WANT = sys.argv[2:] or ["groups", "qf", "semi1", "semi2", "final"]; DAY = os.environ.get("DEMO", "2026-12-30"); OUT = R + "brand/heist/nights/ep09/tonight" if DAY == "2026-12-30" else f"{SC}/bx/demo"; os.makedirs(OUT, exist_ok=True)
-CR = {"groups": "Spy Groove", "qf": "RetroFuture Clean", "semi1": "Covert Affair", "semi2": "Covert Affair", "final": "Undaunted"}; HEAD = dict(groups="16 pairs. 16 boxes. Eight go through. 🔐", qf="Eight boxes left. 🔐", semi1="Semi-final 1. Winner plays the final.", semi2="Semi-final 2. Winner plays the final.", final="The final. Last two boxes. 🏆")
+CR = {"groups": "Clenched Teeth", "qf": "RetroFuture Clean", "semi1": "Covert Affair", "semi2": "Covert Affair", "final": "Undaunted"}; HEAD = dict(groups="Eight nights. Eight crews. One door left. 💥", qf="Eight boxes left. 🔐", semi1="Semi-final 1. Winner plays the final.", semi2="Semi-final 2. Winner plays the final.", final="The final. Last two boxes. 🏆")
 def get():
     if os.environ.get("STATE"): return json.load(open(os.environ["STATE"]))
     return json.loads(urllib.request.urlopen(urllib.request.Request("https://heist.urbanpadel.om/state", headers={"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache"}), timeout=25).read())
@@ -33,7 +33,8 @@ while True:
                 if os.path.exists(c): continue
                 try: a = urllib.request.urlopen(urllib.request.Request(f"https://heist.urbanpadel.om/players/{i}.jpg", headers={"User-Agent": "Mozilla/5.0"}), timeout=25).read(); assert a[:2] == b"\xff\xd8"; open(p, "wb").write(a); subprocess.run([sys.executable, R + "ops/heist-cutouts.py", f"{SC}/isnet.onnx", f"{SC}/portraits", f"{SC}/g8/cut", i], check=True)
                 except Exception as e: print("no portrait:", P.get(i), e, flush=True)
-            subprocess.run([sys.executable, R + "ops/heist-boxes.py", f"{SC}/g8", f, f"{SC}/bx", k, f"{OUT}/ep09-{k}.mp4.part.mp4"], check=True); os.replace(f"{OUT}/ep09-{k}.mp4.part.mp4", f"{OUT}/ep09-{k}.mp4")
+            tmp = f"{OUT}/ep09-{k}.mp4.part.mp4"; cmd = ["ops/heist-bang.py", f"{SC}/g8", f, f"{SC}/bx", f"{SC}/bg", tmp] if k == "groups" else ["ops/heist-boxes.py", f"{SC}/g8", f, f"{SC}/bx", k, tmp]      # the groups are THE BANG (owner: "go out with a bang")
+            subprocess.run([sys.executable, R + cmd[0]] + cmd[1:], check=True, env=dict(os.environ, SFX=f"{SC}/v9/snd/imp/metal_slam_01.ogg")); os.replace(f"{OUT}/ep09-{k}.mp4.part.mp4", f"{OUT}/ep09-{k}.mp4")
             nm = lambda t: f"{P[T[t]['p1Id']]} & {P[T[t]['p2Id']]}"; L = [HEAD[k], ""]
             if k == "groups": [L.extend([f"Group {g}"] + [nm(x[0]) for x in r[k][g]] + [""]) for g in "ABCD"]
             elif k == "qf": L += [f"QF{n + 1}  {nm(a)} v {nm(b)}" for n, (a, b) in enumerate(r[k])] + [""]
