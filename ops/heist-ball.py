@@ -39,7 +39,7 @@ def base(n):
     n = min(n, NOUT - 1); shot = M["SHOT"][n][0]; im = cv2.imread(f"{SRC}/{n:04d}.png"); im = cv2.resize(im, (W, H), interpolation=cv2.INTER_CUBIC).astype(f32) / 255
     m = np.clip((RG - .45) / .5, 0, 1)[..., None]; im = im * (1 - m) + cv2.GaussianBlur(im, (0, 0), 5) * m                                        # the edges of an old lens
     s = np.clip(im - .60, 0, 1); s = cv2.resize(s, (W // 4, H // 4), interpolation=cv2.INTER_AREA); im += cv2.resize(cv2.GaussianBlur(s, (0, 0), 4) * .30 + cv2.GaussianBlur(s, (0, 0), 30, sigmaY=7) * .55, (W, H)) * np.array((.70, .72, 1.0), f32)
-    x = np.clip(im * dict(court=.80, roofs=.88, top=1.42).get(shot, .96), 0, None); l = (x * np.array((.11, .59, .30), f32)).sum(2, keepdims=True); x = l + (x - l) * dict(court=.80, roofs=.86).get(shot, .92); x = x / (1 + .10 * x) * 1.09
+    x = np.clip(im * dict(court=.95, roofs=.92, top=1.42).get(shot, .96), 0, None); l = (x * np.array((.11, .59, .30), f32)).sum(2, keepdims=True); x = l + (x - l) * dict(court=.80, roofs=.86).get(shot, .92); x = x / (1 + .10 * x) * 1.09
     x = np.clip(x, 0, 1) ** 1.22; lo = np.clip(1 - l * 2.2, 0, 1); hi = np.clip(l * 1.8 - .7, 0, 1); x = x + lo * np.array((.030, .014, -.004), f32) + hi * np.array((-.050, .004, .030), f32); return np.clip(x * VIG, 0, None)          # cool blacks, warm lights
 def frame(n, tl=None):
     t = n / FPS if tl is None else tl; e = t >= CARD + HOLE - 1e-6
@@ -49,7 +49,7 @@ def frame(n, tl=None):
         if a - 1e-6 <= t < b - 1e-6 and not e:
             k = min(1, (t - a) * FPS / 3 + .34); d = (1 - k) * 16
             if big: X_, Y_ = spot(NAMES.index(big), n); N_, P_ = word(big, 70, GOLD), word(sm, 150, CREAM); hw = max(N_[1].shape[1], P_[1].shape[1]) / 2 + 24; X_ = min(max(X_, hw), W - hw); tag(im, P_, X_, Y_ - 70 + d, k); tag(im, N_, X_, Y_ - 178 + d, k)
-            else: put(im, word(sm, 104, CREAM, mw=900), 84, 1565 + d, k, True)
+            else: put(im, word(sm, 104, CREAM, mw=900), 84, 1640 + d, k, True)
     if e:
         q = t - CARD - HOLE; L = C.setdefault("logo", cv2.resize(cv2.imread(ROOT + "/brand/heist/heist-logo.png", -1).astype(f32), (700, int(700 * 491 / 715)), interpolation=cv2.INTER_AREA)); h, w = L.shape[:2]; a = L[..., 3:] / 255; r = im[420:420 + h, 190:190 + w]; r *= 1 - a; r += L[..., :3] * a
         for i, (s, z, c, y) in enumerate((("TONIGHT 5:30 PM", 150, CREAM, 1060), ("THE BIG SCORE. DOUBLE POINTS.", 78, GOLD, 1188), ("URBAN PLAYGROUND, AL HAIL NORTH", 54, CREAM, 1300), ("Map data: OpenStreetMap contributors, Microsoft", 26, CREAM, 1470))): q >= (2 * BT, 2 * BT, 4 * BT, 4 * BT)[i] - 1e-6 and put(im, word(s, z, c), W / 2, y, .5 if i == 3 else 1)
