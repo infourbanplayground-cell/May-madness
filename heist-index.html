@@ -33,7 +33,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "125f12f0558f";
+  var V = "950c1ae07fde";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -1267,6 +1267,8 @@ button.mn-glass[data-accent="coral"] { border-color: var(--mn-coral); }
 .mn-glass[data-accent="gold-45"] { border-color: var(--mn-gold-45); }
 .mh-moment main > *:not(.mh-mback):not(.mh-mglow) { position: relative; }
 .mh-mback, .mh-mglow { position: absolute; inset: 0; overflow: hidden; }
+/* the inherited skin rounds anything whose inline style says 50%: the glow became a hard oval on every knockout card */
+html:not(#mh) .mh-mglow { border-radius: 0 !important; }
 .mh-mback .mn-art img { filter: blur(6px) brightness(var(--mh-dim)); transform: scale(1.1); }
 .mh-shareready { position: fixed; inset: 0; z-index: 200; background: var(--mn-navy); display: flex; flex-direction: column; gap: 10px;
   padding: 56px 20px 0; max-width: 480px; margin: 0 auto; }
@@ -13191,7 +13193,7 @@ function mhCountdown(to, now) {
     h = Math.floor(m % 1440 / 60);
   return d > 0 ? `${d}D ${h}H` : `${h}H ${m % 60}M`;
 }
-const mhFirst = n => (n || "").split(" ")[0];
+const mhFirst = n => /^big \w/i.test(n || "") ? n : (n || "").split(" ")[0];
 const mhPts = n => `${n} pt${n === 1 ? "" : "s"}`;
 function mhDerive(D) {
   const nightsPlayed = D.sessions.filter(s => s.state === "done").length;
@@ -16888,7 +16890,7 @@ function mhLoot(D) {
   } catch (e) {}
   return out;
 }
-const mhFirstName = n => (n || "").split(/\s+/)[0];
+const mhFirstName = n => /^big \w/i.test(n || "") ? n : (n || "").split(/\s+/)[0];
 const MH_RANKS = () => (typeof MH !== "undefined" && MH.milestones || []).map((r, i) => Object.assign({
   level: i + 1
 }, r));
@@ -19312,7 +19314,8 @@ function mhwFit() {
     const r = document.createRange();
     r.selectNodeContents(el);
     const w = r.getBoundingClientRect().width,
-      room = el.clientWidth - 2;
+      cs = getComputedStyle(el),
+      room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
     el.style.textOverflow = "";
     if (w > room) el.style.fontSize = parseFloat(getComputedStyle(el).fontSize) * room / w * .98 + "px";
   }
@@ -21783,7 +21786,7 @@ function mhkOrder(ctx, open) {
 }
 const MH_HOST_PHOTOS = "/api/roster";
 const MH_HOST_LOOT = "/api/loot";
-const mhFirstOf = n => (n || "").split(/\s+/)[0];
+const mhFirstOf = n => /^big \w/i.test(n || "") ? n : (n || "").split(/\s+/)[0];
 const mhNoFace = () => typeof window !== "undefined" && window.MH_NOFACE || null;
 function mhCardStats(pid, sessions) {
   const g = {
@@ -22016,7 +22019,7 @@ function heistData(state, o) {
         };
       });
       groups[g] = {
-        done: ms.length > 0 && ms.every(m => m.winner),
+        done: !!s.completed || ids.size > 1 && ms.filter(m => m.winner).length >= ids.size * (ids.size - 1) / 2,
         standings: rows.map((r, i) => ({
           ...teamOf(r.team.id),
           team: mhTeamNames(s, r.team.id, byId),

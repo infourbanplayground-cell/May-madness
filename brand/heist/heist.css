@@ -418,6 +418,8 @@ button.mn-glass[data-accent="coral"] { border-color: var(--mn-coral); }
 .mn-glass[data-accent="gold-45"] { border-color: var(--mn-gold-45); }
 .mh-moment main > *:not(.mh-mback):not(.mh-mglow) { position: relative; }
 .mh-mback, .mh-mglow { position: absolute; inset: 0; overflow: hidden; }
+/* the inherited skin rounds anything whose inline style says 50%: the glow became a hard oval on every knockout card */
+html:not(#mh) .mh-mglow { border-radius: 0 !important; }
 .mh-mback .mn-art img { filter: blur(6px) brightness(var(--mh-dim)); transform: scale(1.1); }
 .mh-shareready { position: fixed; inset: 0; z-index: 200; background: var(--mn-navy); display: flex; flex-direction: column; gap: 10px;
   padding: 56px 20px 0; max-width: 480px; margin: 0 auto; }
