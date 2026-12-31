@@ -1,6 +1,6 @@
 """HEADLINERS, night 1: the GROUP and SEMI-FINAL films, one for each, made from the wall pictures (headliners-wall3d.py) and the night's own names.
   python3.13 ops/headliners-wall.py <scratch> state.json group A out.mp4        python3.13 ops/headliners-wall.py <scratch> state.json semi 1 out.mp4
-<scratch>/wg = the group plates, <scratch>/ws = the semi plates. NIGHT=<session number, default the last>  POSTERS=1 = only the posters, as one picture.  TRACK=, AT= = music and where it starts."""
+<scratch>/wg = the group plates, <scratch>/ws = the semi plates. NIGHT=<session number, default the last>  POSTERS=1 = only the posters, as one picture.  TRACK=, AT=, BPM= = music, where it starts, its beat (default: Chipper, the owner's pick)."""
 import os, OpenEXR      # pip install OpenEXR
 import cv2, glob, json, subprocess, sys, datetime, numpy as np
 from concurrent.futures import ThreadPoolExecutor
@@ -79,7 +79,8 @@ def one(f):
     n = int(os.path.basename(f)[1:5]); L = exr(f); L = cv2.resize(L, (W_, H_), interpolation=cv2.INTER_CUBIC).clip(0); us = sorted(glob.glob(f"{SRC}/u{n:04d}_?.exr")); wide = 1 if KIND == "group" and n > 140 else 0; K = sum(ink(u, wide) for u in us) / len(us); K = cv2.resize(K, (W_, H_), interpolation=cv2.INTER_AREA) if K.shape[1] != W_ else cv2.GaussianBlur(K, (0, 0), .45)
     x = tone(L * K) * VG; g = np.random.default_rng(n).standard_normal((H_, W_, 1)).astype(f32); g = cv2.GaussianBlur(g, (0, 0), .7)[..., None]; x = x + g * .020; return (x.clip(0, 1) * 255 + .5).astype("uint8")
 if E("FRAME"): Image.fromarray(np.hstack([one(FS[int(i)])[::2, ::2] for i in E("FRAME").split(",")])).save(OUT); sys.exit()
-T = len(FS) / 24; trk = E("TRACK", WK + "/rk/Big_Rock.mp3"); at = E("AT", "0"); ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", "24", "-i", "-", "-ss", at, "-t", f"{T:.3f}", "-i", trk, "-af", f"afade=t=in:d=0.04,afade=t=out:st={T - .5:.2f}:d=0.5,volume={E('GAIN', '-5')}dB", "-ar", "48000", "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", OUT], stdin=subprocess.PIPE)
+RATE = float(E("BPM", "116.98")) / 4; T = len(FS) / RATE; trk = E("TRACK", WK + "/rk/Chipper.mp3"); at = E("AT", "43.34");  # 15 frames = one beat
+ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", f"{RATE:.4f}", "-i", "-", "-ss", at, "-t", f"{T:.3f}", "-i", trk, "-af", f"afade=t=in:d=0.04,afade=t=out:st={T - .5:.2f}:d=0.5,volume={E('GAIN', '-1.7')}dB,alimiter=limit=0.8:level=0", "-ar", "48000", "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", OUT], stdin=subprocess.PIPE)
 with ThreadPoolExecutor(4) as ex:
     for i in range(0, len(FS), 24): [ff.stdin.write(a.tobytes()) for a in ex.map(one, FS[i:i + 24])]
 ff.stdin.close(); ff.wait(); print(OUT, len(FS))
