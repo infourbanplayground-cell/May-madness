@@ -26,7 +26,9 @@ if __name__ == "__main__":
         """ink on card: a little fibre, soft worn edges, and the ring a record leaves on its sleeve"""
         x = np.asarray(im.convert("RGB"), np.float32); h, w = x.shape[:2]; yy, xx = np.mgrid[0:h, 0:w]; e = np.minimum(np.minimum(xx, w - xx), np.minimum(yy, h - yy)) / w
         fib = np.asarray(Image.fromarray((rn.random((h // 3, w // 3)) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1)).resize((w, h)), np.float32) / 255 - .5; bl = np.asarray(Image.fromarray((rn.random((14, 14)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), np.float32) / 255 - .5
-        k = np.clip(1 - e / .012, 0, 1) * np.clip(fib * 6 + .45, 0, 1) * wear; r = np.hypot(xx - w / 2, yy - h / 2) / w; k = k + ring * np.exp(-((r - .462) / .006) ** 2) * np.clip(fib * 5 + .2, 0, 1); k = k.clip(0, .8)[..., None]
+        lf = np.asarray(Image.fromarray((rn.random((9, 9)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), np.float32) / 255; cd = np.hypot(np.minimum(xx, w - xx), np.minimum(yy, h - yy)) / w; r = np.hypot(xx - w / 2, yy - h / 2) / w
+        k = wear * np.clip((.0011 + .0022 * np.clip(lf * 2.6 - 1.2, 0, 1) + .010 * np.exp(-(cd / .016) ** 2) - e + .0012 * fib) / .0012, 0, 1) * .75      # a clean edge: a hairline of bare card, a little more at the corners (owner: "is the sticker supposed to have rugged edges?")
+        k = (k + ring * .16 * np.exp(-((r - .462) / .007) ** 2) * np.clip(lf * 2 - .4, 0, 1)).clip(0, .8)[..., None]
         return Image.fromarray((x * (1 + .10 * fib + .06 * bl)[..., None] * (1 - k) + np.array(CRM, np.float32) * k).clip(0, 255).astype(np.uint8))
     def save(im, n): im.save(f"{TMP}/{n}.png"); return f"{TMP}/{n}.png"
     sys.path.insert(0, ROOT + "/ops"); import svgpathtools_lite as SP
@@ -54,7 +56,7 @@ if __name__ == "__main__":
         a = np.asarray(Image.open(f"{ROOT}/brand/headliners/prints/{pid}.webp").convert("RGBA"))[..., 3]; import cv2; m = cv2.morphologyEx((a > 60).astype(np.uint8) * 255, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8)); cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); c = max(cs, key=cv2.contourArea); m[:] = 0; cv2.drawContours(m, [c], -1, 255, -1); m = cv2.GaussianBlur(m, (0, 0), 5); c = max(cv2.findContours((m > 127).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea); c = cv2.approxPolyDP(c, 1.2, True)[:, 0].astype(float); x0, y0, x1, y1 = c[:, 0].min(), c[:, 1].min(), c[:, 0].max(), c[:, 1].max(); return [((x - (x0 + x1) / 2) / (y1 - y0), (y1 - y) / (y1 - y0)) for x, y in c]
     def tape(n, s, w, h, px, bg=CRM, fg=INK, font=HAND):
         im = Image.new("RGB", (w, h), bg); ImageDraw.Draw(im).text((w / 2, h / 2), s, font=ImageFont.truetype(font, px), fill=fg, anchor="mm"); x = np.asarray(im, np.float32) * (1 + rn.normal(0, .03, (h, w, 1))) * (1 - .05 * (np.arange(w) % 7 < 2))[None, :, None]; return save(Image.fromarray(x.clip(0, 255).astype(np.uint8)), n)
-    tape("names", "YOUR NAMES", 1000, 230, 150)
+    tape("names", "YOUR NAMES", 1000, 230, 128)
     lab = Image.new("RGB", (900, 900), OR); d = ImageDraw.Draw(lab); d.text((450, 235), "YOUR", font=A(150), fill=INK, anchor="mm"); d.text((450, 690), "SINGLE", font=A(150), fill=INK, anchor="mm"); d.line((60, 450, 330, 450), fill=INK, width=7); d.line((570, 450, 840, 450), fill=INK, width=7); save(aged(lab, 0), "lab45")
     lab = Image.new("RGB", (900, 900), CRM); d = ImageDraw.Draw(lab); d.text((450, 220), "THE ALBUM", font=A(122), fill=INK, anchor="mm"); d.text((450, 690), "CHAMPIONS", font=A(122), fill=(200, 45, 8), anchor="mm"); save(aged(lab, 0), "lablp")
     st = Image.new("RGB", (800, 800), (205, 243, 42)); d = ImageDraw.Draw(st); d.ellipse((40, 40, 760, 760), outline=INK, width=9); d.text((400, 330), "NIGHT", font=A(170), fill=INK, anchor="mm"); d.text((400, 515), "CHAMPIONS", font=A(132), fill=INK, anchor="mm"); save(aged(st, 0), "sticker")
