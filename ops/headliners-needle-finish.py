@@ -6,7 +6,7 @@ from multiprocessing import Pool
 import cv2, numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def load(n): sp = importlib.util.spec_from_file_location(n.replace("-", "_"), f"{ROOT}/ops/{n}.py"); m = importlib.util.module_from_spec(sp); sys.modules[sp.name] = m; sp.loader.exec_module(m); return m
-F, X = load("headliners-how-finish"), load("headliners-needle3d"); F.SAY = [(.15, X.CUT1 - .02, "Urban Playground presents", 64, 1560, F.WT), (X.CUT1 + .02, X.CUT2 - .02, "Turn it up.", 128, 1560, F.WT), (X.CUT2 + .10, 99, "Monday 4 January", 104, 1330, F.WT), (X.CUT2 + .45, 99, "5:30 PM, Al Hail North", 64, 1432, F.WT)]
+F, X = load("headliners-how-finish"), load("headliners-needle3d"); F.SAY = [(.15, X.CUT1 - .02, "Urban Playground presents", 64, 1560, F.WT), (X.CUT1 + .02, X.CUT2 - .02, "Turn it up.", 128, 1560, F.WT), (X.CUT2 + X.B, 99, "Monday 4 January", 104, 1330, F.WT), (X.CUT2 + 2 * X.B, 99, "5:30 PM, Al Hail North", 64, 1432, F.WT)]
 if __name__ == "__main__":
     WK, src, dst = sys.argv[1:4]; st = int(sys.argv[4]) if len(sys.argv) > 4 else 1; F.FAM = src.rstrip("/") + "-tex/fam.ttf"
     from fontTools.ttLib import TTFont

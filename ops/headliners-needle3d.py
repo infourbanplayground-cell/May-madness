@@ -37,10 +37,24 @@ if __name__ == "__main__":
     q = .44; sm_ = [(q * math.cos(a_) + (1 - q) * math.cos(3 * a_), q * math.sin(a_) - (1 - q) * math.sin(3 * a_), 2 * math.sqrt(q * (1 - q)) * math.sin(2 * a_)) for a_ in (2 * math.pi * i / 200 for i in range(201))]; tube("seam", [tuple(.603 * c / math.sqrt(sum(v * v for v in p)) for c in p) for p in sm_], .017, mat("seamw", (.80, .80, .74), .8), BL)
     SL.location = (-.15, -5.35, .0); SL.rotation_euler = (0, math.pi, .05); SL.location.z = .075
     BX, BY = 3.25, -1.45
-    hop = lambda t: 0 if t < CUT1 else .62 * 4 * u * (1 - u) if (u := ((t - CUT1) % B) / .20) < 1 else .05 * 4 * v * (1 - v) if (v := (((t - CUT1) % B) - .20) / .06) < 1 else 0
+    # the ball: every beat higher, then out of the picture; it comes down on the cover, one beat after the cut, and rolls to rest (one gravity throughout)
+    GR = 124.; UPS = [.30, .55, .95, 1.55]; LAUNCH = CUT1 + 4 * B; FALL = CUT2 + B; R_ = .60; SLV = .075 + R_ + .02
+    PTS = [(FALL, (1.55, -7.05, SLV)), (FALL + B, (2.95, -6.35, R_)), (FALL + 1.62 * B, (3.30, -6.65, R_)), (FALL + 1.98 * B, (3.36, -6.80, R_))]
+    def ball(t):
+        if t < CUT1: return (BX, BY, TOP + R_)
+        if t < LAUNCH: b_ = int((t - CUT1) / B); u = t - CUT1 - b_ * B; T = math.sqrt(8 * UPS[b_] / GR); return (BX, BY, TOP + R_ + (UPS[b_] * 4 * (u / T) * (1 - u / T) if u < T else 0))
+        if t < CUT2: u = t - LAUNCH; return (BX - .5 * u, BY - .8 * u, TOP + R_ + 48 * u - GR / 2 * u * u)
+        if t < FALL: u = FALL - t; return (PTS[0][1][0] + 1.2 * u, PTS[0][1][1] - .6 * u, SLV + GR / 2 * (B * B - (B - u) ** 2) * 1.0)
+        for (a_, p_), (b_, q_) in zip(PTS, PTS[1:]):
+            if t < b_: T = b_ - a_; u = (t - a_) / T; h_ = GR * T * T / 8 * .72; return tuple(x + (y - x) * u for x, y in zip(p_, q_))[:2] + (p_[2] + (q_[2] - p_[2]) * u + 4 * h_ * u * (1 - u),)
+        k_ = 1 - math.exp(-(t - PTS[-1][0]) * 3); return (3.36 - .12 * k_, -6.80 - .30 * k_, R_)
+    spin = [0., 0.]; last = ball(-1 / FPS)
+    M.primitive_cube_add(size=1, location=(3.45, -.55 + .17, TOP + .175)); mk = bpy.context.object; mk.scale = (.035, .20, .012); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True); mk.data.materials.append(dark); KN = empty("kn"); KN.location = (3.45, -.55, 0); mk.parent = KN; mk.location = (0, .17, TOP + .175)
     for n in range(-1, N + 2):
-        t = n / FPS; k = ss(bk(t, .35, TOUCH)); R.location = (CX, CY, Z); R.rotation_euler = (0, 0, -3.49 * t + 1.0); R.scale = (1, 1, 1); AR.rotation_euler = (math.radians(-5.2) * (1 - k), 0, ang - .012 * t / DUR); BL.location = (BX, BY, TOP + .60 + hop(t)); b_ = max(0, math.floor((t - CUT1) / B)) + min(1, max(0, ((t - CUT1) % B) / .20)) * (t > CUT1); BL.rotation_euler = (.5 + .33 * b_, .3 + .12 * b_, .4)
-        for o in (R, AR, BL): o.keyframe_insert("location", frame=n); o.keyframe_insert("rotation_euler", frame=n)
+        t = n / FPS; k = ss(bk(t, .35, TOUCH)); R.location = (CX, CY, Z); R.rotation_euler = (0, 0, -3.49 * t + 1.0); R.scale = (1, 1, 1); AR.rotation_euler = (math.radians(-5.2) * (1 - k), 0, ang - .012 * t / DUR); p_ = ball(t); BL.location = p_
+        spin[0] += -(p_[1] - last[1]) / R_ + (.05 if CUT1 < t < FALL + 1.98 * B else 0); spin[1] += (p_[0] - last[0]) / R_; last = p_; BL.rotation_euler = (.5 + spin[0], .3 + spin[1], .4); KN.rotation_euler = (0, 0, 2.2 - .62 * sum(ss(bk(t, CUT1 + q_ * B - .10, CUT1 + q_ * B + .06)) for q_ in range(5)))
+        j_ = t - FALL; SL.location = (-.15, -5.35, .075 + (.05 * math.exp(-j_ * 14) * abs(math.sin(j_ * 30)) if j_ > 0 else 0)); SL.rotation_euler = (0, math.pi, .05 - .022 * ss(bk(t, FALL, FALL + .12)))
+        for o in (R, AR, BL, SL, KN): o.keyframe_insert("location", frame=n); o.keyframe_insert("rotation_euler", frame=n)
     for o in D.objects:
         if o.animation_data and o.animation_data.action:
             ac = o.animation_data.action; fcs = ac.fcurves if hasattr(ac, "fcurves") else [fc for l in ac.layers for s in l.strips for cb in s.channelbags for fc in cb.fcurves]
@@ -48,6 +62,7 @@ if __name__ == "__main__":
                 for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
     light = light.replace("ctr = Vector((0, .1, 0))", "ctr = Vector((0, .1, 0)) + ax * 1.9"); assert "ax * 1.9" in light      # the window bar falls between the deck and the sleeve
     exec(compile("if 1:\n" + light, "light", "exec"), globals()); hh = lambda n, q: .5 * math.sin(n * .047 + q) + .3 * math.sin(n * .113 + q * 2.3) + .2 * math.sin(n * .271 + q * 3.9)
+    [(setattr(su, "energy", 2.6 + 4.3 * ss(bk(n / FPS, TOUCH - .05, CUT1 + .30))), su.keyframe_insert("energy", frame=n)) for n in range(-1, N + 2)]      # a cloud moves off the sun as the needle lands
     nd = Vector((PX + L * math.cos(ang - math.pi / 2), PY2 + L * math.sin(ang - math.pi / 2), Z + .1)); print("needle", tuple(nd), "r", math.hypot(nd.x - CX, nd.y - CY), flush=True)
     SH = [(0, CUT1, 100, nd + Vector((-3.2, -8.2, 4.2)), nd + Vector((-3.0, -7.6, 3.7)), nd + Vector((-.25, .3, .15)), nd, 3.2, .10), (CUT1, CUT2, 62, Vector((6.2, -11.8, 5.4)), Vector((5.6, -11.2, 5.0)), Vector((1.75, 0, .95)), Vector((BX, BY, 1.6)), 4., .10), (CUT2, 99, 58, Vector((-.3, -9.6, 22.6)), Vector((.1, -9.2, 21.6)), Vector((0, -5.6, 0)), Vector((0, -5, 0)), 5.6, .11)]; CM = []
     for a_, b_, lens, e0, e1, at, fo, fs, am in SH:
