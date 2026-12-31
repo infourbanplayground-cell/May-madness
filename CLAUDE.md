@@ -1043,6 +1043,9 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     app's engine), to a vault that blows. The winners' panels are the owner's own uploads (`/lineup/epNN-champions.jpg`,
     `/loot/epNN-<id>.jpg`): "why don't you use their custom pics" — use those before standard portraits. Sparks, flames and labels are
     added after the render, in the scene's own space (`dump` writes the camera). 336 frames took 2h20 at W=648 on 4 cores.
+  - **NO GLOW ON ANY VIDEO** (owner, 31 Dec: "it still has that AI glow effect"). It was ours: a bloom pass, one coloured light over everything, clean glossy surfaces, a camera on rails. The recipe that fixed it is in
+    `ops/headliners-how3d.py`: hard daylight through a window's bars, a real room as the light around it (Poly Haven HDRI), a PHOTOGRAPHED table, AgX colour, card with worn edges and a slight warp, a hand-held camera, fine grain, no bloom. The Dial's finish has `GLOW` (now .16).
+    `ops/headliners-schedule.mjs` draws the posting schedule (`brand/headliners/schedule/`), no genres on it.
   - **PLAYER PORTRAITS = PRESS PHOTOS** (22 Dec, proposed; `ops/headliners-press.py` -> `headliners/press/`): ONE phone photo per
     player (cut out by ISNet, any background), a tight crop, one light, one colour a night, grain, tiny type. The light is computed on
     a simple head form and multiplied into the photo, so the face is never redrawn; keep the person's own skin lightness.
