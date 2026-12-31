@@ -12,6 +12,7 @@ B, FPS, DUR, SLAM, TAPES, END, CLICK = X.B, X.FPS, X.DUR, X.SLAM, X.TAPES, X.END
 bk = lambda t, a, b: float(np.clip((t - a) / (b - a), 0, 1)); sm = lambda v: v * v * (3 - 2 * v); out = lambda v: 1 - (1 - v) ** 4
 WT, OR = (244, 243, 240), (255, 96, 38)
 assert S["nights"][0] == "2027-01-04" and S["time"] == "17:30", "the film says Monday 4 January, 5:30 PM"
+GLOW = float(os.environ.get('GLOW', .16))                               # owner, 31 Dec: "it still has that AI glow effect". A lens gives a little; the rest was ours
 CAP = 1480                                                              # captions: above what Instagram prints at the foot
 #        from, to, text, size, y, colour
 SAY = [(X.IN + .10, CLICK[2] - .05, "Every month, we turned it up.", 74, CAP, WT),
@@ -36,7 +37,7 @@ def shutter(src, im, t):
 def one(a):
     src, dst, t = a; im = cv2.imread(src).astype(np.float32) / 255; h0 = im.shape[0]; im = shutter(src, im, t); im = cv2.resize(im, (W, H), interpolation=cv2.INTER_LANCZOS4 if h0 < H else cv2.INTER_AREA); im = np.clip(im, 0, 1); im = im + (im - cv2.GaussianBlur(im, (0, 0), 1.6)) * .45
     red = np.clip((im[..., 2] - np.maximum(im[..., 1] * 1.25, im[..., 0]) - .14) * 2.6, 0, 1); im[..., 1] = np.clip(im[..., 1] * (1 + .24 * red), 0, 1); im[..., 0] *= 1 - .45 * red      # our orange, not coral
-    sat = im.max(2) - im.min(2); hot = np.clip(im - .62, 0, 1) * (.25 + 1.5 * sat)[..., None]; s = cv2.resize(hot, (W // 4, H // 4), interpolation=cv2.INTER_AREA); gl = cv2.GaussianBlur(s, (0, 0), 6) * .7 + cv2.GaussianBlur(s, (0, 0), 28) * .9; im = im + cv2.resize(gl, (W, H)) * (1.1 if t < SLAM else .85 + 1.2 * np.exp(-(t - SLAM) * 5))
+    sat = im.max(2) - im.min(2); hot = np.clip(im - .62, 0, 1) * (.25 + 1.5 * sat)[..., None]; s = cv2.resize(hot, (W // 4, H // 4), interpolation=cv2.INTER_AREA); gl = cv2.GaussianBlur(s, (0, 0), 6) * .7 + cv2.GaussianBlur(s, (0, 0), 28) * .9; im = im + cv2.resize(gl, (W, H)) * GLOW * (1.1 if t < SLAM else .85 + 1.2 * np.exp(-(t - SLAM) * 5))
     im = im * (1 - .30 * VIG); kc = sm(bk(t, X.IN, X.IN + .2)) if t < END else .6; im = im * (1 - .62 * kc * np.clip((np.arange(H) - 1200) / 380, 0, 1) ** 1.3)[:, None, None].astype(np.float32)
     if SLAM <= t < SLAM + .3: im = im * (1 + .7 * (1 - bk(t, SLAM, SLAM + .3)) ** 2)
     lay = np.zeros((H, W), np.float32); col = np.zeros((H, W, 3), np.float32)
