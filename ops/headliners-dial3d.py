@@ -3,7 +3,7 @@
 past every season since July (the dial numbers ARE the volumes), reaches 10, the end of the dial, and goes one further. The desk behind
 it lights up: ten channels are the ten letters of HEADLINERS and the ten nights, each night's sound hidden under tape.
 Everything in the picture is a real object filmed in Blender (Cycles, CPU). No genre is named, shown or hinted.
-  python3 ops/headliners-dial3d.py <first> <last> [step]      W=720 SPP=24 OUT=<dir>, 24 fps; finished frames are skipped
+  PH=<wood_*.jpg + room.hdr> python3.13 ops/headliners-dial3d.py <first> <last> [step]      W=720 SPP=24 OUT=<dir>, 24 fps; finished frames are skipped
 Words, grade and sound: headliners-dial-finish.py. The clock is shared: T below."""
 import json, math, os, re, sys
 import numpy as np
@@ -247,6 +247,25 @@ if __name__ == "__main__":
     S.render.engine = "CYCLES"; S.cycles.samples = SPP; S.cycles.use_denoising = True; S.cycles.denoiser = "OPENIMAGEDENOISE"; S.cycles.denoising_quality = "BALANCED"; S.cycles.denoising_prefilter = "FAST"; S.cycles.max_bounces = 4; S.cycles.caustics_reflective = False; S.cycles.caustics_refractive = False; S.cycles.use_adaptive_sampling = True; S.cycles.adaptive_threshold = .03; S.cycles.sample_clamp_indirect = 4; S.render.use_persistent_data = True
     S.render.resolution_x = W; S.render.resolution_y = W * 16 // 9; S.render.image_settings.file_format = "PNG"; S.render.image_settings.color_mode = "RGB"; S.view_settings.view_transform = "Khronos PBR Neutral"
     wo = D.worlds.new("W"); S.world = wo; wo.use_nodes = True; bg = wo.node_tree.nodes["Background"]; bg.inputs[0].default_value = (1, .90, .78, 1)
+    # ---- 31 Dec: daylight through a window and a real room around it, instead of studio lamps (owner: "it still has that AI glow effect")
+    PH = os.environ["PH"]; su = D.lights.new("sun", "SUN"); su.energy = float(os.environ.get("SUN", 3.4)); su.angle = math.radians(1.6); su.color = (1, .94, .85); so = link(D.objects.new("sun", su)); d_ = Vector((.74, -.42, -.80)).normalized(); so.rotation_euler = d_.to_track_quat("-Z", "Y").to_euler()
+    fr = mat("frame", (.02, .02, .02), .9); ax = Vector((-.42, -.74, 0)).normalized(); up_ = d_.cross(ax).normalized(); GOBO = []
+    for cy_, sc_g in ((0, .72), (Y0 - 2, 1.05), (-100, 1.0)):
+        ctr = Vector((0, cy_, 0)) - d_ * 26; g = []
+        def bar(u0, u1, v0, v1): me = D.meshes.new("b"); me.from_pydata([tuple(ctr + ax * a * sc_g + up_ * b_ * sc_g) for a, b_ in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))], [], [(0, 1, 2, 3)]); me.materials.append(fr); o = link(D.objects.new("b", me)); o.visible_camera = o.visible_glossy = o.visible_diffuse = False; g.append(o)
+        for u in (-40, -7.2, -.35, 6.6): bar(u, u + (32.6 if u < -30 else .55 if u < 6 else 40), -40, 40)
+        for v in (-40, -6.6, 1.1, 8.6): bar(-40, 40, v, v + (33.2 if v < -30 else .5 if v < 8 else 40))
+        GOBO.append(g)
+    nt = wo.node_tree; e_ = nt.nodes.new("ShaderNodeTexEnvironment"); e_.image = D.images.load(PH + "/room.hdr"); nt.links.new(e_.outputs[0], bg.inputs[0]); LAMPS = KA + KB + KC; S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Punchy"; S.view_settings.exposure = float(os.environ.get("EXP", .25))
+    p_ = alu.node_tree.nodes["Principled BSDF"]; p_.inputs["Base Color"].default_value = (.70, .60, .44, 1); p_.inputs["Metallic"].default_value = 0; p_.inputs["Anisotropic"].default_value = 0; p_.inputs["Coat Weight"].default_value = .15      # cream enamel: bare metal showed no sun
+    def photo(m, sx):
+        nt = m.node_tree; P_ = nt.nodes["Principled BSDF"]; P_.inputs["Coat Weight"].default_value = 0; tc = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (sx, sx, 1); mp.inputs["Rotation"].default_value = (0, 0, math.pi / 2); mp.inputs["Location"].default_value = (.3, .3, 0); nt.links.new(tc.outputs["UV"], mp.inputs[0])
+        for f_, k_ in (("wood_diff", "Base Color"), ("wood_rough", "Roughness"), ("wood_nor_gl", "Normal")):
+            i_ = nt.nodes.new("ShaderNodeTexImage"); i_.image = D.images.load(f"{PH}/{f_}.jpg"); nt.links.new(mp.outputs[0], i_.inputs[0]); o_ = i_.outputs[0]
+            if k_ != "Base Color": i_.image.colorspace_settings.name = "Non-Color"
+            if k_ == "Normal": n_ = nt.nodes.new("ShaderNodeNormalMap"); n_.inputs[0].default_value = .7; nt.links.new(o_, n_.inputs[1]); o_ = n_.outputs[0]
+            nt.links.new(o_, P_.inputs[k_])
+    photo(wood, 2.4)
     first, last = int(sys.argv[1]), int(sys.argv[2]); step = int(sys.argv[3]) if len(sys.argv) > 3 else 1
     for n in range(first, last, step):
         fn = f"{OUT}/{n:04d}.png"
@@ -287,4 +306,11 @@ if __name__ == "__main__":
                 k = ss(bk(t, TAPES, TAPES + 2.4 * B)); k2 = bk(t, TAPES, END); f0 = math.exp(k * math.log(4.6 / 20.6))                # straight in on night one, from where the wide shot stood
                 a_ = mix((0, Y0 - 2.45, 0), (X0 + .52, Y0 - 6.75, .05), ss(k * 1.25)); d0, d1 = Vector((-.2, -3.55, 19.6)).normalized(), Vector((.25, -3.2, 4.0)).normalized(); d = d0.lerp(d1, k).normalized() * (20.0 * f0 - .3 * k2 * k); shoot(tuple(Vector(a_) + d), a_, 36, 8 - 4.5 * k, mix((0, Y0 - 2.45, 0), (X0 + .2, Y0 - 6.3, .1), k))
             else: k = out(bk(t, END, END + 1.2)) ; k2 = bk(t, END, DUR); shoot((.25 - .25 * k2, Y0 - 3.0, 20.3 - .5 * k2 + .8 * (1 - k)), (0, Y0 + 1.05, 0), 36, 8)
+        so.hide_render = False; GLOW.data.energy = 0; VL.data.energy *= .4
+        for l in LAMPS: l.data.energy = 0
+        bg.inputs[1].default_value = float(os.environ.get("ROOM", .9))
+        for g, on_ in zip(GOBO, (inA, not inA and not inC, inC)):
+            for o in g: o.hide_render = not on_
+        hh = lambda q: .5 * math.sin(n * .047 + q) + .3 * math.sin(n * .113 + q * 2.3) + .2 * math.sin(n * .271 + q * 3.9)       # held by hand
+        co.rotation_euler.x += .0035 * hh(1); co.rotation_euler.y += .0035 * hh(2); co.rotation_euler.z += .004 * hh(3)
         S.render.filepath = fn; bpy.ops.render.render(write_still=True); print(n, flush=True)

@@ -1064,6 +1064,9 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     after the owner has seen them. Finalist art is `/loot/epNN-<id>.jpg`, the cover is `/lineup/epNN-champions.jpg` (the album post's sleeve).
     Scheduled task "HEADLINERS finalist portraits", Tue/Thu morning. Instagram: Metricool's connector is the route; never post without the owner's OK.
     New player: `EYES=` read by eye. The outputs show the secret genres: private until each reveal.
+  - **EVERY HEADLINERS TEASER IS DAYLIGHT NOW (31 Dec)**: `headliners-speaker3d.py` (`PH=`; speaker in an orange painted cabinet, cream tape), `headliners-dial3d.py` (cream enamel, no lamp glow, `GLOW` 0) and `headliners-reveal-film.py`.
+    In a guess clip the tape is lifted for a second and the music opens with it (`LIFT`). Rock's track is Chipper everywhere, the owner's pick; night 1's start is fixed in `headliners-music.py`.
+    **Album cover post**: `ops/headliners-album3d.py cover|photo|words` photographs any square cover on the table (`COVER=`), so a night's champions' real cover can go through it the same evening (about 1 min). Night 1's blank one is in `instagram/album/`: NOT before Sun 3 Jan noon, it shows the genre.
   - **THE MOVIE TEASER (24 Dec, "a proper movie teaser for the last week")**: `ops/heist-lastweek-film.py <work>` then `... mix out.mp4` -> `brand/heist/posts/lastweek/`.
     The owner's own champion paintings as film sets: Depth Anything V2 (onnx from Hugging Face, `dep.py` recipe = 728px, ImageNet mean) gives each a depth map, so the camera
     dollies inside it with focus, haze behind the players, police light on the bodies, streaks, grain; 3:4 between cinema bars, 24 fps. Cut to Mixkit music 76 "Epic Games" (103.5 BPM, beat from

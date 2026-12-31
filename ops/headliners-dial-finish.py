@@ -10,15 +10,15 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sp = importlib.util.spec_from_file_location("d3", ROOT + "/ops/headliners-dial3d.py"); X = importlib.util.module_from_spec(sp); sp.loader.exec_module(X)
 B, FPS, DUR, SLAM, TAPES, END, CLICK = X.B, X.FPS, X.DUR, X.SLAM, X.TAPES, X.END, X.CLICK; W, H = 1080, 1920; S = X.SEASON
 bk = lambda t, a, b: float(np.clip((t - a) / (b - a), 0, 1)); sm = lambda v: v * v * (3 - 2 * v); out = lambda v: 1 - (1 - v) ** 4
-WT, OR = (244, 243, 240), (255, 96, 38)
+WT, OR = (247, 241, 230), (255, 96, 38); INK = (24, 20, 18)
 assert S["nights"][0] == "2027-01-04" and S["time"] == "17:30", "the film says Monday 4 January, 5:30 PM"
-GLOW = float(os.environ.get('GLOW', .16))                               # owner, 31 Dec: "it still has that AI glow effect". A lens gives a little; the rest was ours
+GLOW = float(os.environ.get('GLOW', 0))                               # owner, 31 Dec: "it still has that AI glow effect". A lens gives a little; the rest was ours
 CAP = 1480                                                              # captions: above what Instagram prints at the foot
 #        from, to, text, size, y, colour
-SAY = [(X.IN + .10, CLICK[2] - .05, "Every month, we turned it up.", 74, CAP, WT),
-       (CLICK[4] + .25, X.LOOK + .15, "The dial stops at 10.", 74, CAP, WT), (X.STICK, SLAM - .06, "So we added one.", 74, CAP + 82, WT),
-       (SLAM + .35, TAPES - .05, "Ten padel nights. Ten sounds.", 74, CAP, WT),
-       (TAPES + .45, END - .05, "Each one is a secret", 78, CAP - 92, WT), (TAPES + .45, END - .05, "until the day before.", 78, CAP, WT),
+SAY = [(X.IN + .10, CLICK[2] - .05, "Every month, we turned it up.", 74, CAP, INK),
+       (CLICK[4] + .25, X.LOOK + .15, "The dial stops at 10.", 74, CAP, INK), (X.STICK, SLAM - .06, "So we added one.", 74, CAP + 82, INK),
+       (SLAM + .35, TAPES - .05, "Ten padel nights. Ten sounds.", 74, CAP, INK),
+       (TAPES + .45, END - .05, "Each one is a secret", 78, CAP - 92, INK), (TAPES + .45, END - .05, "until the day before.", 78, CAP, INK),
        (END + .30, DUR + 9, "Starts Monday 4 January", 88, 1130, WT), (END + .55, DUR + 9, "Mon & Wed, 5:30 PM, Al Hail North", 59, 1232, WT), (END + 1.0, DUR + 9, "Bring a partner. Message us to book.", 55, 1372, WT), (END + 1.0, DUR + 9, S["host"], 55, 1456, (255, 178, 120))]
 
 
@@ -36,18 +36,17 @@ def shutter(src, im, t):
 
 def one(a):
     src, dst, t = a; im = cv2.imread(src).astype(np.float32) / 255; h0 = im.shape[0]; im = shutter(src, im, t); im = cv2.resize(im, (W, H), interpolation=cv2.INTER_LANCZOS4 if h0 < H else cv2.INTER_AREA); im = np.clip(im, 0, 1); im = im + (im - cv2.GaussianBlur(im, (0, 0), 1.6)) * .45
-    red = np.clip((im[..., 2] - np.maximum(im[..., 1] * 1.25, im[..., 0]) - .14) * 2.6, 0, 1); im[..., 1] = np.clip(im[..., 1] * (1 + .24 * red), 0, 1); im[..., 0] *= 1 - .45 * red      # our orange, not coral
-    sat = im.max(2) - im.min(2); hot = np.clip(im - .62, 0, 1) * (.25 + 1.5 * sat)[..., None]; s = cv2.resize(hot, (W // 4, H // 4), interpolation=cv2.INTER_AREA); gl = cv2.GaussianBlur(s, (0, 0), 6) * .7 + cv2.GaussianBlur(s, (0, 0), 28) * .9; im = im + cv2.resize(gl, (W, H)) * GLOW * (1.1 if t < SLAM else .85 + 1.2 * np.exp(-(t - SLAM) * 5))
-    im = im * (1 - .30 * VIG); kc = sm(bk(t, X.IN, X.IN + .2)) if t < END else .6; im = im * (1 - .62 * kc * np.clip((np.arange(H) - 1200) / 380, 0, 1) ** 1.3)[:, None, None].astype(np.float32)
-    if SLAM <= t < SLAM + .3: im = im * (1 + .7 * (1 - bk(t, SLAM, SLAM + .3)) ** 2)
+    red = np.clip((im[..., 2] - np.maximum(im[..., 1] * 1.6, im[..., 0]) - .10) * 3, 0, 1); im[..., 1] *= 1 + .20 * red; im[..., 0] *= 1 - .40 * red; im = im * 1.18; im = np.where(im > .8, .8 + .2 * np.tanh((im - .8) / .2), im)      # our orange, soft whites; no bloom, no flash
+    im = im * (1 - .22 * VIG)
     lay = np.zeros((H, W), np.float32); col = np.zeros((H, W, 3), np.float32)
     for a_, z, s_, px, y, c in SAY:
         k = sm(bk(t, a_, a_ + .22)) * (1 - sm(bk(t, z - .12, z)))
         if k <= 0: continue
         m = ink(s_, px); q = .5; yy = y + 14 * (1 - out(bk(t, a_, a_ + .4))); m = cv2.warpAffine(m, np.float32([[q, 0, 0], [0, q, yy - px]]), (W, H), flags=cv2.INTER_AREA) * k; col[m > 0] = c[::-1]; lay = np.maximum(lay, m)
-    if lay.max() > 0:
+    if lay.max() > 0 and X.IN <= t < END: im = im * (1 - lay[..., None]) + col / 255 * lay[..., None]      # dark ink on the cream panel, as if printed
+    elif lay.max() > 0:
         sh = cv2.resize(cv2.GaussianBlur(cv2.resize(lay, (W // 4, H // 4), interpolation=cv2.INTER_AREA), (0, 0), 9), (W, H)); im = im * (1 - np.clip(sh * 1.7, 0, .78))[..., None]; im = im * (1 - lay[..., None]) + col / 255 * lay[..., None]
-    im = im + np.random.default_rng(int(t * 1000)).normal(0, .016, (H // 2, W // 2, 1)).repeat(2, 0).repeat(2, 1).astype(np.float32) * (.35 + .65 * np.clip(im.mean(2, keepdims=True), 0, 1)); cv2.imwrite(dst, (np.clip(im, 0, 1) * 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 96, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, 0x111111]); return dst
+    im = im + np.random.default_rng(int(t * 1000)).normal(0, .012, (H // 2, W // 2, 1)).repeat(2, 0).repeat(2, 1).astype(np.float32) * (.35 + .65 * np.clip(im.mean(2, keepdims=True), 0, 1)); cv2.imwrite(dst, (np.clip(im, 0, 1) * 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 96, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, 0x111111]); return dst
 
 
 DROP = float(os.environ.get("DROP", 29.54))                             # where the track's own drop is
