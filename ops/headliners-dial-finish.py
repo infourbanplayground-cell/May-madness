@@ -17,7 +17,7 @@ CAP = 1480                                                              # captio
 #        from, to, text, size, y, colour
 SAY = [(X.IN + .10, CLICK[2] - .05, "Every month, we turned it up.", 74, CAP, INK),
        (CLICK[4] + .25, X.LOOK + .15, "The dial stops at 10.", 74, CAP, INK), (X.STICK, SLAM - .06, "So we added one.", 74, CAP + 82, INK),
-       (SLAM + .35, TAPES - .05, "Ten padel nights. Ten sounds.", 74, CAP, INK),
+       (SLAM + .35, TAPES - .05, "Ten padel nights. Ten sounds.", 74, CAP + 64, INK),
        (TAPES + .45, END - .05, "Each one is a secret", 78, CAP - 92, INK), (TAPES + .45, END - .05, "until the day before.", 78, CAP, INK),
        (END + .30, DUR + 9, "Starts Monday 4 January", 88, 1130, WT), (END + .55, DUR + 9, "Mon & Wed, 5:30 PM, Al Hail North", 59, 1232, WT), (END + 1.0, DUR + 9, "Bring a partner. Message us to book.", 55, 1372, WT), (END + 1.0, DUR + 9, S["host"], 55, 1456, (255, 178, 120))]
 
