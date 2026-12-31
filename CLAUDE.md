@@ -1198,7 +1198,9 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   - **ROCK NIGHT'S GROUP AND SEMI FILMS = POSTERS PASTED ON A STREET WALL** (31 Dec, samples made with Heist's players): `ops/headliners-wall3d.py` renders the wall once
     (`MODE=group|semi`, blank posters, about 50 min each, 6-7 GB of plates each, so NOT in git: check `<scratch>/wg` and `ws` exist the morning of the night, else render again; the wall
     pictures are Poly Haven `concrete_wall_006` in `<scratch>/ph3`); `ops/headliners-wall.py <scratch> state.json group A out.mp4` / `semi 1 out.mp4` puts the real pairs in, under 2 minutes each.
-    Never start the plates in one background command with other renders: it hit the time limit and cut both files off half written. Music: Kevin MacLeod "Guts and Bourbon", CC BY 4.0, credit in the caption.
+    Never start the plates in one background command with other renders: it hit the time limit and cut both files off half written. "Guts and Bourbon" was REJECTED ("very country", and its page says country):
+    read genre and description in `incompetech.com/music/royalty-free/pieces.json` before picking a track, never go by the name. Four listed as rock were sent (Big Rock, Chipper, Twisted, Exhilarate; owner to choose);
+    `ops/headliners-wall-music.sh` puts a track under a finished film and retimes the picture to its beat (15 frames = one beat, so frame rate = BPM / 4).
     This wall is night 1's object only; every other night's films come from that night's own posts.
 
 ### Muscat Heist (Vol.10 — IN BUILD, December 2026)
