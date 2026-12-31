@@ -1195,6 +1195,12 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
   by `ops/render-headliners.mjs <mode>`. Launch posts and captions are in
   `brand/themes-vol11/headliners/instagram/`; nothing has been posted.
 
+  - **ROCK NIGHT'S GROUP AND SEMI FILMS = POSTERS PASTED ON A STREET WALL** (31 Dec, samples made with Heist's players): `ops/headliners-wall3d.py` renders the wall once
+    (`MODE=group|semi`, blank posters, about 50 min each, 6-7 GB of plates each, so NOT in git: check `<scratch>/wg` and `ws` exist the morning of the night, else render again; the wall
+    pictures are Poly Haven `concrete_wall_006` in `<scratch>/ph3`); `ops/headliners-wall.py <scratch> state.json group A out.mp4` / `semi 1 out.mp4` puts the real pairs in, under 2 minutes each.
+    Never start the plates in one background command with other renders: it hit the time limit and cut both files off half written. Music: Kevin MacLeod "Guts and Bourbon", CC BY 4.0, credit in the caption.
+    This wall is night 1's object only; every other night's films come from that night's own posts.
+
 ### Muscat Heist (Vol.10 — IN BUILD, December 2026)
 - URL: https://heist.urbanpadel.om — nine Mon/Wed nights, Wed 2 Dec to Wed 30 Dec,
   17:30 at Al Hail North. **Mon 28 and Wed 30 Dec are double.**
