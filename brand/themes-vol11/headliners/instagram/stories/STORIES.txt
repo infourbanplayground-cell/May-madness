@@ -2,8 +2,8 @@ HEADLINERS: INSTAGRAM STORIES (1080 x 1920, ready to post)
 Each one is a film (.mp4, 9 to 12 seconds, soft music) and a still (.png) with the same name.
 Post the film, or the still, not both. Each film ends on its still.
 
-1. story-1-teaser            Wed 30 Dec, after the Heist final
-   Sticker: Countdown, set to Mon 4 Jan 5:30 PM, under the date, over the tops of the bars.
+1. story-1-the-needle        Thu 31 Dec, 4 PM (replaces every other story-1)
+   Sticker: Countdown, set to Mon 4 Jan 5:30 PM, in the dark space at the bottom.
 
 2. story-2-the-dial          Fri 1 Jan (caption in DIAL-CAPTION.txt; replaces story-2-announcement)
    Sticker: Link to headliners.urbanpadel.om, in the space at the bottom.
@@ -16,5 +16,3 @@ Post the film, or the still, not both. Each film ends on its still.
 
 Other versions: story-1b-record (the spinning record) can replace story 1,
 story-2b-dates (the poster with all ten dates) can replace story 2.
-
-NEW TEASER, use this one: story-1-teaser-3d.mp4 (11 seconds, with sound). The flat videos above are not for posting.
