@@ -1178,8 +1178,9 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     **Owner, 23 Dec, on the 3D: "I want it to look more realistic."** Direction: REAL footage with effects on it, the 3D only for what cannot be
     filmed. `ops/club-real-night.py` = day to night on their roof photo (lamps, courts, sign, a name on the real banner). Finale idea "Lights on"
     (`ops/heist-finale-mock.py` = its key frames in 3D): film the courts being switched OFF one by one from a still phone, play it backwards.
-  - **THE LOGO (31 Dec)**: the owner likes the flat sound-bar lettering (`mark.json`) and wants a real logo. Proposed: that lettering with a ball on the "i" (`ops/headliners-logo-bars.mjs`, A)
-    or beside the club's own logo (`ops/headliners-logo-final.mjs`). REJECTED: the racket's dots as sound bars ("the dots are messed, doesn't work as a logo"). Never alter the club's own mark.
+  - **THE LOGO (31 Dec, owner's pick)**: the flat sound-bar lettering, a padel ball on the short "i", URBAN PLAYGROUND under it. One source, `mark.json` (`letters`, `ball`, `club` as outlines, `ops/headliners-mark.py`):
+    the app's `HlMark` (`club` = with the club's line, only where large), icons/link preview/files (`ops/render-headliners-brand.mjs` -> `brand/headliners/logo/`), round pictures (`ops/headliners-profile.mjs`: WhatsApp = stacked
+    HEAD / LINERS, Instagram = the club's own mark on orange). The Dial ends with the ball dropping onto the "i". REJECTED: the racket's dots as sound bars ("doesn't work as a logo"). Never alter the club's own mark.
   - **READY FOR 4 JAN (30 Dec)**: auto-complete, email backup and the tap-race merge are on the server; the roster was carried after Heist's final (all 98 totals match the table).
     `brand/headliners/history.json` = every match June Fury to Heist (`build-history.py --headliners`, then `apply-aliases-history.py --headliners`); National's copy must stay without National and Heist.
     `node ops/check-headliners-night.mjs` (`NIGHT= SEED= SHOTS=1`, 1 min) plays ONE WHOLE NIGHT on the vertical kiosk, 31 matches to the auto-close. LOOK at its pictures: it found the champions panel cut top and bottom.

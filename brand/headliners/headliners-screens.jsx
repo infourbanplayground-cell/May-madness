@@ -4,11 +4,15 @@
 const HL_MARK = /*MARK*/;
 // THE WORDMARK IS AN EQUALISER: ten letters, each at its own level. `play`
 // makes the levels move, once per screen, never on a loop except while loading.
-function HlMark({ className = "", height, play, style }) {
+// THE LOGO (owner, 31 Dec): the same letters with a padel ball on the short i. `club` adds
+// URBAN PLAYGROUND under it: only where the logo is large enough to read it.
+function HlMark({ className = "", height, play, style, club }) {
   return (
-    <svg className={"hl-mark " + className} data-play={play || undefined} viewBox={`0 0 ${HL_MARK.w} ${HL_MARK.h}`} role="img" aria-label="HEADLINERS"
+    <svg className={"hl-mark " + className} data-play={play || undefined} viewBox={`0 0 ${HL_MARK.w} ${club ? HL_MARK.club.h : HL_MARK.h}`} role="img" aria-label={club ? "HEADLINERS, Urban Playground" : "HEADLINERS"}
       fill="currentColor" style={{ height, ...style }}>
       {HL_MARK.letters.map((l, i) => <path key={i} d={l.d} style={{ "--i": i }} />)}
+      <g className="hl-ball" style={{ "--i": 5 }}><circle cx={HL_MARK.ball.x} cy={HL_MARK.ball.y} r={HL_MARK.ball.r} fill="#CDF32A" /><path d={HL_MARK.ball.seam} fill="none" stroke="#0B0B0C" strokeWidth={HL_MARK.ball.r * .15} strokeLinecap="round" /></g>
+      {club && <path className="hl-clubline" d={HL_MARK.club.d} />}
     </svg>
   );
 }
@@ -36,8 +40,8 @@ function MhTitleLockup({ size = "S", center, meta }) {
   const base = MH_LOCKUP[size] || size, w = Math.round(base * 3.1);
   return (
     <div className="mn-lockup hl-lockup" data-center={center ? "" : undefined} style={{ width: w }}>
-      <HlMark style={{ width: w, height: "auto" }} />
-      {meta !== false && <div className="mn-meta">{meta || `Vol.${MH.volume} · Urban Playground`}</div>}
+      <HlMark club style={{ width: w, height: "auto" }} />
+      {meta !== false && <div className="mn-meta">{meta || `Vol.${MH.volume}`}</div>}
     </div>
   );
 }
@@ -163,7 +167,7 @@ function MhLoading({ D, go, progress, ready = true, tip }) {
   return (
     <div className="mh-page mh-loading hl-load">
       <button type="button" disabled={!done} onClick={() => go("home")} aria-label={done ? "Continue to Home" : "Loading"}>
-        <HlMark play={done ? "once" : "loop"} />
+        <HlMark club play={done ? "once" : "loop"} />
         <p className="hl-loadtip">{line}</p>
         <span className="hl-loadgo">{done ? "Tap to come in" : "Doors opening"}</span>
         <div className="hl-loadbar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(t * 100)} aria-label="Doors opening"><i style={{ transform: `scaleX(${t})` }} /></div>

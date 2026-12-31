@@ -174,6 +174,16 @@ if __name__ == "__main__":
         m = mat(f"L{i}", (.05, .012, .005), .22, 0, Coat_Weight=.6, Coat_Roughness=.08); n = m.node_tree; P = n.nodes["Principled BSDF"]; tc = n.nodes.new("ShaderNodeTexCoord"); se = n.nodes.new("ShaderNodeSeparateXYZ"); n.links.new(tc.outputs["Object"], se.inputs[0]); r = n.nodes.new("ShaderNodeMapRange"); n.links.new(se.outputs[1], r.inputs[0]); r.inputs["To Min"].default_value = 1; r.inputs["To Max"].default_value = 0
         P.inputs["Emission Color"].default_value = (*OR, 1); mu = n.nodes.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; n.links.new(r.outputs[0], mu.inputs[0]); mu.inputs[1].default_value = 1.0; lw = n.nodes.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .5; fa = n.nodes.new("ShaderNodeMapRange"); n.links.new(lw.outputs[1], fa.inputs[0]); fa.inputs["To Min"].default_value = 1.25; fa.inputs["To Max"].default_value = .25; m2 = n.nodes.new("ShaderNodeMath"); m2.operation = "MULTIPLY"; n.links.new(mu.outputs[0], m2.inputs[0]); n.links.new(fa.outputs[0], m2.inputs[1]); n.links.new(m2.outputs[0], P.inputs["Emission Strength"])
         cu.materials.append(m); o = link(D.objects.new(f"L{i}", cu)); o.location = (0, LY, .12); LET.append((r, l["v"], (i - 4.5) * .98, max(p_[1] for p_ in [(0, (mk["h"] - y) * sc) for poly in SP.polys(l["d"]) for _, y in poly])))
+    # the logo's padel ball (31 Dec): it drops onto the short i in the last scene and rests there
+    LB = mat("logoball", (.50, .80, .03), .75, 0, Emission_Color=(.60, .95, .03, 1), Emission_Strength=.62); br = mk["ball"]["r"] * sc * 1.06; LBP = ((mk["ball"]["x"] - mk["w"] / 2) * sc, LY + (mk["h"] - mk["ball"]["y"]) * sc, .26)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32, radius=br, location=LBP); BO = bpy.context.object; bpy.ops.object.shade_smooth(); BO.data.materials.append(LB)
+    cu = D.curves.new("seam", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = br * .055; sp_ = cu.splines.new("POLY"); sp_.points.add(119); sp_.use_cyclic_u = True
+    for i in range(120): t_ = 2 * math.pi * i / 120; v_ = Vector((.75 * math.cos(t_) + .25 * math.cos(3 * t_), .75 * math.sin(t_) - .25 * math.sin(3 * t_), .866 * math.sin(2 * t_))).normalized() * br; sp_.points[i].co = (*v_, 1)
+    cu.materials.append(mat("seamw", (.9, .9, .85), .8)); SE = link(D.objects.new("seam", cu)); SE.parent = BO
+    def drop(t):
+        u = (t - END) / B                                    # it lands on the beat, bounces once, small, and stays
+        h = 1.9 * (1 - u * u) if u < 1 else .42 * (1 - (2 * (u - 1) - 1) ** 2) if u < 2 else .06 * (1 - (4 * (u - 2) - 1) ** 2) if u < 2.5 else 0
+        BO.location = (LBP[0], LBP[1] + h, LBP[2]); BO.rotation_euler = (.5 + 2.2 * min(h, 1.9), .35, .4 + .9 * min(h, 1.9))
     FT, FB = Y0 + .9, Y0 - 4.6; CAPS = []; mono = ("MON", "WED"); import datetime as dt
     for i, (r, v, x, h) in enumerate(LET):
         box("slot", x, (FT + FB) / 2, .0, .07, FT - FB, .02, slot, 0)
@@ -266,7 +276,9 @@ if __name__ == "__main__":
             for i, (r, v, x, h) in enumerate(LET): e = level(t, i, v) * (h + .06); r.inputs["From Min"].default_value = e - .10; r.inputs["From Max"].default_value = e + .10
             for i, (c, ln, v) in enumerate(CAPS): y = FB + .35 + (FT - FB - .7) * (.02 + .98 * v * level(t, i, v)); c.location.y = y; ln.location.y = y
             peel(.80 * ss(bk(t, TAPES + 2.4 * B, TAPES + 5.8 * B)) * (1 - bk(t, SNAP - .10, SNAP) ** 2) * (t < END))
+            BO.hide_render = SE.hide_render = t < END
             if t >= END:
+                drop(t)
                 for o in PLAIN + [PEEL[0]]:
                     if o: o.hide_render = True
             on = .55 + .45 * out(u / .5); KB[0].data.energy = 950 * on; KB[1].data.energy = 420 * on; KB[2].data.energy = 420 * on; bg.inputs[1].default_value = .10 + .5 * fl

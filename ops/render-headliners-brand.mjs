@@ -6,7 +6,8 @@ import { execFileSync } from 'node:child_process';
 const D = 'brand/headliners', M = JSON.parse(fs.readFileSync(`${D}/mark.json`)), S = JSON.parse(fs.readFileSync('headliners-season.json'));
 const pool = S.voucher * 2 * S.nights.length + S.seasonPrizes.reduce((a, b) => a + b, 0);
 const font = fs.readFileSync(`${D}/fonts/Anton-latin.woff2`).toString('base64'), fg = fs.readFileSync(`${D}/fonts/FamiljenGrotesk-latin.woff2`).toString('base64');
-const mark = (w, c) => `<svg viewBox="0 0 ${M.w} ${M.h}" width="${w}" fill="${c}" style="display:block">${M.letters.map(l => `<path d="${l.d}"/>`).join('')}</svg>`;
+// the logo (31 Dec): letters, the ball on the i, the club's line
+const mark = (w, c, seam = '#FF4A14') => `<svg viewBox="0 0 ${M.w} ${M.club.h}" width="${w}" fill="${c}" style="display:block">${M.letters.map(l => `<path d="${l.d}"/>`).join('')}<circle cx="${M.ball.x}" cy="${M.ball.y}" r="${M.ball.r}" fill="#CDF32A"/><path d="${M.ball.seam}" fill="none" stroke="${seam}" stroke-width="${M.ball.r * .15}" stroke-linecap="round"/><path d="${M.club.d}"/></svg>`;
 const bars = s => `<svg viewBox="0 0 100 100" width="${s}" height="${s}" style="display:block"><rect width="100" height="100" fill="#FF4A14"/>${[.45, .8, 1, .62, .88].map((h, i) => `<rect x="${17 + i * 14}" y="${78 - 56 * h}" width="10" height="${56 * h}" fill="#0B0B0C"/>`).join('')}</svg>`;
 const art = fs.readFileSync(`${D}/art/art-t1.jpg`).toString('base64');
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
@@ -15,10 +16,12 @@ const shot = async (html, w, h, out, o = {}) => { const p = await b.newPage({ vi
   const bad = await p.evaluate(async () => { await Promise.all([document.fonts.load('40px A'), document.fonts.load('600 20px F')]); await document.fonts.ready; return [...document.fonts].some(f => f.status !== 'loaded'); });
   if (bad) throw new Error('a face did not load: ' + out);
   await p.screenshot({ path: out, ...o }); await p.close(); };
-await shot(mark(1240, '#0B0B0C'), 1240, 396, '/tmp/hl-logo.png', { omitBackground: true });
-await shot(`<div style="background:#FF4A14;height:630px;position:relative;overflow:hidden"><img src="data:image/jpeg;base64,${art}" style="position:absolute;right:-30px;top:-60px;width:600px"><div style="position:absolute;left:56px;top:64px">${mark(760, '#0B0B0C')}</div><div style="position:absolute;left:56px;bottom:52px;font:600 38px/1.32 F;color:#0B0B0C">Ten nights. Ten sounds.<br>Every Mon and Wed from 4 January<br>${S.venue}. ${pool} OMR prize pool</div></div>`, 1200, 630, `${D}/og-card.jpg`, { type: 'jpeg', quality: 88 });
+await shot(mark(1240, '#0B0B0C', '#0B0B0C'), 1240, 501, '/tmp/hl-logo.png', { omitBackground: true });
+await shot(`<div style="background:#FF4A14;height:630px;position:relative;overflow:hidden"><img src="data:image/jpeg;base64,${art}" style="position:absolute;right:-30px;top:-60px;width:600px"><div style="position:absolute;left:56px;top:56px">${mark(730, '#0B0B0C')}</div><div style="position:absolute;left:56px;bottom:52px;font:600 38px/1.32 F;color:#0B0B0C">Ten nights. Ten sounds.<br>Every Mon and Wed from 4 January<br>${S.venue}. ${pool} OMR prize pool</div></div>`, 1200, 630, `${D}/og-card.jpg`, { type: 'jpeg', quality: 88 });
 await shot(`<div style="background:#FF4A14;height:1350px;display:grid;place-items:center;font:1050px/1 A;color:#0B0B0C;padding-bottom:180px">?</div>`, 1080, 1350, `${D}/noface.jpg`, { type: 'jpeg', quality: 86 });
 for (const [f, s] of [['favicon-64', 64], ['apple-touch-icon', 180], ['icon-192', 192], ['icon-512', 512], ['icon-maskable-512', 512]]) await shot(bars(s), s, s, `${D}/${f}.png`);
+fs.mkdirSync(`${D}/logo`, { recursive: true });
+for (const [n, c, sm] of [['for-orange', '#0B0B0C', '#FF4A14'], ['for-white', '#0B0B0C', '#FFFFFF'], ['for-black', '#FFF1DC', '#0B0B0C']]) { fs.writeFileSync(`${D}/logo/headliners-logo-${n}.svg`, mark(3146, c, sm).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')); await shot(mark(3146, c, sm), 3146, 1270, `${D}/logo/headliners-logo-${n}.png`, { omitBackground: true }); }
 await b.close();
 execFileSync('python3.13', ['-c', `from PIL import Image;Image.open('/tmp/hl-logo.png').save('${D}/logo.webp',quality=92)`]);
 fs.writeFileSync(`${D}/manifest.webmanifest`, JSON.stringify({ name: 'HEADLINERS', short_name: 'HEADLINERS', start_url: '/', display: 'standalone', background_color: '#FF4A14', theme_color: '#FF4A14',

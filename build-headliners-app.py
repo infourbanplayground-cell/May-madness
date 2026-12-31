@@ -196,7 +196,7 @@ def main():
         assert a in src, a; src = src.replace(a, b)
     i = src.index("    lock = (f'<div class=\"mn-lockup\">"); j = src.index("    noface_v = ")
     mk = json.loads(rd(HL, "mark.json"))
-    svg = f'<svg class="hl-mark" viewBox="0 0 {mk["w"]} {mk["h"]}" fill="currentColor" aria-label="HEADLINERS">' + "".join(f'<path d="{l["d"]}" style="--i:{k}"/>' for k, l in enumerate(mk["letters"])) + "</svg>"
+    svg = f'<svg class="hl-mark" viewBox="0 0 {mk["w"]} {mk["club"]["h"]}" fill="currentColor" aria-label="HEADLINERS, Urban Playground">' + "".join(f'<path d="{l["d"]}" style="--i:{k}"/>' for k, l in enumerate(mk["letters"])) + f'<g class="hl-ball" style="--i:5"><circle cx="{mk["ball"]["x"]}" cy="{mk["ball"]["y"]}" r="{mk["ball"]["r"]}" fill="#CDF32A"/><path d="{mk["ball"]["seam"]}" fill="none" stroke="#0B0B0C" stroke-width="{mk["ball"]["r"] * .15:.1f}" stroke-linecap="round"/></g><path class="hl-clubline" d="{mk["club"]["d"]}"/>' + "</svg>"
     src = src[:i] + "    lock = " + repr(f'<div class="hl-bootlock">{svg}<span>Ten nights. Ten sounds.</span></div>') + "\n" + src[j:]
     sub('window.MH_SEASON = {json.dumps(S, ensure_ascii=False)};\\n', 'window.MH_SEASON = hlSeason({json.dumps(S, ensure_ascii=False)});\\n')
     # hlSeason is a function declaration, so it is hoisted above this line
