@@ -1,7 +1,8 @@
 /* scopes: {
  "paper": {"sel": "&.mhw", "bg":"233 227 210","bg2":"246 242 230","ink":"255 255 255","fg":"12 11 10","a1":"180 22 14","a2":"180 22 14","peach":"180 22 14","gold":"180 22 14","mist":"58 52 46","dim":"92 84 72","ok":"10 100 58","hot":"225 38 28","hotink":"12 11 10","hi":"12 11 10","panel":"246 242 230"},
  "phone": {"sel": "& > .mh-page, & .mh-story", "bg":"233 227 210","bg2":"246 242 230","ink":"255 255 255","fg":"12 11 10","a1":"180 22 14","a2":"180 22 14","peach":"180 22 14","gold":"180 22 14","mist":"58 52 46","dim":"92 84 72","ok":"10 100 58","hot":"225 38 28","hotink":"255 255 255","hi":"12 11 10","panel":"246 242 230"},
- "dark": {"sel": "&.mhw .mhw-panel, &.mhw .mhw-foot, &.mhw .mhk-flow, &.mhw .mhw-flash, &.mhw .mhk-ask, &.mhw .mhw-now:has(.mhw-champs), & .mh-page .mn-hero, & .mh-slides", "bg":"12 11 10","bg2":"36 33 29","ink":"0 0 0","fg":"233 227 210","a1":"255 98 84","a2":"255 98 84","peach":"255 98 84","gold":"233 227 210","mist":"205 198 180","dim":"168 160 142","ok":"123 227 167","hot":"225 38 28","hotink":"255 255 255","hi":"255 255 255","panel":"36 33 29"}
+ "dark": {"sel": "&.mhw .mhw-prog, &.mhw .mhw-panel, &.mhw .mhw-foot, &.mhw .mhk-flow, &.mhw .mhk-ask, & .mh-page .mn-hero, & .mh-slides", "bg":"12 11 10","bg2":"36 33 29","ink":"0 0 0","fg":"233 227 210","a1":"255 98 84","a2":"255 98 84","peach":"255 98 84","gold":"233 227 210","mist":"205 198 180","dim":"168 160 142","ok":"123 227 167","hot":"225 38 28","hotink":"255 255 255","hi":"255 255 255","panel":"36 33 29"},
+ "sheet": {"sel": "&.mhw .mhw-panel .mhw-group, &.mhw .mhw-panel:not(:has(.mhw-tables)):not(:has(.mhw-crew))", "bg":"233 227 210","bg2":"214 206 186","ink":"255 255 255","fg":"12 11 10","a1":"180 22 14","a2":"180 22 14","peach":"180 22 14","gold":"12 11 10","mist":"44 39 34","dim":"84 76 65","ok":"10 100 58","hot":"225 38 28","hotink":"255 255 255","hi":"12 11 10","panel":"222 214 195"}
 } */
 @font-face { font-family: 'Protest'; src: url('ProtestRevolution.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Marker'; src: url('PermanentMarker.woff2') format('woff2'); font-display: swap; }
@@ -61,6 +62,73 @@
 &.mhw :is(.mhw-fname, .mhw-fwhat, .mhk-h1, .mhw-champname) { font-family: 'Protest', sans-serif !important; }
 &.mhw .mhk-flow { background: rgb(12 11 10); }
 &.mhw .mhk-num { font-family: 'Marker', sans-serif !important; }
+
+/* THE GIG WALL (1 Jan): dark boards, the matches pasted up as posters, the tables as set lists on tape. Everything lies still: no filter, no blend, the tablet only draws pictures. */
+&.mhw { background: url('band.webp') no-repeat 50% 0 / 100% calc(var(--u) * 19.5), rgb(24 18 15) url('floor.webp') 50% 100% / 100% 124%; }
+&.mhw[data-kiosk]::after { height: calc(var(--u) * 19); background: url('band.webp') 50% 0 / 100% 100%; transform: rotate(180deg); }
+&.mhw .mhw-head { min-height: calc(var(--u) * 11.4); }
+&.mhw .mhw-logo { top: calc(var(--u) * 5.1); height: calc(var(--u) * 3.5); }
+&.mhw .mhw-title { text-shadow: none; }
+&.mhw :is(.mhw-progword, .mhw-progn) { font: 400 calc(var(--u) * 1.8)/1 'Marker', sans-serif; letter-spacing: 0; text-transform: none; color: rgb(233 227 210); }
+&.mhw .mhw-bar { background: rgb(233 227 210 / .2); height: calc(var(--u) * .8); } &.mhw .mhw-bar i { background: rgb(225 38 28) !important; }
+@media (max-aspect-ratio: 1/1) { &.mhw .mhw-main { grid-template-rows: minmax(0, 55fr) minmax(0, 45fr); } &.mhw .mhw-courts:is([data-n="1"], [data-n="2"], [data-n="3"], [data-n="4"]) { --cf: 9; gap: calc(var(--u) * .9); } }
+&.mhw .mhw-now { overflow: visible !important; }
+&.mhw .mhw-now .mhw-court { background: rgb(233 227 210) url('paper.webp') 0 20% / 100% auto !important; box-shadow: 0 calc(var(--u)*.15) calc(var(--u)*.25) rgb(0 0 0 / .6), 0 calc(var(--u)*.6) calc(var(--u)*1.1) rgb(0 0 0 / .5) !important; transform: rotate(-.35deg); overflow: visible; }
+&.mhw .mhw-now .mhw-court:nth-child(even) { background: rgb(225 38 28) url('paper.webp') 0 70% / 100% auto !important; background-blend-mode: multiply !important; transform: rotate(.4deg); }
+&.mhw .mhw-now .mhw-court:nth-child(even) .mhw-vsword { color: rgb(233 227 210); text-shadow: none; }
+&.mhw .mhw-now .mhw-court:nth-child(odd) .mhw-vsword { text-shadow: none; }
+&.mhw .mhw-now .mhw-court::before { content: ""; position: absolute; left: 50%; top: calc(var(--u) * -.55); width: calc(var(--u) * 5); height: calc(var(--u) * 1.3); margin-left: calc(var(--u) * -2.5); transform: rotate(-2deg); background: linear-gradient(92deg, rgb(24 23 22), rgb(50 47 44) 40%, rgb(20 19 18)); }
+&.mhw .mhw-now .mhw-ctag { top: calc(var(--u) * 1.25); font-size: calc(var(--u) * 1.55); }
+&.mhw .mhw-now .mhw-vs { align-items: end; height: 100%; grid-template-rows: 100%; }
+&.mhw .mhw-now .mhw-side { align-self: end; }
+&.mhw .mhw-now .mhw-vsword { align-self: center; }
+&.mhw .mhw-now .mhw-side .mhw-stack { margin-top: calc(var(--u) * -.9); margin-bottom: calc(var(--u) * -.2); background: linear-gradient(92deg, rgb(16 15 14), rgb(38 35 32) 40%, rgb(14 13 12)); }
+&.mhw .mhw-now .mhw-side .mhw-stack span { font-size: calc(var(--u) * 1.65) !important; }
+&.mhw .mhw-side:has(.hl-big) .mhw-pairfaces { display: none; } &.mhw .mhw-courts:is([data-n="1"], [data-n="2"]) { --hb: 1.7; } &.mhw .mhw-courts[data-n="3"] { --hb: 1.3; } &.mhw .mhw-courts:is([data-n="5"], [data-n="6"]) { --hb: .62; }
+&.mhw .mhw-now .hl-big { overflow: visible; clip-path: inset(-20% 0 0 0); } &.mhw .mhw-now .mhw-side:has(.hl-big) .mhw-stack { margin-top: calc(var(--u) * -2.3); } &.mhw .mhw-courts[data-n="4"] { --hb: .97; }
+&.mhw :is(.mhw-group, .mhw-fname, .mhw-champname, .hl-big, .mhk-court, .mhw-mrow) { border-radius: 0 !important; }
+&.mhw .mhw-dots { right: calc(var(--u) * .6); top: calc(var(--u) * 1); } &.mhw .mhw-panel .mhw-key { margin-right: calc(var(--u) * 7); } &.mhw .mhw-panel .mhw-label { white-space: nowrap; } &.mhw .mhw-panel:not(:has(.mhw-tables)) .mhw-key { margin-right: calc(var(--u) * 3.4); white-space: normal; text-align: right; max-width: calc(var(--u) * 17); line-height: 1.15; } &.mhw .mhw-panel, &.mhw .mhw-now { min-width: 0; }
+@media (max-aspect-ratio: 1/1) { &.mhw .mhw-main { grid-template-columns: minmax(0, 1fr); } }
+&.mhw .mhw-panel .mhw-group :is(.mhw-stack, .mhw-stack span, .mhw-gname) { color: rgb(12 11 10) !important; }
+@media (min-aspect-ratio: 1/1) { &.mhw .mhw-courts[data-n] { --hb: 1.45; } }
+@media (max-aspect-ratio: 1/1) { &.mhw .mhw-courts:is([data-n="1"], [data-n="2"], [data-n="3"], [data-n="4"]) { display: flex; flex-direction: column; } &.mhw .mhw-now .mhw-court { flex: 1 1 0; } &.mhw .mhw-now .mhw-court[data-free] { flex: 0 0 calc(var(--u) * 4); }
+  &.mhw .mhw-courts:has([data-free]) { --hb: 1.15; } &.mhw[data-stage="ko"] .mhw-main { grid-template-rows: minmax(0, 50fr) minmax(0, 50fr); } &.mhw[data-stage="ko"] .mhw-main:has([data-free]) { grid-template-rows: minmax(0, 41fr) minmax(0, 59fr); } &.mhw[data-stage="ko"] .mhw-courts:has([data-free]) { --hb: .88; gap: calc(var(--u) * 1); }
+  &.mhw[data-stage="done"] .mhw-main { grid-template-rows: minmax(0, 41fr) minmax(0, 59fr); } &.mhw[data-stage="done"] .mhw-champs { --hb: .7; gap: calc(var(--u) * .3); } &.mhw[data-stage="done"] .mhw-now .mhw-label { font-size: calc(var(--u) * 2.2); } &.mhw .mhw-panel:has(.mhw-kmatch) { padding-top: calc(var(--u) * 1.2) !important; padding-bottom: calc(var(--u) * .6) !important; gap: calc(var(--u) * .5); }
+  &.mhw .mhw-main:has(.mhw-tables[data-n="5"]) { grid-template-rows: minmax(0, 41fr) minmax(0, 59fr); } &.mhw .mhw-main:has(.mhw-tables[data-n="5"]) .mhw-courts[data-n] { --hb: .74; gap: calc(var(--u) * .7); } &.mhw .mhw-main:has(.mhw-tables[data-n="5"]) .mhw-vsword { font-size: calc(var(--u) * 3.8); padding-top: calc(var(--u) * 2.7); } &.mhw .mhw-main:has(.mhw-tables[data-n="5"]) .mhw-ctag { top: calc(var(--u) * .95); }
+  &.mhw .mhw-panel .mhw-grow .mhw-stack span { font-size: max(calc(var(--u) * 1.24), calc(var(--u) * 1.24 * var(--t))) !important; line-height: 1.06; } &.mhw .mhw-panel .mhw-grow { padding-top: 0; padding-bottom: 0; }
+  &.mhw[data-stage="groups"] .mhw-panel .mhw-grow .mhw-stack { flex-direction: row; gap: .32em; font-size: calc(var(--u) * 1.5); } &.mhw[data-stage="groups"] .mhw-panel .mhw-grow .mhw-stack span { font-size: calc(var(--u) * 1.5) !important; line-height: 1.25; flex: 0 0 auto; } &.mhw[data-stage="groups"] .mhw-panel .mhw-grow .mhw-stack span + span { flex: 0 1 auto; } &.mhw[data-stage="groups"] .mhw-panel .mhw-grow .mhw-stack span + span::before { content: "\0026\00a0"; } &.mhw .mhw-tables[data-n="5"] .mhw-group:last-child { grid-column: 1 / -1; width: 60%; margin: 0 auto; } &.mhw[data-stage="done"] .mhw-now { padding: calc(var(--u) * .8); } }
+&.mhw .mhw-now .mhw-court[data-free] .mhw-ctag { top: 0; bottom: 0; align-items: center; justify-content: flex-start; padding-left: calc(var(--u) * 2); } &.mhw .mhw-now .mhw-court[data-free] .mhw-cdone { font: 400 calc(var(--u) * 2.2)/1 'Protest', sans-serif; color: rgb(12 11 10); opacity: 1; margin: auto; width: 100%; text-align: center; } &.mhw .mhw-now .mhw-court[data-free]::before { display: none; }
+&.mhw .mhw-panel:has(.mhw-crew) .mhw-key { margin-right: calc(var(--u) * 7) !important; } &.mhw :is(.mhw-tile, .mhw-kmatch, .mhw-kmatch *) { border-radius: 0; }
+/* the set lists */
+&.mhw .mhw-panel { background: none !important; box-shadow: none !important; padding: 0 !important; overflow: visible; }
+&.mhw .mhw-panel:has(.mhw-tables) > * > .mhw-label, &.mhw .mhw-panel:has(.mhw-tables) > .mhw-label { padding: 0 calc(var(--u) * .4); }
+&.mhw .mhw-panel .mhw-tables { gap: calc(var(--u) * 1.3) calc(var(--u) * 1); }
+&.mhw .mhw-panel .mhw-group, &.mhw .mhw-panel:not(:has(.mhw-tables)):not(:has(.mhw-crew)) { position: relative; background: rgb(233 227 210) url('paper.webp') 30% 30% / 170% auto !important; box-shadow: 0 calc(var(--u)*.15) calc(var(--u)*.25) rgb(0 0 0 / .6), 0 calc(var(--u)*.6) calc(var(--u)*1.1) rgb(0 0 0 / .5) !important; padding: calc(var(--u) * 1.1) calc(var(--u) * .9) calc(var(--u) * .7) !important; }
+&.mhw .mhw-panel:not(:has(.mhw-tables)):not(:has(.mhw-crew)) { padding: calc(var(--u) * 1.7) !important; background-size: 100% auto !important; }
+&.mhw .mhw-panel .mhw-group:nth-child(odd) { transform: rotate(-.5deg); } &.mhw .mhw-panel .mhw-group:nth-child(even) { transform: rotate(.45deg); background-position: 80% 70% !important; }
+&.mhw .mhw-panel .mhw-group::before, &.mhw .mhw-panel:not(:has(.mhw-tables)):not(:has(.mhw-crew))::before { content: ""; position: absolute; left: 50%; top: calc(var(--u) * -.6); width: calc(var(--u) * 5.4); height: calc(var(--u) * 1.25); margin-left: calc(var(--u) * -2.7); transform: rotate(1.5deg); background: linear-gradient(92deg, rgb(24 23 22), rgb(50 47 44) 40%, rgb(20 19 18)); z-index: 3; }
+&.mhw .mhw-panel .mhw-ghead .mn-display { color: rgb(180 22 14); font-size: calc(var(--u) * 1.9 * var(--t)); }
+&.mhw .mhw-panel .mhw-grow { background: none; border-bottom: 1px solid rgb(12 11 10 / .16); } &.mhw .mhw-panel .mhw-grow:last-child { border: 0; }
+&.mhw .mhw-panel .mhw-grow .mhw-gpts { color: rgb(12 11 10); }
+&.mhw .mhw-panel .mhw-prow { background: none; border-bottom: 1px solid rgb(12 11 10 / .16); } &.mhw .mhw-panel .mhw-prow[data-top] { background: rgb(225 38 28 / .13); }
+/* a result, a call-up, the champions: a poster with the players' own prints on it */
+&.mhw .hl-big { position: relative; flex: none; overflow: hidden; max-width: 100%; margin: 0 auto; } &.mhw .hl-big img { position: absolute; max-width: none; filter: none !important; animation: none; } &.mhw .hl-big b { position: absolute; top: 0; transform: translateX(-50%); font-family: 'Protest', sans-serif; font-weight: 400; line-height: 1; }
+&.mhw :is(.mhw-flash, .mhw-champs):has(.hl-big) :is(.mhw-fwin, .mhw-champfaces, .mhw-fslabs, .mhw-shards), &.mhw .mhw-callside:has(.hl-big) .mhw-pairfaces { display: none; }
+&.mhw .mhw-flashbg, &.mhw .mhw-flash[data-final] .mhw-flashbg { background: url('band.webp') no-repeat 50% 0 / 100% 62%, rgb(233 227 210) url('paper.webp') center / cover; }
+&.mhw .mhw-fkick { color: rgb(12 11 10) !important; font-size: calc(var(--u) * 3.4); }
+&.mhw .mhw-flash .mhw-fname { background: linear-gradient(92deg, rgb(16 15 14), rgb(38 35 32) 40%, rgb(14 13 12)); color: rgb(233 227 210) !important; padding: calc(var(--u) * .7) calc(var(--u) * 2.2) calc(var(--u) * .9); margin-top: calc(var(--u) * -2.4); rotate: -1.5deg; position: relative; z-index: 2; }
+&.mhw .mhw-fscore { font-family: 'Protest', sans-serif !important; color: rgb(12 11 10) !important; font-size: calc(var(--u) * 17); } &.mhw .mhw-fscore span { color: rgb(225 38 28); }
+&.mhw .mhw-flose span { color: rgb(12 11 10); font-size: calc(var(--u) * 2.2); }
+&.mhw .mhw-callh { font-family: 'Protest', sans-serif !important; color: rgb(12 11 10) !important; }
+&.mhw .mhw-callword { font-family: 'Protest', sans-serif !important; color: rgb(225 38 28) !important; text-shadow: none; }
+&.mhw .mhw-skipcue { color: rgb(58 52 46) !important; }
+&.mhw .mhw-mrow { background: rgb(246 242 230) !important; border: 0 !important; border-radius: 0 !important; box-shadow: 0 calc(var(--u)*.3) calc(var(--u)*.7) rgb(0 0 0 / .4); } &.mhw .mhw-mscore { color: rgb(180 22 14) !important; }
+&.mhw .mhw-now:has(.mhw-champs), &.mhw .mhw-now:has(.mhw-soon) { background: url('band.webp') no-repeat 50% 0 / 100% 88%, rgb(233 227 210) url('paper.webp') center / cover !important; box-shadow: 0 calc(var(--u)*.6) calc(var(--u)*1.4) rgb(0 0 0 / .6) !important; }
+&.mhw .mhw-now:has(.mhw-soon) * { color: rgb(12 11 10); }
+&.mhw .mhw-now :is(.mhw-soon, .mhw-champs) .mhw-label { display: flex; letter-spacing: 0; font-size: calc(var(--u) * 2.6); color: rgb(12 11 10) !important; }
+&.mhw .mhw-soonword { font-family: 'Protest', sans-serif !important; font-size: calc(var(--u) * 15); } &.mhw .mhw-soonsub { font: 400 calc(var(--u) * 2.1)/1.2 'Marker', sans-serif; }
+&.mhw .mhw-champs { gap: calc(var(--u) * .5); } &.mhw .mhw-champname { background: rgb(12 11 10); color: rgb(233 227 210) !important; padding: calc(var(--u) * .4) calc(var(--u) * 1.6) calc(var(--u) * .6); margin-top: calc(var(--u) * -1.6); rotate: -1deg; z-index: 2; } &.mhw .mhw-champscore { color: rgb(12 11 10) !important; } &.mhw .mhw-champscore b { color: rgb(180 22 14) !important; }
+&.mhw :is(.mhk-go, .mhk-tab) { background: linear-gradient(95deg, rgb(20 19 18), rgb(40 37 34) 45%, rgb(16 15 14)) !important; } &.mhw .mhk-tab[data-on] { background: rgb(233 227 210) !important; }
 
 /* ── the phone: this night's page and its posts ── */
 & > .mh-page { background: rgb(var(--c-bg)); }

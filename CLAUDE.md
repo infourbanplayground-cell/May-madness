@@ -1195,6 +1195,10 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     The owner said YES (31 Dec) to opening the front page on Fri 1 Jan (`ROOT=1`, done by that day's scheduled task). **Nights 7-9 mocked, waiting for the owner's pick**: n7 = a pink SODA MACHINE (a can per pair,
     code + wins on the price strip), n8 = a 70s PINBALL table (a lamp per win), n9 = a lamp SCOREBOARD under floodlights. `brand/themes-vol11/headliners/nights789/` (private), `ops/mock-headliners-nights789{-paint.py,.py,-print.mjs}`
     (`python3.13` has bpy here; 18 samples at 72% = 20 s each, one at a time). Things raised off the board move outward in the picture: `far()` in the print script places their type.
+  - **STUDIO PORTRAITS (1 Jan)**: the owner made 97 matching portraits with batch prompts (`ops/headliners-portrait-batches.py`, cut by `-cut.py`, originals in `brand/headliners/portraits/new/`). After new ones: `ops/headliners-heads.py` (face finder; LOOK at it), `headliners-prints.py`,
+    `headliners-look-prints.py` and the looks for every built night, then `ops/headliners-studio.py <dir>` and tar that to `/var/www/headliners.urbanpadel.om/public/studio/`. heist-api answers HEADLINERS with `/studio/`, Heist keeps its painted ones; a NEWER upload on `/photos/` wins. Aamir and Saif Bahlani keep their own pictures.
+  - **ROCK'S KIOSK IS A GIG WALL (1 Jan)**: wood, matches as pasted posters, tables as taped set lists, a result / call-up / champions with the players' big prints (`HlBig`, drawn only when the look's css has "hl-big"). In a look file `& ` inside `content:` is replaced by the night's selector: write `\26`.
+    `WALL=1` now also opens every tab, the semis, the final, the call-up and five groups, and fails text that runs out of its panel (the final once sat under the buttons).
 - Mockups: `ops/mock-headliners-{covers,boards,film,kiosk,looks,ig}.py`, rendered
   by `ops/render-headliners.mjs <mode>`. Launch posts and captions are in
   `brand/themes-vol11/headliners/instagram/`; nothing has been posted.

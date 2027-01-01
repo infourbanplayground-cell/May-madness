@@ -28,6 +28,6 @@ J = os.path.join(B, "looks-src", f"n{n}.jsx"); js = None      # the night's own 
 if os.path.exists(J):
     js = subprocess.run(["node", "-e", "const fs=require('fs'),vm=require('vm'),c={console};c.window=c;c.self=c;vm.createContext(c);vm.runInContext(fs.readFileSync('ops/vendor/babel-standalone-7.29.12.min.js','utf8'),c);process.stdout.write('(()=>{'+c.Babel.transform(fs.readFileSync(0,'utf8'),{presets:['react'],sourceType:'script',comments:false}).code+'})();')"], input=open(J).read(), capture_output=True, text=True, check=True, cwd=H).stdout
     open(os.path.join(O, "look.js"), "w").write(js)
-json.dump({**({"js": hashlib.sha256(js.encode()).hexdigest()[:8]} if js else {}), **({"heads": 1} if "hl-head" in css else {}), **({"prints": 1} if os.path.isdir(os.path.join(O, "p")) else {}), **({"hp": 1} if os.path.isdir(os.path.join(O, "h")) else {})}, open(os.path.join(O, "look.json"), "w"))
+json.dump({**({"js": hashlib.sha256(js.encode()).hexdigest()[:8]} if js else {}), **({"heads": 1} if "hl-head" in css else {}), **({"big": 1} if "hl-big" in css else {}), **({"prints": 1} if os.path.isdir(os.path.join(O, "p")) else {}), **({"hp": 1} if os.path.isdir(os.path.join(O, "h")) else {})}, open(os.path.join(O, "look.json"), "w"))
 subprocess.run(["node", os.path.join(H, "ops", "render-headliners-look-art.mjs"), str(n)], check=True)
 print("look", n, {f: os.path.getsize(os.path.join(O, f)) // 1024 for f in sorted(os.listdir(O)) if f != "p"}, "KB")

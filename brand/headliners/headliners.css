@@ -179,3 +179,5 @@ html:not(#mh) #root::after, html:not(#mh) #root::before { display: none !importa
 @media (orientation: portrait) { .mhw:has(.mhw-champs) { --chf: 9.4; } .mhw .mhw-champs { gap: calc(var(--u)*.8); } }
 /* the scorer's Organiser button sat on the end of "The charts": beside the season / all-time buttons there */
 .mh-page:has(.mh-wrow) .mh-orgchip { top: calc(166px + env(safe-area-inset-top)); }
+/* this face's J hangs left of its own box: a clipped name read "Iamal" */
+.mhw :is(.mhw-stack span, .mhw-gname, .mhw-kname, .mhw-spotname) { padding-left: .14em !important; margin-left: -.14em; }

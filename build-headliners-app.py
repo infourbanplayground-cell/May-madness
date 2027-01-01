@@ -141,6 +141,11 @@ def modules(dst):
             one('size="var(--cf)"', 'size="var(--cf)" head={hlEp(HL_WALL.no).heads}')
             one("const MhwPairFaces = ({ t, size, ring, dim }) => (", "const HL_WALL = { no: 0 };\nconst MhwPairFaces = ({ t, size, ring, dim, head }) => (")
             one("=> <MhwFace key={i} p={p} size={size} ring={ring} dim={dim} />)", "=> head ? <HlHead key={i} p={p} size={size} /> : <MhwFace key={i} p={p} size={size} ring={ring} dim={dim} />)")
+            # a look with "hl-big" in it shows the players' own prints on a result, a call-up and the champions
+            one('ring="gold" /></div>\n      <div className="mn-display mhw-fname mhw-fit">{mhwPair(w)}</div>', 'ring="gold" /></div>\n      <HlBig t={w} h={20} />\n      <div className="mn-display mhw-fname mhw-fit">{mhwPair(w)}</div>')
+            for k in "ab": one('<div className="mhw-side"><MhwPairFaces t={m.t%s}' % k, '<div className="mhw-side"><HlBig t={m.t%s} h={6} /><MhwPairFaces t={m.t%s}' % (k, k))
+            for k in "ab": one('<div className="mhw-callside"><MhwPairFaces t={r.m.t%s} size={13} ring="gold" />' % k, '<div className="mhw-callside"><HlBig t={r.m.t%s} h={15} /><MhwPairFaces t={r.m.t%s} size={13} ring="gold" />' % (k, k))
+            one('      <div className="mn-display mhw-champname mhw-fit">', '      <HlBig t={c.team} h={12} />\n      <div className="mn-display mhw-champname mhw-fit">')
             one("      <MhwBg sv={sv} D={D} />", "      {(HL_WALL.no = sv.no) && null}\n      <MhwBg sv={sv} D={D} />")
         if f == "heist-adapter.jsx":
             one("<Screen key={route.join(\"/\")}", "<div data-night={HL_NIGHT_PAGES.includes(name) ? arg : undefined} style={{ display: \"contents\" }}><Screen key={route.join(\"/\")}")

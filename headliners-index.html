@@ -34,7 +34,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "b95ef87d776a";
+  var V = "15beaeee40c4";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -2865,6 +2865,8 @@ html:not(#mh) #root::after, html:not(#mh) #root::before { display: none !importa
 @media (orientation: portrait) { .mhw:has(.mhw-champs) { --chf: 9.4; } .mhw .mhw-champs { gap: calc(var(--u)*.8); } }
 /* the scorer's Organiser button sat on the end of "The charts": beside the season / all-time buttons there */
 .mh-page:has(.mh-wrow) .mh-orgchip { top: calc(166px + env(safe-area-inset-top)); }
+/* this face's J hangs left of its own box: a clipped name read "Iamal" */
+.mhw :is(.mhw-stack span, .mhw-gname, .mhw-kname, .mhw-spotname) { padding-left: .14em !important; margin-left: -.14em; }
 
 /* ── THE NIGHT'S POSTS (headliners-posts.jsx), 416 x 740, exported at 1080 x 1920 ── */
 .hp { --ink: rgb(11 11 12); --paper: rgb(240 242 245); --hot: rgb(255 74 20); --paint: 'Anton', sans-serif; --hand: 'Familjen Grotesk', sans-serif; --body: 'Familjen Grotesk', sans-serif;
@@ -13641,6 +13643,7 @@ function hlSeason(S) {
       e.heads = !!t.heads;
       e.prints = !!t.prints;
       e.hp = !!t.hp;
+      e.big = !!t.big;
       e.base = t.base || "/looks";
       if (t.look && typeof document !== "undefined") {
         const l = document.createElement("link");
@@ -13677,6 +13680,41 @@ const HlHead = ({
 }) : React.createElement("b", {
   "aria-hidden": "true"
 }, "?"));
+const HlBig = ({
+  t,
+  h
+}) => {
+  const e = hlEp(HL_WALL.no);
+  if (!e.big || !e.prints || !t) return null;
+  return React.createElement("div", {
+    className: "hl-big",
+    style: {
+      "--hu": "calc(var(--u) * var(--hb, 1))",
+      height: `calc(var(--hu) * ${h * 1.62})`,
+      width: `calc(var(--hu) * ${h * 2.5})`
+    }
+  }, (t.players || []).map((p, i) => {
+    const at = hlHasHead(p) && HL_HEADS[p.id],
+      x = `50% + var(--hu) * ${(i ? .5 : -.5) * h * 1.06}`,
+      k = at ? h / at[2] : 0;
+    return at ? React.createElement("img", {
+      key: i,
+      src: `${e.base}/n${HL_WALL.no}/p/${p.id}.webp?v=${HL_PRINTS[p.id]}`,
+      alt: p.name || "",
+      style: {
+        width: `calc(var(--hu) * ${1000 * k})`,
+        left: `calc(${x} - var(--hu) * ${at[0] * k})`,
+        top: `calc(var(--hu) * ${h * .56 - at[1] * k})`
+      }
+    }) : React.createElement("b", {
+      key: i,
+      style: {
+        left: `calc(${x})`,
+        fontSize: `calc(var(--hu) * ${h * 1.2})`
+      }
+    }, "?");
+  }));
+};
 const hlHasHead = p => !!(p && p.id && typeof HL_PRINTS !== "undefined" && HL_PRINTS[p.id]);
 const hlEp = no => (MH.episodes || [])[no - 1] || {};
 function MhTitleLockup({
@@ -20860,7 +20898,10 @@ function MhwCourt({
     className: "mhw-vs"
   }, React.createElement("div", {
     className: "mhw-side"
-  }, React.createElement(MhwPairFaces, {
+  }, React.createElement(HlBig, {
+    t: m.ta,
+    h: 6
+  }), React.createElement(MhwPairFaces, {
     t: m.ta,
     size: "var(--cf)",
     head: hlEp(HL_WALL.no).heads
@@ -20870,7 +20911,10 @@ function MhwCourt({
     className: "mhw-vsword mn-display"
   }, "vs"), React.createElement("div", {
     className: "mhw-side"
-  }, React.createElement(MhwPairFaces, {
+  }, React.createElement(HlBig, {
+    t: m.tb,
+    h: 6
+  }), React.createElement(MhwPairFaces, {
     t: m.tb,
     size: "var(--cf)",
     head: hlEp(HL_WALL.no).heads
@@ -21217,7 +21261,10 @@ function MhwChampions({
     p: p,
     size: "var(--chf)",
     ring: "gold"
-  }))), React.createElement("div", {
+  }))), React.createElement(HlBig, {
+    t: c.team,
+    h: 12
+  }), React.createElement("div", {
     className: "mn-display mhw-champname mhw-fit"
   }, mhwPair(c.team)), React.createElement("div", {
     className: "mhw-champscore"
@@ -21346,7 +21393,10 @@ function MhwCall({
     className: "mhw-callvs"
   }, React.createElement("div", {
     className: "mhw-callside"
-  }, React.createElement(MhwPairFaces, {
+  }, React.createElement(HlBig, {
+    t: r.m.ta,
+    h: 15
+  }), React.createElement(MhwPairFaces, {
     t: r.m.ta,
     size: 13,
     ring: "gold"
@@ -21356,7 +21406,10 @@ function MhwCall({
     className: "mn-display mhw-callword"
   }, "vs"), React.createElement("div", {
     className: "mhw-callside"
-  }, React.createElement(MhwPairFaces, {
+  }, React.createElement(HlBig, {
+    t: r.m.tb,
+    h: 15
+  }), React.createElement(MhwPairFaces, {
     t: r.m.tb,
     size: 13,
     ring: "gold"
@@ -21482,7 +21535,10 @@ function MhwFlash({
     t: w,
     size: final ? 19 : 15,
     ring: "gold"
-  })), React.createElement("div", {
+  })), React.createElement(HlBig, {
+    t: w,
+    h: 20
+  }), React.createElement("div", {
     className: "mn-display mhw-fname mhw-fit"
   }, mhwPair(w)), React.createElement("div", {
     className: "mhw-fscore mn-display"
