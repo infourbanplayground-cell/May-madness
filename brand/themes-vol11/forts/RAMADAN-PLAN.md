@@ -86,3 +86,7 @@ Exactly three meetings with every rival. 27 matches, about 2h40 on 4 courts. `op
 Start: first match 9:00 PM on all five Saturdays (owner, 2 Jan). 7 slots of 20 + 3 minutes on 4 courts: last buzzer 11:38 PM. Courts booked 8:45 PM to midnight.
 TEAM SIZE (owner, 2 Jan): "all players need to play so 6 per team". A team is exactly 6 and all six play every night: six teams = 36 players, no bench.
 One shared reserve list covers absences (a reserve plays for the team that is short). 48 sign-ups = eight teams, 36 matches, ends about 12:25 AM.
+
+### Money for the six-team version (owner's figures, 2 Jan; never on format files or posts except the entry and the prizes)
+Entry 30 for all five nights. Winners 75 each (450), second 30 each (180): 1,080 in, 450 left. Normal bookings: 65 court hours, 80% full, 10 an hour = 520.
+So -70 without sponsors, +5 with one at 75, +380 with six. No sponsor: second gets 15 each = +20. Second's prize and the sponsors are proposals. Staff not counted.
