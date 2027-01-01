@@ -78,3 +78,8 @@ Three rounds: each house meets the other three, 4 matches each. More matches won
 (The owner found the pairs league with partners across houses confusing: "I don't see how that works".)
 Draft Thu 4 Feb 8 PM; sign-ups 20 to 31 Jan; captains named 1 Feb, introduced at the HEADLINERS final 3 Feb.
 `python3 ops/forts-house-sim.py`: halfway leader wins 55%, the lead changes hands on the last night 34%, 4 in 10 house meetings end 2-2.
+
+## WEEKENDS, SIX TEAMS (2 Jan, newest). Owner: "6 players max", "48-64 depending on how many", "the normal social series and this on weekends"
+The normal Mon/Wed series runs through Ramadan too; FORTS is its own weekend event. Proposed: five Saturdays, 6, 13, 20, 27 Feb and 6 Mar.
+Six teams, 6 forts each, 8 to 11 players a team, 6 play a night (3 pairs). 3 battles a night, best of 3 matches, win 2 = take a fort; last night 2 forts.
+Exactly three meetings with every rival. 27 matches, about 2h40 on 4 courts. `ops/forts-six-sim.py`.
