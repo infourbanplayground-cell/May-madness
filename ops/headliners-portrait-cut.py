@@ -12,7 +12,8 @@ for f in sorted(glob.glob(SRC + "/*batch-*.*")):
     n = int(re.search(r"batch-(\d+)", os.path.basename(f))[1]); im = Image.open(f).convert("RGB"); g = np.asarray(im.convert("L"), float); W, H = im.size; x = seam(g, 1); ys = [seam(g[:, :x], 0), seam(g[:, x:], 0)]; print(n, im.size, "seams", x, ys)
     for i, p in enumerate(B[n - 1]):
         y = ys[i % 2]; c = im.crop((0 if i % 2 == 0 else x, 0 if i < 2 else y, x if i % 2 == 0 else W, y if i < 2 else H)); c = c.crop((3, 3, c.width - 3, c.height - 3))
-        if np.asarray(c.convert("L"), float).std() < 14: print("   empty:", p["name"]); continue
+        if (np.asarray(c.convert("L")) < 45).mean() < .08:      # no black shirt: a square left empty for a skipped player
+            print("   empty:", p["name"]); continue
         w = min(c.width, c.height * 4 / 5); h = w * 5 / 4; c = c.crop((int((c.width - w) / 2), 0, int((c.width + w) / 2), int(h))).resize((1080, 1350), Image.LANCZOS); c.save(f"{OUT}/{p['id']}.jpg", quality=92); done.append(p)
 C = 8; w, h = 220, 275; o = Image.new("RGB", (C * (w * 2 + 12) // 2, -(-len(done) * 2 // C) * (h + 26)), "white"); d = ImageDraw.Draw(o)
 for k, p in enumerate(done):
