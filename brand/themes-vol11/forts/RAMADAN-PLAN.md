@@ -84,3 +84,5 @@ The normal Mon/Wed series runs through Ramadan too; FORTS is its own weekend eve
 Six teams, 6 forts each, 8 to 11 players a team, 6 play a night (3 pairs). 3 battles a night, best of 3 matches, win 2 = take a fort, EVERY night (doubling the last night changed the leader in half of all seasons and left a team on 0 in two thirds: dropped). First place tied (1 season in 5) = one last match.
 Exactly three meetings with every rival. 27 matches, about 2h40 on 4 courts. `ops/forts-six-sim.py`.
 Start: first match 9:00 PM on all five Saturdays (owner, 2 Jan). 7 slots of 20 + 3 minutes on 4 courts: last buzzer 11:38 PM. Courts booked 8:45 PM to midnight.
+TEAM SIZE (owner, 2 Jan): "all players need to play so 6 per team". A team is exactly 6 and all six play every night: six teams = 36 players, no bench.
+One shared reserve list covers absences (a reserve plays for the team that is short). 48 sign-ups = eight teams, 36 matches, ends about 12:25 AM.
