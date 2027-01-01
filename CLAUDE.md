@@ -49,10 +49,11 @@ sleep 4 && grep Connected /tmp/chisel.log
   court lines drawing themselves in. Motion is once and quiet, all
   transform/opacity; `prefers-reduced-motion` stops all of it and the page is
   whole without JS (reveals arm only under `html.js`).
+- **HEADLINERS is on it since Fri 1 Jan 2027** (art: two stills of The Dial, no genre on them; picture on top, words on black below).
 - **Rolling a volume over** now means: the `.now` card in the hero and the
-  `.ev.heist` card (link, art, logo, dates, figures), the hero's "Play …"
+  `.ev.live` card (link, art, logo, dates, figures), the hero's "Play …"
   button, and a new card at the TOP of `.champs` with the finished volume's
-  champion. The `--live` token is the running volume's accent (Heist pink).
+  champion. The `--live` token is the running volume's accent.
 - Keep the `<!--UP:*-->` markers in the UPRISING card — `build-uprising-
   announce.py` writes the date, cadence, courts and figures into them — and the
   `#clips` / `#clips-strip` / `#player` ids the clips loader fills.

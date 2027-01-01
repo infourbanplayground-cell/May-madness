@@ -40,15 +40,15 @@
    - the FROM THE COURTS loader (#clips, #clips-strip, #player): the latest
      night's SaveMyPlay clips, read live, hidden until they arrive.
 
-   ROLLING A VOLUME OVER: the .now card in the hero and the .ev.heist card
+   ROLLING A VOLUME OVER: the .now card in the hero and the .ev.live card
    carry the running volume; THE ARCHIVE gains the finished one at the top.
    ────────────────────────────────────────────────────────────────────── */
 :root {
   --clay:#A9492B; --clay-hi:#C65F38; --clay-mid:#96401F; --clay-lo:#7E3219;
   --cream:#F6E7D3; --paper:#FBF3E8; --ink:#2B1208; --ink-2:#4A2414;
   --mute:#6F4F3E; --glow:#E58358; --peach:#FFC9A3; --line:rgba(43,18,8,.14);
-  /* the running volume (Vol.10 Muscat Heist) and UPRISING, card-only */
-  --live:#FF2D78; --live-ground:#0E1A3A; --volt:#00F5C8;
+  /* the running volume (Vol.11 HEADLINERS) and UPRISING, card-only */
+  --live:#FF5A1F; --live-ground:#0B0B0B; --volt:#00F5C8;
   --ease:cubic-bezier(.2,.8,.2,1);
 }
 * { box-sizing:border-box; margin:0; padding:0 }
@@ -110,11 +110,17 @@ button { font:inherit; color:inherit }
 .now:hover { transform:rotate(0deg) translateY(-4px) }
 .now picture, .now .art { position:absolute; inset:0; width:100%; height:100% }
 .now .art { object-fit:cover; object-position:center 30% }
-.now::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(14,26,58,0) 35%, rgba(14,26,58,.92) 80%) }
+.now::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(11,11,11,0) 35%, rgba(11,11,11,.92) 80%) }
 .now .tag { position:absolute; top:20px; left:20px; z-index:2; background:var(--live); color:var(--live-ground); padding:8px 14px; border-radius:999px }
 .now .logo { position:absolute; left:28px; bottom:96px; z-index:2; width:68%; max-width:300px; height:auto }
 .now .when { position:absolute; left:28px; right:28px; bottom:30px; z-index:2; color:#F6EAD3; display:flex; justify-content:space-between; align-items:center; font-weight:800 }
 .now .when i { font-style:normal; color:var(--live) }
+
+/* HEADLINERS: the picture has the top of the card and the words the black under it, so neither lies on the other */
+.now picture, .now .art { height:auto; bottom:auto; aspect-ratio:1080/950 }
+.now::after { background:linear-gradient(180deg, rgba(11,11,11,0) 58%, var(--live-ground) 71%) }
+.now .logo { width:58%; bottom:66px }
+.now .when { bottom:22px }
 
 /* ── SECTIONS ── */
 section.band { padding:110px 0; position:relative; overflow:hidden }
@@ -135,8 +141,14 @@ section.band { padding:110px 0; position:relative; overflow:hidden }
 .ev picture, .ev .bg { position:absolute; inset:0; width:100%; height:100% }
 .ev .bg { object-fit:cover; transition:transform 1.2s var(--ease) }
 .ev:hover .bg { transform:scale(1.04) }
-.ev.heist { background:var(--live-ground) }
-.ev.heist::before { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(180deg, rgba(14,26,58,.1) 20%, rgba(14,26,58,.95) 72%) }
+.ev.live { background:var(--live-ground) }
+.ev.live::before { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(180deg, rgba(11,11,11,.1) 20%, rgba(11,11,11,.95) 72%) }
+.ev.live { padding-top:44% }
+.ev.live picture, .ev.live .bg { height:auto; bottom:auto; aspect-ratio:1080/760 }
+.ev.live picture::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(11,11,11,0) 52%, var(--live-ground) 96%) }
+.ev.live::before { display:none }
+.ev.live .evlogo { max-width:320px }
+.ev.live .k { margin-bottom:18px }
 .ev.up { background:#06121A; justify-content:flex-start }
 .ev.up::before { content:""; position:absolute; inset:0; z-index:1;
   background:radial-gradient(ellipse 80% 60% at 70% 20%, rgba(0,245,200,.24), transparent 60%),
@@ -145,7 +157,7 @@ section.band { padding:110px 0; position:relative; overflow:hidden }
 .ev .k { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:auto }
 .ev.up .k { margin-bottom:0 }
 .pill { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; font:700 12px/1 'JetBrains Mono'; letter-spacing:.18em; text-transform:uppercase }
-.ev.heist .pill { background:var(--live); color:var(--live-ground) }
+.ev.live .pill { background:var(--live); color:var(--live-ground) }
 .ev.up .pill { background:var(--volt); color:#04110D }
 .pill.ghost-pill { background:rgba(255,255,255,.14) !important; color:#fff !important }
 .ev .evlogo { width:70%; max-width:360px; height:auto; margin-bottom:18px }
@@ -156,8 +168,9 @@ section.band { padding:110px 0; position:relative; overflow:hidden }
 .ev dd { margin-top:6px; font-weight:900; font-stretch:72%; font-size:28px; line-height:1; text-transform:uppercase }
 .ev .factline { margin-top:18px; font:700 14px/1.5 'JetBrains Mono'; letter-spacing:.01em; color:rgba(255,255,255,.8) }
 .ev .btn { margin-top:28px; align-self:flex-start }
-.ev.heist .btn { background:var(--live); color:var(--live-ground) }
+.ev.live .btn { background:var(--live); color:var(--live-ground) }
 .ev.up .btn { background:var(--volt); color:#04110D; margin-top:auto }
+.ev.up .factline { margin-bottom:22px }
 /* the ladder: UPRISING explaining itself */
 .ladder { list-style:none; margin:34px 0 30px; display:flex; flex-direction:column; gap:12px }
 .ladder li { display:grid; grid-template-columns:86px 1fr 64px; align-items:center; gap:14px; font:700 12px/1.2 'JetBrains Mono'; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.78) }
@@ -225,6 +238,8 @@ dialog.player .nav button:disabled { opacity:.35 }
 .ch .v { font:700 12px/1.3 'JetBrains Mono'; letter-spacing:.18em; color:var(--mute) }
 .ch .v::before { content:""; display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--c); margin-right:10px; border:1px solid rgba(43,18,8,.25) }
 .ch h3 { margin-top:6px; font-size:32px }
+.ch.top { grid-column:1/-1 }   /* the newest volume has the row to itself: 1 + 6 fills the grid at 3 and at 2 columns */
+.ch.top h3 { font-size:clamp(30px,4.6vw,56px) }
 .ch .who { margin-top:14px; display:flex; align-items:center; gap:10px; font-weight:800; font-size:19px }
 .ch .who small { display:block; font:700 11px/1.2 'JetBrains Mono'; letter-spacing:.18em; color:var(--mute); text-transform:uppercase; margin-bottom:4px }
 .ch .cup { flex:none; width:40px; height:40px; border-radius:50%; background:var(--cream); display:flex; align-items:center; justify-content:center; font-size:20px }
@@ -296,7 +311,7 @@ html.js .ev.in .ladder i, html.js .ladder.in i { transform:scaleX(1) }
   .hero .ghost { width:120vw; right:-55vw; top:2%; opacity:.1 }
   .hero .lines { width:120%; left:-30%; bottom:-2% }
   .now { justify-self:center; width:86% }
-  .now .logo { max-width:74%; bottom:80px }
+  .now .logo { width:54%; bottom:60px }
   section.band { padding:70px 0 }
   .head { display:block; margin-bottom:28px }
   .head p { margin-top:12px }
@@ -367,7 +382,7 @@ html.js .ev.in .ladder i, html.js .ladder.in i { transform:scaleX(1) }
       <h1 class="disp"><span>Padel nights</span><span>in Muscat.</span></h1>
       <p class="lede">A new series every month, a ladder night every Friday, and every big point on camera. Come with a partner or come alone.</p>
       <div class="ctas">
-        <a class="btn btn-ink" href="https://heist.urbanpadel.om">Play Muscat Heist →</a>
+        <a class="btn btn-ink" href="https://headliners.urbanpadel.om">Play HEADLINERS →</a>
         <a class="btn btn-line" href="#cam">Watch the clips</a>
       </div>
       <div class="facts">
@@ -376,12 +391,12 @@ html.js .ev.in .ladder i, html.js .ladder.in i { transform:scaleX(1) }
         <div><b>7 OMR</b><span>To play a night</span></div>
       </div>
     </div>
-    <!-- NOW PLAYING: the running volume. Roll it over here and in .ev.heist. -->
-    <a class="now" href="https://heist.urbanpadel.om" aria-label="Muscat Heist, now playing">
-      <picture><source type="image/webp" srcset="/assets/heist-feature.webp"><img class="art" src="/assets/heist-feature.jpg" alt=""></picture>
-      <span class="tag eyebrow">Now playing · Vol.10</span>
-      <img class="logo" src="/assets/heist-logo.webp" alt="Muscat Heist" width="844" height="502">
-      <span class="when"><span>Wed 2 – Wed 30 Dec</span><i>Enter →</i></span>
+    <!-- NOW PLAYING: the running volume. Roll it over here and in .ev.live. -->
+    <a class="now" href="https://headliners.urbanpadel.om" aria-label="HEADLINERS, starts Monday 4 January">
+      <picture><source type="image/webp" srcset="/assets/headliners-feature.webp"><img class="art" src="/assets/headliners-feature.jpg" alt=""></picture>
+      <span class="tag eyebrow">Starts Monday · Vol.11</span>
+      <img class="logo" src="/assets/headliners-logo.webp" alt="HEADLINERS" width="1000" height="407">
+      <span class="when"><span>Mon 4 Jan – Wed 3 Feb</span><i>Enter →</i></span>
     </a>
   </div>
 </section>
@@ -394,18 +409,18 @@ html.js .ev.in .ladder i, html.js .ladder.in i { transform:scaleX(1) }
     <p>The series is a season: same pairs, points that add up, a champion at the end. UPRISING is one night, alone, on a ladder.</p>
   </div>
   <div class="events">
-    <a class="ev heist rv" href="https://heist.urbanpadel.om">
-      <picture><source type="image/webp" srcset="/assets/heist-card.webp"><img class="bg" src="/assets/heist-card.jpg" alt=""></picture>
-      <div class="k"><span class="pill">Vol.10 · Series</span><span class="pill ghost-pill">December</span></div>
-      <img class="evlogo" src="/assets/heist-logo.webp" alt="Muscat Heist" width="844" height="502">
-      <div class="tag">Nine nights. Bring a partner. The last two pay double.</div>
-      <dl><div><dt>When</dt><dd>Mon &amp; Wed</dd></div><div><dt>Starts</dt><dd>5:30 PM</dd></div><div><dt>Prizes</dt><dd>412 OMR</dd></div></dl>
-      <span class="btn">Enter the heist →</span>
+    <a class="ev live rv" href="https://headliners.urbanpadel.om">
+      <picture><source type="image/webp" srcset="/assets/headliners-card.webp"><img class="bg" src="/assets/headliners-card.jpg" alt=""></picture>
+      <div class="k"><span class="pill">Vol.11 · Series</span><span class="pill ghost-pill">January</span></div>
+      <img class="evlogo" src="/assets/headliners-logo.webp" alt="HEADLINERS" width="1000" height="407">
+      <div class="tag">Ten nights, ten sounds. Each one stays secret until the day before. Bring a partner.</div>
+      <dl><div><dt>When</dt><dd>Mon &amp; Wed</dd></div><div><dt>Starts</dt><dd>5:30 PM</dd></div><div><dt>Prizes</dt><dd>440 OMR</dd></div></dl>
+      <span class="btn">See the line-up →</span>
     </a>
     <!-- UPRISING. Everything between the UP:* markers is written by
          build-uprising-announce.py from uprising-social.json. -->
     <a class="ev up rv" style="--dl:.12s" href="https://americano.urbanpadel.om">
-      <div class="k"><span class="pill"><!--UP:CADENCE-->EVERY FRIDAY<!--/UP:CADENCE--></span><span class="pill ghost-pill"><!--UP:WHEN-->FRI 18 DEC<!--/UP:WHEN--></span></div>
+      <div class="k"><span class="pill"><!--UP:CADENCE-->EVERY FRIDAY<!--/UP:CADENCE--></span><span class="pill ghost-pill"><!--UP:WHEN-->FRI 8 JAN<!--/UP:WHEN--></span></div>
       <ol class="ladder" aria-label="The ladder: win and go up a court">
         <li style="--n:0"><span>Court 1</span><i style="--w:100%"></i><b>Top</b></li>
         <li style="--n:1"><span>Court 2</span><i style="--w:78%"></i><b>▲ Win</b></li>
@@ -463,6 +478,7 @@ html.js .ev.in .ladder i, html.js .ladder.in i { transform:scaleX(1) }
   </div>
   <!-- THE ARCHIVE: newest first; a finished volume goes on top with its champion -->
   <div class="champs">
+    <a class="ch top rv" style="--c:#FF2D78" href="https://heist.urbanpadel.om"><span class="v">V.10 · DEC 2026</span><h3 class="disp">Muscat Heist</h3><span class="who"><span class="cup">🏆</span><span><small>Champion</small>Aamir Al Saadi</span></span><span class="go">Final table →</span></a>
     <a class="ch rv" style="--c:#D7202E" href="https://national.urbanpadel.om"><span class="v">V.9 · NOV 2026</span><h3 class="disp">56 National Series</h3><span class="who"><span class="cup">🏆</span><span><small>Champion</small>Hamed Amri</span></span><span class="go">Final table →</span></a>
     <a class="ch rv" style="--c:#C6FF00;--dl:.06s" href="https://blackout.urbanpadel.om"><span class="v">V.8 · OCT 2026</span><h3 class="disp">Blackout Series</h3><span class="who"><span class="cup">🏆</span><span><small>Champion</small>Muntaser Hasni</span></span><span class="go">Final table →</span></a>
     <a class="ch rv" style="--c:#3DE1FF;--dl:.12s" href="https://surge.urbanpadel.om"><span class="v">V.7 · SEP 2026</span><h3 class="disp">September Surge</h3><span class="who"><span class="cup">🏆</span><span><small>Champion</small>Hamed Amri</span></span><span class="go">Final table →</span></a>

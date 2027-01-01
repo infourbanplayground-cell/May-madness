@@ -19,11 +19,11 @@ test -f landing/index.html || { echo "no landing/index.html"; exit 1; }
 # volumes' art (national-stack, blackout-*) stays on the server untouched:
 # those sites load their own art from here.
 ASSETS="brand/landing/hero-court.jpg brand/landing/hero-court.webp
-        brand/landing/heist-feature.jpg brand/landing/heist-feature.webp
-        brand/landing/heist-card.jpg brand/landing/heist-card.webp
+        brand/landing/headliners-feature.jpg brand/landing/headliners-feature.webp
+        brand/landing/headliners-card.jpg brand/landing/headliners-card.webp
         brand/landing/uprising-lockup.webp brand/landing/up-mark-cream.png
         brand/landing/savemyplay-logo.png
-        brand/heist/heist-logo.png brand/heist/heist-logo.webp"
+        brand/landing/headliners-logo.webp"
 
 echo "==> assets"
 scp -q $ASSETS urbanpadel:/tmp/
@@ -52,8 +52,8 @@ BODY=$(curl -s "https://urbanpadel.om/?v=$V")
 # The strings that prove THIS page landed, not just that a page did: the
 # running volume, the club's own headline, the UPRISING markers the weekly
 # build writes into, and the last finished volume with its champion.
-for need in "heist.urbanpadel.om" "Padel nights" "heist-feature.webp" "<!--UP:WHEN-->" \
-            "56 National Series" "Hamed Amri" "id=\"clips-strip\""; do
+for need in "headliners.urbanpadel.om" "Padel nights" "headliners-feature.webp" "<!--UP:WHEN-->" \
+            "Muscat Heist" "Aamir Al Saadi" "id=\"clips-strip\""; do
   if grep -qF "$need" <<<"$BODY"; then printf "    %-34s yes\n" "contains '$need'"
   else printf "    %-34s NO\n" "contains '$need'"; BAD=1; fi
 done

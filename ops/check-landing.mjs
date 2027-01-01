@@ -13,9 +13,9 @@ import { chromium } from 'playwright';
 import fs from 'fs'; import path from 'path'; import http from 'http';
 const SC = process.env.SC || '/tmp/claude-0/-home-user-May-madness/0e44f0ad-a683-5f0d-9de6-9459ae328963/scratchpad';
 const FEED = process.env.FEED || path.join(SC, 'mock/smp.json');
-const ASSETS = { 'hero-court.webp':'brand/landing', 'hero-court.jpg':'brand/landing', 'heist-feature.webp':'brand/landing', 'heist-feature.jpg':'brand/landing',
-  'heist-card.webp':'brand/landing', 'heist-card.jpg':'brand/landing', 'uprising-lockup.webp':'brand/landing', 'up-mark-cream.png':'brand/landing',
-  'savemyplay-logo.png':'brand/landing', 'heist-logo.webp':'brand/heist' };
+const ASSETS = { 'hero-court.webp':'brand/landing', 'hero-court.jpg':'brand/landing', 'headliners-feature.webp':'brand/landing', 'headliners-feature.jpg':'brand/landing',
+  'headliners-card.webp':'brand/landing', 'headliners-card.jpg':'brand/landing', 'uprising-lockup.webp':'brand/landing', 'up-mark-cream.png':'brand/landing',
+  'savemyplay-logo.png':'brand/landing', 'headliners-logo.webp':'brand/landing' };
 const html = fs.readFileSync('landing/index.html', 'utf8');
 let fails = 0; const say = (ok, m) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${m}`); if (!ok) fails++; };
 for (const t of ['UP:WHEN', 'UP:FACTS', 'UP:CADENCE', 'UP:COURTS']) say(html.includes(`<!--${t}-->`) && html.includes(`<!--/${t}-->`), `marker ${t} present`);
@@ -47,10 +47,10 @@ for (const [name, w, h, rm] of [['desk', 1440, 900, false], ['phone', 390, 844, 
       return [.2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]), m[3] === undefined ? 1 : m[3]] };
     // the colour behind an element: first opaque background up the tree;
     // gradient/image grounds are read from a known sample per section
-    const GROUND = { hero: 'rgb(150,64,31)', cam: 'rgb(43,18,8)', club: 'rgb(169,73,43)', heist: 'rgb(14,26,58)', up: 'rgb(6,18,26)' };
+    const GROUND = { hero: 'rgb(150,64,31)', cam: 'rgb(43,18,8)', club: 'rgb(169,73,43)', live: 'rgb(11,11,11)', up: 'rgb(6,18,26)' };
     const bgOf = el => { for (let e = el; e; e = e.parentElement) {
         const cs = getComputedStyle(e);
-        if (e.classList.contains('heist')) return lum(GROUND.heist)[0];
+        if (e.classList.contains('live')) return lum(GROUND.live)[0];
         if (e.classList.contains('up')) return lum(GROUND.up)[0];
         if (e.classList.contains('hero')) return lum(GROUND.hero)[0];
         const [L, a] = lum(cs.backgroundColor); if (a > .9) return L;
