@@ -1199,6 +1199,8 @@ FROM wc_matches m WHERE p.match_id=m.id AND p.odds_locked IS NULL;
     `headliners-look-prints.py` and the looks for every built night, then `ops/headliners-studio.py <dir>` and tar that to `/var/www/headliners.urbanpadel.om/public/studio/`. heist-api answers HEADLINERS with `/studio/`, Heist keeps its painted ones; a NEWER upload on `/photos/` wins. Aamir and Saif Bahlani keep their own pictures.
   - **ROCK'S KIOSK IS A GIG WALL (1 Jan)**: wood, matches as pasted posters, tables as taped set lists, a result / call-up / champions with the players' big prints (`HlBig`, drawn only when the look's css has "hl-big"). In a look file `& ` inside `content:` is replaced by the night's selector: write `\26`.
     `WALL=1` now also opens every tab, the semis, the final, the call-up and five groups, and fails text that runs out of its panel (the final once sat under the buttons).
+  - **EVERY NIGHT HAS ITS OWN STAGE ON THE KIOSK (2 Jan)**: shared shape "THE STAGES" in `looks-src/base.css` (positions are variables: `--ky --by --ny --sy --wy --ly` = kicker, players' feet, name, score, what it did, loser), each night sets them over its own object
+    (record, speakers, night window, LED stage, poster case, gilded frame). A new night MUST set them. Upright only; landscape keeps the plain screens. REAL-PHOTOS.txt: ten players' portraits came from paintings and need a real photo.
 - Mockups: `ops/mock-headliners-{covers,boards,film,kiosk,looks,ig}.py`, rendered
   by `ops/render-headliners.mjs <mode>`. Launch posts and captions are in
   `brand/themes-vol11/headliners/instagram/`; nothing has been posted.
