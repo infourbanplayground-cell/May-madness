@@ -6,7 +6,7 @@ import math, os, sys, json
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FPS = 24; B = 60 / 130.
-CUT = (1 * B, 2 * B); NAMES = 3 * B; SINGLE = 6 * B; ALBUM = 10 * B; STICK = 12 * B; VOU = (15 * B, 16 * B); CLEAR = 18.5 * B; FLIP = 19.5 * B; LAND = 22 * B; DUR = 30 * B; N = round(DUR * FPS)
+CUT = (1 * B, 2 * B); NAMES = 3 * B; SINGLE = 6 * B; ALBUM = 10 * B; STICK = 12 * B; VOU = (15 * B, 16 * B); CLEAR = 18.5 * B; FLIP = 19.5 * B; LAND = 22 * B; POOL = 23 * B; GONE = 30 * B; DUR = 38 * B; N0 = round(30 * B * FPS); N = round(DUR * FPS)      # POOL: the prize card lands; GONE: it is pulled away for the dates
 cl = lambda v: max(0., min(1., v)); bk = lambda t, a, b: cl((t - a) / (b - a)); ss = lambda v: v * v * (3 - 2 * v); out = lambda v: 1 - (1 - v) ** 3; inn = lambda v: v ** 3
 SEASON = json.load(open(ROOT + "/headliners-season.json")); MK = json.load(open(ROOT + "/brand/headliners/mark.json"))
 S0 = 5.7                                                                  # the sleeve, in units; the picture is about 8.6 wide
@@ -61,6 +61,7 @@ if __name__ == "__main__":
     lab = Image.new("RGB", (900, 900), CRM); d = ImageDraw.Draw(lab); d.text((450, 220), "THE ALBUM", font=A(122), fill=INK, anchor="mm"); d.text((450, 690), "CHAMPIONS", font=A(122), fill=(200, 45, 8), anchor="mm"); save(aged(lab, 0), "lablp")
     st = Image.new("RGB", (800, 800), (205, 243, 42)); d = ImageDraw.Draw(st); d.ellipse((40, 40, 760, 760), outline=INK, width=9); d.text((400, 330), "NIGHT", font=A(170), fill=INK, anchor="mm"); d.text((400, 515), "CHAMPIONS", font=A(132), fill=INK, anchor="mm"); save(aged(st, 0), "sticker")
     v = Image.new("RGB", (1100, 520), CRM); d = ImageDraw.Draw(v); d.rectangle((26, 26, 1074, 494), outline=INK, width=6); d.text((300, 262), str(SEASON["voucher"]), font=A(400), fill=(214, 52, 10), anchor="mm"); d.text((500, 175), "OMR", font=A(150), fill=INK, anchor="lm"); d.text((500, 345), "VOUCHER", font=A(138), fill=INK, anchor="lm"); save(aged(v, .7), "voucher")
+    pool = SEASON["voucher"] * 2 * SEASON["sessions"] + sum(SEASON["seasonPrizes"]); v = Image.new("RGB", (1500, 560), (205, 243, 42)); d = ImageDraw.Draw(v); d.rectangle((28, 28, 1472, 532), outline=INK, width=7); d.text((70, 285), str(pool), font=A(430), fill=INK, anchor="lm"); x = 70 + A(430).getlength(str(pool)) + 50; d.text((x, 185), "OMR", font=A(165), fill=INK, anchor="lm"); d.text((x, 378), "PRIZE POOL", font=A(165), fill=INK, anchor="lm"); assert x + A(165).getlength("PRIZE POOL") < 1440; save(aged(v, .7), "pool")
 
     # ---- materials
     def mat(n, col=(.5, .5, .5), rough=.5, pic=None, bump=0., **k):
@@ -110,6 +111,7 @@ if __name__ == "__main__":
     F = empty("45"); disc("45v", 1.52, .035, vin, F); disc("45l", .80, .006, mat("lab45", rough=.55, pic=P("lab45")), F, .035); disc("45h", .27, .004, mat("hole2", (.06, .025, .010), .6), F, .042)
     V = [empty("v0"), empty("v1")]; [slab("vc", 2.75, 1.30, .014, mat("vou", rough=.75, pic=P("voucher"), bump=.1), edge, par=v_, warp=.10) for v_ in V]
 
+    G_ = empty("pool"); slab("pc", 5.9, 2.2, .018, mat("pool", rough=.7, pic=P("pool"), bump=.1), edge, par=G_, warp=.12)
     # ---- the moves, one key a frame, so the camera blurs what is fast
     def fall(t, at, frm, to, r0, r1, d=.34):
         """thrown on from outside the picture, down on the beat"""
@@ -125,7 +127,8 @@ if __name__ == "__main__":
         q = ss(bk(t, ALBUM, STICK - .1)) - ss(bk(t, CLEAR - .1, FLIP - .1)); pose(R, (.0, SY + .05 + 2.55 * q, .014), -.05 + 1.5 * q + .25 * bk(t, STICK, CLEAR)); R.scale = (1, 1, 1) if ALBUM - .2 < t < FLIP + .1 else (0, 0, 0)
         p, r, k = fall(t, SINGLE, (8, -5, 3.6), (2.62, SY - 3.98, .004), 5.5, 0, .5); r += -.55 * max(0, t - SINGLE) * 1.0; p, r = away(t, p, r, (9, -4, 1), CLEAR, -3); pose(F, p, r, k and t < CLEAR + .5)
         for i in (0, 1): p, r, k = fall(t, VOU[i], ((-8, -6, 3), (-7, -7.5, 3))[i], ((-2.42, SY - 3.72, .02), (-1.60, SY - 4.90, .12))[i], (-1.6, 1.4)[i], (.13, -.09)[i]); p, r = away(t, p, r, (-9, -5.5, 1), CLEAR + .06 * i, 2); pose(V[i], p, r, k and t < CLEAR + .6)
-        for o in [SL, R, F, T, K] + C + V: [o.keyframe_insert(c, frame=n) for c in ("location", "rotation_euler", "scale")]
+        p, r, k = fall(t, POOL, (7.5, -6.5, 3.4), (.03, SY - 4.22, .02), 1.3, .022); p, r = away(t, p, r, (9, -6, 1), GONE - .3, -1.6); pose(G_, p, r, k and t < GONE + .2)
+        for o in [SL, R, F, T, K, G_] + C + V: [o.keyframe_insert(c, frame=n) for c in ("location", "rotation_euler", "scale")]
     for o in D.objects:
         if o.animation_data and o.animation_data.action:
             a = o.animation_data.action; fcs = a.fcurves if hasattr(a, "fcurves") else [fc for l in a.layers for s in l.strips for cb in s.channelbags for fc in cb.fcurves]
@@ -140,7 +143,7 @@ if __name__ == "__main__":
     cam = D.cameras.new("C"); co = link(D.objects.new("C", cam)); S.camera = co; cam.sensor_fit = "HORIZONTAL"; cam.sensor_width = 24; cam.lens = 58; cam.dof.use_dof = True; cam.dof.aperture_fstop = 5.6
     hh = lambda n, q: .5 * math.sin(n * .047 + q) + .3 * math.sin(n * .113 + q * 2.3) + .2 * math.sin(n * .271 + q * 3.9)
     for n in range(-1, N + 2):
-        k = n / N; e = Vector((-.35 + .5 * k + .10 * hh(n, 1), -5.2 + .5 * k + .10 * hh(n, 2), 21.6 - 1.2 * k + .08 * hh(n, 3))); a = Vector((.045 * hh(n, 4), -.95 + .045 * hh(n, 5), 0)); co.location = e; co.rotation_euler = (a - e).to_track_quat("-Z", "Y").to_euler(); cam.dof.focus_distance = (Vector((0, SY, 0)) - e).length; co.keyframe_insert("location", frame=n); co.keyframe_insert("rotation_euler", frame=n)
+        k = n / N0; e = Vector((-.35 + .5 * k + .10 * hh(n, 1), -5.2 + .5 * k + .10 * hh(n, 2), 21.6 - 1.2 * k + .08 * hh(n, 3))); a = Vector((.045 * hh(n, 4), -.95 + .045 * hh(n, 5), 0)); co.location = e; co.rotation_euler = (a - e).to_track_quat("-Z", "Y").to_euler(); cam.dof.focus_distance = (Vector((0, SY, 0)) - e).length; co.keyframe_insert("location", frame=n); co.keyframe_insert("rotation_euler", frame=n)
     S.render.engine = "CYCLES"; c = S.cycles; c.samples = SPP; c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.denoising_prefilter = "FAST"; c.max_bounces = 4; c.caustics_reflective = c.caustics_refractive = False; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.sample_clamp_indirect = 4; S.render.use_persistent_data = True; S.render.use_motion_blur = True; S.render.motion_blur_shutter = .5; S.render.fps = 24
     S.render.resolution_x = W; S.render.resolution_y = W * 16 // 9; S.render.image_settings.file_format = "PNG"; S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Punchy"; S.view_settings.exposure = float(os.environ.get("EXP", -.42))
     for n in range(int(sys.argv[1]), min(N, int(sys.argv[2])), int(sys.argv[3]) if len(sys.argv) > 3 else 1):

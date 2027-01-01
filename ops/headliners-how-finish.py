@@ -8,8 +8,9 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sp = importlib.util.spec_from_file_location("h3", ROOT + "/ops/headliners-how3d.py"); X = importlib.util.module_from_spec(sp); sp.loader.exec_module(X); S = X.SEASON; W, H = 1080, 1920
 assert S["nights"][0] == "2027-01-04" and S["time"] == "17:30" and S["voucher"] == 14
 WT, OR = (247, 241, 230), (255, 150, 96); fee = S.get("entry", S.get("fee", 7)); assert float(fee) == 7
-SAY = [(.12, X.SINGLE - .12, "Bring a partner.", 92, 1560, WT), (X.SINGLE - .02, X.ALBUM - .12, "Every pair gets a single.", 84, 1560, WT), (X.ALBUM + .05, X.VOU[0] - .16, "Win the night, get the album.", 76, 1560, WT), (X.VOU[0] - .04, X.CLEAR + .10, "Plus a 14 OMR voucher each.", 76, 1560, WT),
-       (X.LAND, 99, "Mondays and Wednesdays", 78, 1150, WT), (X.LAND + .2, 99, "From 4 January, 5:30 PM", 60, 1244, WT), (X.LAND + .3, 99, "Al Hail North, 7 OMR per player", 60, 1324, WT), (X.LAND + .5, 99, S["host"], 60, 1436, OR)]
+SAY = [(.12, X.SINGLE - .12, "Bring a partner.", 92, 1560, WT), (.9, X.SINGLE - .12, "Group matches, then the knockouts.", 58, 1655, WT), (X.SINGLE - .02, X.ALBUM - .12, "Every pair gets a single.", 84, 1560, WT), (X.ALBUM + .05, X.VOU[0] - .16, "Win the night, get the album.", 76, 1560, WT), (X.VOU[0] - .04, X.CLEAR + .10, "Plus a 14 OMR voucher each.", 76, 1560, WT),
+       (X.POOL + .25, X.GONE - .25, "%d, %d and %d OMR cash" % tuple(S["seasonPrizes"]), 84, 1480, WT), (X.POOL + .4, X.GONE - .25, "for the season's top three", 64, 1570, WT),
+       (X.GONE, 99, "Mondays and Wednesdays", 78, 1150, WT), (X.GONE + .2, 99, "From 4 January, 5:30 PM", 60, 1244, WT), (X.GONE + .3, 99, "Al Hail North, 7 OMR per player", 60, 1324, WT), (X.GONE + .5, 99, S["host"], 60, 1436, OR)]
 bk = lambda t, a, b: float(np.clip((t - a) / (b - a), 0, 1)); sm = lambda v: v * v * (3 - 2 * v)
 
 
