@@ -17,7 +17,8 @@ const shot = async (html, w, h, out, o = {}) => { const p = await b.newPage({ vi
   if (bad) throw new Error('a face did not load: ' + out);
   await p.screenshot({ path: out, ...o }); await p.close(); };
 await shot(mark(1240, '#0B0B0C', '#0B0B0C'), 1240, 501, '/tmp/hl-logo.png', { omitBackground: true });
-await shot(`<div style="background:#FF4A14;height:630px;position:relative;overflow:hidden"><img src="data:image/jpeg;base64,${art}" style="position:absolute;right:-30px;top:-60px;width:600px"><div style="position:absolute;left:56px;top:56px">${mark(730, '#0B0B0C')}</div><div style="position:absolute;left:56px;bottom:52px;font:600 38px/1.32 F;color:#0B0B0C">Ten nights. Ten sounds.<br>Every Mon and Wed from 4 January<br>${S.venue}. ${pool} OMR prize pool</div></div>`, 1200, 630, `${D}/og-card.jpg`, { type: 'jpeg', quality: 88 });
+const band = fs.readFileSync(`${D}/art/band.png`).toString('base64');   // the players as the band: ops/headliners-band.py
+await shot(`<div style="background:#FF4A14;height:630px;position:relative;overflow:hidden"><img src="data:image/png;base64,${band}" style="position:absolute;left:0;bottom:0;width:1200px"><div style="position:absolute;left:44px;top:34px">${mark(440, '#0B0B0C')}</div><div style="position:absolute;left:640px;top:36px;font:700 33px/1.3 F;color:#0B0B0C">Ten nights. Ten sounds.<br>Mon and Wed from 4 January<br>${S.venue}. ${pool} OMR prize pool</div></div>`, 1200, 630, `${D}/og-card.jpg`, { type: 'jpeg', quality: 82 });
 await shot(`<div style="background:#FF4A14;height:1350px;display:grid;place-items:center;font:1050px/1 A;color:#0B0B0C;padding-bottom:180px">?</div>`, 1080, 1350, `${D}/noface.jpg`, { type: 'jpeg', quality: 86 });
 for (const [f, s] of [['favicon-64', 64], ['apple-touch-icon', 180], ['icon-192', 192], ['icon-512', 512], ['icon-maskable-512', 512]]) await shot(bars(s), s, s, `${D}/${f}.png`);
 fs.mkdirSync(`${D}/logo`, { recursive: true });
