@@ -62,3 +62,11 @@ GONE: target vote, guard, fort powers, secret bet, second-place land, averages, 
 Nine nights, Wed and Sat, 6 Feb to 6 Mar (clear of UPRISING's Fridays). Map of about 18 forts, all empty at the start: free land
 first, stealing after (simulated 2 Jan; if every fort is owned from night 1 the early nights hardly matter).
 The Word/PDF files and the mock-ups still show the OLD rules.
+
+### Under discussion, 2 Jan (not agreed)
+- Big forts: Muscat, Sohar, Sur, Salalah = 3 points each; 14 small = 1. A night's winner takes 1 big + 2 small (last night 2 + 4). Most points on the map wins.
+- Redemption: a house losing a big fort plays ONE point on court to keep it, once a night.
+- Night champions 9 OMR voucher each. A win = 1 point for the player and 1 for the house (62 house points a night, a player can make 0 to 6).
+- Players change: captain + 3 regulars fixed, the other 4 places a house open each night; a guest's point counts for the house played for.
+- `python3 ops/forts-sim.py` (6 s). Four houses: halfway leader wins 29 to 36%, last place alive 87 to 97%, a third of players swapped mid-season changes nothing,
+  losing a house's two best takes its chance from 27% to 16%. Eight houses of four: 31% of houses never win a night, 1 night in 5 tied, halfway leader 14 to 22%: advise against.
