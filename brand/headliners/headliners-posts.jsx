@@ -48,8 +48,7 @@ function HlSleeve({ s, pair, title, size, names, photo, sticker, r = -3 }) {
     <div className="hp-sleeve" style={{ width: size, height: size, transform: `rotate(${r}deg)` }}>
       {photo ? <img className="hp-sleevephoto" src={photo} alt="" /> : <>
         <div className="hp-sleeveband" />
-        <HlCut p={pair[1]} s={s} x={236 * u} y={136 * u} h={128 * u} />
-        <HlCut p={pair[0]} s={s} x={112 * u} y={128 * u} h={146 * u} /></>}
+        <HlTwo l={pair[0]} r={pair[1]} front="l"><HlCut p={pair[0]} s={s} x={112 * u} y={128 * u} h={146 * u} /><HlCut p={pair[1]} s={s} x={236 * u} y={136 * u} h={128 * u} /></HlTwo></>}
       <div className="hp-sleevetitle" style={{ fontSize: Math.min(118, 660 / Math.max(5, n)) * u }}>{title}</div>
       <HlTape r={-3} className="hp-sleevename" style={{ fontSize: 14 * u }}>{names}</HlTape>
       <div className="hp-worn" aria-hidden="true" />
@@ -105,8 +104,7 @@ function HlGigPost({ D, s, m, bg, N, ns }) {
   const done = !!m.winner, label = m.round ? `${MH_ROUND_NAME[m.round]}${m.round !== "final" ? " " + m.n : ""}` : `Group ${m.group}`;
   const next = { po: "Into the quarters", qf: "Into the semis", sf: "Into the final", final: "Champions" }[m.round] || "Winners";
   const side = (t, k) => <div className="hp-ripside" data-side={k}>
-    <HlCut p={t.players[1]} s={s} x={k === "a" ? 300 : 316} y={k === "a" ? 162 : 508} h={k === "a" ? 172 : 164} />
-    <HlCut p={t.players[0]} s={s} x={k === "a" ? 116 : 102} y={k === "a" ? 156 : 502} h={k === "a" ? 190 : 178} />
+    <HlTwo l={t.players[0]} r={t.players[1]} front="l"><HlCut p={t.players[0]} s={s} x={k === "a" ? 116 : 102} y={k === "a" ? 156 : 502} h={k === "a" ? 190 : 178} /><HlCut p={t.players[1]} s={s} x={k === "a" ? 300 : 316} y={k === "a" ? 162 : 508} h={k === "a" ? 172 : 164} /></HlTwo>
     <div className="hp-ripname"><span className="mh-fitline">{mhPairName(t)}</span></div></div>;
   return (
     <HlPost kind="gig" label={`${label}: ${mhPairName(m.ta)} v ${mhPairName(m.tb)}`}>
@@ -155,7 +153,7 @@ function hlBest({ N, t, ns }) { const T = hlTracks(N, t.id), w = T.filter(x => x
 function hlMatch({ m, ns }) { const done = !!m.winner; return { done, label: m.round ? `${MH_ROUND_NAME[m.round]}${m.round !== "final" ? " " + m.n : ""}` : `Group ${m.group}`, score: done && !ns ? `${m.ga}-${m.gb}` : "vs", next: done && !ns ? ({ po: "Into the quarters", qf: "Into the semis", sf: "Into the final", final: "Champions" }[m.round] || "Winners") : null }; }
 // two faces in a window of any shape (or the owner's own picture of them); k = head height as a share of the window's
 function HlDuo({ s, pair, x, y, w, h, k = .46, at = .42, gap = .36, bg, className = "", children }) {
-  const H = h * k; return <div className={"hp-duo " + className} style={{ left: x, top: y, width: w, height: h }}>{bg ? <img className="hp-duophoto" src={bg} alt="" /> : <><HlCut p={pair[1]} s={s} x={w * (.5 + gap / 2)} y={h * (at + .04)} h={H * .9} /><HlCut p={pair[0]} s={s} x={w * (.5 - gap / 2)} y={h * at} h={H} /></>}{children}</div>;
+  const H = h * k; return <div className={"hp-duo " + className} style={{ left: x, top: y, width: w, height: h }}>{bg ? <img className="hp-duophoto" src={bg} alt="" /> : <><HlTwo l={pair[0]} r={pair[1]} front="l"><HlCut p={pair[0]} s={s} x={w * (.5 - gap / 2)} y={h * at} h={H} /><HlCut p={pair[1]} s={s} x={w * (.5 + gap / 2)} y={h * (at + .04)} h={H * .9} /></HlTwo></>}{children}</div>;
 }
 const HlSolo = ({ s, p, x, y, w, h, k = .56, at = .46, className = "" }) => <div className={"hp-duo " + className} style={{ left: x, top: y, width: w, height: h }}><HlCut p={p} s={s} x={w / 2} y={h * at} h={h * k} /></div>;
 const HlAt = ({ x, y, w, h, c = "", children, style }) => <div className={"hp-at " + c} style={{ left: x, top: y, width: w, height: h, ...style }}>{children}</div>;

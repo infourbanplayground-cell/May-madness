@@ -34,10 +34,13 @@ const HlHead = ({ p, size }) => (
     {hlHasHead(p) ? <img src={(e => `${e.hp ? `${e.base}/n${HL_WALL.no}` : "/prints"}/h/${p.id}.webp?v=${HL_PRINTS[p.id]}`)(hlEp(HL_WALL.no))} alt={p.name || ""} /> : <b aria-hidden="true">?</b>}</div>
 );
 // the two players as the night's own prints, heads level, h = the head's height in the wall's unit
+// two players side by side: l and r are [the player, the picture]. `front` is who stands in front unless that one holds a racket up towards the partner's face.
+const hlReach = (p, side) => (p && typeof HL_REACH !== "undefined" && HL_REACH[p.id] || [0, 0])[side];
+const HlTwo = ({ l, r, front, children }) => { const a = hlReach(l, 1), b = hlReach(r, 0), f = Math.max(a, b) < .72 ? front : a > b ? "r" : "l", [L, R] = children; return f === "l" ? <>{R}{L}</> : <>{L}{R}</>; };
 const HlBig = ({ t, h }) => { const e = hlEp(HL_WALL.no); if (!e.big || !e.prints || !t) return null;
-  return <div className="hl-big" style={{ "--hu": "calc(var(--u) * var(--hb, 1))", height: `calc(var(--hu) * ${h * 1.62})`, width: `calc(var(--hu) * ${h * 2.5})` }}>{(t.players || []).map((p, i) => { const at = hlHasHead(p) && HL_HEADS[p.id], x = `50% + var(--hu) * ${(i ? .5 : -.5) * h * 1.06}`, k = at ? h / at[2] : 0;
+  return <div className="hl-big" style={{ "--hu": "calc(var(--u) * var(--hb, 1))", height: `calc(var(--hu) * ${h * 1.62})`, width: `calc(var(--hu) * ${h * 2.5})` }}><HlTwo l={(t.players || [])[0]} r={(t.players || [])[1]} front="r">{(t.players || []).concat([null, null]).slice(0, 2).map((p, i) => { if (!p) return null; const at = hlHasHead(p) && HL_HEADS[p.id], x = `50% + var(--hu) * ${(i ? .5 : -.5) * h * 1.06}`, k = at ? h / at[2] : 0;
     return at ? <img key={i} src={`${e.base}/n${HL_WALL.no}/p/${p.id}.webp?v=${HL_PRINTS[p.id]}`} alt={p.name || ""} style={{ width: `calc(var(--hu) * ${1000 * k})`, left: `calc(${x} - var(--hu) * ${at[0] * k})`, top: `calc(var(--hu) * ${h * .56 - at[1] * k})` }} />
-      : <b key={i} style={{ left: `calc(${x})`, fontSize: `calc(var(--hu) * ${h * 1.2})` }}>?</b>; })}</div>; };
+      : <b key={i} style={{ left: `calc(${x})`, fontSize: `calc(var(--hu) * ${h * 1.2})` }}>?</b>; })}</HlTwo></div>; };
 const hlHasHead = p => !!(p && p.id && typeof HL_PRINTS !== "undefined" && HL_PRINTS[p.id]);
 const hlEp = no => (MH.episodes || [])[no - 1] || {};
 

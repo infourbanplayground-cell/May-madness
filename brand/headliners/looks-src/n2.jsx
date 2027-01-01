@@ -41,7 +41,7 @@ function Single({ D, s, N, t, title, line }) {
     <HlAt x={34} y={478} w={348} h={166} c="b45-strip"><HlFit c="big">{title}</HlFit><HlFit c="who">{mhPairName(t)}</HlFit><small>{line}</small></HlAt><HlFoot s={s} /></HlPost>;
 }
 function Lineup({ D, s, m, label, score, next }) {
-  const four = [[m.ta.players[1], 156, 326, 104], [m.tb.players[0], 262, 326, 104], [m.ta.players[0], 66, 344, 116], [m.tb.players[1], 352, 344, 116]];
+  const four = [[m.ta.players[1], 156, 326, 104], [m.tb.players[0], 262, 326, 104], [m.ta.players[0], 66, 344, 116], [m.tb.players[1], 352, 344, 116]].sort((a, b) => { const r = ([p]) => Math.max(hlReach(p, 0), hlReach(p, 1)) < .72 ? 0 : 1; return r(b) - r(a); });
   return <HlPost kind="floor" label={`${label}: ${mhPairName(m.ta)} v ${mhPairName(m.tb)}`}><HlAt x={0} y={0} w={416} h={560} c="df-cast">{four.map(([p, x, y, h], i) => <HlCut key={i} p={p} s={s} x={x} y={y} h={h} />)}</HlAt>
     <HlAt x={128} y={76} w={160} h={90} c="df-score">{score}</HlAt><HlAt x={20} y={20} w={376} h={22} c="df-top"><span>{label}</span><span>{hlNight(s)} night</span></HlAt>
     {[m.ta, m.tb].map((t, i) => <HlAt key={i} x={8 + i * 204} y={486} w={196} h={92} c="df-strip"><HlFit>{t.players[0].first} &</HlFit><HlFit>{t.players[1].first}</HlFit></HlAt>)}

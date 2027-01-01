@@ -1,4 +1,4 @@
-STEP 1: SEND THIS TO THE TEN PLAYERS
+STEP 1: SEND THIS TO THE THREE PLAYERS
 
 We're making your HEADLINERS portrait and need one real photo of you.
 - From the chest up, looking straight at the camera
@@ -18,47 +18,17 @@ We use an AI photo tool to put you in the same studio look as everyone else. By 
 STEP 2: ONE PROMPT PER GROUP. Attach the real photos in the same order as the names. Adults only.
 
 
-========== BATCH R1: Talal Awadi, KB7, Aimen Farsi, Nooh Amri ==========
+========== BATCH R1: Aimen Farsi, Mutaz Zadjali, Hmod ==========
 
-Make a new portrait of each of these four people. I have attached 4 real photos, in this order:
+Make a new portrait of each of these three people. I have attached 3 real photos, in this order:
 
-Photo 1: Talal Awadi
-Photo 2: KB7
-Photo 3: Aimen Farsi
-Photo 4: Nooh Amri
-
-If you cannot see all 4 photos, stop and tell me. Do not invent a face.
-
-Return ONE image: a 2 x 2 grid of equal portraits. Photo 1 top left, Photo 2 top right, Photo 3 bottom left, Photo 4 bottom right. Whole image 4:5 upright, at the highest resolution you can. No borders and no gaps.
-
-Most important: keep each person's face, hair, hairline, beard, moustache, glasses, cap, skin tone, age and build exactly as in the real photo. Their friends must recognise them at once. Do not make them look alike, do not beautify, do not slim the face, do not merge or swap faces.
-
-Look: a music magazine photo shoot. Real photographs, not paintings. Each person alone, from the waist up, head in the upper third with space above the hair, both shoulders visible, looking at the camera, confident.
-Clothes: plain black T-shirt, no logos.
-Background: plain warm grey studio wall, the same in all.
-Light: one large soft window light from the left, the same in all. Natural skin with pores, fine film grain. No glow, no neon, no smoke.
-
-Poses:
-1. Arms crossed
-2. Holding a padel racket over one shoulder
-3. Hands in pockets, slight smile
-4. Holding a padel racket against the chest
-
-No text, no numbers, no names, no logos, no watermark.
-
-
-========== BATCH R2: Amjad, Mutaz Zadjali, Khamis Q, Hmod ==========
-
-Make a new portrait of each of these four people. I have attached 4 real photos, in this order:
-
-Photo 1: Amjad
+Photo 1: Aimen Farsi
 Photo 2: Mutaz Zadjali
-Photo 3: Khamis Q
-Photo 4: Hmod
+Photo 3: Hmod
 
-If you cannot see all 4 photos, stop and tell me. Do not invent a face.
+If you cannot see all 3 photos, stop and tell me. Do not invent a face.
 
-Return ONE image: a 2 x 2 grid of equal portraits. Photo 1 top left, Photo 2 top right, Photo 3 bottom left, Photo 4 bottom right. Whole image 4:5 upright, at the highest resolution you can. No borders and no gaps.
+Return ONE image: a 2 x 2 grid of equal portraits. Photo 1 top left, Photo 2 top right, Photo 3 bottom left. Leave the other squares plain grey. Whole image 4:5 upright, at the highest resolution you can. No borders and no gaps.
 
 Most important: keep each person's face, hair, hairline, beard, moustache, glasses, cap, skin tone, age and build exactly as in the real photo. Their friends must recognise them at once. Do not make them look alike, do not beautify, do not slim the face, do not merge or swap faces.
 
@@ -71,31 +41,5 @@ Poses:
 1. Arms crossed
 2. Holding a padel racket over one shoulder
 3. Hands in pockets, slight smile
-4. Holding a padel racket against the chest
-
-No text, no numbers, no names, no logos, no watermark.
-
-
-========== BATCH R3: Mohammed Khanjari, Eathar ==========
-
-Make a new portrait of each of these two people. I have attached 2 real photos, in this order:
-
-Photo 1: Mohammed Khanjari
-Photo 2: Eathar
-
-If you cannot see all 2 photos, stop and tell me. Do not invent a face.
-
-Return ONE image: a 2 x 2 grid of equal portraits. Photo 1 top left, Photo 2 top right. Leave the other squares plain grey. Whole image 4:5 upright, at the highest resolution you can. No borders and no gaps.
-
-Most important: keep each person's face, hair, hairline, beard, moustache, glasses, cap, skin tone, age and build exactly as in the real photo. Their friends must recognise them at once. Do not make them look alike, do not beautify, do not slim the face, do not merge or swap faces.
-
-Look: a music magazine photo shoot. Real photographs, not paintings. Each person alone, from the waist up, head in the upper third with space above the hair, both shoulders visible, looking at the camera, confident.
-Clothes: plain black T-shirt, no logos. Photo 2: keep the same head covering and the same covered arms as in the photo, in plain black, no logos.
-Background: plain warm grey studio wall, the same in all.
-Light: one large soft window light from the left, the same in all. Natural skin with pores, fine film grain. No glow, no neon, no smoke.
-
-Poses:
-1. Arms crossed
-2. Holding a padel racket over one shoulder
 
 No text, no numbers, no names, no logos, no watermark.

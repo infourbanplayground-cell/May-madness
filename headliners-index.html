@@ -34,7 +34,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "15beaeee40c4";
+  var V = "1dd34bfec06e";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -13680,6 +13680,19 @@ const HlHead = ({
 }) : React.createElement("b", {
   "aria-hidden": "true"
 }, "?"));
+const hlReach = (p, side) => (p && typeof HL_REACH !== "undefined" && HL_REACH[p.id] || [0, 0])[side];
+const HlTwo = ({
+  l,
+  r,
+  front,
+  children
+}) => {
+  const a = hlReach(l, 1),
+    b = hlReach(r, 0),
+    f = Math.max(a, b) < .72 ? front : a > b ? "r" : "l",
+    [L, R] = children;
+  return f === "l" ? React.createElement(React.Fragment, null, R, L) : React.createElement(React.Fragment, null, L, R);
+};
 const HlBig = ({
   t,
   h
@@ -13693,7 +13706,12 @@ const HlBig = ({
       height: `calc(var(--hu) * ${h * 1.62})`,
       width: `calc(var(--hu) * ${h * 2.5})`
     }
-  }, (t.players || []).map((p, i) => {
+  }, React.createElement(HlTwo, {
+    l: (t.players || [])[0],
+    r: (t.players || [])[1],
+    front: "r"
+  }, (t.players || []).concat([null, null]).slice(0, 2).map((p, i) => {
+    if (!p) return null;
     const at = hlHasHead(p) && HL_HEADS[p.id],
       x = `50% + var(--hu) * ${(i ? .5 : -.5) * h * 1.06}`,
       k = at ? h / at[2] : 0;
@@ -13713,7 +13731,7 @@ const HlBig = ({
         fontSize: `calc(var(--hu) * ${h * 1.2})`
       }
     }, "?");
-  }));
+  })));
 };
 const hlHasHead = p => !!(p && p.id && typeof HL_PRINTS !== "undefined" && HL_PRINTS[p.id]);
 const hlEp = no => (MH.episodes || [])[no - 1] || {};
@@ -18824,19 +18842,23 @@ function HlSleeve({
     alt: ""
   }) : React.createElement(React.Fragment, null, React.createElement("div", {
     className: "hp-sleeveband"
+  }), React.createElement(HlTwo, {
+    l: pair[0],
+    r: pair[1],
+    front: "l"
+  }, React.createElement(HlCut, {
+    p: pair[0],
+    s: s,
+    x: 112 * u,
+    y: 128 * u,
+    h: 146 * u
   }), React.createElement(HlCut, {
     p: pair[1],
     s: s,
     x: 236 * u,
     y: 136 * u,
     h: 128 * u
-  }), React.createElement(HlCut, {
-    p: pair[0],
-    s: s,
-    x: 112 * u,
-    y: 128 * u,
-    h: 146 * u
-  })), React.createElement("div", {
+  }))), React.createElement("div", {
     className: "hp-sleevetitle",
     style: {
       fontSize: Math.min(118, 660 / Math.max(5, n)) * u
@@ -18994,19 +19016,23 @@ function HlGigPost({
   const side = (t, k) => React.createElement("div", {
     className: "hp-ripside",
     "data-side": k
+  }, React.createElement(HlTwo, {
+    l: t.players[0],
+    r: t.players[1],
+    front: "l"
   }, React.createElement(HlCut, {
-    p: t.players[1],
-    s: s,
-    x: k === "a" ? 300 : 316,
-    y: k === "a" ? 162 : 508,
-    h: k === "a" ? 172 : 164
-  }), React.createElement(HlCut, {
     p: t.players[0],
     s: s,
     x: k === "a" ? 116 : 102,
     y: k === "a" ? 156 : 502,
     h: k === "a" ? 190 : 178
-  }), React.createElement("div", {
+  }), React.createElement(HlCut, {
+    p: t.players[1],
+    s: s,
+    x: k === "a" ? 300 : 316,
+    y: k === "a" ? 162 : 508,
+    h: k === "a" ? 172 : 164
+  })), React.createElement("div", {
     className: "hp-ripname"
   }, React.createElement("span", {
     className: "mh-fitline"
@@ -19185,19 +19211,23 @@ function HlDuo({
     className: "hp-duophoto",
     src: bg,
     alt: ""
-  }) : React.createElement(React.Fragment, null, React.createElement(HlCut, {
-    p: pair[1],
-    s: s,
-    x: w * (.5 + gap / 2),
-    y: h * (at + .04),
-    h: H * .9
-  }), React.createElement(HlCut, {
+  }) : React.createElement(React.Fragment, null, React.createElement(HlTwo, {
+    l: pair[0],
+    r: pair[1],
+    front: "l"
+  }, React.createElement(HlCut, {
     p: pair[0],
     s: s,
     x: w * (.5 - gap / 2),
     y: h * at,
     h: H
-  })), children);
+  }), React.createElement(HlCut, {
+    p: pair[1],
+    s: s,
+    x: w * (.5 + gap / 2),
+    y: h * (at + .04),
+    h: H * .9
+  }))), children);
 }
 const HlSolo = ({
   s,
@@ -23821,12 +23851,12 @@ function mhEarlyToday(sessions, meId) {
 }
 const HL_PRINTS = {
   "p_mptqpbkf_08mv4": "b66f13a1",
-  "p_mptqpbkf_0ump5": "a505254e",
+  "p_mptqpbkf_0ump5": "2bcee023",
   "p_mptqpbkf_2powz": "131dfc1c",
-  "p_mptqpbkf_2yy4w": "823688ac",
+  "p_mptqpbkf_2yy4w": "d448fdbf",
   "p_mptqpbkf_3c9q2": "a4d1358f",
   "p_mptqpbkf_3d553": "3586f02b",
-  "p_mptqpbkf_3r3xw": "3821e56c",
+  "p_mptqpbkf_3r3xw": "02750adc",
   "p_mptqpbkf_55wx7": "b5234f01",
   "p_mptqpbkf_6mdvh": "2eaad627",
   "p_mptqpbkf_72xek": "f6f2bbf5",
@@ -23837,7 +23867,7 @@ const HL_PRINTS = {
   "p_mptqpbkf_e6ele": "3e46b176",
   "p_mptqpbkf_ebmbk": "d40637d0",
   "p_mptqpbkf_elgnc": "166c1ae2",
-  "p_mptqpbkf_g04co": "b6424198",
+  "p_mptqpbkf_g04co": "eb2352bc",
   "p_mptqpbkf_g7bid": "d8d5c0dd",
   "p_mptqpbkf_h6gy7": "1a031b34",
   "p_mptqpbkf_hp51i": "eaf0bd18",
@@ -23850,18 +23880,18 @@ const HL_PRINTS = {
   "p_mptqpbkf_n0pyz": "788de00b",
   "p_mptqpbkf_otdue": "a0bfe537",
   "p_mptqpbkf_oyp2j": "dc743991",
-  "p_mptqpbkf_p7qv5": "8ef93069",
-  "p_mptqpbkf_q9xn7": "ce5a6812",
+  "p_mptqpbkf_p7qv5": "687442b2",
+  "p_mptqpbkf_q9xn7": "87503396",
   "p_mptqpbkf_qbe8o": "ebc00451",
   "p_mptqpbkf_qg46s": "c58b6424",
   "p_mptqpbkf_vztra": "ec811d5d",
   "p_mptqpbkf_yduma": "45987a37",
   "p_mptqpbkf_z6lbf": "4d51638a",
   "p_mpu00tek_pkper": "4dfe471a",
-  "p_mpu7wekz_t83o5": "9b74906e",
+  "p_mpu7wekz_t83o5": "c5250170",
   "p_mpu7wekz_y52vy": "1dd58f83",
-  "p_mpv748m8_4l1n7": "3d03bf58",
-  "p_mpv748m8_drdo3": "ac4efdb9",
+  "p_mpv748m8_4l1n7": "515e81bb",
+  "p_mpv748m8_drdo3": "8feb8251",
   "p_mpv748m8_dy8gc": "e3d65d64",
   "p_mpv748m8_gc5kw": "ab76b3db",
   "p_mpv748m8_o5iva": "f1882e8c",
@@ -23890,7 +23920,7 @@ const HL_PRINTS = {
   "p_mtr9drik_irmjf": "d88a6d9b",
   "p_mtu5d6t0_agbyk": "ea3ec283",
   "p_mu198buc_73ypj": "af1b5736",
-  "p_mu198buc_q510g": "978cc3ed",
+  "p_mu198buc_q510g": "20a0a0a6",
   "p_mvf9vsrl_4nv5v": "573a316b",
   "p_mvpa1bm9_klp6c": "143704a2",
   "p_mwc5h6pg_tqzzq": "431545de",
@@ -23924,12 +23954,12 @@ const HL_PRINTS = {
 };
 const HL_HEADS = {
   "p_mptqpbkf_08mv4": [487, 262, 440],
-  "p_mptqpbkf_0ump5": [457, 244, 409],
+  "p_mptqpbkf_0ump5": [483, 283, 368],
   "p_mptqpbkf_2powz": [473, 280, 448],
-  "p_mptqpbkf_2yy4w": [502, 272, 396],
+  "p_mptqpbkf_2yy4w": [491, 285, 467],
   "p_mptqpbkf_3c9q2": [517, 203, 326],
   "p_mptqpbkf_3d553": [465, 262, 397],
-  "p_mptqpbkf_3r3xw": [457, 241, 388],
+  "p_mptqpbkf_3r3xw": [490, 303, 407],
   "p_mptqpbkf_55wx7": [499, 273, 459],
   "p_mptqpbkf_6mdvh": [492, 281, 447],
   "p_mptqpbkf_72xek": [467, 262, 409],
@@ -23940,7 +23970,7 @@ const HL_HEADS = {
   "p_mptqpbkf_e6ele": [450, 236, 353],
   "p_mptqpbkf_ebmbk": [484, 274, 423],
   "p_mptqpbkf_elgnc": [481, 245, 361],
-  "p_mptqpbkf_g04co": [512, 276, 424],
+  "p_mptqpbkf_g04co": [488, 360, 440],
   "p_mptqpbkf_g7bid": [509, 229, 392],
   "p_mptqpbkf_h6gy7": [475, 230, 367],
   "p_mptqpbkf_hp51i": [521, 248, 429],
@@ -23953,18 +23983,18 @@ const HL_HEADS = {
   "p_mptqpbkf_n0pyz": [518, 276, 488],
   "p_mptqpbkf_otdue": [508, 301, 448],
   "p_mptqpbkf_oyp2j": [502, 253, 431],
-  "p_mptqpbkf_p7qv5": [535, 241, 401],
-  "p_mptqpbkf_q9xn7": [513, 225, 365],
+  "p_mptqpbkf_p7qv5": [495, 303, 408],
+  "p_mptqpbkf_q9xn7": [539, 241, 366],
   "p_mptqpbkf_qbe8o": [463, 255, 405],
   "p_mptqpbkf_qg46s": [479, 246, 391],
   "p_mptqpbkf_vztra": [600, 306, 481],
   "p_mptqpbkf_yduma": [409, 267, 471],
   "p_mptqpbkf_z6lbf": [518, 265, 424],
   "p_mpu00tek_pkper": [475, 309, 506],
-  "p_mpu7wekz_t83o5": [543, 246, 350],
+  "p_mpu7wekz_t83o5": [428, 307, 448],
   "p_mpu7wekz_y52vy": [482, 272, 461],
-  "p_mpv748m8_4l1n7": [487, 298, 412],
-  "p_mpv748m8_drdo3": [471, 310, 463],
+  "p_mpv748m8_4l1n7": [486, 310, 414],
+  "p_mpv748m8_drdo3": [533, 430, 369],
   "p_mpv748m8_dy8gc": [522, 279, 392],
   "p_mpv748m8_gc5kw": [500, 238, 410],
   "p_mpv748m8_o5iva": [493, 269, 441],
@@ -23993,7 +24023,7 @@ const HL_HEADS = {
   "p_mtr9drik_irmjf": [469, 233, 364],
   "p_mtu5d6t0_agbyk": [496, 246, 377],
   "p_mu198buc_73ypj": [487, 270, 351],
-  "p_mu198buc_q510g": [509, 251, 423],
+  "p_mu198buc_q510g": [487, 287, 436],
   "p_mvf9vsrl_4nv5v": [457, 242, 367],
   "p_mvpa1bm9_klp6c": [565, 279, 466],
   "p_mwc5h6pg_tqzzq": [526, 280, 507],
@@ -24024,6 +24054,109 @@ const HL_HEADS = {
   "p_mya61152_bluw2": [473, 235, 364],
   "p_mya61152_cnw79": [512, 291, 466],
   "p_mya61152_sgs0h": [455, 237, 344]
+};
+const HL_REACH = {
+  "p_mptqpbkf_08mv4": [0.39, 0.38],
+  "p_mptqpbkf_0ump5": [0.36, 0.38],
+  "p_mptqpbkf_2powz": [1.04, 0.38],
+  "p_mptqpbkf_2yy4w": [0.34, 0.31],
+  "p_mptqpbkf_3c9q2": [0.66, 1.02],
+  "p_mptqpbkf_3d553": [0.4, 0.46],
+  "p_mptqpbkf_3r3xw": [0.34, 0.36],
+  "p_mptqpbkf_55wx7": [0.36, 1.01],
+  "p_mptqpbkf_6mdvh": [0.83, 0.38],
+  "p_mptqpbkf_72xek": [0.44, 0.43],
+  "p_mptqpbkf_8hdcr": [0.41, 0.38],
+  "p_mptqpbkf_9j9wx": [0.83, 0.4],
+  "p_mptqpbkf_ah00t": [0.41, 0.37],
+  "p_mptqpbkf_ayrmy": [0.35, 0.35],
+  "p_mptqpbkf_e6ele": [0.4, 0.37],
+  "p_mptqpbkf_ebmbk": [0.37, 0.42],
+  "p_mptqpbkf_elgnc": [0.36, 0.34],
+  "p_mptqpbkf_g04co": [0.38, 0.34],
+  "p_mptqpbkf_g7bid": [0.42, 0.3],
+  "p_mptqpbkf_h6gy7": [0.38, 0.41],
+  "p_mptqpbkf_hp51i": [0.38, 0.44],
+  "p_mptqpbkf_iur4l": [0.25, 0.41],
+  "p_mptqpbkf_ixqzu": [0.38, 0.36],
+  "p_mptqpbkf_iznki": [0.42, 0.38],
+  "p_mptqpbkf_jees3": [0.36, 0.39],
+  "p_mptqpbkf_k7vt8": [0.38, 1.14],
+  "p_mptqpbkf_luyvq": [0.35, 0.38],
+  "p_mptqpbkf_n0pyz": [0.34, 0.35],
+  "p_mptqpbkf_otdue": [0.91, 0.39],
+  "p_mptqpbkf_oyp2j": [0.39, 0.41],
+  "p_mptqpbkf_p7qv5": [0.36, 0.35],
+  "p_mptqpbkf_q9xn7": [0.4, 0.41],
+  "p_mptqpbkf_qbe8o": [0.38, 0.4],
+  "p_mptqpbkf_qg46s": [0.42, 0.39],
+  "p_mptqpbkf_vztra": [1.13, 0.41],
+  "p_mptqpbkf_yduma": [0.62, 0.49],
+  "p_mptqpbkf_z6lbf": [0.37, 0.43],
+  "p_mpu00tek_pkper": [0.37, 0.38],
+  "p_mpu7wekz_t83o5": [0.33, 0.46],
+  "p_mpu7wekz_y52vy": [0.38, 0.36],
+  "p_mpv748m8_4l1n7": [1.09, 0.36],
+  "p_mpv748m8_drdo3": [1.33, 0.47],
+  "p_mpv748m8_dy8gc": [0.47, 0.39],
+  "p_mpv748m8_gc5kw": [0.38, 0.4],
+  "p_mpv748m8_o5iva": [0.36, 0.36],
+  "p_mpv748m8_scp90": [0.37, 0.42],
+  "p_mq56iwkd_rywk1": [0.43, 0.41],
+  "p_mq82cxdf_ai1v6": [0.36, 0.4],
+  "p_mqf8rb1i_seau4": [0.38, 0.4],
+  "p_mqi2ahgl_7mzjt": [0.35, 0.37],
+  "p_mqi2ahgl_cqxlc": [0.92, 0.37],
+  "p_mqi2ahgl_mkdyu": [0.4, 0.47],
+  "p_mqs4d461_l1g8j": [0.37, 0.38],
+  "p_mqs5582o_g736c": [1.04, 0.47],
+  "p_mr98bzjt_yhiyj": [0.35, 0.43],
+  "p_mr98bzjt_yw4du": [0.42, 0.4],
+  "p_mrcb05y9_fg22m": [0.38, 0.4],
+  "p_mrcb4jvk_knv4b": [0.36, 0.81],
+  "p_mrw1wb8w_c5m4y": [0.43, 0.27],
+  "p_mrw1wb8w_w0vsa": [0.42, 0.36],
+  "p_ms0efap4_9vq8a": [0.9, 0.48],
+  "p_ms0efap4_qpx3w": [0.38, 0.4],
+  "p_msd9cbw4_1nl82": [0.37, 0.5],
+  "p_msd9cbw4_irxa7": [0.39, 0.38],
+  "p_mt79n1f8_nx4xe": [0.23, 0.37],
+  "p_mt79n1f8_s206w": [0.37, 0.37],
+  "p_mta3yrxi_c1ag6": [0.8, 0.44],
+  "p_mtr9drik_irmjf": [0.41, 0.36],
+  "p_mtu5d6t0_agbyk": [0.35, 0.38],
+  "p_mu198buc_73ypj": [0.38, 0.44],
+  "p_mu198buc_q510g": [0.33, 0.36],
+  "p_mvf9vsrl_4nv5v": [0.38, 0.4],
+  "p_mvpa1bm9_klp6c": [1.21, 0.39],
+  "p_mwc5h6pg_tqzzq": [1.04, 0.39],
+  "p_mwqg6sra_k664v": [0.37, 0.35],
+  "p_mx65vwjk_r3b6j": [0.39, 0.36],
+  "p_mxday55g_4xamz": [0.82, 0.37],
+  "p_mxday55g_tlei8": [0.78, 0.35],
+  "p_mxday55g_ubz23": [0.34, 0.37],
+  "p_mxg58ogt_xuxm6": [0.34, 0.32],
+  "p_mxg99tru_logx5": [0.23, 0.37],
+  "p_mxmbmxdczxdw_bassm": [0.37, 0.36],
+  "p_mxxau71z_hqq91": [0.83, 0.38],
+  "p_mpu7wekz_i856m": [0.34, 0.43],
+  "p_mr98bzjt_whje2": [0.38, 0.37],
+  "p_ms0efap4_rvkl7": [0.37, 0.35],
+  "p_mt79n1f8_1715o": [0.94, 0.41],
+  "p_my05iy0q_0wpkh": [0.36, 0.34],
+  "p_my05iy0q_ir6ia": [0.36, 0.37],
+  "p_my05iy0q_mmzc9": [0.39, 0.32],
+  "p_my05iy0q_qplbv": [0.39, 0.45],
+  "p_my07bstj_svfri": [0.41, 0.42],
+  "p_my657xvc_sb1x2": [0.38, 0.24],
+  "p_my7afnzb_05cz3": [0.37, 0.32],
+  "p_my7afnzb_ip3wd": [0.4, 0.38],
+  "p_my7alg2x_2d4oq": [0.4, 0.42],
+  "p_mptqpbkf_6w3mx": [0.36, 0.37],
+  "p_mya61151_a7jzo": [0.91, 0.38],
+  "p_mya61152_bluw2": [0.37, 0.37],
+  "p_mya61152_cnw79": [0.61, 0.37],
+  "p_mya61152_sgs0h": [0.28, 0.41]
 };
 function App() {
   const [state, setState] = useState(null);

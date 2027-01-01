@@ -187,24 +187,32 @@ function Lineup({
     w: 416,
     h: 330,
     c: "sp-a"
+  }, React.createElement(HlTwo, {
+    l: m.ta.players[0],
+    r: m.ta.players[1],
+    front: "l"
   }, React.createElement(HlCut, {
-    p: m.ta.players[1],
-    s: s,
-    x: 186,
-    y: 126,
-    h: 122
-  }), React.createElement(HlCut, {
     p: m.ta.players[0],
     s: s,
     x: 78,
     y: 132,
     h: 134
-  })), React.createElement(HlAt, {
+  }), React.createElement(HlCut, {
+    p: m.ta.players[1],
+    s: s,
+    x: 186,
+    y: 126,
+    h: 122
+  }))), React.createElement(HlAt, {
     x: 0,
     y: 320,
     w: 416,
     h: 330,
     c: "sp-b"
+  }, React.createElement(HlTwo, {
+    l: m.tb.players[0],
+    r: m.tb.players[1],
+    front: "r"
   }, React.createElement(HlCut, {
     p: m.tb.players[0],
     s: s,
@@ -217,7 +225,7 @@ function Lineup({
     x: 340,
     y: 140,
     h: 134
-  })), React.createElement(HlAt, {
+  }))), React.createElement(HlAt, {
     x: 16,
     y: 296,
     w: 262,

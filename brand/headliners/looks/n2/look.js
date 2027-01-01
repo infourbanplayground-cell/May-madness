@@ -199,7 +199,10 @@ function Lineup({
   score,
   next
 }) {
-  const four = [[m.ta.players[1], 156, 326, 104], [m.tb.players[0], 262, 326, 104], [m.ta.players[0], 66, 344, 116], [m.tb.players[1], 352, 344, 116]];
+  const four = [[m.ta.players[1], 156, 326, 104], [m.tb.players[0], 262, 326, 104], [m.ta.players[0], 66, 344, 116], [m.tb.players[1], 352, 344, 116]].sort((a, b) => {
+    const r = ([p]) => Math.max(hlReach(p, 0), hlReach(p, 1)) < .72 ? 0 : 1;
+    return r(b) - r(a);
+  });
   return React.createElement(HlPost, {
     kind: "floor",
     label: `${label}: ${mhPairName(m.ta)} v ${mhPairName(m.tb)}`

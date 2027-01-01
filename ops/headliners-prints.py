@@ -46,4 +46,11 @@ for pid in ix:
     cx, cy, hh = hd[pid]; k = hh * 1.5
     im.crop((int(cx - k / 2), int(cy - k * .52), int(cx + k / 2), int(cy + k * .48))).resize((240, 240), Image.LANCZOS).save(os.path.join(OUT, "h", pid + ".webp"), quality=80, method=5)
 json.dump(hd, open(HJ, "w"))
+# REACH: how far a player's picture goes left and right of the head, at head height, in heads. A racket held up beside
+# the face must never cover a partner's: whoever reaches further towards the other stands behind (hlReach in the screens).
+rc = {}
+for pid in ix:
+    a = np.asarray(Image.open(os.path.join(OUT, pid + ".webp")).convert("RGBA").getchannel("A").filter(ImageFilter.GaussianBlur(6))) > 40; cx, cy, hh = hd[pid]; b = a[max(0, int(cy - hh * .5)):int(cy + hh * .42)]; xs = np.flatnonzero(b.sum(0) > hh * .12)
+    rc[pid] = [round(float(cx - xs[0]) / hh, 2), round(float(xs[-1] - cx) / hh, 2)]
+json.dump(rc, open(os.path.join(H, "brand", "headliners", "reach.json"), "w"))
 print(len(ix), "prints and heads")

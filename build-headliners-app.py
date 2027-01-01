@@ -170,7 +170,7 @@ def modules(dst):
     if dead: print("  note: copy never matched:", dead)
     newfn = [n for n in left if not n.startswith("Hl") and not n.startswith("hl")]
     ix = json.loads(rd(HL, "prints", "index.json"))
-    open(os.path.join(dst, "heist-adapter.jsx"), "a", encoding="utf-8").write("\nconst HL_PRINTS = " + json.dumps(ix) + ";\nconst HL_HEADS = " + rd(HL, "heads.json") + ";\n")
+    open(os.path.join(dst, "heist-adapter.jsx"), "a", encoding="utf-8").write("\nconst HL_PRINTS = " + json.dumps(ix) + ";\nconst HL_HEADS = " + rd(HL, "heads.json") + ";\nconst HL_REACH = " + rd(HL, "reach.json") + ";\n")
     assert not newfn, f"these replace nothing in Heist: {newfn}"
 
 
