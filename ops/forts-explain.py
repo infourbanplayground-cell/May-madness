@@ -26,5 +26,5 @@ p{{font-size:33px;line-height:1.3;font-weight:500}}</style>
 <div><h2><s>2</s>A battle is 3 matches</h2>{ms}</div>
 <div><h2><s>3</s>Win 2 of 3, take 1 fort</h2><p>Every team starts with 6.</p>{row("Nizwa", 7, 1)}{row("Bahla", 5, 0, 1)}</div>
 <div><h2><s>4</s>Each team: 3 battles a night</h2><div class=tms>{vs}</div></div>
-<div><h2><s>5</s>5 Saturdays, most forts wins</h2><div class=ds>{ds}</div></div>"""
+<div><h2><s>5</s>5 Saturdays: most forts wins</h2><div class=ds>{ds}</div></div>"""
 open(sys.argv[1], "w").write(H)
