@@ -96,3 +96,8 @@ Entry 30 for the month. Best format with teams of six: EIGHT teams, 15-minute ma
 Under 48 paid: six teams, 15 minutes, second 15 each (+100). Under 36: do not run it. A normal social night on Saturday would make about +260. Not confirmed by the owner yet.
 
 ### Owner, 2 Jan: "I need to maximize the revenue". A pay-per-night social at 9 beats FORTS at 30 a month (`ops/social-economics.py`): 32 players +580, 48 players with 15-minute matches +1,260 (ends 12:33 AM). FORTS eight teams at 45 a month +1,010.
+
+### TWO SHIFTS (proposed 2 Jan): 48 players, 20-minute matches, done by 12:24 AM. Owner: 15-minute matches are too big a change; 48 with knockouts runs too late.
+Early shift 24 players 9:00 to 10:52 PM, late shift 24 players 10:32 PM to 12:24 AM. 12 pairs a shift, 3 matches each, 36 matches = 9 slots on 4 courts.
+Matches 1 and 2 are drawn; match 3 is by results, the two best pairs meet in it = the shift's final. Two champion pairs a night.
+9 a player: 2,160 in, 360 prizes, 640 bookings = +1,160. On paper only, the order of matches in the late shift is not tested.
