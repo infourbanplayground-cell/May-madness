@@ -83,3 +83,4 @@ Draft Thu 4 Feb 8 PM; sign-ups 20 to 31 Jan; captains named 1 Feb, introduced at
 The normal Mon/Wed series runs through Ramadan too; FORTS is its own weekend event. Proposed: five Saturdays, 6, 13, 20, 27 Feb and 6 Mar.
 Six teams, 6 forts each, 8 to 11 players a team, 6 play a night (3 pairs). 3 battles a night, best of 3 matches, win 2 = take a fort, EVERY night (doubling the last night changed the leader in half of all seasons and left a team on 0 in two thirds: dropped). First place tied (1 season in 5) = one last match.
 Exactly three meetings with every rival. 27 matches, about 2h40 on 4 courts. `ops/forts-six-sim.py`.
+Start: first match 9:00 PM on all five Saturdays (owner, 2 Jan). 7 slots of 20 + 3 minutes on 4 courts: last buzzer 11:38 PM. Courts booked 8:45 PM to midnight.
