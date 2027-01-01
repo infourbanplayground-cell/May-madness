@@ -102,8 +102,17 @@ async function roster() {
   return cache;
 }
 
+const STUDIO = process.env.STUDIO || "/var/www/headliners.urbanpadel.om/public/studio";
 app.get("/api/roster", async (req, res) => {
-  try { res.set("Cache-Control", "no-store").json({ ok: true, players: (await roster()).data }); }
+  try {
+    let players = (await roster()).data;
+    // HEADLINERS has its own studio portraits; Heist keeps the painted ones. A newer upload on /photos/ still wins.
+    if (/^headliners\./.test(req.headers.host || "")) players = players.map(r => {
+      try { const t = fs.statSync(path.join(STUDIO, r.id + ".jpg")).mtimeMs, h = path.join(PUB, r.id + ".jpg"); if (!fs.existsSync(h) || t >= fs.statSync(h).mtimeMs) return { ...r, heist: `/studio/${r.id}.jpg?v=${Math.floor(t)}` }; } catch (e) {}
+      return r;
+    });
+    res.set("Cache-Control", "no-store").json({ ok: true, players });
+  }
   catch (e) { res.status(502).json({ ok: false, error: "roster unavailable: " + e.message }); }
 });
 
