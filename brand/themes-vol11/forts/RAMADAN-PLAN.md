@@ -70,3 +70,11 @@ The Word/PDF files and the mock-ups still show the OLD rules.
 - Players change: captain + 3 regulars fixed, the other 4 places a house open each night; a guest's point counts for the house played for.
 - `python3 ops/forts-sim.py` (6 s). Four houses: halfway leader wins 29 to 36%, last place alive 87 to 97%, a third of players swapped mid-season changes nothing,
   losing a house's two best takes its chance from 27% to 16%. Eight houses of four: 31% of houses never win a night, 1 night in 5 tied, halfway leader 14 to 22%: advise against.
+
+## HOUSE AGAINST HOUSE (2 Jan, latest; replaces the points, big forts, redemption and pairs-league ideas above). Proposed, the owner asked "how do we do it"
+Four houses of 16. Nine nights (Wed and Sat, 6 Feb to 6 Mar), 8 of each house play. Partners are from your OWN house only and can change every night.
+Three rounds: each house meets the other three, 4 matches each. More matches won = take one fort from that house; 2-2 = one point on court.
+32 forts, 8 each at the start; last night every win takes 2. Most forts wins. No points, no tables.
+(The owner found the pairs league with partners across houses confusing: "I don't see how that works".)
+Draft Thu 4 Feb 8 PM; sign-ups 20 to 31 Jan; captains named 1 Feb, introduced at the HEADLINERS final 3 Feb.
+`python3 ops/forts-house-sim.py`: halfway leader wins 55%, the lead changes hands on the last night 34%, 4 in 10 house meetings end 2-2.
