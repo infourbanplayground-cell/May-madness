@@ -94,3 +94,5 @@ So -70 without sponsors, +5 with one at 75, +380 with six. No sponsor: second ge
 ### Opportunity cost analysis (2 Jan): `plan/FORTS-analysis.pdf` (OWNER ONLY: it holds the club's money), from `ops/forts-economics.py` + `ops/forts-analysis.py`
 Entry 30 for the month. Best format with teams of six: EIGHT teams, 15-minute matches, 4 courts, 9:00 to 11:39 PM: +290 over bookings. Six teams at 20 minutes: -70.
 Under 48 paid: six teams, 15 minutes, second 15 each (+100). Under 36: do not run it. A normal social night on Saturday would make about +260. Not confirmed by the owner yet.
+
+### Owner, 2 Jan: "I need to maximize the revenue". A pay-per-night social at 9 beats FORTS at 30 a month (`ops/social-economics.py`): 32 players +580, 48 players with 15-minute matches +1,260 (ends 12:33 AM). FORTS eight teams at 45 a month +1,010.
