@@ -8,7 +8,7 @@ Post the film, or the still, not both. Each film ends on its still.
 2. story-2-the-dial          Fri 1 Jan (caption in DIAL-CAPTION.txt; replaces story-2-announcement)
    Sticker: Link to headliners.urbanpadel.om, in the space at the bottom.
 
-3. story-3-how-it-works      Sat 2 Jan
+3. story-3-how-it-works      Fri 1 Jan, 8 PM (caption in HOW-IT-WORKS-CAPTION.txt)
    Sticker: Question box, "Who are you bringing?", at the bottom.
 
 4. story-4-reveal-rock       Sun 3 Jan, 12 noon or later. NOT BEFORE: it names the genre.
