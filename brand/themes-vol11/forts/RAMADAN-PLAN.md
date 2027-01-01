@@ -90,3 +90,7 @@ One shared reserve list covers absences (a reserve plays for the team that is sh
 ### Money for the six-team version (owner's figures, 2 Jan; never on format files or posts except the entry and the prizes)
 Entry 30 for all five nights. Winners 75 each (450), second 30 each (180): 1,080 in, 450 left. Normal bookings: 65 court hours, 80% full, 10 an hour = 520.
 So -70 without sponsors, +5 with one at 75, +380 with six. No sponsor: second gets 15 each = +20. Second's prize and the sponsors are proposals. Staff not counted.
+
+### Opportunity cost analysis (2 Jan): `plan/FORTS-analysis.pdf` (OWNER ONLY: it holds the club's money), from `ops/forts-economics.py` + `ops/forts-analysis.py`
+Entry 30 for the month. Best format with teams of six: EIGHT teams, 15-minute matches, 4 courts, 9:00 to 11:39 PM: +290 over bookings. Six teams at 20 minutes: -70.
+Under 48 paid: six teams, 15 minutes, second 15 each (+100). Under 36: do not run it. A normal social night on Saturday would make about +260. Not confirmed by the owner yet.
