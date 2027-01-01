@@ -51,3 +51,14 @@ The files in `plan/` are format only: no prices, by the owner's instruction.
 Four captains + vices, chosen by the club for turning up, not for being the best. They draft, break tied votes, play the fort cards and
 name the capital-match pair; they never choose who plays a night. Draft Wed 3 Feb after the HEADLINERS final: four levels by points,
 random first pick, order reverses each round, last level drawn at random, friends = two picks. Late joiners go to the smallest active house.
+
+## THE SIMPLE RULES (owner, 2 Jan 2027: "make the rules simpler", "don't worry about that last 10"): SUPERSEDES everything above that disagrees
+Proposed to the owner, not confirmed line by line:
+1. Four houses, drafted, one house all month. 2. Any partner from any house; 3 matches, win 2 and you are in the knockouts.
+3. Every win = 1 point for you and 1 for your house. 4. Each night 8 places a house, so points are simply added (no averages); spare places
+go to anyone, who plays that night for the short house. 5. Most points takes any 3 forts on the map, empty or another house's, chosen on the spot.
+6. Last night takes 6. Most forts wins. House tie = one point on court, winner takes it.
+GONE: target vote, guard, fort powers, secret bet, second-place land, averages, capital match, one-new-move-a-week.
+Nine nights, Wed and Sat, 6 Feb to 6 Mar (clear of UPRISING's Fridays). Map of about 18 forts, all empty at the start: free land
+first, stealing after (simulated 2 Jan; if every fort is owned from night 1 the early nights hardly matter).
+The Word/PDF files and the mock-ups still show the OLD rules.
