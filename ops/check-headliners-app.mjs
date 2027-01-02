@@ -33,7 +33,8 @@ const srv = http.createServer((q, r) => {
   if (u === '/photos') return json(J('photos.json')); if (u === '/session-photos') return json({ ok: true, photos: {} });
   if (u === '/api/roster') return json(JSON.parse(JSON.stringify(J('roster.json')).replaceAll('/players/', '/studio/'))); if (u === '/api/loot' || u === '/api/lineup') return json({ ok: true, art: process.env.ART ? JSON.parse(process.env.ART) : {} });
   if (u === '/save') { let b = ''; q.on('data', c => b += c); q.on('end', () => { saves.push(JSON.parse(b)); json({ ok: true, version: 2 }); }); return; }
-  if (/^\/(players|studio)\//.test(u)) { const f = path.join(SC, 'portraits', path.basename(u)); if (fs.existsSync(f)) return send('image/jpeg', fs.readFileSync(f)); }
+  // as the live site: /studio/ = the dots, /studio/c/ = the plain photo
+  if (/^\/(players|studio)\//.test(u)) for (const d of u.startsWith('/studio/c/') ? ['pl2'] : u.startsWith('/studio/') ? ['dots', 'portraits'] : ['portraits']) { const f = path.join(SC, d, path.basename(u)); if (fs.existsSync(f)) return send('image/jpeg', fs.readFileSync(f)); }
   for (const [a, b] of DIRS) if (u.startsWith(a)) { const f = path.join(ROOT, b + u.slice(a.length)); if (fs.existsSync(f) && fs.statSync(f).isFile()) return send(T[path.extname(f)] || 'x', fs.readFileSync(f)); }
   r.writeHead(404); r.end();
 }).listen(0);
@@ -81,6 +82,20 @@ if (process.env.WALL) {
   await b.close(); srv.close(); console.log(fails.size ? [...fails].join('\n') : 'the big screen ok'); process.exit(fails.size ? 1 : 0);
 }
 // EXPORT=1 NIGHT=n: the FILE of every post, through the Share button, beside what the screen shows (a picture the export drops is a hole on the club page; one name fitted a hair smaller reads up to 31, a dropped picture 48 and up)
+// SHARELOOK=1: the share sheet's picture switch. Dots first, "No dots" swaps every face, and the FILE follows
+if (process.env.SHARELOOK) { const who = process.env.WHO || 'p_mptqpbkf_p7qv5';
+  for (const [sc, k] of [['launch', 'card'], ['launch', 'contenders'], ['mid', 'card']]) { const p = await open(sc, { me: who, url: `/#share/${k}/${who}` }), seen = [];
+    for (const want of ['dots', 'plain']) { if (want === 'plain') { const b = p.locator('button', { hasText: 'No dots' }); if (!await b.count()) { fails.add(`${sc} ${k}: no switch`); break; } await b.click(); }
+      await p.waitForTimeout(700); const src = await p.$$eval('.mh-sharescale img', l => l.filter(i => i.src.includes('/studio/')).map(i => [new URL(i.src).pathname, i.complete && i.naturalWidth > 0]));
+      if (!src.length || src.some(([u, ok]) => !ok || u.startsWith('/studio/c/') !== (want === 'plain'))) fails.add(`${sc} ${k} ${want}: wrong picture ${JSON.stringify(src.slice(0, 2))}`);
+      for (const x of await audit(p)) fails.add(`${sc} ${k} ${want}: ${x}`);
+      await p.evaluate(() => { window.__mhLastExport = null; }); await p.locator('button', { hasText: 'Share image' }).first().click(); await p.waitForFunction(() => window.__mhLastExport, null, { timeout: 40000 }).catch(() => fails.add(`${sc} ${k}: did not export`));
+      const png = Buffer.from((await p.evaluate(() => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(window.__mhLastExport); }))).split(',')[1], 'base64'); fs.writeFileSync(path.join(OUT, `look-${sc}-${k}-${want}.png`), png); seen.push(png.toString('base64'));
+      await p.locator('.mh-close', { hasText: 'back' }).click(); if (want === 'dots') await p.screenshot({ path: path.join(OUT, `look-${sc}-${k}-sheet.png`) }); }
+    if (seen[0] === seen[1]) fails.add(`${sc} ${k}: both files are the same`); await p.context().close(); }
+  // the campaign poster has no player on it, so it offers no switch
+  { const p = await open('launch', { me: who, url: '/#share/poster' }); await p.waitForTimeout(700); if (await p.locator('button', { hasText: 'No dots' }).count()) fails.add('poster: a switch with nothing to switch'); }
+  console.log([...fails].join('\n') || 'ok'); await b.close(); srv.close(); process.exit(fails.size ? 1 : 0); }
 if (process.env.EXPORT) { for (const k of ['tables', 'bracket', 'champions', 'single', 'draw', 'points']) { if (process.env.SCREENS && !process.env.SCREENS.includes(k)) continue; const p = await open('r1done', { url: `/#nightshare/${NI}/${k}`, w: 430, h: 1100 }); await p.waitForTimeout(1500);
     const shot = path.join(OUT, `see-${k}.png`), file = path.join(OUT, `file-${k}.png`); await p.locator('.mh-story').screenshot({ path: shot });
     await p.locator('button', { hasText: 'Share image' }).first().click(); await p.waitForFunction(() => window.__mhLastExport, null, { timeout: 40000 }).catch(() => fails.add(k + ': did not export'));

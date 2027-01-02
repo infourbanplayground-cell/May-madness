@@ -34,7 +34,7 @@
   // reloading, so if that reload came back out of a cache the marker said
   // "current" while the page was stale — and it never checked again.
   // A phone could sit on a superseded build indefinitely.
-  var V = "aa225250ebeb";
+  var V = "30e605d5e6a3";
   fetch("/version.txt?_=" + Date.now(), { cache: "no-store" })
     .then(function(r){ return r.text(); })
     .then(function(v){
@@ -12983,14 +12983,18 @@ function mhSrcSet(src) {
   const m = /^(.*assets\/art\/[^/]+)\.jpg$/.exec(src || "");
   return m ? `${m[1]}-480.webp 480w, ${m[1]}-1200.webp 1200w, ${m[1]}-1600.webp 1600w` : undefined;
 }
+const MhPlainPhoto = React.createContext(false);
+const mhPlainSrc = src => String(src || "").replace(/\/studio\/(?!c\/)/, "/studio/c/");
 function MhArt({
-  src,
+  src: given,
   alt = "",
   pos = "center 25%",
   name,
   sizes = "100vw",
   eager
 }) {
+  const plain = React.useContext(MhPlainPhoto),
+    src = plain && given ? mhPlainSrc(given) : given;
   return React.createElement("div", {
     className: "mn-art"
   }, src ? React.createElement("img", {
@@ -17234,6 +17238,7 @@ function MhShareReady({
   }, "Save image")));
 }
 const MH_SCORE_PILLS = [["on", "Show score"], ["off", "No score"]];
+const MH_PHOTO_PILLS = [["dots", "With dots"], ["plain", "No dots"]];
 const MH_SHARES = [["card", "My card"], ["poster", "Campaign poster"], ["contenders", "Contenders"]];
 function MhShareSheet({
   D,
@@ -17266,6 +17271,11 @@ function MhShareSheet({
   }[k];
   const [ready, setReady] = React.useState(null);
   const [score, setScore] = React.useState("on");
+  const [look, setLook] = React.useState("dots"),
+    [dotted, setDotted] = React.useState(false);
+  React.useEffect(() => {
+    setDotted(!!(ref.current && ref.current.querySelector('img[src*="/studio/"]')));
+  });
   const run = async () => {
     setBusy(true);
     setErr("");
@@ -17318,11 +17328,22 @@ function MhShareSheet({
     items: MH_SCORE_PILLS,
     value: score,
     onChange: setScore
+  })), dotted && React.createElement("div", {
+    style: {
+      marginTop: 8
+    }
+  }, React.createElement(MhPills, {
+    label: "Picture",
+    items: MH_PHOTO_PILLS,
+    value: look,
+    onChange: setLook
   })), React.createElement("div", {
     className: "mh-sharepreview"
   }, React.createElement("div", {
     ref: ref,
     className: "mh-sharescale"
+  }, React.createElement(MhPlainPhoto.Provider, {
+    value: look === "plain"
   }, k === "loot" ? React.createElement(MhStoryLoot, {
     D: D,
     id: id,
@@ -17337,7 +17358,7 @@ function MhShareSheet({
     D: D
   }) : React.createElement(MhStoryContenders, {
     D: D
-  }))), React.createElement(MhLabel, {
+  })))), React.createElement(MhLabel, {
     style: {
       textAlign: "center"
     }

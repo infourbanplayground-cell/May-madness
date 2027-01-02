@@ -43,7 +43,12 @@ function mhSrcSet(src) {
   const m = /^(.*assets\/art\/[^/]+)\.jpg$/.exec(src || "");
   return m ? `${m[1]}-480.webp 480w, ${m[1]}-1200.webp 1200w, ${m[1]}-1600.webp 1600w` : undefined;
 }
-function MhArt({ src, alt = "", pos = "center 25%", name, sizes = "100vw", eager }) {
+// On a shared card a player can take the dots off: /studio/<id>.jpg is printed in
+// dots, /studio/c/<id>.jpg is the same player's plain photo (owner, 2 Jan 2027).
+const MhPlainPhoto = React.createContext(false);
+const mhPlainSrc = src => String(src || "").replace(/\/studio\/(?!c\/)/, "/studio/c/");
+function MhArt({ src: given, alt = "", pos = "center 25%", name, sizes = "100vw", eager }) {
+  const plain = React.useContext(MhPlainPhoto), src = plain && given ? mhPlainSrc(given) : given;
   return (
     <div className="mn-art">
       {src ? <img src={src} srcSet={mhSrcSet(src)} sizes={sizes} alt={alt} style={{ objectPosition: pos }}

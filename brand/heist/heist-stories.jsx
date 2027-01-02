@@ -315,6 +315,8 @@ function MhShareReady({ ready, onClose }) {
 
 // ── the share sheet ───────────────────────────────────────────────────────
 const MH_SCORE_PILLS = [["on", "Show score"], ["off", "No score"]];
+// dots are the normal look; the plain photo is the sharer's choice (owner, 2 Jan 2027)
+const MH_PHOTO_PILLS = [["dots", "With dots"], ["plain", "No dots"]];
 const MH_SHARES = [["card", "My card"], ["poster", "Campaign poster"], ["contenders", "Contenders"]];
 function MhShareSheet({ D, go, what = "card", id }) {
   const isRank = what === "loot" && /\.r-/.test(String(id || ""));
@@ -334,6 +336,9 @@ function MhShareSheet({ D, go, what = "card", id }) {
   const [ready, setReady] = React.useState(null);
   // the score is the sharer's choice (owner, 2 Dec: "what if I don't wanna show the score")
   const [score, setScore] = React.useState("on");
+  const [look, setLook] = React.useState("dots"), [dotted, setDotted] = React.useState(false);
+  // offered only when the card on show really carries a dotted picture
+  React.useEffect(() => { setDotted(!!(ref.current && ref.current.querySelector('img[src*="/studio/"]'))); });
   const run = async () => {
     setBusy(true); setErr("");
     try {
@@ -352,10 +357,11 @@ function MhShareSheet({ D, go, what = "card", id }) {
         </div>
         <div style={{ marginTop: 10 }}><MhPills label="What to share" items={shares} value={k} onChange={setK} /></div>
         {k === "loot" && !isRank && <div style={{ marginTop: 8 }}><MhPills label="Score" items={MH_SCORE_PILLS} value={score} onChange={setScore} /></div>}
+        {dotted && <div style={{ marginTop: 8 }}><MhPills label="Picture" items={MH_PHOTO_PILLS} value={look} onChange={setLook} /></div>}
         <div className="mh-sharepreview">
-          <div ref={ref} className="mh-sharescale">
+          <div ref={ref} className="mh-sharescale"><MhPlainPhoto.Provider value={look === "plain"}>
             {k === "loot" ? <MhStoryLoot D={D} id={id} noScore={score === "off"} /> : k === "card" ? (pre ? <MhStoryWanted D={D} id={id ? id.split(".")[0] : D.meId} /> : <MhStoryCard D={D} id={id && id.split(".")[0]} />) : k === "poster" ? <MhStoryPoster D={D} /> : <MhStoryContenders D={D} />}
-          </div>
+          </MhPlainPhoto.Provider></div>
         </div>
         <MhLabel style={{ textAlign: "center" }}>1080 × 1920 · Instagram story</MhLabel>
         {err && <MhSerif size={14} tone="coral" style={{ textAlign: "center" }}>{err}</MhSerif>}
