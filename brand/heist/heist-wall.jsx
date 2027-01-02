@@ -83,7 +83,7 @@ const MHW_SPOT = 5.4;         // seconds one face holds the crew spotlight
 
 // a Heist PORTRAIT (made on /photos/, 4:5, face in the top third) — not a
 // volume's snapshot, which is a full-body action shot and crops badly large
-const mhwIsPortrait = p => !!(p && p.photo && /\/players\//.test(p.photo));
+const mhwIsPortrait = p => !!(p && p.photo && /\/(players|studio)\//.test(p.photo));
 
 const mhwRound = { po: "Play-off", qf: "Quarter-final", sf: "Semi-final", final: "The final" };
 const mhwPair = t => t ? t.players.map(p => p.first || mhFirstOf(p.name)).join(" & ") : "—";
@@ -146,7 +146,7 @@ function MhwFace({ p, size, ring, dim }) {
     return () => { on = false; };
   }, [full]);
   return (
-    <div ref={box} className="mn-avatar mhw-face" data-ring={ring || undefined} data-dim={dim ? "" : undefined}
+    <div ref={box} className="mn-avatar mhw-face" data-dots={/\/studio\//.test(full || "") ? "" : undefined} data-ring={ring || undefined} data-dim={dim ? "" : undefined}
       style={{ width: `calc(var(--u) * ${size})`, height: `calc(var(--u) * ${size})`, fontSize: `calc(var(--u) * ${size} * .14)` }}>
       <MhArt src={src} name={p && p.name} eager />
     </div>

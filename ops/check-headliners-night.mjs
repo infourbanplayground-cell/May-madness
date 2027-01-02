@@ -20,8 +20,8 @@ const srv = http.createServer((q, r) => {
   if (u === '/version.txt') return send('text/plain', fs.readFileSync(path.join(ROOT, 'headliners-index.html.version')));
   if (u === '/state') return json({ ok: true, state: cur, version: ver }); if (u === '/login') return body(j => json(j.pin === '2468' ? { ok: true, token: 'scorer.9999999999.sig', role: 'scorer' } : { ok: false }));
   if (u === '/save') return body(j => { if (j.state) { cur = j.state; ver++; } json({ ok: true, version: ver }); });
-  if (u === '/photos') return json(J('photos.json')); if (u === '/session-photos') return json({ ok: true, photos: {} }); if (u === '/api/roster') return json(J('roster.json')); if (u === '/api/loot' || u === '/api/lineup') return json({ ok: true, art: {} });
-  if (u.startsWith('/players/')) { const f = path.join(SC, 'portraits', path.basename(u)); if (fs.existsSync(f)) return send('image/jpeg', fs.readFileSync(f)); }
+  if (u === '/photos') return json(J('photos.json')); if (u === '/session-photos') return json({ ok: true, photos: {} }); if (u === '/api/roster') return json(JSON.parse(JSON.stringify(J('roster.json')).replaceAll('/players/', '/studio/'))); if (u === '/api/loot' || u === '/api/lineup') return json({ ok: true, art: {} });
+  if (/^\/(players|studio)\//.test(u)) { const f = path.join(SC, 'portraits', path.basename(u)); if (fs.existsSync(f)) return send('image/jpeg', fs.readFileSync(f)); }
   for (const [a, b] of DIRS) if (u.startsWith(a)) { const f = path.join(ROOT, b + u.slice(a.length)); if (fs.existsSync(f) && fs.statSync(f).isFile()) return send(T[path.extname(f)] || 'x', fs.readFileSync(f)); }
   r.writeHead(404); r.end();
 }).listen(0);
