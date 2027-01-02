@@ -1,5 +1,5 @@
 HEADLINERS: GUESS THE SOUND
-Add the quiz sticker over the speaker, four choices. Never answer before the reveal. The credit leaves out the track name on purpose: it would give the answer away.
+Add a POLL sticker over the speaker, four choices. Not the quiz sticker: it shows the right answer as soon as somebody taps. Never answer before the reveal. The credit leaves out the track name on purpose: it would give the answer away.
 
 ------ NIGHT 1 · n01-guess · before Sunday 3 January ------
 Something is playing on Monday 4 January. What do you hear?
